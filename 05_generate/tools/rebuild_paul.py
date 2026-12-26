@@ -1,0 +1,47 @@
+"""Rebuild the Paul editor project from scratch: assemble (FightMan base + Paul's import) -> generate -> lint.
+
+Runs in any Python 3.10+ (Blender's console, or the FightingEngine runtime python); needs no bpy.
+    python rebuild_paul.py            (or in Blender: run this file from the Text editor / importlib)
+Close nothing: the editor can stay open. Afterwards reopen Projects\\Paul\\character.fedef in the editor
+(File > Open) and toggle Emulator off/on so it runs the new build.
+"""
+import os, shutil, importlib.util, io, contextlib
+
+# Paths resolve on any machine; override with environment variables if your layout differs.
+#   PIPE    the pipeline folder = two levels above this script (05_generate/tools/ -> pipeline root)
+#   FE_DIR  FightingEngine install, default %LOCALAPPDATA%\Programs\FightingEngine\0.1.0 (the installer's location)
+#   PAUL_IMPORT_PROJECT  editor project made by File > New Character Sheet from the Blender export
+PIPE = os.environ.get("PIPE") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+FE = os.environ.get("FE_DIR") or os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser(r"~\AppData\Local")),
+                                              "Programs", "FightingEngine", "0.1.0")
+FIGHTMAN = os.path.join(FE, "Characters", "FightMan")      # base sheet (movement, reactions, rules)
+IMPORTED = os.path.join(FE, "Projects", os.environ.get("PAUL_IMPORT_PROJECT", "Character-02"))   # import of paul_retro_build_v2
+OUT = os.path.join(FE, "Projects", "Paul")
+
+
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def build():
+    asm = _load("assemble_project", os.path.join(PIPE, "05_generate", "tools", "assemble_project.py"))
+    gen = _load("gen_fe", os.path.join(PIPE, "05_generate", "tools", "gen_fe.py"))
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        if os.path.exists(OUT):
+            shutil.rmtree(OUT)
+        asm.main(FIGHTMAN, IMPORTED, OUT)
+        shutil.copytree(os.path.join(PIPE, "05_generate", "audio", "paul"), os.path.join(OUT, "audio", "paul"))
+        gen.apply(OUT, os.path.join(PIPE, "03_spec", "character_spec.json"), ("", ""), "audio/paul",
+                  os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"))
+        errs = gen.lint(OUT, os.path.join(PIPE, "03_spec", "clips.json"))
+    return buf.getvalue(), len(errs)
+
+
+if __name__ == "__main__" or "bpy" in globals():
+    log, n = build()
+    print(log)
+    print("errors:", n)

@@ -1,0 +1,29 @@
+# Extracted game assets and third-party material stay local (private testing only)
+01_extract/raw/
+02_normalize/anim*/
+02_normalize/**/*.zip
+04_blender/**/*.blend
+04_blender/**/*.blend1
+04_blender/paul_retro_build*/
+04_blender/renders/
+05_generate/audio/
+05_generate/*.zip
+Reference Material/
+Claude outputs/
+# binary/media types
+*.png
+*.wav
+*.wem
+*.anmbin
+*.motbin
+*.mvl
+*.stllstb
+*.uemodel
+*.usmap
+*.fepose
+*.obj
+*.zip
+# python
+__pycache__/
+*.pyc
+*_pre_routes.py
