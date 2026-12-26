@@ -25,8 +25,7 @@ def main(folder, kamui, spec_in, spec_out):
         rows = []
         for c in mp.m.cancels(mp.moves[idx[g]]["cancel_idx"]):
             if c["command"] == 0x8012:
-                if st["state"] == "idle":
-                    rows += list(mp.m.cancels(c["move_id"], group=True))
+                rows += list(mp.m.cancels(c["move_id"], group=True))
                 continue
             rows.append(c)
         anim_len = mp.moves[idx[g]]["anim_len"]

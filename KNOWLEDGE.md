@@ -55,14 +55,20 @@ Editor loop: run `rebuild_paul.py` → editor File > Open `Projects\Paul\charact
     damage, damage_frame (0-based), directions, held, order, when.
 - Other field names worth knowing (from combat-fields.json): `queue_ahead_frames` (character input queue), `string_execute`,
   `throwable`, `throwable_by_move`, `opponent_throwable`, `state_kind`, `stance`, `body_marks`, `custom_state`.
+- `.feanim` `pose_times = [t, t, ...]` (seconds, one per state frame): repeat one time to hold a pose.
 - Controllers usable in scripts: `SuperPause` (stops the opponent; `pause_rank`, `pause_projectiles`), `HitBy`/`NotHitBy`,
   `AttackMulSet`, `DefenceMulSet`, `Helper`.
 
 ## Tekken data facts
 - Cancel entry: `command` (high dword = buttons 1/2/4/8 | 0x40000000, low dword = direction bits), `window` (start,end),
   `start_frame` = when the follow-up begins (→ FE `execute`), `move_id`, `option`. Command 0x8012 = shared group list.
-- Most stance/movement cancel lists are mainly 0x8012 group lists; `build_spec.py` currently expands groups only for idle
-  (known gap: stance moves/transitions missing). Inspect any move with `03_spec/tools/dump_cancels.py`.
+- Most stance/movement cancel lists are mainly 0x8012 group lists; `build_spec.py` expands them for every state
+  (`commands_for()`). No attack state uses a group list. Inspect any move with `03_spec/tools/dump_cancels.py`.
+- Cancels with no button bit (high dword 0, low dword < 0x8000) = "direction held" (Sway d/f -> Deep Dive, Deep Dive b -> rise).
+  `fe_input()` ignores them; the stance ones are kept through HOLD_SOURCES / HOLD_TARGETS in `build_spec.py`.
+- Requirement 220 = character id (Paul 0): shared lists hold every character's entries, filter on it.
+- SS.1 / SS.3 are only in `sSTEP_01L/R` (neutral + button, start frame 9), not in `sSIDE*` -> spec `movement_lists`.
+- Max health: 180 at launch, 200 in v2.00.02, 190 since v3.02.01 (190: dotesports only). FightingEngine: 100.
 - Entries with window 1-1 into a two-button move = Tekken's same-frame leniency (1 then 2 → 1+2). gen_fe gives them 3 frames.
 - Throw pairs `_n`/`_y` share one space: victim at origin, thrower offset in Top, facing in Rot. `export_throws.py` re-roots them.
 - Throw routing in initiator cancel lists: requirement 1600 + param 3 front, 4 back, 5 left, 6 right; command 0x10 = back held.
@@ -86,6 +92,12 @@ Editor loop: run `rebuild_paul.py` → editor File > Open `Projects\Paul\charact
 | Dashes look wrong | FightMan dash clips | REBIND in `assemble_project.py` (Pl_sDASHF 30 f, sDASH_00B 35 f) |
 | Throw animation plays, never grabs | no `directions`; plain `throw` ignored with options | see Throws above — `merge_throws()` |
 | Paul's states listed as raw ids | no `_label` | labels with Wavu input written by `apply()` |
+| Sway / Cormorant Step -> Deep Dive missing; standing moves missing from stances | group lists expanded only for idle; direction-only cancels dropped | `commands_for()` — `build_spec.py` (untested in editor) |
+| Can't leave Deep Dive with back or other moves | "hold b" cancel dropped; list has no fall-through | HOLD_TARGETS — `build_spec.py`; STANCE_FALLTHROUGH — `gen_fe.py` (untested) |
+| While Rising / sidestep moves never come out | crouch and sidestep states only had idle routes | MOVEMENT_EXTRA, `movement_lists`, motions kept first — `movement_routes()` (untested) |
+| Backdash cancel (b,b,d/b,b,b) and qcf > sidestep > qcf fail | FightMan's crouch/rising states have no dash, stances no sidestep | `movement_extra()`, `add_stance_sidesteps()` — `gen_fe.py` (untested) |
+| Win / lose pose snaps to default | *_hold states still used FightMan clips | `round_win_hold`, `round_lose_hold` in `mechanics_paul.json` (untested) |
+| Damage too high | Tekken damage on 100 health | DAMAGE_SCALE = 100/190 — `gen_fe.py`, hits and throws (untested) |
 
 ## Linter (gen_fe.lint) checks
 State numbering/duplicates, active ranges, hitboxes registered, route targets exist, start ≤ end, single-direction arrays,

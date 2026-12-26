@@ -52,6 +52,13 @@ def jdump(v):
 
 
 # ---------------------------------------------------------------- state files
+DAMAGE_SCALE = 100 / 190  # FightingEngine health 100 / Tekken 8 health (180 at launch, 200 in v2.00.02, 190 since v3.02.01)
+
+
+def scaled(dmg):
+    return max(1, round(dmg * DAMAGE_SCALE)) if dmg else 0
+
+
 def reaction_text(st):
     """Victim half of a throw: Paul's clip, retargeted onto whoever Paul throws."""
     L = [HEADER_STATE, '; Reaction keys: "%s"' % st["reaction_key"], "[State %s]" % st["state"],
@@ -70,7 +77,7 @@ def state_text(st):
         a0 = min(h["active"][0] for h in st["hits"])
         a1 = min(st["frames"], max(h["active"][1] for h in st["hits"]))
         names = [colname(st, h, s) for h in st["hits"] for s in h["segments"]]
-        L += ["", "; Attack", "active = %d, %d" % (a0, max(a0, a1)), "damage = %d" % st.get("damage", 0),
+        L += ["", "; Attack", "active = %d, %d" % (a0, max(a0, a1)), "damage = %d" % scaled(st.get("damage", 0)),
               "level = %s" % st.get("level", "mid"), 'targets = ["standing","crouching","airborne"]', "hitstop = 4",
               "hitboxes = %s" % jdump(names)]
         if st.get("level") == "high":
@@ -146,7 +153,7 @@ def input_obj(inp):
             if s.get("buttons"):
                 d.update(btn_fields(s["buttons"]))
             steps.append(d)
-        return {"window": inp["window"], "steps": steps}
+        return dict({"window": inp["window"]}, **({"contiguous": True} if inp.get("contiguous") else {}), steps=steps)
     o = {}
     if inp.get("directions"):
         o["directions"] = list(inp["directions"])
@@ -161,7 +168,7 @@ def input_obj(inp):
 
 def route_obj(c):
     return {"target": c["target"], "start": c["start"], "end": c["end"], "execute": c["execute"],
-            "when": dict({"back_turned": False}, **({"test": c["test"]} if c.get("test") else {})),
+            "when": dict({"back_turned": False}, **c.get("when", {}), **({"test": c["test"]} if c.get("test") else {})),
             "input": input_obj(c["input"])}
 
 
@@ -179,7 +186,7 @@ def command_block(n, c):
          "execute = %d" % r["execute"], "when = " + jdump(r["when"]), "", "[Input]"]
     inp = r["input"]
     if "steps" in inp:
-        L += ["window = %d" % inp["window"]]
+        L += ["window = %d" % inp["window"]] + (["contiguous = true"] if inp.get("contiguous") else [])
         for i, st in enumerate(inp["steps"], 1):
             L += ["", "[Step %d]" % i] + ["%s = %s" % (k, _val(v)) for k, v in st.items()]   # directions always an array
     else:
@@ -244,8 +251,79 @@ FM_ATTACKS = {"elbow", "high_kick", "lk_low", "low_kick16", "nj_2k", "nj_p", "nj
 # Paul's own cancel lists that belong ahead of his idle routes in FightMan's movement states
 MOVEMENT_EXTRA = {"movement_set_dash_forward": "p_pl_sdashf", "movement_set_dash_back": "p_sdash_00b",
                   "movement_set_run": "p_srun_00f", "movement_set_run_start": "p_srun_00f",
-                  "sidestep_left": "p_ssidel01rv", "sidestep_right": "p_ssider01rv"}
+                  "movement_set_crouch_start": "p_pl_st2cr00", "movement_set_crouch_end": "p_pl_cr2st00",
+                  "movement_set_crouch_end_forward": "p_pl_cr2st00", "movement_set_crouch_end_back": "p_pl_cr2st00"}
 CROUCH_EXTRA = "p_pl_ckam00"
+# While Rising and sidestep moves shown in the Move List: FightMan state -> (heading, targets)
+MOVE_LIST_FROM = {"movement_set_crouch": ("while rising", {"p_co_s_tlp00", "p_pl_sidrp", "p_co_s_tlk00", "p_pl_s_trk00"}),
+                  "sidestep_left": ("sidestep", {"p_pl_sdhzlp00", "p_pl_shiranui"})}
+# Deep Dive also gives way to Paul's standing moves its own list does not use (d+1+2 ...), from the game's start frame
+STANCE_FALLTHROUGH = {"p_pl_3wk": 20, "p_pl_hadoh_3": 10}
+
+
+def unreachable(c, earlier):
+    """An earlier route with the same input, no condition of its own and a window at least as wide wins."""
+    return any(e["input"] == c["input"] and not e.get("test") and e["start"] <= c["start"] and e["end"] >= c["end"]
+               for e in earlier)
+
+
+# Movement every grounded movement state can cancel into (backdash cancel b,b,d/b,b,b; dash out of a crouch ...).
+# FightMan leaves these out of his crouch, rising, sidewalk and run-stop states.
+DASHES = [{"target": "movement_set_dash_" + n, "input": {"window": 20, "contiguous": True, "steps": [
+              {"directions": [d]}, {"directions": [5]}, {"directions": [d], "direction_edge": True}]}}
+          for n, d in (("forward", 6), ("back", 4))] + [
+          {"target": "movement_set_dash_forward", "input": {"buttons": 1}},
+          {"target": "movement_set_dash_back", "input": {"buttons": 2}},
+          {"target": "sidestep_left", "input": {"buttons": 4}}, {"target": "sidestep_right", "input": {"buttons": 8}}]
+JUMP = {"target": "movement_set_jump", "input": {"steps": [{"directions": [7, 8, 9], "direction_edge": True}]}}
+CROUCH = {"target": "movement_set_crouch_start", "input": {"directions": [1, 2, 3]}}
+DASH_FROM = ("crouch", "sidewalk", "sidestep", "run", "walk", "dash_forward")      # not dash_back: cancel it through d/b
+# sidestep out of a stance: tap up or down. Frame = the game's start frame for it (sSTEP / sSIDE entries)
+STANCE_SIDESTEP = {"p_pl_hadoh00": 1, "p_pl_hadoh02": 1, "p_pl_sway00b": 1, "p_pl_4wk": 15, "p_pl_3wk": 20, "p_pl_hadoh_3": 10}
+
+
+def movement_extra(name, frames, have):
+    """Command blocks for the dashes (and jump / crouch out of a run stop) a movement state does not have yet."""
+    if "turn" in name or not any(k in name for k in DASH_FROM):
+        return []
+    adds = DASHES + ([JUMP, CROUCH] if "run_stop" in name else [CROUCH] if "run" in name else [])
+    if "sidestep" in name:
+        adds = [a for a in adds if not a["target"].startswith("sidestep")]
+    out = []
+    for a in adds:
+        inp = a["input"]
+        if any(r["target"] == a["target"] and not r.get("when", {}).get("back_turned")
+               and r["input"].get("buttons") == inp.get("buttons") and len(r["input"].get("steps", [])) == len(inp.get("steps", []))
+               for r in have):
+            continue
+        L = ["[Command 0]", "target = %s" % a["target"], "start = 1", "end = %d" % frames, "execute = 1",
+             'when = {"back_turned":false}', "", "[Input]"]
+        L += ["%s = %s" % (k, _val(v)) for k, v in inp.items() if k != "steps"]
+        for i, s in enumerate(inp.get("steps", []), 1):
+            L += ["", "[Step %d]" % i] + ["%s = %s" % (k, _val(v)) for k, v in s.items()]
+        out.append("\n".join(L))
+    return out
+
+
+def add_stance_sidesteps(by_state):
+    for name, first in STANCE_SIDESTEP.items():
+        st = by_state[name]
+        for side, d, target in (("left", 8, "sidestep_left"), ("right", 8, "sidestep_right"),
+                                ("left", 2, "sidestep_right"), ("right", 2, "sidestep_left")):
+            st["commands"].append({"target": target, "start": 1, "end": st["frames"], "execute": first, "shared": True,
+                                   "when": {"screen_side": side},
+                                   "input": {"window": 13 if d == 8 else 7, "contiguous": True,
+                                             "steps": [{"directions": [d]}, {"directions": [5]}]}})
+
+
+def add_fallthrough(by_state):
+    idle = [c for c in by_state["idle"]["commands"] if "steps" not in c["input"]]
+    for name, first in STANCE_FALLTHROUGH.items():
+        st = by_state[name]
+        for c in idle:
+            c = dict(c, start=1, end=st["frames"], execute=first, shared=True)
+            if not unreachable(c, st["commands"]):
+                st["commands"].append(c)
 
 
 def block_target(blk):
@@ -271,7 +349,7 @@ def movement_routes(folder, spec):
     idle_cmds = by_state["idle"]["commands"]
     prof = json.load(open(os.path.join(folder, "internal", "rules", "02-_movement_profile.ferules")))
     names = [n for n in prof["data"]["_movement_profile"]["states"] if n != "idle"]
-    done = 0
+    done, routes = 0, {}
     for name in names:
         path = os.path.join(folder, "commands", name + ".fecmd")
         if not os.path.exists(path):
@@ -279,18 +357,30 @@ def movement_routes(folder, spec):
         frames = state_frames(folder, name) or 129
         src = open(path + ".bak" if os.path.exists(path + ".bak") else path, encoding="utf-8").read()
         keep = [b for b in existing_command_blocks(src) if block_target(b) not in FM_ATTACKS]
+        if name.startswith("movement_set_dash"):     # Paul's dash clips are longer than FightMan's
+            last = max(int(x) for b in keep for x in re.findall(r"(?m)^end = (\d+)", b))
+            keep = [re.sub(r"(?m)^end = %d\b" % last, "end = %d" % frames, b) for b in keep]
+        keep = movement_extra(name, frames, parse_routes("\n".join(keep))) + keep
         extra = MOVEMENT_EXTRA.get(name) or (CROUCH_EXTRA if "crouch" in name else None)
+        own = [dict(c, start=1, end=frames, execute=1) for c in (by_state[extra]["commands"] if extra in by_state else [])]
+        if "crouch_end" in name:                     # rising: moves with a short window keep it, then standing moves
+            own = [dict(c, end=min(frames, c["end"])) for c in by_state[extra]["commands"]] if extra in by_state else own
+        if name in spec.get("movement_lists", {}):   # sidestep: the game's start frame lets the step show first
+            own = [dict(c, start=1, end=frames, execute=min(c["execute"], frames))
+                   for c in spec["movement_lists"][name]["commands"]] + own
+        idle_all = [dict(c, start=1, end=frames, execute=1) for c in idle_cmds]
+        # motions first: qcf+2 must not be read as "while rising f+2"
         cmds = []
-        for c in (by_state[extra]["commands"] if extra in by_state else []):
-            cmds.append(dict(c, start=1, end=frames, execute=1))
-        for c in idle_cmds:
-            cmds.append(dict(c, start=1, end=frames, execute=1))
+        for c in [c for c in idle_all if "steps" in c["input"]] + own + [c for c in idle_all if "steps" not in c["input"]]:
+            if not unreachable(c, cmds):
+                cmds.append(c)
+        routes[name] = cmds
         write(path, commands_text(name, cmds, keep))
         done += 1
-    return done
+    return done, routes
 
 
-def move_list(folder, spec):
+def move_list(folder, spec, movement=None):
     """00-_command_list: the Move List panel. Each entry matches one route exactly."""
     by_state = {st["state"]: st for st in spec["states"].values()}
     label = lambda n: by_state[n]["label"] if n in by_state else n
@@ -299,13 +389,20 @@ def move_list(folder, spec):
         if st.get("kind") == "reaction":
             continue
         for c in st["_routes"]:
-            if not c["target"].startswith("p_"):
-                continue
+            if not c["target"].startswith("p_") or c.get("shared"):
+                continue                                   # shared = the ordinary standing moves, listed once
             if c["start"] == 1 and c["end"] <= MULTI_LENIENCY and st["state"] != "idle":
                 continue                                   # 1 -> 1+2 conversions are not separate moves
             entries.append({"from": st["state"], "target": c["target"], "match": route_obj(c),
                             "name": label(c["target"]),
                             "context": "standing" if st["state"] == "idle" else "after " + label(st["state"])})
+    for name, (heading, targets) in MOVE_LIST_FROM.items():
+        left = set(targets)
+        for c in (movement or {}).get(name, []):
+            if c["target"] in left and bin(c["input"].get("buttons", 0)).count("1") == 1:
+                left.discard(c["target"])
+                entries.append({"from": name, "target": c["target"], "match": route_obj(c),
+                                "name": label(c["target"]), "context": heading})
     path = os.path.join(folder, "internal", "rules", "00-_command_list.ferules")
     d = json.load(open(path))
     fm = [e for e in d["data"]["_command_list"] if e["target"] not in FM_ATTACKS and e["from"] not in FM_ATTACKS]
@@ -326,7 +423,7 @@ THROW_MIN_RANGE = 1.1
 def throw_entry(pair, dmg, P):
     e = {"attacker": P["attacker_state"], "victim": P["victim_key"], "anchor": "attacker",
          "distance": P["distance"], "maximum_distance": round(max(P["distance"] + THROW_REACH, THROW_MIN_RANGE), 3),
-         "damage": dmg, "damage_frame": P["damage_frame"]}
+         "damage": scaled(dmg), "damage_frame": P["damage_frame"]}
     return e
 
 
@@ -437,6 +534,8 @@ def apply(folder, spec_path, library=("paul", "motion/paul/source.femotion"), au
         t = open(ip, encoding="utf-8").read()
         write(ip, re.sub(r"(?m)^frames\s*=\s*\d+", "frames = %d" % idle_frames, t, count=1))
     new_cmd_files = []
+    add_fallthrough({st["state"]: st for st in states.values()})
+    add_stance_sidesteps({st["state"]: st for st in states.values()})
     for st in states.values():
         st["_routes"] = [string_timing(st, c) for c in st["commands"]]
         if st["state"] == "idle":
@@ -453,8 +552,8 @@ def apply(folder, spec_path, library=("paul", "motion/paul/source.femotion"), au
         write(path, commands_text(st["state"], st["_routes"], keep))
         new_cmd_files.append(rel)
     n_cmd = add_to_files_list(os.path.join(folder, "character.fecmd"), new_cmd_files)
-    n_mov = movement_routes(folder, {"states": {k: dict(v, commands=v["_routes"]) for k, v in states.items()}})
-    n_list = move_list(folder, spec)
+    n_mov, mov_routes = movement_routes(folder, dict(spec, states={k: dict(v, commands=v["_routes"]) for k, v in states.items()}))
+    n_list = move_list(folder, spec, mov_routes)
     # display names for the state list (FightMan keeps them as _label in internal/character.festate)
     lp = os.path.join(folder, "internal", "character.festate")
     if os.path.exists(lp):
@@ -508,13 +607,17 @@ def apply(folder, spec_path, library=("paul", "motion/paul/source.femotion"), au
         rel = "states/%s.festate" % name
         L = [HEADER_STATE, "[State %s]" % name, "frames = %d" % r["frames"], "next = %s" % r["next"], "free = false",
              "push = true", "floor_support = true", "hurtable = false", "movement_fallback = stay"]
+        if r.get("loop"):
+            L.append("loop = true")
         for i, snd in enumerate(r.get("sounds", []), 1):
             L += ["", "[Sound %d]" % i, "frame = %d" % snd["frame"], "sound = %s" % snd["sound"]]
         write(os.path.join(folder, rel), "\n".join(L) + "\n")
         add_to_files_list(os.path.join(folder, "character.festate"), [rel])
         text = open(apath, encoding="utf-8").read()
         text = re.sub(r"(?ms)^\[State %s\]\n.*?(?=^\[State |\Z)" % re.escape(name), "", text)
-        write(apath, text.rstrip() + "\n\n[State %s]\n%sclip = \"%s\"\nblend_frames = 6\n" % (name, libline, r["clip"]))
+        write(apath, text.rstrip() + "\n\n[State %s]\n%sclip = \"%s\"\nblend_frames = %d\n%s" % (
+            name, libline, r["clip"], r.get("blend_frames", 6),
+            "pose_times = [%s]\n" % ",".join(["%.7g" % r["hold_time"]] * r["frames"]) if "hold_time" in r else ""))
     # 6. reaction keys (victim halves of throws), kept beside FightMan's own
     if spec.get("reaction_keys"):
         rpath = os.path.join(folder, "internal", "rules", "23-reactions.ferules")

@@ -129,6 +129,68 @@ def fe_input(mp, cmd):
     return {"directions": dirs, "buttons": btn}
 
 
+PAUL_ID = 0                                       # requirement 220 = "character id is"
+REQ_CHARACTER = 220
+# direction-only cancels (no button) kept from the game's lists: stance -> Deep Dive, and leaving Deep Dive.
+# Pl_sway_3 is Deep Dive entered from Sway; it has the same follow-ups as Pl_hadoh_3 and no clip of its own here.
+HOLD_ALIAS = {"Pl_sway_3": "Pl_hadoh_3"}
+HOLD_TARGETS = {"Pl_hadoh_3": None, "cr2st_00B": "movement_set_crouch_end_back"}   # None = the spec's own state
+HOLD_SOURCES = {"Pl_sway00B", "Pl_4WK", "Pl_6WK", "Pl_hadoh00", "Pl_hadoh02", "Pl_3WK", "Pl_hadoh_3"}
+# cancel lists of states that have no clip in the spec but whose follow-ups FightMan's movement states need
+MOVEMENT_LISTS = {"sidestep_left": "sSTEP_01L", "sidestep_right": "sSTEP_01R"}
+
+
+def commands_for(mp, idx, selected, fe_name, is_idle=False):
+    """Player commands of one game move into selected states: its own cancels and every shared group list
+    (command 0x8012), in the game's order, which is also its priority."""
+    x = mp.moves[idx]
+    cmds, seen, blocked = [], set(), []
+    for r in follow(mp, idx, groups=True):
+        if r["src"] == "shared" and any(q[0] == REQ_CHARACTER and q[1] != PAUL_ID for q in mp.m.requirements(r["req"])):
+            continue                                  # another character's entry in a common list
+        s, e2 = r["window"]
+        start = max(1, s)
+        end = max(start, x["anim_len"] if e2 >= 32767 or e2 > x["anim_len"] else e2)
+        lo, hi = r["cmd"] & 0xFFFFFFFF, r["cmd"] >> 32
+        target, move = None, HOLD_ALIAS.get(r["move"], r["move"])
+        if hi == 0 and 0 < lo < 0x8000:
+            if mp.names[idx] not in HOLD_SOURCES or move not in HOLD_TARGETS or move == mp.names[idx]:
+                continue
+            target = HOLD_TARGETS[move] or fe_name[move]
+            inp = {"directions": [n for bit, n in NUMPAD.items() if lo & bit]}
+            execute = max(start, r["start_frame"])    # stance changes wait for the game's start frame
+        else:
+            inp = fe_input(mp, r["cmd"])
+            if inp is None:
+                continue
+            execute = start
+            if move not in selected:
+                # not ported: remember its directions so a later any-direction entry does not take the input.
+                # Conditional entries (back turned, items ...) do not count: they rarely apply.
+                if inp.get("directions") and not is_idle and r["src"] == "shared" and r["req"] == 0:
+                    blocked.append((inp["buttons"], set(inp["directions"]), start, end))
+                continue
+            if move == mp.names[idx] and is_idle:
+                continue
+            target = fe_name[move]
+            if inp.get("directions") == [] and not is_idle and r["src"] == "shared":
+                taken = set()
+                for b, dirs, s0, e0 in blocked:
+                    if b == inp["buttons"] and s0 <= end and start <= e0:
+                        taken |= dirs
+                if taken and len(taken) < 9:
+                    inp = dict(inp, directions=[d for d in range(1, 10) if d not in taken])
+        key = (json.dumps(inp, sort_keys=True), target)
+        if key in seen:
+            continue
+        seen.add(key)
+        c = {"target": target, "start": start, "end": end, "execute": execute, "input": inp, "game_req": r["req"]}
+        if r["src"] == "shared" and not is_idle:
+            c["shared"] = True
+        cmds.append(c)
+    return cmds
+
+
 def main(folder, kamui, movelist, wavu, out):
     mp = T.Mapper(folder, kamui)
     W = wavu_table(wavu)
@@ -179,24 +241,20 @@ def main(folder, kamui, movelist, wavu, out):
             else:
                 st["level"] = "mid"
                 st.update(reactions("m", ""))
-        # commands into other selected states, from the game's own lists (shared group lists only for idle)
-        cmds, seen = [], set()
-        for r in follow(mp, idx, groups=(m == IDLE)):
-            if r["move"] not in selected or r["move"] == m and m == IDLE:
-                continue
-            inp = fe_input(mp, r["cmd"])
-            if inp is None:
-                continue
-            key = (json.dumps(inp, sort_keys=True), r["move"])
-            if key in seen:
-                continue
-            seen.add(key)
-            s, e2 = r["window"]
-            end = x["anim_len"] if e2 >= 32767 or e2 > x["anim_len"] else e2
-            cmds.append({"target": fe_name[r["move"]], "start": max(1, s), "end": max(max(1, s), end),
-                         "execute": max(1, s), "input": inp, "game_req": r["req"]})
-        st["commands"] = cmds
+        # commands into other selected states, from the game's own lists and the shared group lists
+        st["commands"] = commands_for(mp, idx, selected, fe_name, m == IDLE)
         spec["states"][m] = st
+    spec["movement_lists"] = {}
+    for fm, g in MOVEMENT_LISTS.items():
+        i = mp.names.index(g)
+        cmds = commands_for(mp, i, selected, fe_name)
+        starts = {}
+        for r in follow(mp, i, groups=True):
+            starts.setdefault((r["move"], max(1, r["window"][0])), r["start_frame"])
+        for c in cmds:                                # these lists are not states, so add_cancel_timing skips them
+            mv = next(k for k, v in fe_name.items() if v == c["target"])
+            c["execute"] = max(c["execute"], starts.get((mv, c["start"]), 1))
+        spec["movement_lists"][fm] = {"game_move": g, "frames": mp.moves[i]["anim_len"], "commands": cmds}
     json.dump(spec, open(out, "w"), indent=1)
     n_hit = sum(1 for s in spec["states"].values() if s["hits"])
     n_cmd = sum(len(s["commands"]) for s in spec["states"].values())

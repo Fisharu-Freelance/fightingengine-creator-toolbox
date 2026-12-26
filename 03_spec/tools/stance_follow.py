@@ -25,7 +25,7 @@ def follow(mp, move, groups=False):
             continue
         x = mp.moves[t]
         out.append(dict(cmd=c["command"], input=lab(mp, c), move=mp.names[t], idx=t, anim=mp.anim_for(t), startup=x["startup"],
-                        frames=x["anim_len"], window=c["window"], req=c["req_idx"], src=src))
+                        frames=x["anim_len"], window=c["window"], start_frame=c["start_frame"], req=c["req_idx"], src=src))
     return out
 
 if __name__ == "__main__":
