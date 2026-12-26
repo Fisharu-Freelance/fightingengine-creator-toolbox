@@ -555,12 +555,14 @@ def merge_throws(spec, mech, by_state):
 
 
 def merge_hit_throws(spec, mech, by_state):
-    """Strikes that turn into a throw when they connect (f+2 on a front hit, f,f,F+2 on an airborne hit)."""
+    """Strikes that turn into a throw when they connect (f+2 on a front hit, f,f,F+2 on any hit)."""
     for name, t in mech.get("hit_throws", {}).items():
         if name.startswith("_"):
             continue
         e = throw_entry(t["pair"], t["damage"], mech["throw_pairs"][t["pair"]])
-        e.update(maximum_distance=t["maximum_distance"], directions=list(range(1, 10)), order=1, when=t["when"])
+        e.update(maximum_distance=t["maximum_distance"], directions=list(range(1, 10)), order=1)
+        if "when" in t:
+            e["when"] = t["when"]
         by_state[name].setdefault("extra_fields", {}).update({"throw_options": jdump([e]), "throw_needs_hit": "true"})
 
 

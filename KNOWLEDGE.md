@@ -126,6 +126,7 @@ Editor loop: run `rebuild_paul.py` → editor File > Open `Projects\Paul\charact
 | Wrong launches / knockdowns | reaction guessed from one letter of the Wavu note | `pick_reaction()` + `wavu_paul_notes.json` - `build_spec.py` |
 | Tornado should be the old bound | no bound mapping | BOUND_ROUTE + `bound` gauge - `gen_fe.py`; normal-hit bounds under `reactions` in `mechanics_paul.json` |
 | f+2 and running 2 do only the strike | hit-throw transition not exported | `hit_throws`, `throw_pairs` - `mechanics_paul.json` |
+| Running 2 grabs only airborne opponents | `when` limited it, as on Wavu | drop `when` under `hit_throws` (`throw_needs_hit` already excludes block) - `mechanics_paul.json` |
 | Thrown opponent stands up for 3 frames, then lies down | victim clip ends face down, next state is face up | `victim_next = down_prone` - `mechanics_paul.json` |
 | Heat Burst has no slow motion | nothing slowed the opponent | `SlowOpponent` controller - `mechanics_paul.json`, `gen_fe.py` |
 | Homing moves have no trail | not generated | `homing_effects()` - `gen_fe.py` |

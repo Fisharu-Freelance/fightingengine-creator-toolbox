@@ -41,8 +41,8 @@ Each lead is a starting point, not a verified cause. Check against the Wavu wiki
     d+1+2's bound leaves no follow-up: Paul recovers as the opponent lands.
 13. **While Rising and Sidestep moves** — **built; works in the simulator, needs your test.** WS1-4 from crouch (release down) and the first 5 rising
     frames; SS.1 and SS.3 with neutral + button in either sidestep (they start on frame 9).
-14. **Running 2 hit-grab** — **built; works in the simulator, needs your test.** As on Wavu, it grabs only on an airborne hit (e.g. after a bound); a grounded
-    hit knocks down. f+2 likewise becomes a throw on a front standing hit. Decide: should running 2 also grab a standing opponent?
+14. **Running 2 hit-grab** — **built; works in the simulator, needs your test.** It grabs on any hit (standing, crouching or airborne) and never on block.
+    Decided by the user; Wavu lists it as airborne only. It is a mid, so low block doesn't stop it. f+2 becomes a throw on a front standing hit only.
 15. **Backsway 3,2,1** — **built; works in the simulator, needs your test.** Ends in the bound on a normal hit; pressing 2 early now works too.
 
 ## Defaults that may need tuning
