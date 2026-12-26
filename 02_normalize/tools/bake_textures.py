@@ -37,6 +37,9 @@ def load(root, name):
 def mi(path):
     d = json.load(open(path))
     d = d[0] if isinstance(d, list) else d
+    if "Textures" in d:                          # FModel's material export: flat Textures / Colors tables
+        short = lambda v: (v or {}).get("ObjectName", "").split("'")[1] if "'" in (v or {}).get("ObjectName", "") else None
+        return {k: short(v) for k, v in d["Textures"].items()}, d.get("Colors", {})
     p = d.get("Properties", {})
     tex = {}
     for t in p.get("TextureParameterValues", []):
@@ -113,6 +116,32 @@ def bake_hair(root, tex, vec):
     return {"base": rgba}
 
 
+def param(path, group, name, default):
+    d = json.load(open(path))
+    return (d.get(group) or {}).get(name, default) if isinstance(d, dict) else default
+
+
+IRIS_RADIUS = 0.16        # iris radius on the eyeball's UVs (about 6 mm on Paul's 13.7 mm eyeball)
+
+
+def bake_eye(root, path, iris="T_CH_grf_eye_D", sclera="T_CH_eyesclerabase_C", size=1024):
+    """Tekken's eye shader lays the iris over the white of the eye; the iris texture alone is all pupil."""
+    white = srgb_to_lin(np.array(Image.fromarray(load(root, sclera)[..., :3]).resize((size, size))).astype(np.float32))
+    c = param(path, "Colors", "ScleraTint", {"R": 1, "G": 1, "B": 1})
+    white = white * np.array([c["R"], c["G"], c["B"]], np.float32)
+    v, u = (np.mgrid[0:size, 0:size].astype(np.float32) + 0.5) / size - 0.5
+    r = np.hypot(u, v)
+    tex = srgb_to_lin(load(root, iris)[..., :3].astype(np.float32))
+    k = tex.shape[0] / (2 * IRIS_RADIUS)
+    x = np.clip((u + IRIS_RADIUS) * k, 0, tex.shape[1] - 1).astype(int)
+    y = np.clip((v + IRIS_RADIUS) * k, 0, tex.shape[0] - 1).astype(int)
+    a = np.clip((IRIS_RADIUS - r) / 0.02 + 0.5, 0, 1)[..., None]          # soft limbus
+    return {"base": lin_to_srgb8(tex[y, x] * a + white * (1 - a))}
+
+
+# materials whose cutout mask sits in another texture: material -> (texture, channel)
+OPACITY = {"MI_CH_grf_bdu_red_dogi_bandage": ("T_CH_grf_bdu_red_dogi_bandage_OBD", 0)}
+
 PLAIN = {   # material -> (base colour texture, normal texture)
     "MI_CH_grf_body_skin": ("T_CH_malebody_body_D_02", "T_CH_malebody_body_N_02"),
     "MI_CH_grf_arm_skin": ("T_CH_grf_arm_C", None),
@@ -120,11 +149,10 @@ PLAIN = {   # material -> (base colour texture, normal texture)
     "MI_CH_grf_leg_skin": ("T_CH_malebody_leg_D_02", None),
     "MI_CH_grf_foot_skin": ("T_CH_malebody_foot_D_02", None),
     "MI_CH_grf_face_skin": ("T_CH_grf_fac_C", "T_CH_grf_fac_N"),
-    "MI_CH_grf_eye_L": ("T_CH_grf_eye_D", None),
-    "MI_CH_grf_eye_R": ("T_CH_grf_eye_D", None),
 }
 ITM = ["MI_CH_grf_bdu_red_dogi_chestplate", "MI_CH_grf_bdu_red_dogi_bandage", "MI_CH_grf_bdu_red_dogi_gloves_obi",
        "MI_CH_grf_bdl_red_dogi_pants", "MI_CH_grf_bdl_red_dogi_shoes"]
+EYES = ["MI_CH_grf_eye_L", "MI_CH_grf_eye_R"]
 HAIR = ["MI_CH_grf_har_1p_p", "MI_CH_grf_fah_1p", "MI_CH_grf_eyebrow"]
 
 
@@ -144,7 +172,14 @@ def main(root, mjson, outdir):
             files[k] = fn
         report[mat] = files
     for m in ITM:
-        tex, vec = mi(jsons[m]); save(m, bake_itm(root, tex, vec))
+        tex, vec = mi(jsons[m])
+        maps = bake_itm(root, tex, vec)
+        if m in OPACITY:
+            name, ch = OPACITY[m]
+            maps["base"] = np.dstack([maps["base"], load(root, name)[..., ch]])
+        save(m, maps)
+    for m in EYES:
+        save(m, bake_eye(root, jsons[m]))
     for m in HAIR:
         tex, vec = mi(jsons[m]); save(m, bake_hair(root, tex, vec))
     for m, (b, n) in PLAIN.items():

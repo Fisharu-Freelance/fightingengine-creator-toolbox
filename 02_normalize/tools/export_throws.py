@@ -35,6 +35,7 @@ PAIRS = [
     "V_pljn", "asagao", "Pl_8kyo9", "Pl_body", "tomo", "st4", "kotekubi",   # front
     "H_armscr", "J_oosoto",                                                    # left / right side
     "usiro", "Pl_Rusiro",                                                      # back
+    "Pl_6rp", "Pl_666rp",                                                      # hit-grabs: f+2 on a front hit, f,f,F+2 on an airborne hit
 ]
 VICTIM_END = {0x8001: "standing", 0x8004: "lying", 0x8006: "lying", 0x8008: "lying"}
 

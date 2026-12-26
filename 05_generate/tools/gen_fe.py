@@ -59,6 +59,11 @@ def scaled(dmg):
     return max(1, round(dmg * DAMAGE_SCALE)) if dmg else 0
 
 
+# Tekken's hit volumes sweep ahead of the limb; ours sit on the bone, which on many moves is furthest out 1-2 frames
+# after the game's first active frame (DPD.2: hand 0.26 m ahead on frame 14, 0.61 m on frame 16)
+ACTIVE_EXTRA = 2
+
+
 def reaction_text(st):
     """Victim half of a throw: Paul's clip, retargeted onto whoever Paul throws."""
     L = [HEADER_STATE, '; Reaction keys: "%s"' % st["reaction_key"], "[State %s]" % st["state"],
@@ -75,10 +80,10 @@ def state_text(st):
          "frames = %d" % st["frames"], "next = %s" % st["next"], "free = false", "push = true", "floor_support = true"]
     if st.get("hits"):
         a0 = min(h["active"][0] for h in st["hits"])
-        a1 = min(st["frames"], max(h["active"][1] for h in st["hits"]))
+        a1 = min(st["frames"], max(h["active"][1] for h in st["hits"]) + (0 if st.get("level") == "throw" else ACTIVE_EXTRA))
         names = [colname(st, h, s) for h in st["hits"] for s in h["segments"]]
         L += ["", "; Attack", "active = %d, %d" % (a0, max(a0, a1)), "damage = %d" % scaled(st.get("damage", 0)),
-              "level = %s" % st.get("level", "mid"), 'targets = ["standing","crouching","airborne"]', "hitstop = 4",
+              "level = %s" % st.get("level", "mid"), 'targets = ["standing","crouching","airborne"]', "hitstop = 0",
               "hitboxes = %s" % jdump(names)]
         if st.get("level") == "high":
             L[-3] = 'targets = ["standing","airborne"]'
@@ -89,6 +94,8 @@ def state_text(st):
               "counter_sound = reel:accent", "hit_pushback.speed = 0.05", "hit_pushback.decay = 0.8",
               "guard_pushback.speed = 0.05", "guard_pushback.decay = 0.8", "juggle_landing_height = 0.44",
               "movement_fallback = stay", "turn.entry = face", "turn.turns = all"]
+        if st.get("tornado"):
+            L.append("reaction_routes = " + jdump(BOUND_ROUTE))
         if st.get("wavu"):
             w = st["wavu"]
             L.append("; Wavu %s: i%s %s %s dmg, block %s, hit %s" % (w["input"], w["startup"].strip("i"), w["level"], w["damage"], w["block"], w["hit"]))
@@ -98,6 +105,11 @@ def state_text(st):
     # blocks are script source and are rejected inside a .festate
     n_ev = 0
     for c in st.get("controllers", []):
+        if c["type"] == "SlowOpponent":              # freeze the opponent `freeze` of every `every` frames
+            for f in range(c["frames"][0], c["frames"][1] - c["freeze"] + 1, c["every"]):
+                n_ev += 1
+                L += ["", "[Event %d]" % n_ev, "; %s" % c["label"], "frame = %d" % f, "clock = state", "opponent_freeze = %d" % c["freeze"]]
+            continue
         n_ev += 1
         L += ["", "[Event %d]" % n_ev, "; %s" % c.get("label", "")]
         typ = c["type"]
@@ -113,9 +125,42 @@ def state_text(st):
                 L += ["frame = %d" % c.get("frame", 0), "clock = state", "goto = %s" % c["value"]]
         else:
             raise ValueError("unsupported controller type %s in %s" % (typ, st["state"]))
+    if st.get("tornado") and st.get("hits"):       # spent: no second bound in the same combo
+        n_ev += 1
+        L += ["", "[Event %d]" % n_ev, "; Bound used", "frames = %d, %d" % (min(h["active"][0] for h in st["hits"]) - 1, st["frames"] - 1),
+              "clock = state", "phase = after_contact", 'when = {"landed":true}', "gauge_set.bound = %d" % BOUND_FRAMES]
+    for i, e in enumerate(homing_effects(st), 1):
+        L += ["", "[Effect %d]" % i, "frame = %d" % e[0], "effect = %s" % e[1]]
     for i, snd in enumerate(st.get("sounds", []), 1):
         L += ["", "[Sound %d]" % i, "frame = %d" % snd["frame"], "sound = %s" % snd["sound"]]
     return "\n".join(L) + "\n"
+
+
+# Tornado moves put an airborne opponent into FightMan's bound (legs up, one more string), once per combo:
+# the attacker's "bound" gauge is set when such a move lands and runs down over BOUND_FRAMES.
+BOUND_FRAMES = 240
+BOUND_ROUTE = [{"slot": "bound", "posture": "air", "guarded": False, "reaction": "nj_bound", "override_air": True,
+                "when": {"gauge": {"bound": {"max": 0}}}}]
+HOMING_LIMBS = {"R_Hand": ("R_LowerArm", "R_Hand"), "L_Hand": ("L_LowerArm", "L_Hand"),
+                "R_Foot": ("R_LowerLeg", "R_Foot"), "L_Foot": ("L_LowerLeg", "L_Foot")}
+HOMING_LEAD, HOMING_EMIT, HOMING_FADE = 8, 14, 10
+
+
+def homing_effects(st):
+    """Trail on the striking limb of a homing move, from shortly before the hit."""
+    if not st.get("homing") or not st.get("hits") or st.get("level") == "throw":
+        return []
+    h = st["hits"][-1]
+    limbs = {("R_" if s["end_bone"].startswith("R_") else "L_") + ("Foot" if "Leg" in s["end_bone"] or "Foot" in s["end_bone"] else "Hand")
+             for s in h["segments"] if s["end_bone"][:2] in ("R_", "L_")}
+    return [(max(1, h["active"][0] - HOMING_LEAD), "homing_" + x.lower()) for x in sorted(limbs)]
+
+
+def homing_ribbons():
+    return {"homing_" + k.lower(): {"kind": "ribbon", "texture": "effects/afterimage", "emit_frames": HOMING_EMIT,
+                                    "fade_frames": HOMING_FADE, "alpha": 1.0, "color": [0.35, 1.0, 0.45, 0.8],
+                                    "points": [{"bone": b, "offset": [0, 0, 0]} for b in v]}
+            for k, v in HOMING_LIMBS.items()}
 
 
 def colname(st, hit, seg):
@@ -207,6 +252,9 @@ def string_timing(st, cmd):
         c["execute"] = 1
         return c
     ex = c.get("game_execute", c["execute"])
+    a0 = st["hits"][0]["active"][0]
+    if a0 - 3 <= ex < a0:                         # d+1,4,2: the game's start frame is 1 before the hit; let the hit land
+        ex = a0
     c["execute"] = min(ex, st["frames"])
     c["end"] = min(st["frames"], max(c["end"], c["execute"] + STRING_DELAY))
     return c
@@ -303,6 +351,35 @@ def movement_extra(name, frames, have):
             L += ["", "[Step %d]" % i] + ["%s = %s" % (k, _val(v)) for k, v in s.items()]
         out.append("\n".join(L))
     return out
+
+
+# motion + button on the same frame (d, d/f, f+2 = Deathfist; f, f+2): the plain motion route would win and start
+# the stance or dash first, so the stance's own forward/back attacks also get complete motions
+MOTION_ATTACKS = [("p_pl_hadoh00", [2, 3], 6, {"window": 15}), ("p_pl_sway00b", [2, 1], 4, {"window": 15}),
+                  ("p_pl_sdashf", [6, 5], 6, {"window": 20, "contiguous": True})]
+
+
+def add_motion_attacks(by_state):
+    idle = by_state["idle"]["commands"]
+    own = {(tuple(c["input"].get("directions", [])), c["input"].get("buttons")): c["target"]
+           for c in reversed(idle) if "steps" not in c["input"]}
+    stance, dash = [], []
+    for name, lead, last, opts in MOTION_ATTACKS:
+        for c in by_state[name]["commands"]:
+            i = c["input"]
+            if "steps" in i or i.get("directions") != [last] or not i.get("buttons") or own.get(((last,), i["buttons"])) == c["target"]:
+                continue                                   # same move as the plain direction + button
+            if any(c2["input"]["steps"][-1].get("buttons") == i["buttons"] and c2["input"]["steps"][0]["directions"] == [lead[0]]
+                   for c2 in stance + dash):
+                continue                                   # the first entry in the game's list wins
+            if c.get("game_req"):
+                continue
+            (dash if name == "p_pl_sdashf" else stance).append(dict(
+                {k: c[k] for k in ("test",) if k in c}, target=c["target"], start=1, end=by_state["idle"]["frames"],
+                execute=1, shared=True, input=dict(opts, steps=[{"directions": [d]} for d in lead] + [{"directions": [last], "buttons": i["buttons"]}])))
+    at = max(i for i, c in enumerate(idle) if "steps" in c["input"]) + 1
+    idle[at:at] = dash
+    idle[0:0] = stance
 
 
 def add_stance_sidesteps(by_state):
@@ -477,13 +554,23 @@ def merge_throws(spec, mech, by_state):
         st["controllers"] = [c for c in st.get("controllers", []) if c.get("label") != "Connect"]
 
 
+def merge_hit_throws(spec, mech, by_state):
+    """Strikes that turn into a throw when they connect (f+2 on a front hit, f,f,F+2 on an airborne hit)."""
+    for name, t in mech.get("hit_throws", {}).items():
+        if name.startswith("_"):
+            continue
+        e = throw_entry(t["pair"], t["damage"], mech["throw_pairs"][t["pair"]])
+        e.update(maximum_distance=t["maximum_distance"], directions=list(range(1, 10)), order=1, when=t["when"])
+        by_state[name].setdefault("extra_fields", {}).update({"throw_options": jdump([e]), "throw_needs_hit": "true"})
+
+
 def merge_mechanics(spec, mech):
     by_state = {st["state"]: st for st in spec["states"].values()}
     for c in mech.get("extra_commands", []):
         src = by_state[c["from"]]
         frames = src["frames"]
         cmd = {"target": c["target"], "start": c.get("start", 1), "end": min(c.get("end", frames), frames),
-               "execute": c.get("start", 1), "input": c["input"], "game_req": 0}
+               "execute": c.get("execute", c.get("start", 1)), "input": c["input"], "game_req": 0}
         if c.get("first"):
             src["commands"].insert(0, cmd)
         else:
@@ -498,9 +585,13 @@ def merge_mechanics(spec, mech):
         by_state[name]["controllers"] = ctl
     for name, o in mech.get("hits_override", {}).items():
         by_state[name].update({k: v for k, v in o.items() if not k.startswith("_")})
+    for name, o in mech.get("reactions", {}).items():
+        if not name.startswith("_"):
+            by_state[name].update(o)
     merge_throws(spec, mech, by_state)
+    merge_hit_throws(spec, mech, by_state)
     for name, fields in mech.get("state_fields", {}).items():
-        by_state[name]["extra_fields"] = fields
+        by_state[name].setdefault("extra_fields", {}).update(fields)
         by_state[name].update({k: v for k, v in fields.items() if k.endswith("reaction")})
     return spec
 
@@ -534,6 +625,7 @@ def apply(folder, spec_path, library=("paul", "motion/paul/source.femotion"), au
         t = open(ip, encoding="utf-8").read()
         write(ip, re.sub(r"(?m)^frames\s*=\s*\d+", "frames = %d" % idle_frames, t, count=1))
     new_cmd_files = []
+    add_motion_attacks({st["state"]: st for st in states.values()})
     add_fallthrough({st["state"]: st for st in states.values()})
     add_stance_sidesteps({st["state"]: st for st in states.values()})
     for st in states.values():
@@ -624,6 +716,10 @@ def apply(folder, spec_path, library=("paul", "motion/paul/source.femotion"), au
         r = json.load(open(rpath + ".bak" if os.path.exists(rpath + ".bak") else rpath))
         r["data"].setdefault("reactions", {}).update(spec["reaction_keys"])
         write(rpath, json.dumps(r, indent=2))
+    epath = os.path.join(folder, "internal", "rules", "20-move_effects.ferules")
+    e = json.load(open(epath + ".bak" if os.path.exists(epath + ".bak") else epath))
+    e["data"].setdefault("move_effects", {}).update(homing_ribbons())
+    write(epath, json.dumps(e, indent=2))
     # 7. audio bank
     if audio:
         rpath = os.path.join(folder, "internal", "rules", "04-audio.ferules")

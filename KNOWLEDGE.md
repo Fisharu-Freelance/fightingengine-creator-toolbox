@@ -12,7 +12,10 @@ Character-specific status lives in `07_test/<character>_open_items.md`.
 | Project assembler (FightMan base + imported model) | `05_generate/tools/assemble_project.py` |
 | Spec (single source of truth) | `03_spec/character_spec.json` (backup before timing: `character_spec_pre_timing.json`) |
 | Tekken cancel timing → spec | `03_spec/tools/add_cancel_timing.py` |
-| Paul mechanics (Heat, throws, rounds) | `06_mechanics/mechanics_paul.json` |
+| Headless test: play inputs in the real engine, no editor | `07_test/tools/simulate.py` |
+| Add Tekken clips without Blender or a new import | `05_generate/tools/add_clips.py` (list: ADDED_CLIPS in `rebuild_paul.py`) |
+| Wavu on-hit notes, tags (drives reactions) | `03_spec/wavu_paul_notes.json` |
+| Paul mechanics (Heat, throws, rounds, reaction overrides, hit-throws) | `06_mechanics/mechanics_paul.json` |
 | Blender build | `04_blender/paul_retro_build.blend` (239 bones; 545-bone backup `paul_retro_build_545bones_backup.blend`) |
 | Add-on export (current) | `04_blender/paul_retro_build_v2/paul_retro_build/` |
 | Editor install | `%LOCALAPPDATA%\Programs\FightingEngine\0.1.0` (override: `FE_DIR`) |
@@ -53,6 +56,17 @@ Editor loop: run `rebuild_paul.py` → editor File > Open `Projects\Paul\charact
   - `throw_needs_hit = false` grabs on range (`maximum_distance`) during active frames;
   - entry fields: attacker, victim (reaction key in 23-reactions), anchor (attacker|victim), distance, maximum_distance,
     damage, damage_frame (0-based), directions, held, order, when.
+  - `throw_needs_hit = true` + `throw_options` = a strike that becomes a throw on hit. Posture is read after the hit reaction
+    has started: `{"stance":["airborne"]}` never matches; use `not` standing/crouching.
+- **Headless engine:** `Runtime/bin/check_match_playback.exe SCENE P1.fedef P2.fedef CASES.json OUT.json` runs real matches and
+  traces every frame. Input keys: buttons, left, right, up, down. It shows states, hits and positions, not looks or sound.
+- **Opponent slow motion:** `[Event N]` `opponent_freeze = 3` every 4 frames = quarter speed, attacker in real time.
+  `opponent_update_pause` is one freeze per move only (`[first,last]`, or updates x period frames).
+- `reaction_routes` rows (first match wins) choose a reaction by posture, state, gauge ...; the check runs before this hit's own
+  gauge changes, so an attacker gauge set on contact works as "once per combo" (gauge `bound`).
+- `hitstop` > 0 drops button presses that land inside it. FightMan uses 0 on every attack.
+- `.fepose` = "FEPOSE01", u32 frames/bones/fps, bone names (u32 length + text), then a 4x4 float32 world matrix per bone per frame.
+  `add_clips.py` matches the editor import exactly except the thumbs (up to about 13 degrees off).
 - Other field names worth knowing (from combat-fields.json): `queue_ahead_frames` (character input queue), `string_execute`,
   `throwable`, `throwable_by_move`, `opponent_throwable`, `state_kind`, `stance`, `body_marks`, `custom_state`.
 - `.feanim` `pose_times = [t, t, ...]` (seconds, one per state frame): repeat one time to hold a pose.
@@ -70,6 +84,9 @@ Editor loop: run `rebuild_paul.py` → editor File > Open `Projects\Paul\charact
 - SS.1 / SS.3 are only in `sSTEP_01L/R` (neutral + button, start frame 9), not in `sSIDE*` -> spec `movement_lists`.
 - Max health: 180 at launch, 200 in v2.00.02, 190 since v3.02.01 (190: dotesports only). FightingEngine: 100.
 - Entries with window 1-1 into a two-button move = Tekken's same-frame leniency (1 then 2 → 1+2). gen_fe gives them 3 frames.
+- A string's early input can go through a twin move (`Pl_Swlk` 2 -> `Pl_Swlk_Y`, which cancels itself later): the twin is not in
+  the spec, so the early window looks missing. Hitbox limb codes above 0x13 are not in the limb table (0x2e = left foot).
+- Heat Burst is i16 for the opponent but hits on frame 62 of the animation: the game slows the opponent.
 - Throw pairs `_n`/`_y` share one space: victim at origin, thrower offset in Top, facing in Rot. `export_throws.py` re-roots them.
 - Throw routing in initiator cancel lists: requirement 1600 + param 3 front, 4 back, 5 left, 6 right; command 0x10 = back held.
 - Intros/wins are not in the unencrypted paks (cinematics hold LevelSequences only); round states use substitute clips.
@@ -92,12 +109,26 @@ Editor loop: run `rebuild_paul.py` → editor File > Open `Projects\Paul\charact
 | Dashes look wrong | FightMan dash clips | REBIND in `assemble_project.py` (Pl_sDASHF 30 f, sDASH_00B 35 f) |
 | Throw animation plays, never grabs | no `directions`; plain `throw` ignored with options | see Throws above — `merge_throws()` |
 | Paul's states listed as raw ids | no `_label` | labels with Wavu input written by `apply()` |
-| Sway / Cormorant Step -> Deep Dive missing; standing moves missing from stances | group lists expanded only for idle; direction-only cancels dropped | `commands_for()` — `build_spec.py` (untested in editor) |
-| Can't leave Deep Dive with back or other moves | "hold b" cancel dropped; list has no fall-through | HOLD_TARGETS — `build_spec.py`; STANCE_FALLTHROUGH — `gen_fe.py` (untested) |
-| While Rising / sidestep moves never come out | crouch and sidestep states only had idle routes | MOVEMENT_EXTRA, `movement_lists`, motions kept first — `movement_routes()` (untested) |
-| Backdash cancel (b,b,d/b,b,b) and qcf > sidestep > qcf fail | FightMan's crouch/rising states have no dash, stances no sidestep | `movement_extra()`, `add_stance_sidesteps()` — `gen_fe.py` (untested) |
+| Sway / Cormorant Step -> Deep Dive missing; standing moves missing from stances | group lists expanded only for idle; direction-only cancels dropped | `commands_for()` — `build_spec.py` (checked in the simulator) |
+| Can't leave Deep Dive with back or other moves | "hold b" cancel dropped; list has no fall-through | HOLD_TARGETS — `build_spec.py`; STANCE_FALLTHROUGH — `gen_fe.py` (checked in the simulator) |
+| While Rising / sidestep moves never come out | crouch and sidestep states only had idle routes | MOVEMENT_EXTRA, `movement_lists`, motions kept first — `movement_routes()` (checked in the simulator) |
+| Backdash cancel (b,b,d/b,b,b) and qcf > sidestep > qcf fail | FightMan's crouch/rising states have no dash, stances no sidestep | `movement_extra()`, `add_stance_sidesteps()` — `gen_fe.py` (checked in the simulator) |
 | Win / lose pose snaps to default | *_hold states still used FightMan clips | `round_win_hold`, `round_lose_hold` in `mechanics_paul.json` (untested) |
-| Damage too high | Tekken damage on 100 health | DAMAGE_SCALE = 100/190 — `gen_fe.py`, hits and throws (untested) |
+| Damage too high | Tekken damage on 100 health | DAMAGE_SCALE = 100/190 — `gen_fe.py`, hits and throws (checked in the simulator) |
+| Pupils all black | iris texture baked without the eye white | `bake_eye()` - `bake_textures.py` |
+| Black frayed edge on the wrist bandage; fuzzy see-through hair | alpha blending; bandage opacity mask not baked | OPACITY - `bake_textures.py`; `fix_materials()` sets MASK - `assemble_project.py` |
+| Second button of a string ignored (3,2 at some speeds) | press fell inside `hitstop = 4` | hitstop 0 - `gen_fe.py` |
+| d, d/f, f+2 on the same frame gives f+2, not Deathfist (also f,F+2/3/4) | plain motion starts the stance or dash first | `add_motion_attacks()` - `gen_fe.py` |
+| DPD.2 whiffs up close | hand 0.26 m out on the active frame, 0.61 m two frames later | ACTIVE_EXTRA = 2 - `gen_fe.py` |
+| f,F+3 never hits | limb code 0x2e unknown, hitbox dropped | `hits_override` - `mechanics_paul.json` |
+| ws1,2 and ws3,2 missing | not in the generated move list | added to `paul_movelist_DRAFT.json`; clips through `add_clips.py` |
+| d+1,4,2 skips the 4 | game start frame is one before the hit | `string_timing()` - `gen_fe.py` |
+| Wrong launches / knockdowns | reaction guessed from one letter of the Wavu note | `pick_reaction()` + `wavu_paul_notes.json` - `build_spec.py` |
+| Tornado should be the old bound | no bound mapping | BOUND_ROUTE + `bound` gauge - `gen_fe.py`; normal-hit bounds under `reactions` in `mechanics_paul.json` |
+| f+2 and running 2 do only the strike | hit-throw transition not exported | `hit_throws`, `throw_pairs` - `mechanics_paul.json` |
+| Thrown opponent stands up for 3 frames, then lies down | victim clip ends face down, next state is face up | `victim_next = down_prone` - `mechanics_paul.json` |
+| Heat Burst has no slow motion | nothing slowed the opponent | `SlowOpponent` controller - `mechanics_paul.json`, `gen_fe.py` |
+| Homing moves have no trail | not generated | `homing_effects()` - `gen_fe.py` |
 
 ## Linter (gen_fe.lint) checks
 State numbering/duplicates, active ranges, hitboxes registered, route targets exist, start ≤ end, single-direction arrays,

@@ -19,6 +19,10 @@ IMPORTED = os.path.join(FE, "Projects", os.environ.get("PAUL_IMPORT_PROJECT", "C
 OUT = os.path.join(FE, "Projects", "Paul")
 
 
+ADDED_CLIPS = ["move_1649_Pl_6rp_n.json", "move_1650_Pl_6rp_y.json", "move_1794_Pl_666rp_n.json", "move_1795_Pl_666rp_y.json",
+               "../anim_moves/move_1730_Pl_s_tlprp.json", "../anim_moves/move_1740_Pl_stlkrp.json"]
+
+
 def _load(name, path):
     spec = importlib.util.spec_from_file_location(name, path)
     m = importlib.util.module_from_spec(spec)
@@ -33,7 +37,11 @@ def build():
     with contextlib.redirect_stdout(buf):
         if os.path.exists(OUT):
             shutil.rmtree(OUT)
-        asm.main(FIGHTMAN, IMPORTED, OUT)
+        asm.main(FIGHTMAN, IMPORTED, OUT, os.path.join(PIPE, "04_blender", "textures"))
+        clips = os.path.join(PIPE, "02_normalize", "anim_throws")       # throws added after the last editor import
+        _load("add_clips", os.path.join(PIPE, "05_generate", "tools", "add_clips.py")).add(
+            OUT, os.path.join(PIPE, "02_normalize", "anim_test", "skeleton_grf_red_dogi.json"),
+            [os.path.join(clips, f) for f in ADDED_CLIPS])
         shutil.copytree(os.path.join(PIPE, "05_generate", "audio", "paul"), os.path.join(OUT, "audio", "paul"))
         gen.apply(OUT, os.path.join(PIPE, "03_spec", "character_spec.json"), ("", ""), "audio/paul",
                   os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"))

@@ -49,21 +49,41 @@ def norm_input(s):
     return s.split(" / ")[0].strip()
 
 
-def reactions(level, hit):
-    """Reaction keys FightMan understands, chosen from Wavu's on-hit note (a=airborne, d=down, c=crouch)."""
+NOTES = {}                 # Wavu on-hit notes with counter-hit column and tags (wavu_paul_notes.json, next to the wavu text)
+
+
+def pick_reaction(lvl, note):
+    """FightMan reaction key for one Wavu advantage such as "+26a (-10) FDFA".
+    a = airborne: a combo launch only when the opponent cannot tech away; otherwise they are knocked away.
+    d = down: face down (FDFA), blown away (a tech leaves them far behind, e.g. -19) or an ordinary knockdown."""
+    m = re.match(r"([+-]?\d+)([a-z]*)\s*(?:\(([+-]?\d+)\))?", note.strip())
+    adv, kind, tech = (int(m.group(1)), m.group(2), int(m.group(3)) if m.group(3) else None) if m else (0, "", None)
+    if "a" in kind:
+        if tech is not None:
+            return "upper_launch" if tech >= 15 else "launch" if tech >= 10 else "blowback"
+        return "upper_launch" if adv >= 27 else "launch" if adv >= 18 and "FUFA" not in note else "knockdown"
+    if "d" in kind:
+        if tech is not None and tech <= -15 and adv > 0:
+            return "blowback"
+        return "back_fall" if "FDFA" in note else "knockdown"
+    return {"high": "hit_high", "low": "hit_low"}.get(lvl, "hit_mid")
+
+
+def reactions(level, hit, inp=None):
+    """Reaction keys FightMan understands, chosen from Wavu's on-hit notes for normal and counter hits."""
     lvl = LEVEL.get(level, "mid")
-    normal = (hit or "").split("(")[0]
-    ch = re.search(r"CH ([^)]*)\)", hit or "")
-    def pick(note):
-        if "a" in note:
-            return "upper_launch" if lvl in ("mid", "special_mid") else "launch"
-        if "d" in note:
-            return "knockdown"
-        return {"high": "hit_high", "low": "hit_low"}.get(lvl, "hit_mid")
-    r = {"reaction": pick(normal),
+    n = NOTES.get(inp)
+    if n:
+        normal, ch = n["hit"], n.get("ch", "")
+    else:
+        m = re.search(r"CH ([^)]*(?:\([^)]*\))?)\)", hit or "")
+        normal, ch = re.sub(r"\(CH .*", "", hit or ""), m.group(1) if m else ""
+    r = {"reaction": pick_reaction(lvl, normal),
          "guard_reaction": {"high": "guard_high", "low": "guard_low"}.get(lvl, "guard_mid"),
-         "counter_reaction": pick(ch.group(1)) if ch else pick(normal),
+         "counter_reaction": pick_reaction(lvl, ch or normal),
          "air_reaction": "air_hit"}
+    for tag in (n or {}).get("tags", []):
+        r[tag] = True
     return r
 
 
@@ -194,6 +214,9 @@ def commands_for(mp, idx, selected, fe_name, is_idle=False):
 def main(folder, kamui, movelist, wavu, out):
     mp = T.Mapper(folder, kamui)
     W = wavu_table(wavu)
+    notes = os.path.join(os.path.dirname(os.path.abspath(wavu)), "wavu_paul_notes.json")
+    if os.path.exists(notes):
+        NOTES.update(json.load(open(notes))["moves"])
     ml = json.load(open(movelist))
     entries = ml["moves"] if isinstance(ml, dict) else ml
     IDLE = "Pl_sKAM00_"
@@ -237,7 +260,7 @@ def main(folder, kamui, movelist, wavu, out):
                 if d:
                     st["damage"] = int(d[-1]) if "," in w[1]["damage"] else int(d[0])
                 st["level"] = LEVEL.get(lv, "mid")
-                st.update(reactions(lv, w[1]["hit"]))
+                st.update(reactions(lv, w[1]["hit"], w[0]))
             else:
                 st["level"] = "mid"
                 st.update(reactions("m", ""))

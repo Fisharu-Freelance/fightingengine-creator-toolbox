@@ -1,7 +1,7 @@
 """Build an editor project for a new fighter: FightMan's sheet (reactions, movement, rules, round flow,
 retargeted motion libraries) wearing the new character's model, ready for gen_fe.py apply --own-model.
 
-    python assemble_project.py <FightMan folder> <editor-imported character folder> <output folder>
+    python assemble_project.py <FightMan folder> <editor-imported character folder> <output folder> [<baked textures folder>]
 
 The imported folder is what the editor's New Character Sheet makes from a Blender pack (fighter.json with
 its clips, textures, pose-*.fepose). Its registration (humanoid roles, A/T reference clip) comes from
@@ -27,6 +27,10 @@ MODEL_FILES = ("fighter.json",)
 FIGHTMAN_ONLY_CLIPS = {"rise_up_hand_post", "wall_supine_impact", "wall_fall_impact"}
 SKIP_FROM_FIGHTMAN = {"fighter.json", "textures", "blaze.json", "portraits", "character.json"}
 
+# Tekken renders hair, lashes and frayed cloth as cutouts at 0.3333; alpha blending sorts badly and looks see-through
+CUTOUT = re.compile(r"_(har|fah)_|eyelash|eyebrow|bandage")
+CUTOUT_AT = 0.3333
+
 
 def load(p):
     with open(p, encoding="utf-8") as f:
@@ -46,7 +50,27 @@ def root_scale(fighter_json):
     return float(m.group(1)) if m else 1.0
 
 
-def main(fightman, imported, out):
+def fix_materials(out, baked):
+    """Cutout materials, and the current bake of each material's base texture, without a Blender re-export.
+    baked = folder with bake_textures.py output (T_FE_<material>_base.png), or None."""
+    fj = os.path.join(out, "fighter.json")
+    text = open(fj, encoding="utf-8").read()          # ~90 MB: only the materials list is parsed and replaced
+    at = re.search(r'"materials"\s*:\s*(?=\[)', text).end()
+    mats, end = json.JSONDecoder().raw_decode(text, at)
+    done = []
+    for m in mats:
+        src = os.path.join(baked or "", m["name"].replace("MI_CH_", "T_FE_") + "_base.png")
+        if baked and m["texture"] and os.path.exists(src):
+            shutil.copy2(src, os.path.join(out, m["texture"]))
+        if CUTOUT.search(m["name"]):
+            m.update(alpha_mode="MASK", alpha_cutoff=CUTOUT_AT)
+            done.append(m["name"])
+    with open(fj, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text[:at] + json.dumps(mats, separators=(",", ":")) + text[end:])
+    print("cutout materials:", len(done))
+
+
+def main(fightman, imported, out, baked=None):
     if os.path.exists(out):
         raise SystemExit("output exists: " + out)
     os.makedirs(out)
@@ -61,6 +85,7 @@ def main(fightman, imported, out):
         src = os.path.join(imported, name)
         if name in MODEL_FILES or name.startswith("pose-") or name == "textures":
             (shutil.copytree if os.path.isdir(src) else shutil.copy2)(src, os.path.join(out, name))
+    fix_materials(out, baked)
     report = load(os.path.join(imported, "import-report.json"))
     cj = load(os.path.join(imported, "character.json"))
     cj.update({"id": cj.get("name", "Fighter"), "combat": "character.fedef", "character": "fighter.json"})
@@ -188,4 +213,4 @@ def main(fightman, imported, out):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])
