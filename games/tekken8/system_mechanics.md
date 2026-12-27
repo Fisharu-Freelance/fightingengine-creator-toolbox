@@ -121,7 +121,7 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Wall splat | High, normal and low versions | Built, one version | `wall_impact`, `wall_hold`, `wall_damage`; engine wall reactions in `32-surface_reactions.ferules` |
 | Wall limit | Limited per combo | Partial | `combo.limits.wall = 1` already set |
 | Wall crush, blast, bounce | Special wall reactions | Missing | `reaction_routes` with `near_wall`, `wall_contact` [manual] |
-| Wall break, balcony | 15 recoverable damage [wiki Stage break] | Unconfirmed | `arena.wall_durability`, `min_wall_break_damage` [binary] |
+| Wall break, balcony | 15 recoverable damage [wiki Stage break] | Possible, not built | `arena.wall_durability` and the move's `wall_damage`: `_shared/cross_game_rules.md` |
 | Floor break | Spike on a breakable floor | No setting found | - |
 | Test stage with walls | - | Partial | The only stage has walls about 30 m out and ring-out water. A Blender stage can be imported [manual] |
 
@@ -244,7 +244,7 @@ Files: `mechanics_paul.json`, `gen_fe.py`. Test in the simulator (gauges appear 
 | 4b. **Built**: `simulate.py --stage cage` | Scene `arena` from the stage | S | - |
 | 4c. **Built** (`05_generate/tools/tekken_wall.py`): splat, two more hits on the wall, then a drop | `wall_impact`, `wall_hold` | M | 4b |
 | 4d. Limits, wall scaling, special reactions | `combo.limits.wall`, `reaction_routes` | M | 4c |
-| 4e. Wall breaks | `wall_durability` | L | 4c; unconfirmed |
+| 4e. Wall breaks | `wall_durability` + `wall_damage`, works in the simulator | L | 4c |
 
 4b can start now: changing the scene's `half_x` was enough to run a match in a small arena. [sim]
 

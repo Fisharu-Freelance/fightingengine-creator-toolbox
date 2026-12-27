@@ -51,8 +51,8 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 | Dodge | press G when the attack comes out within the next 10 frames and is less than 3.5 m away; a press counts for 13 frames. Beats every level, guard breaks and unblockables, not throws. Not while blocking, attacking or being hit; walking is fine | [code] 392f0, 501f0, [wiki] |
 | After a dodge | attacks from frame 8, free from frame 12; +360 gauge for a human | [code] 39ea3, 39e2d |
 | Guard attacks (one per fighter, 214P or 214K, green spark) | the upper body guards like a light guard; lose to lows, throws and guard breaks | [wiki] |
-| Just Defend | 4 4 G right before the hit; what it gives: open | [wiki] |
-| Guard cancel | G during the start-up of a special move stops it | [guide] |
+| Just Defend (dash guard) | G during a dash, usually 4 4 G right before the hit. For 4 frames every height is blocked at once, standing or crouching; then it is a normal heavy guard. Heavy block stun. No gauge bonus found: it earns what any block earns (7.5 x power) | [code] 3a3d0, action 60, 4bd1e, [wiki] |
+| Guard cancel | see Cancels in section 6 | |
 
 ## 3. Throws
 | Rule | Source |
@@ -74,7 +74,7 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 | Loss, beast | 120 x damage when hit (a bar lasts 64 damage), 7.5 x power when blocking. No loss over time | [code] 4c3f0, 4c638 |
 | Back to human | knocked down with an empty gauge, or after a Beast Drive. The gauge is empty then | [code] 3996e, [guide] |
 | Beast form | own moves on B, more cancels, chip damage, healing, higher jump, wall jump | [wiki] |
-| Air cancel (beast) | jump out of the recovery of the hit that launched the opponent | [wiki] |
+| Air cancel (beast; Uranus also as human) | press up after the hit has landed while the opponent is in the air | [code] 3ab63, [wiki] |
 | Beast Drive | uses the whole gauge; more gauge means more damage, and as much blue health comes back at once. In Hyper it can be repeated, with less damage. Alice has two (moves 142 and 143); the file lists the motions 2626B and 2124B, short forms of the real stick motions | [guide], script |
 
 ## 5. Hyper Beast
@@ -90,7 +90,9 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 ## 6. Movement, falling, stage
 | Rule | Source |
 |---|---|
-| Sidestep exists. In the European Xbox version it works as in Primal Fury, which players call broken; how it is entered: open | [wiki] |
+| Sidestep: two buttons of its own, into or out of the screen. 40 frames, 1.5 m for Alice; hold the button (or G + an attack button) to keep walking sideways. G ends it; a dodge is possible during it. Forward or back bends the path | [code] 3a2d0, 3a640, actions 30, 31 |
+| **The broken sidestep:** attacks normally turn towards the opponent, 3 degrees a frame (flag AUTODIR, up to 60 degrees off). In the European version the sidestep sets ENEAUTO on itself for its 40 frames, and then no attacker turns at all. The same script holds the repaired version, used when the region number is 0: same animation, flag not set. This disc sets the region to 2. That 0 is Japan is our conclusion, it fits the wiki | [code] 51fa6, 52051, 7cad1, script test `04117000 64130000`, [wiki] |
+| Cancels, column `cancel` in `moves.csv`. `command`: a command move can come out at the moment this move touches. `G`: G stops this special move before its first active frame, then 10 frames of waiting. Some Hyper forms cancel everything (ability 0x10) or everything but specials (0x800); Alice's doesn't. Fits the wiki: Ganesha has it on almost every move | [code] 3aae0 |
 | Walk, dash (66, 44), run (hold), both can be stopped by a dash the other way; crouch walk; running jump; stop jump | [wiki] |
 | Lying down: hold 2 2. Highs and mids miss, lows hurt more; one attack per button; ends by itself | [wiki] |
 | Air recovery: any button after a launch, G with a direction chooses where. Resets the combo scaling. Then one block in the air is possible, which ends in a helpless fall. Not from spins | [wiki] |
@@ -99,9 +101,10 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 | Down + P, K or B hits an opponent on the ground | [wiki] |
 | Air attacks chain K, P, B; the same one at most twice | [wiki] |
 | Facing away: own attacks, more damage taken; hold G to turn after a hit | [wiki] |
-| Walls consist of segments. Hits into one break it, harder hits sooner; through the gap there is a ring out | [wiki], [code] menu texts |
+| Walls consist of segments. Each has its own strength and counts wear. One kind of contact only weakens a segment (it stops one point short), the other breaks it once the wear reaches the strength. A crack shows from half. Through the gap there is a ring out. The strengths are in the stage files, which we haven't read | [code] 6ab60, [wiki] |
+| Wall settings: only in the final round, normal, weak (one hit), none, unbreakable | [code] 6b770, menu texts |
 | Time 20, 40, 60, 90 or endless | [code] |
-| Health and gauge at the start of round 2: a guide says they carry over. The code has a store for damage; when it is used is open | [guide], [code] 4ee17 |
+| Round 2: health is full again, the beast gauge carries over (user's decision; the guide says both carry over) | user, [guide] |
 
 ## 7. How to build it in FightingEngine
 | Rule | Way | State |
@@ -121,8 +124,13 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 | Hyper Beast during hit stun | hit stun is lent by the attacker and takes no input (`KNOWLEDGE.md`); needs a reader like the throw break | not tried, the hardest one |
 | Kicks x1.75, stun x2 in the air | set per move while the Hyper gauge runs | not tried |
 | Clock stops in Hyper | no setting found | may have to be left out |
-| Breakable walls | the engine names wall durability; undocumented | not tried |
+| Breakable walls | `arena.walls`, `arena.wall_durability` (one number per wall) and `wall_damage` on each move: see `_shared/cross_game_rules.md` | works [sim] |
 | Air cancel | route to a jump, `landed` and opponent in the air, beast states only | not tried |
+| Sidestep, repaired version | Alice's attacks get `turn.phases` `{"mode":"track","until_active":true,"rate":3,"budget":180,"cone":120,"lose_evading":false}`. In 24 timings 19 attacks still hit a sidestep; with `lose_evading` true, which is what the broken version does, 9 | works [sim], tried with Paul's moves. In FightingEngine the attacker's move decides this, so Paul's attacks follow Alice by Paul's rules |
+| Sidestep input | two added buttons, as on the original pad; hold = sidewalk | not tried |
+| Just Defend | from the back dash G goes to a 4-frame state with `reversals = [{"start":1,"end":4,"target":"<block state>","deflect":true,"levels":["high","mid","low"]}]`; the block state adds the gauge | works [sim]: highs, mids and lows blocked with G 3 frames before the hit, no damage; 8 frames before is too early |
+| Command cancel, G cancel | from the `cancel` column: a cancel on contact into the command moves; a route on G until the first active frame | not tried; Paul's string cancels use the same parts |
+| Gauge carried into round 2 | not possible in 0.1.0: gauges and variables are reset. Instead every round starts with one bar, as the original match does | tested [sim] |
 
 ## 8. Order for Alice
 1. First slice in human form: idle, walk, jab, launcher, damage and stun by the formulas above.
@@ -130,5 +138,5 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 3. Beast form with gauge, healing and chip damage. 4. Combo scaling, counter hits, dodge. 5. Beast Drives, air cancel. 6. Hyper Beast. 7. Walls.
 
 ## 9. Open
-Sidestep input; Just Defend; whether health and gauge carry over into round 2; the second value of the push pair (few moves use it); wall durability; cancel points
-of each move. Read from the program but not seen in the running game: push, launch height, scaling, gauge amounts.
+The strength of the walls; the second value of the push pair (few moves use it). Read from the program but not seen in the running game: push, launch height, scaling,
+gauge amounts, turn rates, cancels.

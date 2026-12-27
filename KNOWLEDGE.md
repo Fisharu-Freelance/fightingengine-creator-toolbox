@@ -72,6 +72,9 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
   `vars` is read by its plain name (`air_hits`, not `var.air_hits`). `on_hit` runs after the damage and still sees the counts before this hit.
 - **Counts within a combo:** `combo.hits` runs on through a bound or splat but includes grounded hits; `hit.juggles` starts again after a bound.
 - **Tracking:** `turn.phases` with mode `track`. `lose_evading = true` is what lets a sidestep beat a move; `rate`, `budget` and `cone` matter less. There is no setting per side.
+- **Breakable walls:** `wall_durability` in the stage against `wall_damage` on the move; details in `_shared/cross_game_rules.md`.
+- **Block every height for a few frames:** `reversals` with `"deflect":true` and all three levels, no `victim`.
+- **Between rounds** gauges and function variables are reset, also for an `on_round_start` hook. A gauge can't be carried over.
 - **Armour:** `hit_rules = [{"without_traits":[...],"frames":[a,b],"refuse":"state"}]` takes the damage and keeps the move going.
 - **Parry:** `reversals = [{"start","end","target","victim","levels"}]` on the defender's state; it gives the attacker the reaction `victim`.
 - **Leaving a throw early:** a route in the thrower's state with `partner_reaction` frees both fighters. A route needs exactly one input; all nine directions = always.

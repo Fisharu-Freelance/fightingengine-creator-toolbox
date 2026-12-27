@@ -83,6 +83,7 @@ def read_attack(s, n, clips):
         else:
             source = "missing"
     names = [f for i, f in enumerate(FLAGS) if attr and attr >> i & 1]
+    cancel = (["command"] if "ATKCAN" in names else []) + (["G"] if {"CANCEL", "SPECIAL"} <= set(names) else [])   # see system_mechanics.md, Cancels
     check = []
     if not frames:
         check.append("clip not found")
@@ -98,7 +99,7 @@ def read_attack(s, n, clips):
                 form="beast" if "BEAST" in names else "human", level="+".join(f.lower() for f in names if f in ("LOW", "MIDDLE", "HIGH")),
                 limb="+".join(f.lower() for f in names if f in ("PUNCH", "KICK", "THROW")),
                 active=" ".join("%d-%d" % a for a in active), power=" ".join(power),
-                push=" ".join("0x%04x" % p for p in push), launch_m=" ".join("%.2f/%.2f" % launch(p) for p in push) if {"UKI", "FURI", "DOWN"} & set(names) else "", flags=" ".join(names),
+                push=" ".join("0x%04x" % p for p in push), launch_m=" ".join("%.2f/%.2f" % launch(p) for p in push) if {"UKI", "FURI", "DOWN"} & set(names) else "", cancel="+".join(cancel), flags=" ".join(names),
                 hit_bones_radius=" ".join(limbs), check="; ".join(check))
 
 
