@@ -14,6 +14,8 @@ Character-specific status lives in `07_test/<character>_open_items.md`.
 | Tekken cancel timing → spec | `03_spec/tools/add_cancel_timing.py` |
 | Headless test: play inputs in the real engine, no editor | `07_test/tools/simulate.py` |
 | Add Tekken clips without Blender or a new import | `05_generate/tools/add_clips.py` (list: ADDED_CLIPS in `rebuild_paul.py`) |
+| Training opponent with Tekken floor options (copy of FightMan) | `05_generate/tools/build_dummy.py` -> `...\0.1.0\Projects\TekkenDummy` (deleted+rebuilt each time) |
+| Techs shared by Paul and the training opponent | `05_generate/tools/tekken_floor.py` (`add_techs`, called by `rebuild_paul.py` and `build_dummy.py`) |
 | Wavu on-hit notes, tags (drives reactions) | `03_spec/wavu_paul_notes.json` |
 | Paul mechanics (Heat, throws, rounds, reaction overrides, hit-throws) | `06_mechanics/mechanics_paul.json` |
 | Blender build | `04_blender/paul_retro_build.blend` (239 bones; 545-bone backup `paul_retro_build_545bones_backup.blend`) |
@@ -130,6 +132,9 @@ Editor loop: run `rebuild_paul.py` → editor File > Open `Projects\Paul\charact
 | Thrown opponent stands up for 3 frames, then lies down | victim clip ends face down, next state is face up | `victim_next = down_prone` - `mechanics_paul.json` |
 | Heat Burst has no slow motion | nothing slowed the opponent | `SlowOpponent` controller - `mechanics_paul.json`, `gen_fe.py` |
 | Homing moves have no trail | not generated | `homing_effects()` - `gen_fe.py` |
+| Editor's Tech menu: only "Tech forward" can be picked | it reads the OPEN character's lying states and wants a target with "tech" + `_back/_forward/_left/_right` and a direction-only input; FightMan's side techs use buttons | `add_techs()` - `tekken_floor.py` (`tech_back` = tech in place; Paul needs it too) |
+| "Outgoing wall graph must be passive" | an attack is reachable from `down`, which `wall_bounce_air` lends to the other fighter | end the wall fall in a lying state without inputs (`tk_wall_down`) - `build_dummy.py` |
+| "Move.throwable: expected a string" | `throwable = false` is not a plain field | `body_marks = [{"frames":[1,n],"throwable":false}]` - `tekken_floor.py`, `build_dummy.py` |
 
 ## Linter (gen_fe.lint) checks
 State numbering/duplicates, active ranges, hitboxes registered, route targets exist, start ≤ end, single-direction arrays,

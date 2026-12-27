@@ -803,7 +803,7 @@ def lint(folder, clips=None):
                     for h in json.loads(v):
                         if h not in cols:
                             errs.append("%s: hitbox %s not registered in colliders" % (rel, h))
-                if k == "next" and v not in state_names:
+                if k == "next" and v not in state_names and not v.startswith("self:"):
                     warns.append("%s: next = %s is not a known state" % (rel, v))
     for rel in re.findall(r"(?m)^state_\d+\s*=\s*(\S+)", open(os.path.join(folder, "character.fecmd"), encoding="utf-8").read()):
         p = os.path.join(folder, rel)

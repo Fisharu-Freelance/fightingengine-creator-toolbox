@@ -5,7 +5,7 @@ Runs in any Python 3.10+ (Blender's console, or the FightingEngine runtime pytho
 Close nothing: the editor can stay open. Afterwards reopen Projects\\Paul\\character.fedef in the editor
 (File > Open) and toggle Emulator off/on so it runs the new build.
 """
-import os, shutil, importlib.util, io, contextlib
+import os, sys, shutil, importlib.util, io, contextlib
 
 # Paths resolve on any machine; override with environment variables if your layout differs.
 #   PIPE    the pipeline folder = two levels above this script (05_generate/tools/ -> pipeline root)
@@ -45,6 +45,9 @@ def build():
         shutil.copytree(os.path.join(PIPE, "05_generate", "audio", "paul"), os.path.join(OUT, "audio", "paul"))
         gen.apply(OUT, os.path.join(PIPE, "03_spec", "character_spec.json"), ("", ""), "audio/paul",
                   os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"))
+        if os.path.dirname(os.path.abspath(gen.__file__)) not in sys.path:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(gen.__file__)))
+        _load("tekken_floor", os.path.join(PIPE, "05_generate", "tools", "tekken_floor.py")).add_techs(OUT)      # tech in place; the editor's Tech menu needs it here too
         errs = gen.lint(OUT, os.path.join(PIPE, "03_spec", "clips.json"))
     return buf.getvalue(), len(errs)
 

@@ -18,7 +18,8 @@ the previous stage's gate passes.
 
 ## Before you debug
 Read `KNOWLEDGE.md` (symptom → cause → fix, engine facts) and the character's `07_test/<character>_open_items.md`.
-Rebuild Paul with `05_generate/tools/rebuild_paul.py`.
+Rebuild Paul with `05_generate/tools/rebuild_paul.py`, and his training opponent (a copy of FightMan with Tekken floor options)
+with `05_generate/tools/build_dummy.py`.
 
 ## Hard rules (from the FightingEngine docs)
 - Engine runs at **60 fps**. Files use **meters** (editor shows cm).
