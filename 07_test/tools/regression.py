@@ -1,6 +1,6 @@
 """Did an edit change anything it shouldn't have? Plays Paul's moves, both fighters' floor options and guards in the engine.
 
-    python regression.py            compare with 07_test/baseline.txt and print every line that changed (about three minutes)
+    python regression.py            compare with 07_test/baseline.txt and print every line that changed (about four minutes)
     python regression.py --only "dummy tech"     only the tests with that in their name
     python regression.py --save     store the current results as the new baseline, after checking the changes are intended
 
@@ -158,9 +158,23 @@ BOUND = {
     "db+2 opener, then launch, db+2": "db+2:3 n:180 f:30 n:3 df+2:3 n:40 db+2:3 n:70 | n:85 u:40 n:300",
 }
 
+# in the test cage, opponent's back to the wall (last two: carried there from the middle)
+WALL = {
+    "qcf+2": "d:2 df:2 f:2 f+2:3 n:180",
+    "df+2, b+1,2": "n:14 df+2:3 n:24 f:6 n:2 f:4 b+1:3 n:12 2:3 n:120",
+    "df+2, df+1, df+1, df+1": "n:14 df+2:3 n:24 f:6 n:2 f:4 df+1:3 n:26 f:4 df+1:3 n:26 f:4 df+1:3 n:120",
+    "1,2 (no splat)": "n:14 1:3 n:8 2:3 n:120",
+    "d+1+2 (bound, no splat)": "n:14 d+1+2:3 n:150",
+    "qcf+2 blocked": "d:2 df:2 f:2 f+2:3 n:150 | b:220",
+}
+CARRY = {
+    "df+2, db+2": "n:14 df+2:3 n:26 f:10 db+2:3 n:150",
+    "df+2, b+1,2": "n:14 df+2:3 n:26 f:10 b+1:3 n:12 2:3 n:150",
+}
+
 
 def suites():
-    """name: (tests, half distance, opponent). Launch = df+2; the launched fighter lands 84 frames after the first input."""
+    """(tests, half distance, opponent[, in the cage: shift towards the wall]). Launch = df+2; the launched fighter lands 84 frames after the first input."""
     launch = "df+2:3 n:250"
     paul, dummy, guard = {}, {}, {}
     for k, v in FLOOR.items():
@@ -182,16 +196,18 @@ def suites():
     special = {"paul special " + k: v for k, v in SPECIAL.items()}
     grounded = {"paul grounded " + k: "df+2:3 n:84 %s n:90" % v for k, v in GROUNDED.items()}
     grounded.update({"paul bound " + k: v for k, v in BOUND.items()})
-    return [({"paul " + k: v for k, v in moves.items() if v}, 0.6, "fightman"), (special, 0.6, "fightman"), (grounded, 0.4, "dummy"),
+    return [({"paul " + k: v for k, v in moves.items() if v}, 0.6, "fightman"), (special, 0.6, "fightman"),
+            ({"paul wall " + k: v for k, v in WALL.items()}, 0.5, "dummy", 2.7), ({"paul carry " + k: v for k, v in CARRY.items()}, 0.5, "dummy", 1.1),
+            (grounded, 0.4, "dummy"),
             (dict(paul, **dict(dummy, **guard)), 0.5, "dummy")]
 
 
 def report(only=""):
     lines = []
-    todo = [({k: v for k, v in t.items() if only in k}, half, who) for t, half, who in suites()]
+    todo = [({k: v for k, v in t.items() if only in k}, half, who, *cage) for t, half, who, *cage in suites()]
     todo = [x for x in todo if x[0]]
     with ThreadPoolExecutor(3) as ex:                               # three suites at once, 4 engine processes each
-        done = list(ex.map(lambda x: M.run(x[0], x[1], p2=M.opponent(x[2])), todo))
+        done = list(ex.map(lambda x: M.run(x[0], x[1], p2=M.opponent(x[2]), **({"stage": M.CAGE, "shift": x[3]} if x[3:] else {})), todo))
     for cases in done:
         for name, c in cases.items():
             f = c["trace"][-1]["fighters"]

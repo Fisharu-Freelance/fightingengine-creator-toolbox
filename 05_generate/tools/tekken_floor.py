@@ -158,7 +158,7 @@ def no_throw(n):
     return G.jdump([{"frames": [1, n], "throwable": False}])
 
 
-def floor_state(name, frames):
+def floor_state(name, frames, combo_rules=True):
     if name in ROLLS:
         label, clip, n, nxt = ROLLS[name]
         text = G.HEADER_STATE + "[State %s]\n; %s (Tekken 8: %s)\nframes = %d\nnext = %s\nfree = false\npush = true\nfloor_support = true\n" \
@@ -166,7 +166,7 @@ def floor_state(name, frames):
         return text, []
     label, clip, act, level, dmg, limbs, reaction = FLOOR[name]
     guard = {"low": "guard_low"}.get(level, "guard_mid")
-    st = {"state": name, "label": label, "game_move": clip, "clip": clip, "frames": frames[clip], "next": "idle", "level": level,
+    st = {"state": name, "label": label, "game_move": clip, "clip": clip, "frames": frames[clip], "next": "idle", "level": level, "combo_rules": combo_rules,
           "damage": dmg, "reaction": reaction, "counter_reaction": reaction, "guard_reaction": guard, "air_reaction": "air_hit",
           "hits": [{"active": list(act), "segments": [{"name": "seg%d" % (i + 1), "bone": a, "end_bone": b, "radius": 0.13}
                                                      for i, (a, b) in enumerate(limbs)]}],
@@ -178,7 +178,7 @@ def add_wakeups(folder, frames, library=None):
     """frames: {clip: length}. library: motion library holding the clips, None = the fighter's own. Returns {state: label}."""
     labels, hits = {}, []
     for name in list(FLOOR) + list(ROLLS):
-        text, h = floor_state(name, frames)
+        text, h = floor_state(name, frames, combo_rules=library is None)      # the dummy has no bound gauge or wall states
         put_state(folder, "attacks" if h else "states", name, text)
         put_clip(folder, name, ("motion_library = %s\n" % library if library else "") +
                  'clip = "%s"\nblend_frames = 4' % (FLOOR.get(name) or ROLLS.get(name))[1])

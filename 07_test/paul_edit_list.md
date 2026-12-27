@@ -30,6 +30,12 @@ Found on the way and fixed: 1+2 came out in 15 frames instead of 28 (the release
 |---|---|---|
 | B1 | One bound per combo: used only when a bound really happens, so a db+2 opener keeps it and d+1+2 spends it; back again with the next combo | built; works in the simulator, **needs your test** |
 
+### Wall splats
+
+| # | What | Status |
+|---|---|---|
+| W1 | Knockbacks, launches and air hits splat on a wall (one per combo, damage after it 80%); jabs, single mids and blocked moves don't. Two more hits stay on the wall, the third drops the opponent. d+1+2 and SWA.3,2,1 keep their bound at the wall. The splatted opponent can't use wakeup options: they get up by themselves (engine rule) | needs your test in the cage |
+
 ### Long-term tasks
 | # | Request (user's words) | Status |
 |---|---|---|

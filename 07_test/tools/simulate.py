@@ -5,7 +5,8 @@
     python simulate.py --list tests.txt                         lines "name = inputs"
     python simulate.py --opponent dummy "n:97 3:3 n:150 | df+2:3 n:250"     P1 inputs | P2 inputs, against TekkenDummy
 
-    python simulate.py --stage cage "f:120 n:3 df+2:3 n:200"     walls 4 m from the centre (07_test/stages/TestCage)
+    python simulate.py --stage cage --shift 2.7 "n:14 df+2:3 n:200"     walls 4 m from the centre (07_test/stages/TestCage);
+                                                                shift moves both fighters towards the opponent's wall
 
 After "|" come the opponent's own inputs over time; f and b are from its side. --opponent takes fightman (default), dummy
 or a path to a character.fedef.
@@ -32,13 +33,13 @@ START = 62
 CAGE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "stages", "TestCage", "stage.json")
 
 
-def scene(p1, p2, half, stage=None):
+def scene(p1, p2, half, stage=None, shift=0.0):
     p1d, p2d = os.path.dirname(p1), os.path.dirname(p2)
     s = {"schema": 1, "characters": [os.path.join(p1d, "fighter.json"), os.path.join(p2d, "fighter.json")],
          "rounds": {"wins_required": 2, "ready_frames": 1, "time_limit_frames": 3600, "result_frames": 300,
                     "result_motion": True, "intro_frames": 1},
-         "actors": [{"character": 0, "position": [-half, 0, 0], "yaw": 1.5707963267948966},
-                    {"character": 1, "position": [half, 0, 0], "yaw": -1.5707963267948966}],
+         "actors": [{"character": 0, "position": [shift - half, 0, 0], "yaw": 1.5707963267948966},
+                    {"character": 1, "position": [shift + half, 0, 0], "yaw": -1.5707963267948966}],
          "combat_packages": [p1, p2],
          "arena": {"half_x": 30, "half_z": 30}}
     if stage:
@@ -99,7 +100,7 @@ def phases(text, p2=""):
     return out
 
 
-def run(tests, half=0.6, p2_holds="", p1=None, p2=None, jobs=4, stage=None):
+def run(tests, half=0.6, p2_holds="", p1=None, p2=None, jobs=4, stage=None, shift=0.0):
     """{name: inputs} -> {name: engine report with a trace per frame}"""
     p1 = p1 or os.path.join(FE, "Projects", "Paul", "character.fedef")
     p2 = p2 or os.path.join(FE, "Characters", "FightMan", "character.fedef")
@@ -108,7 +109,7 @@ def run(tests, half=0.6, p2_holds="", p1=None, p2=None, jobs=4, stage=None):
     def part(chunk):
         with tempfile.TemporaryDirectory() as d:
             sf, cf, of = (os.path.join(d, n) for n in ("scene.json", "cases.json", "out.json"))
-            json.dump(scene(p1, p2, half, stage), open(sf, "w"))
+            json.dump(scene(p1, p2, half, stage, shift), open(sf, "w"))
             cases = []
             for name, text in chunk:
                 ph = phases(text, p2_holds)
@@ -154,6 +155,6 @@ if __name__ == "__main__":
     if not T:
         raise SystemExit(__doc__)
     for n, r in run(T, float(opt.get("far", 0.6)), opt.get("p2", ""), p2=opponent(opt.get("opponent", "fightman")),
-                    stage=CAGE if opt.get("stage") == "cage" else opt.get("stage")).items():
+                    stage=CAGE if opt.get("stage") == "cage" else opt.get("stage"), shift=float(opt.get("shift", 0))).items():
         print("%s\n  hits %d, health P1 %.0f P2 %.0f\n  P1 %s\n  P2 %s" % (
             n, r["hits"][0], r["trace"][-1]["fighters"][0]["health"], r["trace"][-1]["fighters"][1]["health"], summary(r, 0), summary(r, 1)))

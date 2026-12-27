@@ -116,7 +116,7 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 
 | Mechanic | Rule in short | Status | Evidence and engine support |
 |---|---|---|---|
-| Wall splat | High, normal and low versions | Missing | `wall_impact`, `wall_hold`, `wall_damage`; engine wall reactions in `32-surface_reactions.ferules` |
+| Wall splat | High, normal and low versions | Built, one version | `wall_impact`, `wall_hold`, `wall_damage`; engine wall reactions in `32-surface_reactions.ferules` |
 | Wall limit | Limited per combo | Partial | `combo.limits.wall = 1` already set |
 | Wall crush, blast, bounce | Special wall reactions | Missing | `reaction_routes` with `near_wall`, `wall_contact` [manual] |
 | Wall break, balcony | 15 recoverable damage [wiki Stage break] | Unconfirmed | `arena.wall_durability`, `min_wall_break_damage` [binary] |
@@ -240,7 +240,7 @@ Files: `mechanics_paul.json`, `gen_fe.py`. Test in the simulator (gauges appear 
 |---|---|---|---|
 | 4a. **Built** (`04_blender/tools/build_cage.py`): test cage, flat floor, eight walls at 4 m, own design | Blender stage import | M | - |
 | 4b. **Built**: `simulate.py --stage cage` | Scene `arena` from the stage | S | - |
-| 4c. Splat per move | `wall_impact`, `wall_hold` | M | 4b |
+| 4c. **Built** (`05_generate/tools/tekken_wall.py`): splat, two more hits on the wall, then a drop | `wall_impact`, `wall_hold` | M | 4b |
 | 4d. Limits, wall scaling, special reactions | `combo.limits.wall`, `reaction_routes` | M | 4c |
 | 4e. Wall breaks | `wall_durability` | L | 4c; unconfirmed |
 

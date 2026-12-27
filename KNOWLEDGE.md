@@ -72,6 +72,9 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
   `opponent_update_pause` is one freeze per move only (`[first,last]`, or updates x period frames).
 - `reaction_routes` rows (first match wins) choose a reaction by posture, state, gauge ...; the check runs before this hit's own
   gauge changes, so an attacker gauge set on contact works as "once per combo" (gauge `bound`).
+- **Wall splat**: `surface_reactions.wall_medium` names the state (ours: `tk_wall_splat`, clip `wDm_AirF_00`, its height made in `tekken_wall.py`).
+  `combo.limits.wall = 1` allows one per combo, `after_wall = 80` scales the damage after it. The check for wall states follows every
+  later branch, so no wakeup attack can be reached from one: the opponent gets up by itself.
 - **States one fighter lends the other** (victim reactions, wall falls; `borrowed:` in a trace) must not lead to a state with attack branches:
   "Outgoing wall graph must be passive". A borrowed state returns to the owner's own sheet with `next = self:<role>` (roles in 24-receiver)
   and needs `custom_state = {}`.
@@ -147,6 +150,9 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 | Homing moves have no trail | not generated | `homing_effects()` - `gen_fe.py` |
 | Editor's Tech menu: only "Tech forward" can be picked | it reads the OPEN character's lying states and wants a target with "tech" + `_back/_forward/_left/_right` and a direction-only input; FightMan's side techs use buttons | `add_techs()` - `tekken_floor.py` (`tech_back` = tech in place; Paul needs it too) |
 | Imported stage: walls are a square around the `ring` guide | the importer keeps only the ring's bounds | write `arena.outline` (corners) and `edges` ("wall" each) into `stage.json` - `04_blender/tools/build_cage.py` |
+| Opponent touches a wall but doesn't splat | the move has no `wall_impact` | `auto` in `state_text()`: knockbacks, launches and air hits splat, standing hits don't; `medium` / `strong` make every hit splat, `weak` none |
+| Body dips into the floor or hangs too high after a hit at the wall | the engine adds the juggle's leftover flight to the clip's height | splat state airborne by `body_marks` only; routes for hits on the wall with `"vertical":0,"horizontal":0` (`tekken_wall.py`) |
+| Dummy won't load: `Move ...: no gauge "bound"` (lint still says 0 errors) | its borrowed moves got Paul's combo rules | `"combo_rules": False` in `build_dummy.py`; after a change to `state_text()` rebuild the dummy and play one test against it |
 | "Outgoing wall graph must be passive" | an attack is reachable from `down`, which `wall_bounce_air` lends to the other fighter | end the wall fall in a lying state without inputs (`tk_wall_down`) - `add_wakeups()` in `tekken_floor.py` |
 | "Move.throwable: expected a string" | `throwable = false` is not a plain field | `body_marks = [{"frames":[1,n],"throwable":false}]` - `tekken_floor.py` |
 | Paul has no wakeup kicks when knocked down | the spec only has standing moves; floor states were FightMan's | `add_wakeups()` - `tekken_floor.py`, clips from `02_normalize/anim_floor`, names in `03_spec/clips.json` |

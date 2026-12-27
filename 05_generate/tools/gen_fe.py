@@ -102,8 +102,10 @@ def state_text(st):
         if st.get("perfect"):
             L += ["hit_effect.variant = " + PERFECT_EFFECT, "hit_effect.scale = 1.25", "guard_effect.variant = " + PERFECT_EFFECT,
                   "guard_effect.scale = 1", "no_attack_voice = true"]
-        if st.get("tornado"):
-            L.append("reaction_routes = " + jdump(BOUND_ROUTE))
+        # auto = knockbacks, launches and hits in the air splat on a wall, ordinary standing hits don't; weak = no splat (d+1+2
+        # and SWA.3,2,1 bound a standing opponent, also next to a wall)
+        if st.get("combo_rules", True):
+            L += ["wall_impact = " + ("weak" if st.get("reaction") == "nj_bound" else "auto"), "wall_damage = 0", "reaction_routes = " + jdump((BOUND_ROUTE if st.get("tornado") else []) + WALL_ROUTES)]
         if st.get("wavu"):
             w = st["wavu"]
             L.append("; Wavu %s: i%s %s %s dmg, block %s, hit %s" % (w["input"], w["startup"].strip("i"), w["level"], w["damage"], w["block"], w["hit"]))
@@ -133,7 +135,7 @@ def state_text(st):
                 L += ["frame = %d" % c.get("frame", 0), "clock = state", "goto = %s" % c["value"]]
         else:
             raise ValueError("unsupported controller type %s in %s" % (typ, st["state"]))
-    if st.get("hits") and st.get("level") != "throw":      # one bound per combo: see BOUND_ROUTE
+    if st.get("hits") and st.get("level") != "throw" and st.get("combo_rules", True):      # one bound per combo: see BOUND_ROUTE
         frames = "frames = %d, %d" % (min(h["active"][0] for h in st["hits"]) - 1, st["frames"] - 1)
         rules = [("New combo: bound available again", {"landed": True, "test": "combo.hits == 1"}, 0)]
         if st.get("tornado") or "nj_bound" in (st.get("reaction"), st.get("counter_reaction")):
@@ -190,6 +192,15 @@ BOUND_FRAMES = 600
 BOUND_STATES = ["borrowed:0::nj_bound", "borrowed:1::nj_bound", "nj_bound"]     # the opponent plays the attacker's copy
 BOUND_ROUTE = [{"slot": "bound", "posture": "air", "guarded": False, "reaction": "nj_bound", "override_air": True,
                 "when": {"gauge": {"bound": {"max": 0}}}}]
+# Hits on an opponent already splatted on a wall (states in tekken_wall.py): two more stay on the wall, the third drops them.
+# The bound comes first: a tornado move at the wall still bounds, if the combo has one left.
+def _wall_route(slot, states, reaction):
+    return {"slot": slot, "posture": "air", "guarded": False, "reaction": reaction, "override_air": True, "vertical": 0, "horizontal": 0,
+            "when": {"opponent": {"from": [p + s for s in states for p in ("borrowed:0::", "borrowed:1::", "")]}}}
+
+
+WALL_ROUTES = [_wall_route("wall_1", ["tk_wall_splat"], "tk_wall_hit"), _wall_route("wall_2", ["tk_wall_hit"], "tk_wall_hit2"),
+               _wall_route("wall_3", ["tk_wall_hit2", "tk_wall_drop"], "tk_wall_drop")]
 HOMING_LIMBS = {"R_Hand": ("R_LowerArm", "R_Hand"), "L_Hand": ("L_LowerArm", "L_Hand"),
                 "R_Foot": ("R_LowerLeg", "R_Foot"), "L_Foot": ("L_LowerLeg", "L_Foot")}
 HOMING_LEAD, HOMING_EMIT, HOMING_FADE = 8, 14, 10
@@ -1011,7 +1022,7 @@ def lint(folder, clips=None):
             elif n > 1 and "route" not in e:
                 errs.append("move list: %s -> %s matches %d routes (ambiguous)" % (e["from"], e["target"], n))
     if clips:
-        have = set(json.load(open(clips)))
+        have = set(clips if isinstance(clips, (list, set)) else json.load(open(clips)))
         txt = open(os.path.join(folder, "character.feanim"), encoding="utf-8").read()
         for blk in re.findall(r'(?ms)^\[State (\S+)\]\n(?:motion_library = paul\n)?clip = "([^"]+)"', txt):
             if blk[1] not in have:

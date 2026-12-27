@@ -111,6 +111,7 @@ def main():
         s["label"] = s["label"].replace("Thrown by Paul", "Thrown")
         s.pop("homing", None)
         s.pop("tornado", None)
+        s["combo_rules"] = False            # bound gauge and wall splat states are only in Paul's project
     clips = [{"clip": s["clip"]} for s in mini["states"].values()] + [{"clip": c} for c in F.wakeup_clips()]
     frames = library(clips)
 
