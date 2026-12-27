@@ -53,15 +53,15 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Crouch dash | Character specific | Done | `extra_commands` (qcf), `add_motion_attacks()` |
 | Jumps | Airborne from frame 9 [wiki Jump] | Partial | FightMan's jump; directional jump moves fail (edit item 4) |
 | Back-turned | No guard until turned, about 6-7 frames [wiki Back turned] | Partial | Turn states exist, but our routes require `back_turned: false`, so no back-turned moves |
-| Tracking | Each move follows a step to one side, or not | Missing | `turn.phases` (rate, cone, budget, `lose_evading`). A step was hit by f+3 and by f+2 [sim] |
-| Homing | Catches both sides | Partial | Trail only, `homing_effects()`. FightMan's `high_kick` shows a full setting: cone 360, `lose_evading` false |
+| Tracking | Each move follows a step to one side, or not | Built, not per side | `turn.phases` (rate, cone, budget, `lose_evading`). A step was hit by f+3 and by f+2 [sim] |
+| Homing | Catches both sides | Built | Trail only, `homing_effects()`. FightMan's `high_kick` shows a full setting: cone 360, `lose_evading` false |
 
 ### 2.2 Guard and hit levels
 
 | Mechanic | Rule in short | Status | Evidence and engine support |
 |---|---|---|---|
 | Stand and crouch guard | Back blocks high and mid; crouch blocks low | Done | Hold-back guard and low/mid rules [sim] |
-| Neutral guard | Blocks standing with no input [wiki Guard] | Missing | `neutral_guard` (true/false on the character sheet) [field] |
+| Neutral guard | Blocks standing with no input [wiki Guard] | Built | `neutral_guard` (true/false on the character sheet) [field] |
 | Crouch block after a low | Attacker often left in crouch | Missing | `crouch_guard_reaction`, `stance` [field] |
 | Special mid | Blocked standing or crouching | Missing | No level value found. Lead: `guard_high` / `guard_low` on the move [field] |
 | High crush | High attacks miss crouching bodies | Partial | Highs leave out crouching targets. Crushing during attacks: `body_marks` with `crouching` [binary], or NotHitBy [manual] |
@@ -206,8 +206,8 @@ Build throwaway characters outside the project. Write each answer into `KNOWLEDG
 |---|---|---|---|---|
 | 1a. Grounded hits | `build_spec.py`, `gen_fe.py` | `hits_down`, `lying_reaction` | M | Knock down, then d+4 and db+2 |
 | 1b. Bound limit | `gen_fe.py`, `mechanics_paul.json` | See section 3 | S-M | db+2 opener, then a bound; d+1+2, then a second bound |
-| 1c. Tracking and homing | `build_spec.py`, `gen_fe.py` | `turn.phases` | M | Step both ways against f+2 and f+3 |
-| 1d. Neutral guard | `assemble_project.py`, `build_dummy.py` | `neutral_guard` | S | Jab an idle opponent |
+| 1c. **Built**: tracking and homing | `build_spec.py`, `gen_fe.py` | `turn.phases` | M | Step both ways against f+2 and f+3 |
+| 1d. **Built** (`guards_by`, not `neutral_guard`): neutral guard | `assemble_project.py`, `build_dummy.py` | `neutral_guard` | S | Jab an idle opponent |
 | 1e. Damage scaling | rules files | `combo.damage.by_hit`, or `air_hit_damage` | S | Health after a fixed combo |
 
 1c needs a tracking value per move. Start with three groups (normal, weak side, homing) and tune by hand.

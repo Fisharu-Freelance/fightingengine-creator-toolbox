@@ -176,6 +176,11 @@ WALL = {
 GUARD = {"%s v %s" % (a, d): "n:14 %s:3 n:70 | %s" % (a, x) for a in ("1", "df+1", "d+4", "1+3")
          for d, x in {"idle": "n:90", "back": "b:90", "forward": "f:90", "crouch": "d:90"}.items()}
 GUARD["1,2 v idle, then crouch"] = "n:14 1:3 n:8 2:3 n:80 | n:30 d:80"
+# sidesteps: move, frames from the first input to the hit; the step is 18, 14 or 10 frames old when the move connects
+STEP = {"1": ("1:3", 10), "df+1": ("df+1:3", 13), "df+2": ("df+2:3", 15), "qcf+2": ("d:2 df:2 f:2 f+2:3", 19), "3": ("3:3", 15),
+        "b+3": ("b+3:3", 14), "f+3": ("f+3:3", 16), "qcf+3": ("d:2 df:2 f:2 f+3:3", 20), "1+3": ("1+3:3", 12), "db+2": ("db+2:3", 19)}
+STEPS = {"%s v step %s %d" % (m, side, n): "n:%d %s n:12 | n:%d %s:3 n:90" % (50 - i, x, 50 - n, key)
+         for m, (x, i) in STEP.items() for side, key in (("left", "u"), ("right", "d")) for n in (18, 14, 10)}
 CARRY = {
     "df+2, db+2": "n:14 df+2:3 n:26 f:10 db+2:3 n:150",
     "df+2, b+1,2": "n:14 df+2:3 n:26 f:10 b+1:3 n:12 2:3 n:150",
@@ -197,6 +202,7 @@ def suites():
         dummy["dummy face down " + k] = "%s | %s n:180" % (face_down, v)
     for k, v in STAND.items():
         dummy["dummy " + k] = "n:1 | %s n:110" % v
+        dummy["dummy %s v walking" % k] = "f:60 n:60 | %s n:110" % v                  # idle Paul blocks
     for k, v in {"3": "3:3", "4": "4:3", "d+4": "d+4:3"}.items():
         guard["paul floor %s vs stand guard" % k] = "f:15 n:81 %s n:150 | df+2:3 n:%d b:60" % (v, 90 if k == "d+4" else 99)
         guard["paul floor %s vs crouch guard" % k] = "f:15 n:81 %s n:150 | df+2:3 n:55 db:200" % v
@@ -208,6 +214,7 @@ def suites():
     return [({"paul " + k: v for k, v in moves.items() if v}, 0.6, "fightman"), (special, 0.6, "fightman"),
             ({"paul wall " + k: v for k, v in WALL.items()}, 0.5, "dummy", 2.7), ({"paul carry " + k: v for k, v in CARRY.items()}, 0.5, "dummy", 1.1),
             (grounded, 0.4, "dummy"), ({"paul guard " + k: v for k, v in GUARD.items()}, 0.5, PAUL),
+            ({"paul " + k: v for k, v in STEPS.items()}, 0.6, "dummy"),
             (dict(paul, **dict(dummy, **guard)), 0.5, "dummy")]
 
 

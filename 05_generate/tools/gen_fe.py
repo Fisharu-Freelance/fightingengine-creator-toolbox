@@ -96,7 +96,7 @@ def state_text(st):
         L += ['hit_sound = ["reel:strike_1","reel:strike_2","reel:strike_3"]', 'guard_sound = ["reel:guard_1","reel:guard_2"]',
               "counter_sound = reel:accent", "hit_pushback.speed = 0.05", "hit_pushback.decay = 0.8",
               "guard_pushback.speed = 0.05", "guard_pushback.decay = 0.8", "juggle_landing_height = 0.44",
-              "movement_fallback = stay", "turn.entry = face", "turn.turns = all"]
+              "movement_fallback = stay", "turn.entry = face", "turn.turns = all", *(["turn.phases = " + jdump([TRACKING[tracking(st)]])] if tracking(st) != "none" else [])]
         if st.get("ground"):                         # Wavu level in capitals (L, M): also hits an opponent on the floor
             L = [x for x in L if not x.startswith("targets = ")]                     # a target list would leave them out
             L += ["hits_down = true", "lying_reaction = down_hit", "lying_face_down_reaction = down_prone_hit"]
@@ -206,6 +206,20 @@ def _wall_route(slot, states, reaction):
 
 WALL_ROUTES = [_wall_route("wall_1", ["tk_wall_splat"], "tk_wall_hit"), _wall_route("wall_2", ["tk_wall_hit"], "tk_wall_hit2"),
                _wall_route("wall_3", ["tk_wall_hit2", "tk_wall_drop"], "tk_wall_drop")]
+# How a move follows a sidestep until it hits. lose_evading: it loses the opponent during the step's `evasion.frames` (9), so a step
+# of about 10-20 frames avoids it; which side is safer comes from the move's own swing (mostly the opponent's right, as in Tekken).
+# rate = degrees per frame, budget = degrees in all, cone = how far to the side it still sees the opponent
+TRACKING = {"normal": {"mode": "track", "until_active": True, "rate": 2, "budget": 25, "cone": 160, "lose_evading": True},
+            "good": {"mode": "track", "until_active": True, "rate": 4, "budget": 45, "cone": 160, "lose_evading": False},
+            "homing": {"mode": "track", "until_active": True, "rate": 20, "early_rate": 20, "early_frames": 8, "budget": 360, "cone": 360,
+                       "lose_evading": False}}
+
+
+def tracking(st):
+    """Group of a move: `tracking` in mechanics_paul.json, else Wavu's homing tag."""
+    return st.get("tracking") or ("homing" if st.get("homing") else "normal")
+
+
 HOMING_LIMBS = {"R_Hand": ("R_LowerArm", "R_Hand"), "L_Hand": ("L_LowerArm", "L_Hand"),
                 "R_Foot": ("R_LowerLeg", "R_Foot"), "L_Foot": ("L_LowerLeg", "L_Foot")}
 HOMING_LEAD, HOMING_EMIT, HOMING_FADE = 8, 14, 10
@@ -738,6 +752,9 @@ def merge_mechanics(spec, mech):
             by_state[name].update(o)
     merge_throws(spec, mech, by_state)
     merge_hit_throws(spec, mech, by_state)
+    for name, group in mech.get("tracking", {}).items():
+        if not name.startswith("_"):
+            by_state[name]["tracking"] = group
     for name, fields in mech.get("state_fields", {}).items():
         by_state[name].setdefault("extra_fields", {}).update(fields)
         by_state[name].update({k: v for k, v in fields.items() if k.endswith("reaction")})

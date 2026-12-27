@@ -36,6 +36,7 @@ Found on the way and fixed: 1+2 came out in 15 frames instead of 28 (the release
 | # | What | Status |
 |---|---|---|
 | G1 | Neutral guard: Paul blocks highs and mids when idle or walking back, lows when crouching; walking or dashing forward, attacks, steps and stances don't block. The dummy only guards when it holds back or crouches, so it stays open for combos. FightMan's own strings (not the dummy's) can still break through on the second hit | needs your test |
+| G2 | Tracking: homing moves (f+3, f+4, SWA.4, DPD.1, held ub+2, 1+3, 2+4) and qcf+3 catch steps both ways, b+3 nearly always; 3, ws1,2 and DPD.4 track well; every other move loses to a step that is about 14-18 frames old when it connects. Paul's f,F+4 and uf+2 are the most linear; f+1+4 has no tracking (turning made it miss). Not possible per side in the engine: 3 and b+3 catch steps to both sides, on Wavu to one | needs your test |
 
 ### Wall splats
 
