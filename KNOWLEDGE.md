@@ -84,6 +84,13 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
   `EnvShake`, `ScreenFade`. `SuperPause` stops time. Read from the docs and schema, not used in a build yet.
 - Forms: `form` is a field of moves, links and conditions. Gauges carry over a change of form. A state without `form` belongs to the first model.
 - The engine's `guard_button` and `neutral_guard` fields did nothing in our tests; `guards_by = state` with `holds_guard` (`stand`, `crouch`, `none`) works, also with a button.
+- **Formulas instead of numbers:** `combat_rules` of a move takes strings for `damage`, `guard_damage`, `hit_stun`, `block_stun`. A `damage` formula skips the defender's `damage_taken`
+  function; it can read `opponent.gauge.<name>` instead (unknown gauges read 0). `guard_damage` there overrides the one in `on_hit_if`.
+- **States lent to the opponent** (hit reactions, also lying states) may not name your own variables or gauges in a route's test: "unknown formula name". While a fighter is in a lent state,
+  its `actor_callbacks` and routes don't run; its `per_frame` functions do, but they can only set variables. So nothing leaves a hit reaction by a button.
+- **Grab on range** (`throw_needs_hit = false`) still needs a hit shape that touches: ours is a sphere of 0.7 m on the chest.
+- **A second form** (`merge_form.py`): needs its own `floor_support_points`; the skeletons must have equally many bones (a smaller one crashes the engine with "invalid vector subscript");
+  lent reactions follow the form by themselves, the fighter's own ones need a copy per form. `set.x` in events is a string, `gauge_set.x` a number or formula.
 - Slow motion for one side: `controller = {"type":"TimeScale","target":"opponent","value":0.2,"duration":40}` in an `[Event]`.
 - `health_add`, `opponent_health_add` and `set.<variable>` accept expressions, also with own variables from `functions`.
 
@@ -119,7 +126,8 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 | "Move.throwable: expected a string" | `throwable = false` is not a plain field | `body_marks = [{"frames":[1,n],"throwable":false}]` - `tekken_floor.py` |
 | A move entered part-way jumps metres forward | the clip's travel up to that frame is applied at once | cut the clip and restart its travel: `charged()` - `derived_clips.py` |
 | A sound list in `[Sound N]`: random choice unproven | documented for hit sounds only, and the simulator shows no `[Sound]` cues | one `[Event]` per line with `when = {"test":"(match.frame % 3) == 0"}` - `gen_fe.py` |
-| Standing still doesn't block | FightMan guards by holding back; the engine's `neutral_guard` switch does nothing | `guards_by = state` + `holds_guard` per state - `neutral_guard()` in `tekken_floor.py` (dummy: `idle=False`, it stays open) |
+| Standing still doesn't block | FightMan guards by holding back; the engine's `neutral_guard` switch does nothing | `guards_by = state` + `holds_guard` per state - `neutral_guard()` in `tekken_floor.py` |
+| Editor: Tech / Guard Mode "Standing guard" is on, the dummy still gets hit | the setting only works on opponents without `guards_by = state`; it doesn't move them out of `idle` | build the training dummy without it: `neutral_guard(folder, idle=False)` |
 | The second hit of a blocked string connects | block stun lent by the attacker ignores `holds_guard` | guard keys left out of `reactions`, so the defender plays his own - `neutral_guard()` |
 | Throws never touch a fighter with `guards_by = state` | `level = throw` is skipped | throws get `level = unblockable` - `state_text()` |
 | Homing moves miss a sidestep, or a linear move follows one | attacks had no `turn.phases` | TRACKING in `gen_fe.py` (normal, good, homing); per move under `tracking` in `mechanics_paul.json`. `lose_evading` decides more than the turn rate |

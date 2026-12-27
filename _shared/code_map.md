@@ -26,6 +26,8 @@ split in advance.
 | `05_generate/tools/derived_clips.py`, `extra_audio.py`, `rebuild_paul.py` | Paul | |
 | `05_generate/tools/tekken_heat.py`, `tekken_input.py` | Tekken 8 | Heat rules, recoverable health; early input after block and hit |
 | `05_generate/tools/build_character.py` | any | First version from a move table; borrows the rest |
+| `05_generate/tools/merge_form.py` | any | Puts a second form (transformation) into a built project |
+| `games/bloody_roar_extreme/tools/bre_system.py`, `make_table.py`, `check_moves.py` | Bloody Roar Extreme | All rules of that game on a built character; move tables from the extraction; plays every move |
 | `05_generate/tools/fit_body.py` | any | FightMan's hit and hurt shapes on another skeleton; floor points measured on the model's skin |
 | `05_generate/tools/build_dummy.py` | Tekken 8 | Training opponent; `add_basics()` is also what `build_character.py` borrows from |
 | `05_generate/tools/make_dummy.py`, `make_sound_bank.py` | any | Dummy from a built project; sound list |

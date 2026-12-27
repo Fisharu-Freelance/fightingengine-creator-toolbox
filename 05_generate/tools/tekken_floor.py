@@ -203,13 +203,15 @@ NEUTRAL = ["idle", "pp_hit_open", "movement_set_walk_back_stop", "movement_set_w
 
 
 def neutral_guard(folder, idle=True):
-    """Tekken's neutral guard; idle=False leaves out the states with no direction held. The engine's `neutral_guard` switch did
+    """Tekken's neutral guard. idle=False (training dummy): guard stays the engine's own, by holding back, and only the reaction table is
+    changed. With `guards_by = state` the editor's Tech / Guard Mode does nothing, because it never moves the dummy out of idle. The engine's `neutral_guard` switch did
     nothing; `guards_by` and `holds_guard` do it (not in its guide). A state lent by the attacker ignores `holds_guard`, so block
     stun must not be lent, or the second hit of a string connects: without the key in `reactions` the defender plays his own."""
     p = os.path.join(folder, "internal", "character.ferules")
-    d = json.load(open(p, encoding="utf-8"))
-    d["data"]["guards_by"] = "state"
-    G.write(p, json.dumps(d, indent=2))
+    if idle:
+        d = json.load(open(p, encoding="utf-8"))
+        d["data"]["guards_by"] = "state"
+        G.write(p, json.dumps(d, indent=2))
     p = os.path.join(folder, "internal", "rules", "23-reactions.ferules")
     d = json.load(open(p, encoding="utf-8"))
     common = json.load(open(os.path.join(folder, "internal", "rules", "08-fallback_reactions.ferules"), encoding="utf-8"))["data"]["fallback_reactions"]
@@ -217,7 +219,9 @@ def neutral_guard(folder, idle=True):
     d["data"]["reactions"] = {k: v for k, v in d["data"]["reactions"].items()       # Paul keeps the special ones (rb_jab_guard ...),
                               if v not in stun or idle and k.split(".")[-1] not in list(common) + ["guard_crouch"]}    # to answer the opponent's jabs
     G.write(p, json.dumps(d, indent=1))
-    want = {s: g for g, names in GUARD_STATES.items() for s in names if idle or s not in NEUTRAL}
+    if not idle:
+        return
+    want = {s: g for g, names in GUARD_STATES.items() for s in names}
     for sub in ("states", "reactions"):
         for f in sorted(os.listdir(os.path.join(folder, sub))):
             p = os.path.join(folder, sub, f)
@@ -263,6 +267,17 @@ def floor_state(name, frames, combo_rules=True):
     return G.state_text(st), [st]
 
 
+def wall_fall(folder):
+    """For any fighter with attacks out of "down". The wall fall this sheet lends the other fighter must not lead into them ("Outgoing wall
+    graph must be passive"): the body lies in a state without inputs, then uses its own sheet again (role self:down, see 24-receiver)."""
+    p = os.path.join(folder, "states", "wall_bounce_air.festate")
+    G.write(p, re.sub(r"(?m)^(next|airborne\.landing) = down\b.*$", r"\1 = tk_wall_down", open(p, encoding="utf-8").read()))
+    put_state(folder, "states", "tk_wall_down", G.HEADER_STATE + "[State tk_wall_down]\nframes = %d\nnext = self:down\nfree = false\n"
+                "stance = lying\npush = true\nfloor_support = true\nhurtable = true\ncustom_state = {}\n" % WALL_DOWN)
+    put_clip(folder, "tk_wall_down", clip_block(folder, "down"))
+    return {"tk_wall_down": "Lying after a wall fall"}
+
+
 def add_wakeups(folder, frames, library=None):
     """frames: {clip: length}. library: motion library holding the clips, None = the fighter's own. Returns {state: label}."""
     labels, hits = {}, []
@@ -279,14 +294,7 @@ def add_wakeups(folder, frames, library=None):
     put_clip(folder, "tk_stand", clip_block(folder, "rise_center"))
     labels["tk_stand"] = "Stand up in place (u)"
 
-    # A wall fall this sheet gives Paul must not lead into the attacks added to "down" ("Outgoing wall graph must be
-    # passive"): he lies in a state without inputs, then gets up (role self:down = air_rise, see 24-receiver)
-    p = os.path.join(folder, "states", "wall_bounce_air.festate")
-    G.write(p, re.sub(r"(?m)^(next|airborne\.landing) = down.*$", r"\1 = tk_wall_down", open(p, encoding="utf-8").read()))
-    put_state(folder, "states", "tk_wall_down", G.HEADER_STATE + "[State tk_wall_down]\nframes = %d\nnext = self:down\nfree = false\n"
-                "stance = lying\npush = true\nfloor_support = true\nhurtable = true\ncustom_state = {}\n" % WALL_DOWN)
-    put_clip(folder, "tk_wall_down", clip_block(folder, "down"))
-    labels["tk_wall_down"] = "Lying after a wall fall"
+    labels.update(wall_fall(folder))
 
     # floor: tech, then wakeup options. Holding down stays down, as in Tekken (FightMan rolls on up and down)
     roll = lambda blk: G.block_target(blk) in ("roll_left", "roll_right")

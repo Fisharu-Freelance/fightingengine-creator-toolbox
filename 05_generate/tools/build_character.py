@@ -2,6 +2,7 @@
 
     python build_character.py characters/<name>/recipe.json          -> Projects/<project> (deleted and rebuilt each time)
     python build_character.py characters/<name>/recipe.json --check  only checks the recipe and the move table
+    python build_character.py characters/<name>/recipe.json --costume 2   another look as its own project (sheet.costumes)
 
 Needs: the editor's import of the Blender pack (stage 4), clips as JSON (format: _shared/spec_format.md), a move table.
 The result has FightMan's movement, reactions and rules on your model. In front of them come the moves of the table. What the table
@@ -15,6 +16,10 @@ Block "sheet" of the recipe:
   health       full health in the game (damage is scaled) movement   {engine state: [clip, frames]}, e.g. "movement_set_walk_forward"
   fill         "paul" or "fightman"
   buttons      optional: the game's own button names for the table, {"P": "1", "K": "3"} = P is written instead of 1
+  system       optional: another game's rules (example: games/bloody_roar_extreme/tools/bre_system.py). It reads its own tables from the
+               character's folder and replaces moves, fill and most of the borrowed parts
+  forms        optional, with "system": {form: {import, clips, skeleton, movement}} = other bodies of the same fighter (merge_form.py)
+  costumes     optional: {"2": {project, name, import, skeleton, forms: {form: {import, skeleton}}}} = other models, same moves
   damage_factor  optional, 1 if left out: extra factor on all damage of this fighter (fairness between games x the fighter's own
                  attack strength; _shared/tools/damage_fairness.py)
 
@@ -219,8 +224,13 @@ def find_clips(paths):
     return clips
 
 
-def main(path, check=False):
+def main(path, check=False, costume=None):
     recipe, sheet = load_recipe(path)
+    if costume:                                                 # same fighter, other models
+        look = sheet.get("costumes", {}).get(costume) or sys.exit("no costume %r in the recipe" % costume)
+        forms = {k: dict(v, **look.get("forms", {}).get(k, {})) for k, v in sheet.get("forms", {}).items()}
+        sheet = dict(sheet, **dict(look, forms=forms))
+        recipe["name"] = look.get("name", sheet["project"])
     imported = os.path.join(R.FE, "Projects", sheet["import"])
     out = os.path.join(R.FE, "Projects", sheet["project"])
     if not os.path.exists(os.path.join(imported, "import-report.json")):
@@ -234,7 +244,11 @@ def main(path, check=False):
     wrong = [k for k, v in ALIAS.items() if v not in BUTTON or k in PAD or k in BUTTON]
     if wrong:
         raise SystemExit("sheet.buttons: %s must be a new name for one of 1 2 3 4" % ", ".join(wrong))
-    moves, bad = read_moves(full(sheet["moves"]), clips, bones)
+    system = None
+    if sheet.get("system"):
+        sys.path.insert(0, os.path.dirname(full(sheet["system"])))
+        system = R._load("system", full(sheet["system"]))
+    moves, bad = ([], []) if system else read_moves(full(sheet["moves"]), clips, bones)
     movement = sheet.get("movement", {})
     bad += ["movement %s: no clip named %r" % (k, v[0]) for k, v in movement.items() if v[0] not in clips]
     print("%d clips, %d moves in the table" % (len(clips), len(moves)))
@@ -257,6 +271,8 @@ def main(path, check=False):
     asm = R._load("assemble_project", os.path.join(HERE, "assemble_project.py"))
     asm.REBIND = {k: (v[0], v[1] if len(v) > 1 else None) for k, v in movement.items()}
     asm.CUTOUT = re.compile(recipe.get("cutout", r"_(har|fah)_|eyelash|eyebrow|bandage"))
+    if system:                                                  # none of FightMan's attacks stay
+        asm.DROP_STATES = set(asm.DROP_STATES) | {f[:-8] for f in os.listdir(os.path.join(R.FIGHTMAN, "attacks")) if f.endswith(".festate")}
     if os.path.exists(out):
         shutil.rmtree(out)
     asm.main(R.FIGHTMAN, imported, out)
@@ -271,6 +287,36 @@ def main(path, check=False):
         A.ROOT_SCALE = sheet["root_scale"]
     used = {m["clip"] for m in moves} | {v[0] for v in movement.values()}
     A.add(out, full(sheet["skeleton"]), [clips[c] for c in sorted(used)])
+
+    if system:                                                  # another game's rules instead of the borrowed moves
+        made = system.build(out, sheet, os.path.dirname(full(path)), clips, 100 / sheet.get("health", 100) * sheet.get("damage_factor", 1))
+        need = set(made.used)
+        for form, f in sheet.get("forms", {}).items():          # the same steps with the other model, then both in one folder
+            tmp, own = out + "-" + form, find_clips(f["clips"])
+            if os.path.exists(tmp):
+                if not os.path.exists(os.path.join(tmp, MARK)):
+                    raise SystemExit("%s exists and was not made by this tool." % tmp)
+                shutil.rmtree(tmp)
+            asm.REBIND = {k: (v[0], v[1] if len(v) > 1 else None) for k, v in f.get("movement", {}).items()}
+            asm.main(R.FIGHTMAN, os.path.join(R.FE, "Projects", f["import"]), tmp)
+            open(os.path.join(tmp, MARK), "w").write("Made and deleted by 05_generate/tools/build_character.py.\n")
+            second = system.build(tmp, dict(sheet, **f), os.path.dirname(full(path)), own, 100 / sheet.get("health", 100) * sheet.get("damage_factor", 1), True, clips)
+            A.add(tmp, full(f["skeleton"]), [own[c] for c in sorted(second.used | {v[0] for v in f.get("movement", {}).values()}) if c in own and "victim" not in c])
+            B.fit(tmp, R.FIGHTMAN, root_of(tmp))
+            need |= set(system.join(second, out, tmp, form))
+            shutil.rmtree(tmp)
+        A.add(out, full(sheet["skeleton"]), [clips[c] for c in sorted(need)])
+        if sheet.get("forms"):
+            import merge_form
+            merge_form.even(out, sheet["forms"])
+        B.fit(out, R.FIGHTMAN, root_of(out))
+        for b, _, files in os.walk(out):
+            for f in files:
+                if f.endswith(".bak"):
+                    os.remove(os.path.join(b, f))
+        n = len(G.lint(out))
+        print("built", out, "| own states:", len(made.put), "| errors:", n)
+        return n
 
     # own moves
     scale, G.DAMAGE_SCALE = G.DAMAGE_SCALE, 100 / sheet.get("health", 100) * sheet.get("damage_factor", 1)
@@ -339,4 +385,4 @@ def main(path, check=False):
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
-    sys.exit(1 if main(sys.argv[1], "--check" in sys.argv) else 0)
+    sys.exit(1 if main(sys.argv[1], "--check" in sys.argv, sys.argv[sys.argv.index("--costume") + 1] if "--costume" in sys.argv else None) else 0)

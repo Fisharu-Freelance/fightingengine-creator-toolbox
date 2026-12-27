@@ -159,7 +159,7 @@ Add `--help` to any tool to see how it works. Examples:
 | Size | We assume 1 game unit = 10 cm. Alice is then 1.68 m tall. |
 
 ## For the next stage of the pipeline
-Go on with `_shared/by_hand.md`; `.\pipeline new alice bloody_roar_extreme` starts it. In `recipe.json`:
+Make the move tables first: `python games/bloody_roar_extreme/tools/make_table.py <extracted folder> characters/<name>`. Then go on with `_shared/by_hand.md`; `.\pipeline new alice bloody_roar_extreme` starts it. In `recipe.json`:
 - `parts`: `human_costume1.glb`; `skeleton`: `human_costume1_skeleton.json`; `clips`: the folder `clips_human`
 - `height`: 1.68 for Alice; `root_scale`: 1.0 in the block `model`, 0.01 in the block `sheet`
 

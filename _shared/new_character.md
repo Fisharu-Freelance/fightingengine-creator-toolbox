@@ -56,10 +56,10 @@ Tried in the engine on copies of FightMan (2026-12-27). `build_character.py` doe
 |---|---|---|
 | Buttons | the original game's | 16 are free (`button_names`). List them in `characters/<name>/README.md` |
 | Guard with a button | as in the original | `guards_by = state`, and a state with `holds_guard = stand` or `crouch`, entered with the button held and left with `released`. The engine's field `guard_button` did nothing |
-| Transforming | one character | second model under `forms` in `character.json`, skeleton and hitboxes in `internal/rules/12-forms.ferules`, `form = <id>` in each of its states. Every form has its own moves |
+| Transforming | one character | `sheet.forms` in the recipe; `build_character.py` builds each form and `merge_form.py` puts them together. Result: second model under `forms` in `character.json`, skeleton and hitboxes in `internal/rules/12-forms.ferules`, `form = <id>` in each of its states. Every form has its own moves |
 | Staying transformed | until the game says otherwise | every hit ends in the first form's `idle`. Keep a gauge, for example `beast`; an event on frame 0 of `idle` sends the fighter to the form's idle while it is 1. Turning back goes through a state that sets it to 0 |
 | Hit reactions of a form | automatic | the engine moves them onto the form's skeleton. Lying and getting up are still the first form's: make own ones |
-| Costumes | all of them | one list entry per costume: own model (`character`), same moves (`combat`). Chosen before the match. Each model needs all clips under the same names |
+| Costumes | all of them | `sheet.costumes` in the recipe, then `build_character.py <recipe> --costume 2`: one list entry per costume: own model (`character`), same moves (`combat`). Chosen before the match. Each model needs all clips under the same names |
 | Outline and other doubtful looks | on, with a switch | own mesh part; leave it out in the recipe, or hide its material slot with a `Visibility` controller (from the manual, not tried) |
 
 ## 4. Stages

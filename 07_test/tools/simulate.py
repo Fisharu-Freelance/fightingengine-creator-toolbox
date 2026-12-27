@@ -26,7 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 FE = os.environ.get("FE_DIR") or os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser(r"~\AppData\Local")),
                                               "Programs", "FightingEngine", "0.1.0")
-BUTTONS = {"1": 64, "2": 32, "3": 16, "4": 128}
+BUTTONS = {"1": 64, "2": 32, "3": 16, "4": 128, "A": 1, "S": 2, "Z": 4}            # A S Z: added buttons (keys A S Z in the editor)
 KEYS = {"d": "down", "u": "up", "f": "right", "b": "left"}
 START = 62
 
@@ -47,10 +47,12 @@ def scene(p1, p2, half, stage=None, shift=0.0):
     if stage:
         j = json.load(open(stage, encoding="utf-8"))          # floor and walls, damage zones, ledges and the ring
         s.update({k: j[k] for k in ("arena", "hazards", "motions", "ring") if k in j})
-    blaze = os.path.join(p2d, "blaze.json")              # FightMan's second form needs its own model
-    if os.path.exists(blaze):
-        s["characters"].append(blaze)
-        s["actors"][1]["forms"] = {"blaze": 2}
+    for i, d in enumerate((p1d, p2d)):                   # every other form of a fighter has its own model
+        c = os.path.join(d, "character.json")
+        forms = json.load(open(c, encoding="utf-8")).get("forms", {}) if os.path.exists(c) else {}
+        for name, f in forms.items():
+            s["characters"].append(os.path.join(d, f))
+            s["actors"][i].setdefault("forms", {})[name] = len(s["characters"]) - 1
     return s
 
 

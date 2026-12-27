@@ -133,10 +133,19 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 | Command cancel, G cancel | from the `cancel` column: a cancel on contact into the command moves; a route on G until the first active frame | not tried; Paul's string cancels use the same parts |
 | Gauge carried into round 2 | not possible in 0.1.0: gauges and variables are reset. Instead every round starts with one bar, as the original match does | tested [sim] |
 
-## 8. Order for Alice
-1. First slice in human form: idle, walk, jab, launcher, damage and stun by the formulas above.
-2. Light and heavy guard, guard breaks, throws.
-3. Beast form with gauge, healing and chip damage. 4. Combo scaling, counter hits, dodge. 5. Beast Drives, air cancel. 6. Hyper Beast. 7. Walls.
+## 8. Built for Alice (27 December 2026)
+This list is newer than the "State" column above. All in `tools/bre_system.py`, which works for other fighters of this game too; checked in the simulator, not by hand.
+
+| Rule | State |
+|---|---|
+| Movement, moves, strings, throws, reactions, launches, damage, stun, scaling, counter hits, hits from behind | built |
+| Light and heavy guard, guard breaks, dodge, Just Defend | built |
+| Beast form, gauge, blue health, healing, chip, both Beast Drives, air change, Hyper Beast | built |
+| Hyper Burst | out of block stun and lying; not while being hit |
+| Walls | `wall_impact = auto`, wear = 5 x power x factors: the fourth crash of K,K,6K breaks a dojo wall |
+| Air recovery, burst while hit | not possible so far: a lent state reads no buttons. Functions run there but can't change the state |
+| Gauge into round 2, clock stop | not possible |
+| Quick recovery, cracks, voices, intro | not built |
 
 ## 9. Open
 The strength of the walls; the second value of the push pair (few moves use it). Read from the program but not seen in the running game: push, launch height, scaling,
