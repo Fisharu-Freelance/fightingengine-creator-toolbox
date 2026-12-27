@@ -46,13 +46,16 @@ Each lead is a starting point, not a verified cause. Check against the Wavu wiki
 15. **Backsway 3,2,1** — **built; works in the simulator, needs your test.** Ends in the bound on a normal hit; pressing 2 early now works too.
 16. **Tekken-style training opponent** — **built; works in the simulator, needs your test.** `Projects\TekkenDummy`, a copy of FightMan (the
     original is untouched). Every option below was played against Paul. Rebuild with `05_generate/tools/build_dummy.py`.
-    - **Tech** (first 8 frames on the ground): u in place, 1 or 2 left, 3 or 4 right, f forward, b back roll. Paul has the direction ones too.
+    - **Tech** (first 8 frames on the ground): u in place, 1 or 2 left, 3 or 4 right, f forward, b back roll. Paul has the same (item 17).
       The editor's Tech menu now offers all four; "Tech back" is the tech in place.
     - **Lying face up:** u stand, 1 / d+1 side rolls, f / b rolls, 3 low kick, 4 mid kick, d+4 toe kick, u then 3 / 4 rising kicks,
       f+3 / f+4 and b+3 / b+4 kicks after a roll, f+1+2 cross chop, 3+4 spring kick. **Face down:** u, 3, 4.
     - **Standing:** 1; 1,2; 1,2,1; 1,2,4; 2; 3; 4; df+1; f+2; df+2 and uf+4 launchers; d+3; d+4; db+4; df+4; b+4; ws4; 1+3 and 2+4 throws.
       Mostly FightMan's own moves on Tekken buttons, so their frame data is FightMan's; the floor kicks have Tekken's.
     - **Missing:** throw breaks (no engine setting found), low parry, back-turned and side throws.
+17. **Paul's wakeup options** — **built; works in the simulator, needs your test.** The same techs, floor kicks, rolls and roll kicks as in item 16,
+    face up and face down, for when Paul is knocked down. Checked: stand guard blocks the mid kick and not the low ones, crouch guard the reverse.
+    Holding down now stays down (it used to roll). Tekken damage scaled by 100/190. They are not in the Move List panel.
 
 ## Defaults that may need tuning
 `STRING_DELAY = 8`, `MULTI_LENIENCY = 3` (gen_fe), `THROW_REACH = 0.45`, `THROW_MIN_RANGE = 1.1` m, input buffer
