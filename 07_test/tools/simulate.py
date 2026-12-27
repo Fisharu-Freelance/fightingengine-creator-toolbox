@@ -3,6 +3,10 @@
     python simulate.py "d:3 df:3 f+2:3 n:70"                    one test
     python simulate.py --far 1.0 --p2 u "n:14 db+2:3 n:110"     half the start distance in metres, P2 holds up
     python simulate.py --list tests.txt                         lines "name = inputs"
+    python simulate.py --opponent dummy "n:97 3:3 n:150 | df+2:3 n:250"     P1 inputs | P2 inputs, against TekkenDummy
+
+After "|" come the opponent's own inputs over time; f and b are from its side. --opponent takes fightman (default), dummy
+or a path to a character.fedef.
 
 Inputs: tokens "keys:frames". Directions u d f b (df = down-forward), n = nothing, buttons 1 2 3 4 = LP RP LK RK
 joined with "+". The round needs about 60 frames to start; those are added in front.
@@ -53,7 +57,28 @@ def keys(tok, flip=False):
     return out
 
 
+def two_sided(a, b):
+    def frames(text, flip):
+        out = [{}] * START
+        for tok in text.split():
+            k, _, n = tok.partition(":")
+            out += [keys(k, flip)] * int(n or 3)
+        return out
+    a, b = frames(a, False), frames(b, True)
+    size = max(len(a), len(b))
+    out = []
+    for x, y in zip(a + [{}] * (size - len(a)), b + [{}] * (size - len(b))):
+        now = dict({"p1": x} if x else {}, **({"p2": y} if y else {}))
+        if out and out[-1][1] == now:
+            out[-1][0] += 1
+        else:
+            out.append([1, now])
+    return [dict(now, frames=n) for n, now in out]
+
+
 def phases(text, p2=""):
+    if "|" in text:
+        return two_sided(*text.split("|", 1))
     hold = keys(p2, True) if p2 else None
     out = []
     for tok in ["n:%d" % START] + text.split():
@@ -105,6 +130,11 @@ def summary(case, who):
     return " > ".join("%s[%d h%.2f]" % tuple(x) for x in out if x[0] != "idle")
 
 
+def opponent(name):
+    return {"fightman": os.path.join(FE, "Characters", "FightMan", "character.fedef"),
+            "dummy": os.path.join(FE, "Projects", "TekkenDummy", "character.fedef")}.get(name, name)
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     opt = {}
@@ -116,6 +146,6 @@ if __name__ == "__main__":
         T.update((x.split("=", 1)[0].strip(), x.split("=", 1)[1].strip()) for x in open(opt["list"], encoding="utf-8") if "=" in x)
     if not T:
         raise SystemExit(__doc__)
-    for n, r in run(T, float(opt.get("far", 0.6)), opt.get("p2", "")).items():
-        print("%s\n  hits %d, opponent health %.0f\n  P1 %s\n  P2 %s" % (
-            n, r["hits"][0], r["trace"][-1]["fighters"][1]["health"], summary(r, 0), summary(r, 1)))
+    for n, r in run(T, float(opt.get("far", 0.6)), opt.get("p2", ""), p2=opponent(opt.get("opponent", "fightman"))).items():
+        print("%s\n  hits %d, health P1 %.0f P2 %.0f\n  P1 %s\n  P2 %s" % (
+            n, r["hits"][0], r["trace"][-1]["fighters"][0]["health"], r["trace"][-1]["fighters"][1]["health"], summary(r, 0), summary(r, 1)))

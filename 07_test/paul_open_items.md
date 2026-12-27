@@ -1,5 +1,6 @@
 # Paul Phoenix (Tekken 8 → FightingEngine) — status and open items
 
+**New edits go in `paul_edit_list.md`**; this file is the record of what was built before that list.
 Last tested by hand: 2026-12-26, before the changes below (editor emulator, Paul P1, FightMan opponent). "In the simulator" =
 played through the real engine without a screen (`tools/simulate.py`): states, hits and positions checked; looks, sound and feel not.
 Read `../KNOWLEDGE.md` first. Rebuild with `05_generate/tools/rebuild_paul.py`; change the generator/spec/mechanics,

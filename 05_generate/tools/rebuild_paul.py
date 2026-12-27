@@ -3,7 +3,7 @@
 Runs in any Python 3.10+ (Blender's console, or the FightingEngine runtime python); needs no bpy.
     python rebuild_paul.py            (or in Blender: run this file from the Text editor / importlib)
 Close nothing: the editor can stay open. Afterwards reopen Projects\\Paul\\character.fedef in the editor
-(File > Open) and toggle Emulator off/on so it runs the new build.
+(Ctrl+O, even if it is already open): the running emulator switches to the new build. It can't be stopped separately.
 """
 import json, os, sys, shutil, importlib.util, io, contextlib
 

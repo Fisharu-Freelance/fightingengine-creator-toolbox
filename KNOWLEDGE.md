@@ -12,7 +12,9 @@ Character-specific status lives in `07_test/<character>_open_items.md`.
 | Project assembler (FightMan base + imported model) | `05_generate/tools/assemble_project.py` |
 | Spec (single source of truth) | `03_spec/character_spec.json` (backup before timing: `character_spec_pre_timing.json`) |
 | Tekken cancel timing → spec | `03_spec/tools/add_cancel_timing.py` |
-| Headless test: play inputs in the real engine, no editor | `07_test/tools/simulate.py` |
+| Headless test: play inputs in the real engine, no editor | `07_test/tools/simulate.py` (`--opponent dummy`; `"P1 inputs \| P2 inputs"`) |
+| Before/after check of 176 moves and floor options | `07_test/tools/regression.py`, results in `07_test/baseline.txt` |
+| Current edits: the user's list, status, where each kind of change goes | `07_test/paul_edit_list.md` |
 | Add Tekken clips without Blender or a new import | `05_generate/tools/add_clips.py` (list: ADDED_CLIPS in `rebuild_paul.py`) |
 | Training opponent with Tekken floor options (copy of FightMan) | `05_generate/tools/build_dummy.py` -> `...\0.1.0\Projects\TekkenDummy` (deleted+rebuilt each time) |
 | Techs, wakeup kicks and rolls shared by Paul and the training opponent | `05_generate/tools/tekken_floor.py` (`add_techs`, `add_wakeups`; called by `rebuild_paul.py` and `build_dummy.py`) |
@@ -28,8 +30,11 @@ Character-specific status lives in `07_test/<character>_open_items.md`.
 | Tekken readers | `03_spec/tools/` tk8motbin, tk8anim, tk8mvl, tk8movelist_map, stance_follow, dump_cancels, build_spec, add_cancel_timing |
 | Engine reference text | `Reference Material/FightingEngine_0.1.0_ref` (manual HTML, `Runtime/engine/data/combat-fields.json` = every valid field name) |
 
-Editor loop: run `rebuild_paul.py` → editor File > Open `Projects\Paul\character.fedef` → toggle **Emulator** off/on
-(otherwise Output says "The emulator engine build doesn't match your edits") → check the Output tab.
+Editor loop: run `rebuild_paul.py` → editor **Ctrl+O** `Projects\Paul\character.fedef` again, even if it is open → wait for the switch → check
+the Output tab. Don't save Paul in the editor after a rebuild, and don't use Apply Edits / Start Emulator to load one: they use the copy
+already open. The emulator can't be stopped while the editor is open (Ctrl+F5 only shows its view); if a rebuild doesn't load, restart the
+editor. Read from the editor's code; the reload itself is not confirmed by hand yet.
+Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\TekkenDummy\character.fedef`.
 
 ## Engine facts learned the hard way (FightingEngine 0.1.0)
 - **Buttons are bit masks B1=1 … B16=32768.** FightMan: B1-B4 = Dash/Backdash/Step L/Step R, P = B10 (512), G = B11, K = B13 (4096).
@@ -66,6 +71,11 @@ Editor loop: run `rebuild_paul.py` → editor File > Open `Projects\Paul\charact
   `opponent_update_pause` is one freeze per move only (`[first,last]`, or updates x period frames).
 - `reaction_routes` rows (first match wins) choose a reaction by posture, state, gauge ...; the check runs before this hit's own
   gauge changes, so an attacker gauge set on contact works as "once per combo" (gauge `bound`).
+- **States one fighter lends the other** (victim reactions, wall falls; `borrowed:` in a trace) must not lead to a state with attack branches:
+  "Outgoing wall graph must be passive". A borrowed state returns to the owner's own sheet with `next = self:<role>` (roles in 24-receiver)
+  and needs `custom_state = {}`.
+- **Throws can swap sides** (dummy 1+3): forward/back in later inputs swap with them, also in tests.
+- The Tech menu and Guard/Counter settings belong to the editor's emulator only. "After wake-up" counters start once the opponent is standing.
 - `hitstop` > 0 drops button presses that land inside it. FightMan uses 0 on every attack.
 - `.fepose` = "FEPOSE01", u32 frames/bones/fps, bone names (u32 length + text), then a 4x4 float32 world matrix per bone per frame.
   `add_clips.py` matches the editor import exactly except the thumbs (up to about 13 degrees off).
