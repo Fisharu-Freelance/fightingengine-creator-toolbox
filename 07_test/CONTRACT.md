@@ -1,7 +1,15 @@
-# Stage 7 — Test
-0. Before and after every batch of changes: `tools/regression.py` (compares with `baseline.txt`; `--save` once a change is right).
-1. Editor: Test > Validation, Test > Move Links, Ctrl+S, F5 per move; swap sides and repeat.
-2. Compare measured startup/active/recovery to the spec; log mismatches in `<character>_edit_list.md`.
-3. Check walk loop, wake-ups (rise_center/prone/arc_l/arc_r), round motions, sounds.
-4. File > Export Match Pack, Play Match Pack.
-**Gate:** all checklist items pass on both sides.
+# Stage 7: Test
+One job: find out what works, first in the simulator, then by hand.
+
+**Inputs:** the built project, `characters/<name>/edit_list.md`.
+
+**Process**
+1. `tools/simulate.py` plays one case in the real engine without a screen. It shows states, hits, positions and health, not looks, sound or feel.
+2. `tools/regression.py` before and after every batch. Review every changed line; `--save` only when all are intended. Run nothing else in the engine meanwhile.
+3. The user, in the editor: Test > Validation, Test > Move Links, the moves by hand, both sides, getting up, round start and end, sounds.
+4. Compare start-up and advantage with the spec. Mismatches go in the edit list.
+5. Last: File > Export Match Pack, Play Match Pack. Don't share a pack with extracted assets.
+
+**Outputs:** `baseline.txt` (Paul; the next character gets `baseline_<name>.txt`), rows in the edit list.
+
+**Check:** the regression shows no unexpected change, and the user has confirmed the items by hand.

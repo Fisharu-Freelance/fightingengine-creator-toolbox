@@ -1,6 +1,6 @@
 # System mechanics review and plan
 
-Written 2026-12-26. Covers list items L1, L2 and L3 in `paul_edit_list.md`. Review only: nothing was changed or built.
+Written 2026-12-26. Covers list items L1, L2 and L3 in `characters/paul/edit_list.md`. A review and plan; section 1 says what has been built since.
 
 **Scope.** This is about rules, numbers and engine fields, described in our own words. The shared template (section 6) uses neutral
 names and holds no game assets, so it can carry original characters with their own names, looks, moves, sound and stages.
@@ -14,23 +14,24 @@ names and holds no game assets, so it can carry original characters with their o
 - **[wiki]** from wavu.wiki, page named; read through an automated summary, so check a number on the page before relying on it
 - **Unconfirmed** no good source, or not tested
 
-**Since then:** grounded hits (1a), Paul's movement clips, jump attacks and perfect inputs are built; see `paul_edit_list.md`. The rest stands.
+**Since then:** grounded hits (1a), Paul's movement clips, jump attacks and perfect inputs are built; see `characters/paul/edit_list.md`. The rest stands.
 The bound limit (1b) is built too, with the recommended answers to decisions 2 and 3; the two faults in section 3 are fixed.
 
 The project was being edited during this review. Snapshot: `gen_fe.py` 19:52, `tekken_floor.py` 19:59, `Projects\Paul` 19:59.
 
 ---
 
-## 1. Main findings
+## 1. Where it stands (2026-12-27)
 
-1. **Bound works, but its once-per-combo rule is a 4-second timer.** It gives wrong answers in two cases (section 3).
-2. **Paul's attacks have no tracking setting.** 0 of 109 attack files have `turn.phases`; FightMan's all do. "Homing" is only a trail. [code]
-3. **No attack of Paul's can hit a grounded opponent.** 0 of 109 have `hits_down`. This is the likely cause of edit items 1 and 3. [code]
-4. **No attack of Paul's has a wall setting.** 0 of 109 have `wall_impact`. With a wall 1.8 m from the centre, two tests gave no wall reaction. [code, sim]
-5. **Standing still does not guard.** A jab hits an idle opponent; holding back blocks it. Tekken blocks in both cases. [sim]
-6. **Heat is only a burst, a timer and gated moves.** Engagers, dash, chip and recoverable health are missing. [code]
-7. Low parry, power crush, throw breaks, the counter-hit bonus and the Rage bonus were missing; **built** since (`tekken_defence.py`, `tekken_damage.py`).
-8. The engine has more than the manual says: combo limits, damage by hit, health pools, reversals, clash, wall durability. [field, binary]
+**Built since the review:** grounded hits, bound once per combo, wall splats, tracking and homing, neutral guard, damage scaling, counter-hit damage, power crush, low parry, throw breaks,
+Rage damage. All work in the simulator; none is confirmed by hand yet. Per item: section 2 and `characters/paul/edit_list.md`.
+
+**Next:** Strong Aerial Tailspin. It is a second mid-air extender next to Tornado (which is our bound) and must keep its own count: a hit spins the opponent up for a follow-up, two per combo, a third
+pushes far away [wiki Attack]. Paul: DPD.1. Not built; an airborne opponent only gets a normal air hit from it now.
+
+**Missing:** Heat engagers, Heat Dash, chip and recoverable health; frame advantage per move not compared; wall and floor breaks.
+
+The engine has more than the manual says: combo limits, health pools, reversals, clash, wall durability. [field, binary]
 
 ---
 
@@ -195,7 +196,7 @@ Build throwaway characters outside the project. Write each answer into `KNOWLEDG
 | Test | Decides |
 |---|---|
 | `combo.limits` + `combo_use` | Bound design (phase 1) |
-| `neutral_guard = true` | Guard (phase 1) |
+| `guards_by`, `holds_guard` (`neutral_guard = true` does nothing) | Guard (phase 1) |
 | `hit_rules` with `refuse` / `enter`; `reversals` | Low parry, power crush (phase 2) |
 | A button route inside a thrown state | Throw breaks (phase 2) |
 | `health_pools` + `guard_damage` | Recoverable health and chip (phase 3) |
@@ -219,7 +220,7 @@ Build throwaway characters outside the project. Write each answer into `KNOWLEDG
 | 2a. **Built**: Low parry | shared file, `build_dummy.py` | `reversals` or `hit_rules` | M | d/f against a low, a mid and a throw | Phase 0 |
 | 2b. **Built**: Power crush | spec flag, `gen_fe.py` | `hit_rules` with frames | M | Absorb a jab; lose to a low | Phase 0 |
 | 2c. **Built**: Counter hit +20% | shared file | `damage_taken` or routes | S | Same move, normal and counter | - |
-| 2d. **Built**: Throw breaks | `gen_fe.py`, `build_dummy.py` | Unknown | L | 1, 2 and 1+2 | Phase 0; may be impossible |
+| 2d. **Built**: Throw breaks | `tekken_defence.py` | `partner_reaction` | L | 1, 2 and 1+2 | Phase 0 |
 | 2e. Input buffer 8 | `assemble_project.py` | `input_buffer` | S | Strings and punishes by hand | Regression run |
 
 ### Phase 3: Heat and Rage
@@ -364,8 +365,7 @@ Every role may point to the character's own clip or to a neutral shared placehol
 
 ## 7. Open questions
 
-- Behaviour of `combo_use`, `combo.limits`, `combo.damage.by_hit`, `health_pools`, `reversals`, `on_break` and `wall_durability`: names only so far.
-- Whether anything can break a throw.
+- Behaviour of `combo_use`, `combo.limits`, `combo.damage.by_hit`, `health_pools`, `on_break` and `wall_durability`: names only so far.
 - Punish counter, clash and trip rules: no source read that settles them.
 - Tekken's gravity values: not found.
 - Older bound: follow-up time, scaling, body position and wall behaviour.

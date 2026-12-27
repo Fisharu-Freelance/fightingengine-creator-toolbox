@@ -1,51 +1,58 @@
 # FightingEngine Character Creation Pipeline
 
-Turns a fighter from an existing game into a FightingEngine (0.1.0) character.
-Built so a smaller model can run **one stage at a time**: each stage folder has a
-`CONTRACT.md` with its inputs, outputs, steps and a gate. Don't start a stage until
-the previous stage's gate passes.
+**Goal:** a person who owns a game puts the data of one of its fighters into this pipeline and gets a fighter that plays inside
+FightingEngine (0.1.0), adjusted to that engine's rules. It is built to take characters from different games.
 
-| Stage | Folder | Produces |
+The first one, Paul from Tekken 8, plays in the engine. The next is a character from another game. What that test needs is in
+`_shared/new_character.md`; how much of the code is still tied to Tekken is in `_shared/code_map.md`.
+
+## Where to start
+| You want to | Read |
+|---|---|
+| Bring in a new character or a new game | `_shared/new_character.md` |
+| Work on Paul | `characters/paul/edit_list.md`, then `KNOWLEDGE.md` and `games/tekken8/` |
+| Debug something | `KNOWLEDGE.md` (engine), then `games/<game>/knowledge.md` |
+| Know which tool does what | `_shared/code_map.md` |
+
+## Stages
+Run one at a time. Each folder has a `CONTRACT.md` with inputs, steps, outputs and a check. Don't start a stage before the check of the
+one before has passed.
+
+| # | Folder | Produces |
 |---|---|---|
-| 0 | `00_intake/` | Character intake file (game, platform, engine, sources, mechanics) |
-| 1 | `01_extract/` | `raw/` files + `manifest.json` |
-| 2 | `02_normalize/` | glTF/FBX model, PNG textures, 16-bit PCM WAV, 60 fps clips, JSON data |
-| 3 | `03_spec/` | `character_spec.json` (engine-neutral; the single source of truth) |
-| 4 | `04_blender/` | Clean model on the ORIGINAL skeleton, mapped with the FE add-on, editor folder |
-| 5 | `05_generate/` | `.fedef/.festate/.fecmd/.feanim`, attacks, reactions, `bank.json` |
-| 6 | `06_mechanics/` | Game systems as gauges, variables, shared rules, power bar |
-| 7 | `07_test/` | Validation results, frame-data check, exported match pack |
+| 0 | `00_intake/` | The character's intake file; for a new game also its game file |
+| 1 | `01_extract/` | The game's own files, sorted, with a list |
+| 2 | `02_normalize/` | Model, PNG textures, 16-bit WAV, 60 fps clips, readable move data |
+| 3 | `03_spec/` | The character spec: one format for every game |
+| 4 | `04_blender/` | A clean model on its original skeleton, exported with the FightingEngine add-on |
+| 5 | `05_generate/` | The FightingEngine project |
+| 6 | `06_mechanics/` | The game's own systems (meters, combo rules, throws ...) |
+| 7 | `07_test/` | Test results |
 
-## Before you debug
-Read `KNOWLEDGE.md` (symptom → cause → fix, engine facts) and the character's `07_test/<character>_open_items.md`.
-Rebuild Paul with `05_generate/tools/rebuild_paul.py`, and his training opponent (a copy of FightMan with Tekken floor options)
-with `05_generate/tools/build_dummy.py`. New edits are collected and tracked in `07_test/paul_edit_list.md`; run
-`07_test/tools/regression.py` before and after a batch to see what else changed.
+The game matters most in stages 1-3 and 6. From the spec on, the format is the same for every game.
 
-## Hard rules (from the FightingEngine docs)
-- Engine runs at **60 fps**. Files use **meters** (editor shows cm).
-- `frame` in `[Sound]`, `[Effect]`, `[Event]`, `[Projectile]` counts from **0**; most other fields count from **1**.
-- Never write the same field twice in a section. Numbered sections (`[Hit 1]`, `[Sound 1]`...) start at 1 with no gaps.
-- Blender add-on ("FightingEngine Rig & Reactions"): Blender 4.0+, Windows. Required bone roles: pelvis, head, spine/chest,
-  upper arm, forearm, hand, thigh, shin, foot (both sides). Height 1.2–2.6 m. T pose (<15° arms) or A pose (25–65°).
-- Before saving from Blender: apply mirrored scale, remove shape keys and modifiers, bake constraints/drivers/NLA,
-  plain Principled materials, ≤16 weights per vertex. `T_Pose` / `A_Pose` are reserved clip names.
-- Facial and weapon motion don't transfer. Audio must be 16-bit PCM WAV.
-- MUGEN-style data can't be pasted in: port **one move at a time**.
+## Three layers of documents
+| Layer | Folder | Holds |
+|---|---|---|
+| Any game | `KNOWLEDGE.md`, `_shared/`, the stage contracts | FightingEngine facts, formats, method |
+| One game | `games/<game>/` | Where its data is, formats, tools, facts, fighting rules |
+| One character | `characters/<name>/` | Sources chosen, edit list, open items |
+
+A fact goes in the widest layer where it is true. Start a new game or character from the `_template` folders.
 
 ## What this repository contains
-Pipeline code, stage contracts, docs (`KNOWLEDGE.md`, open items), the Paul spec and mechanics JSON. It does **not**
-contain any game assets (models, textures, audio, animation data, .blend files), FightingEngine files, or third-party
-tools; `.gitignore` keeps them out. To run the pipeline you need your own legal copy of the game and the tools named in
-`00_intake/` and each stage's `CONTRACT.md`. Scripts find the pipeline folder from their own location and FightingEngine at
-`%LOCALAPPDATA%\Programs\FightingEngine\0.1.0`; set `FE_DIR` (and `PAUL_IMPORT_PROJECT`) if yours differ.
+Pipeline code, contracts, documents, and Paul's spec and mechanics data. It does **not** contain game assets (models, textures, audio,
+animation data, .blend files), FightingEngine files or third-party tools; `.gitignore` keeps them out. You need your own legal copy of the
+game and the tools named in its game file. Scripts find the pipeline folder from their own location and FightingEngine at
+`%LOCALAPPDATA%\Programs\FightingEngine\0.1.0`; set `FE_DIR` (and, for Paul, `PAUL_IMPORT_PROJECT`) if yours differ.
 
-Frame data and move names referenced in `03_spec/` come from the Wavu wiki (https://wavu.wiki) and the game's own move
-data. TEKKEN is a trademark of Bandai Namco Entertainment; this project is unofficial and not affiliated with it.
-
-## License
-Original code and documentation: MIT (see `LICENSE`). The license does not cover game data or names derived from
-TEKKEN 8 (move names, frame timings in `03_spec/`), nor Wavu wiki content, which stay with their owners.
+Frame data and move names in `03_spec/` come from the Wavu wiki (https://wavu.wiki) and the game's own move data. TEKKEN is a trademark of
+Bandai Namco Entertainment; this project is unofficial and not affiliated with it.
 
 ## Rights
-Extracted game assets are for private testing only. Don't share a match pack that contains them.
+Extracted game assets are for private testing only. Don't share a match pack that contains them. The pipeline supplies no decryption keys and
+decrypts nothing.
+
+## License
+Original code and documentation: MIT (see `LICENSE`). The license does not cover game data or names derived from TEKKEN 8 (move names, frame
+timings in `03_spec/`), nor Wavu wiki content, which stay with their owners.

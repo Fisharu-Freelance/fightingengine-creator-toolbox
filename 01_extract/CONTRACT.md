@@ -1,12 +1,16 @@
-# Stage 1 — Extract (Unreal Engine games via FModel)
-**Input:** intake file. **Output:** `raw/<game>/<character>/` + `manifest.json` (path, size, sha1, type).
+# Stage 1: Extract
+One job: get the character's files out of the game, unchanged.
 
-1. The user opens the game in FModel (keys configured by the user) and exports the character's assets
-   with the settings in the intake file into `01_extract/raw/<game>/<character>/`. Keep FModel's folder structure.
-2. Run `python build_manifest.py raw/<game>/<character>` to list every exported file and classify it
-   (mesh, anim, texture, material, audio, data, ui). It writes `manifest.json` and `missing.md` next to the raw folder.
-3. Check `missing.md`: body mesh, skeleton, animations, textures and audio must all be present.
+**Inputs:** `characters/<name>/intake.md`, `games/<game>/game.md` (tools and export settings).
 
-Never write into the game install folder. Extracted assets are for private testing only.
+**Process**
+1. The user exports the files with the tools named in `game.md`, into `raw/<game>/<name>/`. Keep the folder structure of the export.
+2. `python build_manifest.py raw/<game>/<name>` lists and sorts them (mesh, anim, texture, material, audio, data, ui).
+   It knows the file types of Unreal exports best; add another game's types to `EXT_TYPES`.
+3. Read `missing.md`.
 
-**Gate:** `missing.md` says "Nothing missing".
+Never write into the game's folder. This pipeline supplies no keys and decrypts nothing. Extracted files are for private testing only.
+
+**Outputs:** `raw/<game>/<name>/` with `manifest.json` and `missing.md` (local only).
+
+**Check:** body mesh, skeleton, animations, textures and sound are present, or `game.md` says where else they come from.
