@@ -238,8 +238,8 @@ Files: `mechanics_paul.json`, `gen_fe.py`. Test in the simulator (gauges appear 
 
 | Step | Engine features | Size | Needs |
 |---|---|---|---|
-| 4a. Plain test cage: flat floor, eight walls, own design | Blender stage import | M | - |
-| 4b. Wall option in `simulate.py` | Scene `arena` size | S | - |
+| 4a. **Built** (`04_blender/tools/build_cage.py`): test cage, flat floor, eight walls at 4 m, own design | Blender stage import | M | - |
+| 4b. **Built**: `simulate.py --stage cage` | Scene `arena` from the stage | S | - |
 | 4c. Splat per move | `wall_impact`, `wall_hold` | M | 4b |
 | 4d. Limits, wall scaling, special reactions | `combo.limits.wall`, `reaction_routes` | M | 4c |
 | 4e. Wall breaks | `wall_durability` | L | 4c; unconfirmed |

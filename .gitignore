@@ -6,6 +6,7 @@
 04_blender/**/*.blend1
 04_blender/paul_retro_build*/
 04_blender/renders/
+07_test/stages/
 05_generate/audio/
 05_generate/*.zip
 Reference Material/

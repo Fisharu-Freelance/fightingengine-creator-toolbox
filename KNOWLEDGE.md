@@ -12,6 +12,7 @@ Character-specific status lives in `07_test/<character>_open_items.md`.
 | Project assembler (FightMan base + imported model) | `05_generate/tools/assemble_project.py` |
 | Spec (single source of truth) | `03_spec/character_spec.json` (backup before timing: `character_spec_pre_timing.json`) |
 | Tekken cancel timing → spec | `03_spec/tools/add_cancel_timing.py` |
+| Test stage with close walls (a cage, about 30 s to rebuild) | `04_blender/tools/build_cage.py`; `simulate.py --stage cage` for the same walls without the editor |
 | Headless test: play inputs in the real engine, no editor | `07_test/tools/simulate.py` (`--opponent dummy`; `"P1 inputs \| P2 inputs"`) |
 | Before/after check of 176 moves and floor options | `07_test/tools/regression.py`, results in `07_test/baseline.txt` |
 | Current edits: the user's list, status, where each kind of change goes | `07_test/paul_edit_list.md` |
@@ -145,6 +146,7 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 | Heat Burst has no slow motion | nothing slowed the opponent | `SlowOpponent` controller - `mechanics_paul.json`, `gen_fe.py` |
 | Homing moves have no trail | not generated | `homing_effects()` - `gen_fe.py` |
 | Editor's Tech menu: only "Tech forward" can be picked | it reads the OPEN character's lying states and wants a target with "tech" + `_back/_forward/_left/_right` and a direction-only input; FightMan's side techs use buttons | `add_techs()` - `tekken_floor.py` (`tech_back` = tech in place; Paul needs it too) |
+| Imported stage: walls are a square around the `ring` guide | the importer keeps only the ring's bounds | write `arena.outline` (corners) and `edges` ("wall" each) into `stage.json` - `04_blender/tools/build_cage.py` |
 | "Outgoing wall graph must be passive" | an attack is reachable from `down`, which `wall_bounce_air` lends to the other fighter | end the wall fall in a lying state without inputs (`tk_wall_down`) - `add_wakeups()` in `tekken_floor.py` |
 | "Move.throwable: expected a string" | `throwable = false` is not a plain field | `body_marks = [{"frames":[1,n],"throwable":false}]` - `tekken_floor.py` |
 | Paul has no wakeup kicks when knocked down | the spec only has standing moves; floor states were FightMan's | `add_wakeups()` - `tekken_floor.py`, clips from `02_normalize/anim_floor`, names in `03_spec/clips.json` |
