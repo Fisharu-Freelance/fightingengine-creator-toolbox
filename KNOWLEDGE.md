@@ -146,6 +146,16 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 | "Outgoing wall graph must be passive" | an attack is reachable from `down`, which `wall_bounce_air` lends to the other fighter | end the wall fall in a lying state without inputs (`tk_wall_down`) - `add_wakeups()` in `tekken_floor.py` |
 | "Move.throwable: expected a string" | `throwable = false` is not a plain field | `body_marks = [{"frames":[1,n],"throwable":false}]` - `tekken_floor.py` |
 | Paul has no wakeup kicks when knocked down | the spec only has standing moves; floor states were FightMan's | `add_wakeups()` - `tekken_floor.py`, clips from `02_normalize/anim_floor`, names in `03_spec/clips.json` |
+| Moves with a capital L or M on Wavu pass through a lying opponent | `targets` overrides `hits_down`; the hitbox is above the body | no `targets` line plus `floor_reach()` - `gen_fe.py` |
+| A string repeats its last hit, or stops one hit early | hidden copy of the move that goes on by itself (cancel with command 0) | `THROUGH` - `build_spec.py`; `state_frames` + `next` - `mechanics_paul.json` |
+| Hold-back / hold-d/f cancels do nothing | cancels with a direction only are left out of the spec | `CANCEL_TARGETS`, `FLAG_CANCELS` - `build_spec.py` |
+| Full-crouch d/f+2, d/f+4 give the standing moves | crouch states used the idle list | `movement_routes()` - `gen_fe.py`, moves in `EXTRA_MOVES` |
+| Tapping u/f gives a sidestep; no attacks in the air | step route took any "up then neutral" | `jump_moves()`, `jump_routes()` - `gen_fe.py` |
+| Paul ends a sidestep crouched with his back turned | names ending in `Rv` are the back-turned set | `REBIND` - `assemble_project.py` |
+| Perfect input always or never comes out | windows were widened for strings | `EXACT` / `PERFECT` - `build_spec.py` |
+| A move entered part-way jumps metres forward | the clip's travel up to that frame is applied at once | cut the clip and restart its travel: `charged()` - `derived_clips.py` |
+| A sound list in `[Sound N]`: random choice unproven | documented for hit sounds only, and the simulator shows no `[Sound]` cues | one `[Event]` per line with `when = {"test":"(match.frame % 3) == 0"}` - `gen_fe.py` |
+| 1+2 comes out in 15 frames | release acted at once | `execute` on `extra_commands` - `mechanics_paul.json` |
 
 ## Linter (gen_fe.lint) checks
 State numbering/duplicates, active ranges, hitboxes registered, route targets exist, start ≤ end, single-direction arrays,

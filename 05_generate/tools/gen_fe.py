@@ -82,6 +82,8 @@ def state_text(st):
         a0 = min(h["active"][0] for h in st["hits"])
         a1 = min(st["frames"], max(h["active"][1] for h in st["hits"]) + (0 if st.get("level") == "throw" else ACTIVE_EXTRA))
         names = [colname(st, h, s) for h in st["hits"] for s in h["segments"]]
+        if st.get("ground"):
+            names += [floor_reach(st, h)["name"] for h in st["hits"]]
         L += ["", "; Attack", "active = %d, %d" % (a0, max(a0, a1)), "damage = %d" % scaled(st.get("damage", 0)),
               "level = %s" % st.get("level", "mid"), 'targets = ["standing","crouching","airborne"]', "hitstop = 0",
               "hitboxes = %s" % jdump(names)]
@@ -94,6 +96,12 @@ def state_text(st):
               "counter_sound = reel:accent", "hit_pushback.speed = 0.05", "hit_pushback.decay = 0.8",
               "guard_pushback.speed = 0.05", "guard_pushback.decay = 0.8", "juggle_landing_height = 0.44",
               "movement_fallback = stay", "turn.entry = face", "turn.turns = all"]
+        if st.get("ground"):                         # Wavu level in capitals (L, M): also hits an opponent on the floor
+            L = [x for x in L if not x.startswith("targets = ")]                     # a target list would leave them out
+            L += ["hits_down = true", "lying_reaction = down_hit", "lying_face_down_reaction = down_prone_hit"]
+        if st.get("perfect"):
+            L += ["hit_effect.variant = " + PERFECT_EFFECT, "hit_effect.scale = 1.25", "guard_effect.variant = " + PERFECT_EFFECT,
+                  "guard_effect.scale = 1", "no_attack_voice = true"]
         if st.get("tornado"):
             L.append("reaction_routes = " + jdump(BOUND_ROUTE))
         if st.get("wavu"):
@@ -129,11 +137,45 @@ def state_text(st):
         n_ev += 1
         L += ["", "[Event %d]" % n_ev, "; Bound used", "frames = %d, %d" % (min(h["active"][0] for h in st["hits"]) - 1, st["frames"] - 1),
               "clock = state", "phase = after_contact", 'when = {"landed":true}', "gauge_set.bound = %d" % BOUND_FRAMES]
+    if st.get("perfect") and st.get("hits"):       # twinkle on contact (once per event)
+        for how in ("landed", "guarded"):
+            n_ev += 1
+            L += ["", "[Event %d]" % n_ev, "; Perfect input", "frames = %d, %d" % (min(h["active"][0] for h in st["hits"]) - 1, st["frames"] - 1),
+                  "clock = state", "phase = after_contact", 'when = {"%s":true}' % how, "sound = paul:perfect_twinkle"]
+        st.setdefault("sounds", []).insert(0, {"frame": 1, "sound": PERFECT_VOICE})
     for i, e in enumerate(homing_effects(st), 1):
         L += ["", "[Effect %d]" % i, "frame = %d" % e[0], "effect = %s" % e[1]]
     for i, snd in enumerate(st.get("sounds", []), 1):
         L += ["", "[Sound %d]" % i, "frame = %d" % snd["frame"], "sound = %s" % snd["sound"]]
     return "\n".join(L) + "\n"
+
+
+PERFECT_EFFECT = "perfect"                      # blue copy of FightMan's heavy hit spark, made by perfect_effect()
+PERFECT_VOICE = "paul:grf_attack_l_003"         # own line for perfect inputs; which one the game plays is not known
+
+
+def perfect_effect(folder):
+    """Blue version of the heavy hit spark: red and blue swapped in its colours and textures."""
+    from PIL import Image
+    base = os.path.join(folder, "effects", "FightMan", "Forge")
+    swap = lambda c: [c[2], c[1], c[0]] + c[3:]
+    big = json.load(open(os.path.join(base, "big.json")))
+    for p in big["parts"]:
+        p["colors"] = [swap(c) for c in p["colors"]]
+    names = set()
+    for f in big["frames"]:
+        for m in f["models"]:
+            names.add(m["texture"])
+            m.update(color=swap(m["color"]), texture=m["texture"] + "_blue")
+    for n in names:
+        im = Image.open(os.path.join(base, n + ".png")).convert("RGBA")
+        r, g, b, a = im.split()
+        Image.merge("RGBA", (b, g, r, a)).save(os.path.join(base, n + "_blue.png"))
+    json.dump(big, open(os.path.join(base, PERFECT_EFFECT + ".json"), "w"), separators=(",", ":"))
+    p = os.path.join(base, "hit-effects.json")
+    d = json.load(open(p))
+    d["variants"][PERFECT_EFFECT] = {"recording": PERFECT_EFFECT + ".json", "recorded_scale": 1.21}
+    json.dump(d, open(p, "w"), indent=2)
 
 
 # Tornado moves put an airborne opponent into FightMan's bound (legs up, one more string), once per combo:
@@ -161,6 +203,17 @@ def homing_ribbons():
                                     "fade_frames": HOMING_FADE, "alpha": 1.0, "color": [0.35, 1.0, 0.45, 0.8],
                                     "points": [{"bone": b, "offset": [0, 0, 0]} for b in v]}
             for k, v in HOMING_LIMBS.items()}
+
+
+FLOOR_REACH = 1.1         # metres a move that hits grounded reaches below the fist or foot (Tekken's hit volumes are tall)
+
+
+def floor_reach(st, hit):
+    """Upright cylinder under the striking hand or foot, for moves that also hit an opponent on the floor."""
+    s = hit["segments"][-1]
+    return {"name": "%s_h%d_floor" % (st["state"], st["hits"].index(hit) + 1), "kind": "hit", "shape": "cylinder", "space": "world_offset",
+            "bone": s["end_bone"], "end_bone": s["end_bone"], "a": [0, -FLOOR_REACH / 2, 0], "b": [0, -FLOOR_REACH / 2, 0],
+            "radius": max(0.13, s["radius"]), "half_height": FLOOR_REACH / 2}
 
 
 def colname(st, hit, seg):
@@ -243,6 +296,8 @@ def string_timing(st, cmd):
     """Tekken timing for a follow-up: early input waits for the game's start frame, and the follow-up can be
     delayed for at least STRING_DELAY frames after it. Same-frame button conversions (1 -> 1+2) get a few
     frames of leniency instead."""
+    if cmd.get("exact"):                          # perfect inputs, charges: the game's own window and start frame
+        return dict(cmd, execute=min(cmd.get("game_execute", cmd["execute"]), st["frames"]))
     if not st.get("hits") or "steps" in cmd["input"] or not cmd["input"].get("buttons"):
         return cmd
     c = dict(cmd)
@@ -306,12 +361,13 @@ CROUCH_EXTRA = "p_pl_ckam00"
 MOVE_LIST_FROM = {"movement_set_crouch": ("while rising", {"p_co_s_tlp00", "p_pl_sidrp", "p_co_s_tlk00", "p_pl_s_trk00"}),
                   "sidestep_left": ("sidestep", {"p_pl_sdhzlp00", "p_pl_shiranui"})}
 # Deep Dive also gives way to Paul's standing moves its own list does not use (d+1+2 ...), from the game's start frame
+CANCEL_TO_CROUCH = ("p_pl_9rp_3", "p_pl_6wp_3", "p_tekki_cl", "p_pl_namatekkican", "p_pol_kawarae")      # these end crouching
 STANCE_FALLTHROUGH = {"p_pl_3wk": 20, "p_pl_hadoh_3": 10}
 
 
 def unreachable(c, earlier):
     """An earlier route with the same input, no condition of its own and a window at least as wide wins."""
-    return any(e["input"] == c["input"] and not e.get("test") and e["start"] <= c["start"] and e["end"] >= c["end"]
+    return any(e["input"] == c["input"] and not e.get("test") and not e.get("when") and e["start"] <= c["start"] and e["end"] >= c["end"]
                for e in earlier)
 
 
@@ -408,6 +464,61 @@ def block_target(blk):
     return m.group(1) if m else None
 
 
+# moves that only exist against an opponent on the floor: ordinary move on the same input -> grounded one (d+2)
+GROUNDED_ONLY = {"p_pl_t_srp00": "p_po_dowp"}
+
+
+def add_grounded(cmds):
+    """The grounded version goes just ahead of the ordinary one and needs a lying opponent."""
+    out = []
+    for c in cmds:
+        if c["target"] in GROUNDED_ONLY and not c.get("when"):
+            out.append(dict(c, target=GROUNDED_ONLY[c["target"]], when={"opponent_stance": ["lying"]}))
+        out.append(c)
+    return out
+
+
+JUMP_PREP, JUMP_AIR = 8, 31                     # Paul's jump clip: crouch, then in the air (derived_clips.py)
+AIR_STATES = {"movement_set_jump_air": "", "movement_set_jump_forward_air": "f", "movement_set_jump_back_air": "b"}
+JUMP_ATTACKS = [("jplp0", 64, "123"), ("jprp0", 32, "  3"), ("jplk0", 16, "124"), ("jprk0", 128, "124")]
+JUMP_STAGES = [(1, 7), (8, 15), (16, 23)]        # input windows in the air; the attack starts on the last frame
+
+
+def jump_routes(name, idle_all, own):
+    """Jump states: attacks from the crouch before take-off, later the falling attacks; None = not a jump state."""
+    if name in AIR_STATES:
+        out = []
+        for stem, button, kinds in JUMP_ATTACKS:
+            for (a, b), k in zip(JUMP_STAGES, kinds):
+                if k != " ":
+                    out.append({"target": "p_co_%s%s%s" % (stem, k, AIR_STATES[name]), "start": a, "end": b, "execute": b,
+                                "input": {"buttons": button}})
+                elif k == " " and kinds.strip() == "3" and a == 1:      # right punch: any time, comes out on the way down
+                    out.append({"target": "p_co_%s3%s" % (stem, AIR_STATES[name]), "start": 1, "end": JUMP_STAGES[-1][1],
+                                "execute": JUMP_STAGES[-1][1], "input": {"buttons": button}})
+        return out
+    if name in ("movement_set_jump_fall", "movement_set_ledge_fall"):
+        return []
+    if name == "movement_set_jump":                # up is let go early in a jump attack, so every direction counts
+        return [dict(c, end=JUMP_PREP, execute=1) for c in own if c["start"] == 1 and c["end"] <= 8 and "steps" not in c["input"]] + idle_all
+    return None
+
+
+def jump_moves(folder):
+    """Tap up = sidestep only for plain up: letting go of up-forward / up-back still jumps that way."""
+    L = []
+    for side, target in (("left", "sidestep_left"), ("right", "sidestep_right")):
+        L.append("[Command 0]\ntarget = %s\nstart = 1\nend = %d\nexecute = 1\nwhen = {\"screen_side\":\"%s\"}\n\n[Input]\nwindow = 13\n"
+                 "contiguous = true\n\n[Step 1]\ndirections = [8]\n\n[Step 2]\ndirections = [5]" % (target, JUMP_PREP, side))
+    for d, t in ((9, "forward"), (7, "back")):
+        # decided at take-off, so a kick or punch pressed before that still comes out
+        # (Command blocks further up win when both are ready)
+        head = "[Command 0]\ntarget = movement_set_jump_%s_air\nstart = %d\nend = %d\nexecute = %d\n\n[Input]\n" % (t, JUMP_PREP, JUMP_PREP, JUMP_PREP)
+        L.append(head + "directions = [%d]" % d)
+        L.append(head + "window = 13\n\n[Step 1]\ndirections = [%d]\n\n[Step 2]\ndirections = [5]" % d)
+    return L
+
+
 def state_frames(folder, name):
     for sub in ("states", "attacks", "reactions"):
         p = os.path.join(folder, sub, name + ".festate")
@@ -434,12 +545,17 @@ def movement_routes(folder, spec):
         frames = state_frames(folder, name) or 129
         src = open(path + ".bak" if os.path.exists(path + ".bak") else path, encoding="utf-8").read()
         keep = [b for b in existing_command_blocks(src) if block_target(b) not in FM_ATTACKS]
-        if name.startswith("movement_set_dash"):     # Paul's dash clips are longer than FightMan's
-            last = max(int(x) for b in keep for x in re.findall(r"(?m)^end = (\d+)", b))
+        ends = [int(x) for b in keep for x in re.findall(r"(?m)^end = (\d+)", b)]
+        if name == "movement_set_jump":
+            keep = jump_moves(folder)
+        elif ends:                                   # Paul's clips are not as long as FightMan's
+            last = max(ends)
             keep = [re.sub(r"(?m)^end = %d\b" % last, "end = %d" % frames, b) for b in keep]
         keep = movement_extra(name, frames, parse_routes("\n".join(keep))) + keep
         extra = MOVEMENT_EXTRA.get(name) or (CROUCH_EXTRA if "crouch" in name else None)
         own = [dict(c, start=1, end=frames, execute=1) for c in (by_state[extra]["commands"] if extra in by_state else [])]
+        if name == "movement_set_crouch_start":      # standing moves for the first 5 frames, then the crouching ones
+            own = [dict(c, end=min(frames, c["end"])) for c in by_state[extra]["commands"]]
         if "crouch_end" in name:                     # rising: moves with a short window keep it, then standing moves
             own = [dict(c, end=min(frames, c["end"])) for c in by_state[extra]["commands"]] if extra in by_state else own
         if name in spec.get("movement_lists", {}):   # sidestep: the game's start frame lets the step show first
@@ -448,9 +564,13 @@ def movement_routes(folder, spec):
         idle_all = [dict(c, start=1, end=frames, execute=1) for c in idle_cmds]
         # motions first: qcf+2 must not be read as "while rising f+2"
         cmds = []
-        for c in [c for c in idle_all if "steps" in c["input"]] + own + [c for c in idle_all if "steps" not in c["input"]]:
+        jump = jump_routes(name, idle_all, by_state["p_pl_sjump"]["commands"])
+        if name == "movement_set_jump_land":         # pressed while landing: comes out as soon as he is up
+            idle_all = [dict(c, execute=frames) for c in idle_all]
+        for c in jump if jump is not None else [c for c in idle_all if "steps" in c["input"]] + own + [c for c in idle_all if "steps" not in c["input"]]:
             if not unreachable(c, cmds):
                 cmds.append(c)
+        cmds = add_grounded(cmds)
         routes[name] = cmds
         write(path, commands_text(name, cmds, keep))
         done += 1
@@ -583,6 +703,9 @@ def merge_mechanics(spec, mech):
                 cmd["test"] = mech["route_tests"][cmd["target"]]
     for name, nxt in mech.get("next", {}).items():
         by_state[name]["next"] = nxt
+    for name, n in mech.get("state_frames", {}).items():
+        if not name.startswith("_"):
+            by_state[name]["frames"] = n
     for name, ctl in mech.get("controllers", {}).items():
         by_state[name]["controllers"] = ctl
     for name, o in mech.get("hits_override", {}).items():
@@ -610,6 +733,9 @@ def apply(folder, spec_path, library=("paul", "motion/paul/source.femotion"), au
         g["data"].setdefault("gauges", {}).update(mech.get("gauges", {}))
         write(gpath, json.dumps(g, indent=2))
     states = spec["states"]
+    for st in states.values():
+        if st["state"] in CANCEL_TO_CROUCH:
+            st["next"] = "movement_set_crouch"
     new_state_files = []
     # 1. state files
     for st in states.values():
@@ -631,7 +757,7 @@ def apply(folder, spec_path, library=("paul", "motion/paul/source.femotion"), au
     add_fallthrough({st["state"]: st for st in states.values()})
     add_stance_sidesteps({st["state"]: st for st in states.values()})
     for st in states.values():
-        st["_routes"] = [string_timing(st, c) for c in st["commands"]]
+        st["_routes"] = add_grounded([string_timing(st, c) for c in st["commands"]])
         if st["state"] == "idle":
             st["_routes"] = [dict(c, end=idle_frames) for c in st["_routes"]]
         if not st["commands"]:
@@ -667,6 +793,8 @@ def apply(folder, spec_path, library=("paul", "motion/paul/source.femotion"), au
     cols = [c for c in cdata["data"]["colliders"] if not c["name"].startswith("p_")]
     for st in states.values():
         for h in st.get("hits", []):
+            if st.get("ground"):
+                cols.append(floor_reach(st, h))
             for s in h["segments"]:
                 cols.append({"name": colname(st, h, s), "kind": "hit", "bone": s["bone"], "end_bone": s["end_bone"],
                              "a": [0, 0, 0], "b": [0, 0, 0],
@@ -704,6 +832,11 @@ def apply(folder, spec_path, library=("paul", "motion/paul/source.femotion"), au
         if r.get("loop"):
             L.append("loop = true")
         for i, snd in enumerate(r.get("sounds", []), 1):
+            if isinstance(snd["sound"], list):       # one of these, picked by the moment the round ended
+                for k, one in enumerate(snd["sound"]):
+                    L += ["", "[Event %d]" % (k + 1), "frame = %d" % snd["frame"],
+                          'when = {"test":"(match.frame %% %d) == %d"}' % (len(snd["sound"]), k), "sound = %s" % one]
+                continue
             L += ["", "[Sound %d]" % i, "frame = %d" % snd["frame"], "sound = %s" % snd["sound"]]
         write(os.path.join(folder, rel), "\n".join(L) + "\n")
         add_to_files_list(os.path.join(folder, "character.festate"), [rel])
@@ -722,6 +855,8 @@ def apply(folder, spec_path, library=("paul", "motion/paul/source.femotion"), au
     e = json.load(open(epath + ".bak" if os.path.exists(epath + ".bak") else epath))
     e["data"].setdefault("move_effects", {}).update(homing_ribbons())
     write(epath, json.dumps(e, indent=2))
+    if any(st.get("perfect") for st in states.values()):
+        perfect_effect(folder)
     # 7. audio bank
     if audio:
         rpath = os.path.join(folder, "internal", "rules", "04-audio.ferules")

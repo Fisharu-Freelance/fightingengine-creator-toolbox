@@ -1,0 +1,383 @@
+# System mechanics review and plan
+
+Written 2026-12-26. Covers list items L1, L2 and L3 in `paul_edit_list.md`. Review only: nothing was changed or built.
+
+**Scope.** This is about rules, numbers and engine fields, described in our own words. The shared template (section 6) uses neutral
+names and holds no game assets, so it can carry original characters with their own names, looks, moves, sound and stages.
+
+**Evidence tags**
+- **[sim]** played in the headless simulator today against TekkenDummy
+- **[code]** read in our tools or the generated project
+- **[field]** the name is in `combat-fields.json`; its behaviour is not tested by us
+- **[manual]** described in the engine manual
+- **[binary]** the name only appears in the engine's own error messages; undocumented, so treat it as a lead
+- **[wiki]** from wavu.wiki, page named; read through an automated summary, so check a number on the page before relying on it
+- **Unconfirmed** no good source, or not tested
+
+**Since then:** grounded hits (1a), Paul's movement clips, jump attacks and perfect inputs are built; see `paul_edit_list.md`. The rest stands.
+
+The project was being edited during this review. Snapshot: `gen_fe.py` 19:52, `tekken_floor.py` 19:59, `Projects\Paul` 19:59.
+
+---
+
+## 1. Main findings
+
+1. **Bound works, but its once-per-combo rule is a 4-second timer.** It gives wrong answers in two cases (section 3).
+2. **Paul's attacks have no tracking setting.** 0 of 109 attack files have `turn.phases`; FightMan's all do. "Homing" is only a trail. [code]
+3. **No attack of Paul's can hit a grounded opponent.** 0 of 109 have `hits_down`. This is the likely cause of edit items 1 and 3. [code]
+4. **No attack of Paul's has a wall setting.** 0 of 109 have `wall_impact`. With a wall 1.8 m from the centre, two tests gave no wall reaction. [code, sim]
+5. **Standing still does not guard.** A jab hits an idle opponent; holding back blocks it. Tekken blocks in both cases. [sim]
+6. **Heat is only a burst, a timer and gated moves.** Engagers, dash, chip and recoverable health are missing. [code]
+7. **Low parry, power crush, throw breaks, the counter-hit damage bonus and the Rage damage bonus are missing.** [code]
+8. The engine has more than the manual says: combo limits, damage by hit, health pools, reversals, clash, wall durability. [field, binary]
+
+---
+
+## 2. Status of every mechanic
+
+Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may not support it).
+
+### 2.1 Movement
+
+| Mechanic | Rule in short | Status | Evidence and engine support |
+|---|---|---|---|
+| Walk | Forward, back | Partial | FightMan's clips (edit item 4). `REBIND` in `assemble_project.py` |
+| Dash, run | f,f; hold for a run; running moves need about 32 frames [wiki Run] | Partial | Dash clips bound, routes built. The 32-frame rule was not found in our code |
+| Backdash | b,b; stays in standing guard; cannot repeat into itself [wiki Backdash] | Partial | Built. Guard during it is **unconfirmed** here |
+| Backdash cancel (KBD) | Cancel through d/b | Done | `movement_extra()`; checked earlier in the simulator |
+| Sidestep, sidewalk | Tap or tap then hold; side moves start about frame 10 [wiki Sidestep] | Partial | Works, wrong pose (edit item 5). FightMan's step also has `evasion.frames = 9` |
+| Crouch levels | Half crouch at 6 frames, full at 11 [wiki Crouch] | Missing | One crouch level. Could use `stance_name` + `when.frame` |
+| While rising | 6 frames from full crouch [wiki Crouch] | Done | First 5 rising frames, `movement_routes()` |
+| Instant while rising | Same, as fast as possible | Unconfirmed | Not in the baseline as its own test |
+| Crouch dash | Character specific | Done | `extra_commands` (qcf), `add_motion_attacks()` |
+| Jumps | Airborne from frame 9 [wiki Jump] | Partial | FightMan's jump; directional jump moves fail (edit item 4) |
+| Back-turned | No guard until turned, about 6-7 frames [wiki Back turned] | Partial | Turn states exist, but our routes require `back_turned: false`, so no back-turned moves |
+| Tracking | Each move follows a step to one side, or not | Missing | `turn.phases` (rate, cone, budget, `lose_evading`). A step was hit by f+3 and by f+2 [sim] |
+| Homing | Catches both sides | Partial | Trail only, `homing_effects()`. FightMan's `high_kick` shows a full setting: cone 360, `lose_evading` false |
+
+### 2.2 Guard and hit levels
+
+| Mechanic | Rule in short | Status | Evidence and engine support |
+|---|---|---|---|
+| Stand and crouch guard | Back blocks high and mid; crouch blocks low | Done | Hold-back guard and low/mid rules [sim] |
+| Neutral guard | Blocks standing with no input [wiki Guard] | Missing | `neutral_guard` (true/false on the character sheet) [field] |
+| Crouch block after a low | Attacker often left in crouch | Missing | `crouch_guard_reaction`, `stance` [field] |
+| Special mid | Blocked standing or crouching | Missing | No level value found. Lead: `guard_high` / `guard_low` on the move [field] |
+| High crush | High attacks miss crouching bodies | Partial | Highs leave out crouching targets. Crushing during attacks: `body_marks` with `crouching` [binary], or NotHitBy [manual] |
+| Low crush | Low attacks miss airborne bodies | Partial | Jump states only. `body_marks` with `airborne` (used in `nj_bound`) |
+| Chip damage | 20% on block, in Heat only [wiki Damage] | Missing | `guard_damage` [field] |
+| Recoverable health | Part of some damage can be won back | Missing | `health_pools`: `primary`, `reserve`, `charge_rate` [field] |
+| Pushback, frame advantage | Set per move | Partial | One pushback value for all moves in `state_text()`. Wavu's numbers are only a comment in the file |
+| Input buffer | 8 frames [wiki Input buffer] | Partial | 15 frames, in `16-input_buffer.ferules` |
+
+### 2.3 Special properties
+
+| Mechanic | Rule in short | Status | Evidence and engine support |
+|---|---|---|---|
+| Counter hit reactions | Some moves change on counter | Done | `counter_reaction`, from the Wavu notes |
+| Counter hit damage | 120% [wiki Attack] | Missing | No such rule in our code. Leads: `reaction_routes` `counter`, `damage_taken` |
+| Punish counter | No reliable rule found | Unconfirmed | Decide after a source is found |
+| Low parry | d/f; 20 frames standing, 10 from crouch; leads to tornado [wiki Low parry, Parry] | Missing | `reversals` [field], or `hit_rules` with `"enter":"parry"` [manual] |
+| Power crush | Absorbs high and mid; loses to lows and throws; armor by about frame 7 [wiki Power crush] | Missing | 0 moves flagged in the spec. `hit_rules` with `"refuse":"state"` keeps the move going and takes damage [manual] |
+| Throws | Fast highs, side and back versions | Done | `merge_throws()` |
+| Throw breaks | 1, 2 or 1+2; 20 frames, 14 on counter; back throws unbreakable [wiki Throw] | No setting found | Lead: a branch in the thrown state; borrowed states limit this. `on_break` is a field with unknown meaning |
+| Clash | Two attacks cancel | Unconfirmed | Rule not covered in the sources. Engine has `clash` (`priority`, `reaction`) and `on_clash` |
+| Perfect-input moves | Stronger version on exact timing | Missing | Edit item 8. Two routes with different `start`/`end` |
+
+### 2.4 Heat and Rage
+
+| Mechanic | Rule in short | Status | Evidence and engine support |
+|---|---|---|---|
+| Heat timer | 900 frames; burst spends 300 [wiki Heat] | Partial | Burst starts at 600, which matches 900 - 300. No engager start |
+| Once per round | Yes | Done | `heat` gauge, max 1 |
+| Heat Burst | Works also as a combo extender | Partial | Slow motion built. Extender not built |
+| Engagers | Start Heat on hit | Missing | 7 states are flagged in the spec, nothing uses the flag. `gauge_set` in an `[Event]` |
+| Heat Dash | Hold forward after an engager; spends the rest | Missing | Route with `landed` + gauge, dash clip already present |
+| Heat Smash | Spends the rest | Done | `p_pl_2wk_ex` sets `heat_time` to 0 |
+| Timer loss when hit | About 2 frames per point of damage [wiki Heat] | Missing | `on_hurt`, `on_guard` on the gauge [field] |
+| Heat chip and healing | See 2.2 | Missing | Needs chip and `health_pools` first |
+| Rage threshold | 45 of 190 health, about 24% [wiki Rage] | Done | 25% in `route_tests` |
+| Rage damage | +10% [wiki Rage] | Missing | AttackMulSet [manual] |
+| Rage Art | Base 55; armor by frame 8; 25% less damage taken [wiki Rage] | Partial | Damage and cinematic built, no armor. Never checked by hand |
+
+### 2.5 Juggles and combos
+
+| Mechanic | Rule in short | Status | Evidence and engine support |
+|---|---|---|---|
+| Gravity | Falls faster as hits add up | Partial | FightMan's `18-juggle_flight.ferules`; not compared with Tekken |
+| Air damage scaling | 70, 50, 40, then 30% [wiki Combo] | Partial | FightMan's values: `air_hit_damage` 80 then 50%. `combo.damage.by_hit` takes a list [binary] |
+| Wall scaling | Further 80% [wiki Combo] | Partial | `combo.damage.after_wall = 80` is set; not reached in tests |
+| Grounded hit scaling | 80% [wiki Combo] | Missing | Nothing hits grounded yet |
+| Tornado | One extender per combo; does not break walls [wiki Juggle, Stage break] | Replaced | Old bound used instead, as the user asked |
+| Combo end | Not needed in Tekken | - | `combo.end` exists [binary] if a safety limit is wanted |
+
+### 2.6 Walls and stages
+
+| Mechanic | Rule in short | Status | Evidence and engine support |
+|---|---|---|---|
+| Wall splat | High, normal and low versions | Missing | `wall_impact`, `wall_hold`, `wall_damage`; engine wall reactions in `32-surface_reactions.ferules` |
+| Wall limit | Limited per combo | Partial | `combo.limits.wall = 1` already set |
+| Wall crush, blast, bounce | Special wall reactions | Missing | `reaction_routes` with `near_wall`, `wall_contact` [manual] |
+| Wall break, balcony | 15 recoverable damage [wiki Stage break] | Unconfirmed | `arena.wall_durability`, `min_wall_break_damage` [binary] |
+| Floor break | Spike on a breakable floor | No setting found | - |
+| Test stage with walls | - | Partial | The only stage has walls about 30 m out and ring-out water. A Blender stage can be imported [manual] |
+
+### 2.7 Ground game and states
+
+| Mechanic | Rule in short | Status | Evidence and engine support |
+|---|---|---|---|
+| Techs | Window about 10 frames; safe for 19 [wiki Tech recovery] | Done | `add_techs()`: 8 frames, safe for 18 |
+| Wakeup kicks, rolls, toe and spring kick | Shared by everyone | Done | `add_wakeups()` |
+| Kip-up (hold forward while falling) | [wiki Wake-up] | Missing | New landing route |
+| Hits on grounded opponents | Set per move | Missing | `hits_down`, `lying_reaction`, `lying_face_down_reaction` |
+| Stagger, crumple | Special stuns | Partial | Only the reactions `pick_reaction()` maps to |
+| Trip | Falls from being hit while running or stepping | Unconfirmed | No source read |
+
+### 2.8 Match rules
+
+| Mechanic | Status | Evidence |
+|---|---|---|
+| Rounds, timer | Done | Set in the match scene (the simulator uses 2 wins, 60 s) |
+| Health | Done | 100, with Tekken damage scaled by 100/190 (`DAMAGE_SCALE`) |
+| Intro, win, lose | Partial | Built, not checked by hand (edit item 9) |
+
+### 2.9 Moves every character shares
+
+| Group | Status |
+|---|---|
+| Standing jab, crouch jab, crouch kicks, rising kicks | In Paul's list |
+| Two standard throws, side and back throws | Done |
+| Floor kicks, rolls, techs | Done, both fighters |
+| Jumping attacks | Partial (edit item 4) |
+| Low parry, back-turned attacks, long-range throws (f+1+3, f+2+4) | Missing or not found |
+| Running tackle, shoulder, stomp, slide, dive | Unconfirmed; not checked one by one |
+
+---
+
+## 3. The older bound system against ours
+
+**Sources are thin.** The two best fan pages refused automated reading. The rest is marked.
+
+| Question | What is known | Ours |
+|---|---|---|
+| Which moves | Set per move | Same: 6 states flagged `tornado`, plus d+1+2 and SWA.3,2,1 by hand |
+| What it does | Legs bounce up, the juggle continues; no tech [Tekkenpedia] | `nj_bound`, 77 frames, marked airborne on frames 6-50 |
+| Once per combo | Yes [search summary of a Tag 2 wiki; page not read] | 240-frame timer on the attacker |
+| Floor breaks | In Tekken 6 and Tag 2 a bound move could break the floor, which used up the bound [wiki Stage break] | No floor breaks |
+| Body position, face up or down | **Unconfirmed** | One reaction for all |
+| Follow-up time | **Unconfirmed** | The airborne part of `nj_bound` |
+| Damage scaling after it | **Unconfirmed** | None of its own |
+| At the wall | **Unconfirmed** | Not handled |
+
+**Two faults found**
+- **A tornado move on a standing opponent uses up the bound.** db+2 on a standing opponent sets the gauge to 240. [sim]
+  A bound in the next 4 seconds is then refused. Cause: the "Bound used" event in `state_text()` only checks `landed`.
+- **d+1+2 bounds without using it up.** The gauge stays at 0, so a second bound looks possible in the same combo. [sim for the gauge, code for the rest]
+
+A fixed timer can also run out during a long combo, or carry into a new one.
+
+**Better design:** end the limit when the combo ends, not after a set time.
+- First choice: `combo.limits` with a `bound` entry, and `combo_use` / `combo_spent_reaction` on each bound move. The names suggest
+  exactly this, and `limits.wall` already works that way in FightMan's file. **Behaviour unconfirmed: test it first.**
+- Fallback: keep the gauge, set it only when the bound really happens, and clear it when the opponent is free again.
+
+---
+
+## 4. Plan
+
+Sizes: S = one place, M = several places, L = new system. Every phase ends with a rebuild, lint at 0, `regression.py`, then a hand test.
+Finish the current edit list first: items 1, 3, 4, 5 and 8 overlap with phases 1 and 4.
+
+### Phase 0: five short engine tests (S)
+Build throwaway characters outside the project. Write each answer into `KNOWLEDGE.md`.
+
+| Test | Decides |
+|---|---|
+| `combo.limits` + `combo_use` | Bound design (phase 1) |
+| `neutral_guard = true` | Guard (phase 1) |
+| `hit_rules` with `refuse` / `enter`; `reversals` | Low parry, power crush (phase 2) |
+| A button route inside a thrown state | Throw breaks (phase 2) |
+| `health_pools` + `guard_damage` | Recoverable health and chip (phase 3) |
+
+### Phase 1: things that make every test misleading
+
+| Step | Files | Engine features | Size | Test |
+|---|---|---|---|---|
+| 1a. Grounded hits | `build_spec.py`, `gen_fe.py` | `hits_down`, `lying_reaction` | M | Knock down, then d+4 and db+2 |
+| 1b. Bound limit | `gen_fe.py`, `mechanics_paul.json` | See section 3 | S-M | db+2 opener, then a bound; d+1+2, then a second bound |
+| 1c. Tracking and homing | `build_spec.py`, `gen_fe.py` | `turn.phases` | M | Step both ways against f+2 and f+3 |
+| 1d. Neutral guard | `assemble_project.py`, `build_dummy.py` | `neutral_guard` | S | Jab an idle opponent |
+| 1e. Damage scaling | rules files | `combo.damage.by_hit`, or `air_hit_damage` | S | Health after a fixed combo |
+
+1c needs a tracking value per move. Start with three groups (normal, weak side, homing) and tune by hand.
+
+### Phase 2: core defence
+
+| Step | Files | Engine features | Size | Test | Needs |
+|---|---|---|---|---|---|
+| 2a. Low parry | shared file, `build_dummy.py` | `reversals` or `hit_rules` | M | d/f against a low, a mid and a throw | Phase 0 |
+| 2b. Power crush | spec flag, `gen_fe.py` | `hit_rules` with frames | M | Absorb a jab; lose to a low | Phase 0 |
+| 2c. Counter hit +20% | shared file | `damage_taken` or routes | S | Same move, normal and counter | - |
+| 2d. Throw breaks | `gen_fe.py`, `build_dummy.py` | Unknown | L | 1, 2 and 1+2 | Phase 0; may be impossible |
+| 2e. Input buffer 8 | `assemble_project.py` | `input_buffer` | S | Strings and punishes by hand | Regression run |
+
+### Phase 3: Heat and Rage
+
+| Step | Engine features | Size | Needs |
+|---|---|---|---|
+| 3a. Engagers start Heat | `[Event]` with `landed`, `gauge_set` | S | - |
+| 3b. Heat Dash | Route on `landed` + gauge | M | 3a |
+| 3c. Timer loss when hit or blocking | Gauge `on_hurt`, `on_guard` | S | 3a |
+| 3d. Chip and recoverable health | `guard_damage`, `health_pools` | L | Phase 0 |
+| 3e. Rage +10%, Rage Art armor | AttackMulSet, `hit_rules` | S-M | 2b |
+
+Files: `mechanics_paul.json`, `gen_fe.py`. Test in the simulator (gauges appear in the trace), then by hand.
+
+### Phase 4: walls
+
+| Step | Engine features | Size | Needs |
+|---|---|---|---|
+| 4a. Plain test cage: flat floor, eight walls, own design | Blender stage import | M | - |
+| 4b. Wall option in `simulate.py` | Scene `arena` size | S | - |
+| 4c. Splat per move | `wall_impact`, `wall_hold` | M | 4b |
+| 4d. Limits, wall scaling, special reactions | `combo.limits.wall`, `reaction_routes` | M | 4c |
+| 4e. Wall breaks | `wall_durability` | L | 4c; unconfirmed |
+
+4b can start now: changing the scene's `half_x` was enough to run a match in a small arena. [sim]
+
+### Phase 5: finer points
+Crouch levels, back-turned moves, kip-up, jump timing, special mids, crush frames per move, frame advantage per move, clash. Mostly S-M each.
+**Frame advantage per move** is the most useful for balance: compare the simulator's result with the numbers already in the spec.
+
+### Phase 6: shared template
+See section 6. Steps 1-3 can be done at any time, because they must not change Paul's output.
+
+---
+
+## 5. What is needed from the user
+
+### Decisions
+
+| # | Question | Recommendation |
+|---|---|---|
+| 1 | Bound or tornado? | Keep bound, as you asked. Make it a setting, so another ruleset can differ |
+| 2 | Should a bound move that starts a combo use up the bound? | No |
+| 3 | Should d+1+2 on a standing opponent use it up? | Yes |
+| 4 | Which damage scaling? | 70/50/40/30 to start, then tune |
+| 5 | Input buffer 8 or 15 frames? | 8 for accuracy; 15 feels easier. Try both |
+| 6 | Full Heat, or simple Heat? | 3a-3c first; decide on 3d after playing |
+| 7 | Do you want wall and floor breaks? | Splats only for now |
+
+### Assets
+- None for phases 0-3.
+- The test cage needs a Blender scene of our own: plain walls and an original mat design.
+- **A real person's face on the mat:** a photo being public does not give permission to use it. Suggest an original emblem.
+- New characters for the template should be original: own model, motions, voice and name.
+
+### Is Tag 2 needed?
+**Not to start.** Phase 1b only needs decisions 2 and 3. It would help later, because the rows marked unconfirmed in section 3 have no
+good written source. Playing it and filming the screen is enough; nothing has to be taken from the disc.
+
+Useful recordings: practice mode, damage display on, side view, 60 fps if possible.
+
+| # | Record | Answers |
+|---|---|---|
+| 1 | Launcher, bound move, then nothing (3 times) | Frames until the opponent lies still |
+| 2 | Launcher, bound move, second bound move | What the second one does |
+| 3 | The same single hit: alone, after a launcher, after a bound | Damage scaling |
+| 4 | A bound move as the first hit on a standing opponent, then a launcher and bound | Decision 2 |
+| 5 | A bound close to a wall | Wall behaviour |
+| 6 | A bound on a breakable floor, then another bound move | Floor break rule |
+| 7 | A bound with the opponent face up, then face down | Body position |
+
+Write down the character, moves and damage numbers with each clip.
+
+---
+
+## 6. Template for new characters
+
+**Idea:** one file of shared rules and numbers, one file per character, and one checklist that lint can read.
+
+```
+06_mechanics/
+  system/system_rules.json        shared numbers and switches
+  system/required_moves.json      checklist of states and moves every fighter needs
+  characters/<name>.json          that fighter's own data
+```
+
+### 6.1 Shared or per character
+
+| Now | Shared | Per character |
+|---|---|---|
+| `gen_fe.py` | `DAMAGE_SCALE`, `ACTIVE_EXTRA`, `BOUND_FRAMES`, `BOUND_ROUTE`, `MULTI_LENIENCY`, `STRING_DELAY`, `THROW_REACH`, `THROW_MIN_RANGE`, homing look, `DASHES`, `JUMP`, `CROUCH`, `DASH_FROM` | `MOVEMENT_EXTRA`, `CROUCH_EXTRA`, `MOVE_LIST_FROM`, `STANCE_FALLTHROUGH`, `STANCE_SIDESTEP`, `MOTION_ATTACKS` |
+| `mechanics_paul.json` | Gauge setup (heat, rage, bound), Heat and Rage limits, side and back throw rules | Move lists, `throw_pairs`, `hit_throws`, `hits_override`, `reactions`, `round_states` |
+| `tekken_floor.py` | `TECH_WINDOW`, `INVINCIBLE`, all inputs and timings, `WALL_DOWN` | Clip names only |
+| `build_dummy.py` | Low parry, guard and tech rules | The opponent's standing moves |
+| Engine rules files | Buffer, air scaling, combo limits, `neutral_guard` | Weight, model, sounds |
+
+### 6.2 `system_rules.json`, example
+
+```json
+{
+  "damage":   {"health": 190, "air_scaling": [70, 50, 40, 30], "after_wall": 80, "counter": 120},
+  "extender": {"type": "bound", "per_combo": 1, "spent_by_standing_hit": false},
+  "guard":    {"neutral_guard": true, "chip_percent": 0},
+  "parry_low":{"standing_frames": 20, "crouch_frames": 10},
+  "power_mode": {"frames": 900, "burst_cost": 300, "chip_percent": 20},
+  "comeback": {"health": 0.25, "damage_percent": 110},
+  "input":    {"buffer": 8, "string_delay": 8, "multi_leniency": 3},
+  "ground":   {"tech_window": 8, "tech_safe_frames": 18}
+}
+```
+
+These are target values, not today's. For migration, fill the file with today's values first. A character may override a value; lint should list every override.
+
+### 6.3 `required_moves.json`
+
+Each row: role, input, level, allowed start-up range, and whether it is required. Lint reports missing roles.
+
+| Group | Roles |
+|---|---|
+| Movement | idle, walks, dash, backdash, run, sidesteps, sidewalks, crouch, rise, three jumps, turns |
+| Basic attacks | jab, crouch jab, crouch kick, rising kick, launcher, jump attack, running attack, back-turned attack |
+| Throws | two front throws, left, right, back, each with a thrown half |
+| Defence | stand and crouch guard, low parry, one power crush |
+| Ground | techs, stand up, rolls, low and mid wakeup kicks |
+| System | burst, engagers, dash, smash, comeback move, one extender |
+| Match | intro, win, lose |
+
+Every role may point to the character's own clip or to a neutral shared placeholder. That lets a new character be playable before all its motions exist.
+
+### 6.4 Migration without changing Paul
+
+1. Save a hash of every file in `Projects\Paul` and `Projects\TekkenDummy` after a clean rebuild. **(S)**
+2. Move the constants into `system_rules.json` with **today's values**. The tools read them from there. Rebuild; hashes must match. **(M)**
+3. Move Paul's constants into his own file. Rebuild; hashes must match. **(M)**
+4. Replace names such as `p_pl_` and `paul:` in the tools with values from the character file. Hashes must match. **(M)**
+5. Rename `rebuild_paul.py` to a general `rebuild.py <character>`; keep the old name as a shortcut. **(S)**
+6. Add `required_moves.json` and the lint check, warnings only at first. **(M)**
+7. Only then change values, one at a time, with `regression.py` before and after.
+8. Prove it with a small **original** test character: about ten moves, placeholder motions, no code changes allowed. **(L)**
+
+---
+
+## 7. Open questions
+
+- Behaviour of `combo_use`, `combo.limits`, `combo.damage.by_hit`, `health_pools`, `reversals`, `on_break` and `wall_durability`: names only so far.
+- Whether anything can break a throw.
+- Punish counter, clash and trip rules: no source read that settles them.
+- Tekken's gravity values: not found.
+- Older bound: follow-up time, scaling, body position and wall behaviour.
+- The wall tests showed no wall reaction, but whether the opponent actually touched the wall was not measured.
+- Heat Dash combo scaling: sources disagree (60% or 70%).
+
+## 8. Sources
+
+wavu.wiki pages: [Heat](https://wavu.wiki/t/Heat), [Damage](https://wavu.wiki/t/Damage), [Guard](https://wavu.wiki/t/Guard), [Attack](https://wavu.wiki/t/Attack),
+[Crush](https://wavu.wiki/t/Crush), [Power crush](https://wavu.wiki/t/Power_crush), [Rage](https://wavu.wiki/t/Rage), [Low parry](https://wavu.wiki/t/Low_parry),
+[Parry](https://wavu.wiki/t/Parry), [Throw](https://wavu.wiki/t/Throw), [Wake-up](https://wavu.wiki/t/Wake-up), [Tech recovery](https://wavu.wiki/t/Tech_recovery),
+[Wall](https://wavu.wiki/t/Wall), [Stage break](https://wavu.wiki/t/Stage_break), [Juggle](https://wavu.wiki/t/Juggle), [Combo](https://wavu.wiki/t/Combo),
+[Input buffer](https://wavu.wiki/t/Input_buffer), [Sidestep](https://wavu.wiki/t/Sidestep), [Backdash](https://wavu.wiki/t/Backdash), [Run](https://wavu.wiki/t/Run),
+[Jump](https://wavu.wiki/t/Jump), [Crouch](https://wavu.wiki/t/Crouch), [Back turned](https://wavu.wiki/t/Back_turned).
+Older bound: [Tekkenpedia](http://eng.tekkenpedia.com/wiki/Bound/). Not readable: the SuperCombo mirror and the BreezeWiki mirror.
+Engine: `FightingEngine-Manual.html`, `combat-fields.json`, and error messages in `check_match_playback.exe`.

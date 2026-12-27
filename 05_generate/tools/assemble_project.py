@@ -20,7 +20,24 @@ DROP_STATES = ["forge_taken_finish", "forge_taken_right", "forge_taken_left", "f
                "forge_taken_rear", "forge_stagger", "hand_check"]
 # FightMan state -> (clip in the new model, frames)
 # FightMan movement states that play Paul's own clip: state -> (clip, frames or None to keep FightMan's length)
-REBIND = {"sidestep_left": ("sSIDEL00Rv", None), "sidestep_right": ("sSIDER00Rv", None),
+# (sSIDEL00Rv / sSIDER00Rv are the sidesteps of a back-turned Paul). Pl_jump_* and sRUN__loop: derived_clips.py
+REBIND = {"sidestep_left": ("sSTEP_01L", 41), "sidestep_right": ("sSTEP_01R", 41),
+          "movement_set_walk_forward_start": ("sWALK_00F", 20), "movement_set_walk_forward": ("sWALK_00FLp", 36),
+          "movement_set_walk_forward_stop": ("Pl_sKAM00_", 11),
+          "movement_set_walk_back_start": ("sWALK_00B", 22), "movement_set_walk_back": ("sWALK_00BLp", 42),
+          "movement_set_walk_back_stop": ("Pl_sKAM00_", 11),
+          "movement_set_jump": ("Pl_jump_prep", 8), "movement_set_jump_air": ("Pl_jump_air", 31),
+          "movement_set_jump_forward_air": ("Pl_jump_airF", 31), "movement_set_jump_back_air": ("Pl_jump_airB", 31),
+          "movement_set_jump_land": ("Pl_jump_land", 11),
+          "movement_set_crouch_start": ("Pl_st2cr00_", 10), "movement_set_crouch": ("Pl_cKAM00_", 60),
+          "movement_set_crouch_end": ("Pl_cr2st00_", 10), "movement_set_crouch_end_forward": ("Pl_cr2st00_", 10),
+          "movement_set_crouch_end_back": ("Pl_cr2st00_", 10),
+          "movement_set_sidewalk_left_start": ("sWALK_00L", 32), "movement_set_sidewalk_left": ("sWALK_01L", 36),
+          "movement_set_sidewalk_left_stop": ("sWALK_02L", 15),
+          "movement_set_sidewalk_right_start": ("sWALK_00R", 32), "movement_set_sidewalk_right": ("sWALK_01R", 36),
+          "movement_set_sidewalk_right_stop": ("sWALK_02R", 15),
+          "movement_set_run_start": ("sRUN__00F", 32), "movement_set_run": ("sRUN__loop", 34),
+          "movement_set_run_stop": ("sRUN__STOP_R", 25), "movement_set_run_stop_l": ("sRUN__STOP_L", 25),
           "movement_set_dash_forward": ("Pl_sDASHF", 30), "movement_set_dash_back": ("sDASH_00B", 35)}
 MODEL_FILES = ("fighter.json",)
 # clips that exist only inside FightMan's own model and are referenced from his rules
@@ -144,7 +161,9 @@ def main(fightman, imported, out, baked=None):
         sp = os.path.join(out, "states", s + ".festate")
         if nfr and os.path.exists(sp):
             st = open(sp, encoding="utf-8").read()
-            open(sp, "w", encoding="utf-8", newline="\n").write(re.sub(r"(?m)^frames = \d+", "frames = %d" % nfr, st, count=1))
+            open(sp, "w", encoding="utf-8", newline="\n").write(
+                re.sub(r"(?m)^airborne\.landing_from = \d+", "airborne.landing_from = %d" % (nfr - 1),
+                       re.sub(r"(?m)^frames = \d+", "frames = %d" % nfr, st, count=1)))
     open(fa, "w", encoding="utf-8", newline="\n").write(t)
     rx = os.path.join(rules, "23-reactions.ferules")
     d = load(rx)

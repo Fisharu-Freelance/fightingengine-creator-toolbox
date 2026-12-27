@@ -57,6 +57,7 @@ Each lead is a starting point, not a verified cause. Check against the Wavu wiki
 17. **Paul's wakeup options** — **built; works in the simulator, needs your test.** The same techs, floor kicks, rolls and roll kicks as in item 16,
     face up and face down, for when Paul is knocked down. Checked: stand guard blocks the mid kick and not the low ones, crouch guard the reverse.
     Holding down now stays down (it used to roll). Tekken damage scaled by 100/190. They are not in the Move List panel.
+18. **The user's list of 2026-12-26** — ten items, all built; causes, fixes and status are in `paul_edit_list.md`.
 
 ## Defaults that may need tuning
 `STRING_DELAY = 8`, `MULTI_LENIENCY = 3` (gen_fe), `THROW_REACH = 0.45`, `THROW_MIN_RANGE = 1.1` m, input buffer

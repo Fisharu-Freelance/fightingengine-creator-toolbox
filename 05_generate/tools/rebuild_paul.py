@@ -40,6 +40,7 @@ def build():
     missing = [c for c in floor.wakeup_clips() if c not in floor_files]
     if missing:                                                         # before the old build is deleted
         raise SystemExit("wakeup clips not exported (02_normalize/tools/export_named.py): " + ", ".join(missing))
+    derived = _load("derived_clips", os.path.join(PIPE, "05_generate", "tools", "derived_clips.py"))
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         if os.path.exists(OUT):
@@ -48,8 +49,9 @@ def build():
         clips = os.path.join(PIPE, "02_normalize", "anim_throws")       # throws added after the last editor import
         _load("add_clips", os.path.join(PIPE, "05_generate", "tools", "add_clips.py")).add(
             OUT, os.path.join(PIPE, "02_normalize", "anim_test", "skeleton_grf_red_dogi.json"),
-            [os.path.join(clips, f) for f in ADDED_CLIPS] + [floor_files[c] for c in floor.wakeup_clips()])
+            [os.path.join(clips, f) for f in ADDED_CLIPS] + derived.clips(os.path.join(PIPE, "02_normalize")) + [floor_files[c] for c in floor.wakeup_clips()])
         shutil.copytree(os.path.join(PIPE, "05_generate", "audio", "paul"), os.path.join(OUT, "audio", "paul"))
+        _load("extra_audio", os.path.join(PIPE, "05_generate", "tools", "extra_audio.py")).main(os.path.join(OUT, "audio", "paul"))
         gen.apply(OUT, os.path.join(PIPE, "03_spec", "character_spec.json"), ("", ""), "audio/paul",
                   os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"))
         frames = {c: json.load(open(floor_files[c]))["frames"] for c in floor.wakeup_clips()}

@@ -1,6 +1,6 @@
 """Did an edit change anything it shouldn't have? Plays Paul's moves, both fighters' floor options and guards in the engine.
 
-    python regression.py            compare with 07_test/baseline.txt and print every line that changed (under two minutes)
+    python regression.py            compare with 07_test/baseline.txt and print every line that changed (about three minutes)
     python regression.py --only "dummy tech"     only the tests with that in their name
     python regression.py --save     store the current results as the new baseline, after checking the changes are intended
 
@@ -61,6 +61,95 @@ STAND = {"1": "1:3", "1,2": "1:3 n:9 2:3", "1,2,1": "1:3 n:9 2:3 n:9 1:3", "1,2,
          "uf+4": "uf+4:3", "ws4": "d:30 n:2 4:3", "1+3": "1+3:3", "2+4": "2+4:3"}
 
 
+# Tekken inputs outside the plain move list: movement, jump attacks, held directions, full crouch, perfect and charged inputs
+SPECIAL = {
+    "d+1,4,2": "d+1:3 n:12 4:3 n:12 2:3 n:90",
+    "walk f": "f:70 n:30",
+    "walk b": "b:70 n:30",
+    "run": "f:3 n:3 f:70 n:40",
+    "jump u": "u:20 n:70",
+    "jump uf hold": "uf:20 n:70",
+    "jump uf tap": "uf:3 n:70",
+    "jump ub tap": "ub:3 n:70",
+    "uf4": "uf+4:3 n:80",
+    "uf4 delayed": "uf:4 uf+4:3 n:80",
+    "ub4": "ub+4:3 n:80",
+    "ub3": "ub+3:3 n:80",
+    "ub34": "ub+3+4:3 n:80",
+    "uf3": "uf+3:3 n:80",
+    "uf34": "uf+3+4:3 n:80",
+    "air 1 early": "uf:9 n:1 1:3 n:80",
+    "air 1 peak": "uf:18 n:1 1:3 n:80",
+    "air 1 late": "uf:26 n:1 1:3 n:80",
+    "air 2": "uf:15 n:1 2:3 n:80",
+    "air 3": "uf:15 n:1 3:3 n:80",
+    "air 4": "uf:28 n:1 4:3 n:80",
+    "air back 4": "ub:15 n:1 4:3 n:80",
+    "step u": "u:3 n:60",
+    "step d": "d:3 n:60",
+    "step u,3": "u:3 n:9 3:3 n:60",
+    "df1~b": "df+1:3 b:40 n:20",
+    "df1~b,2": "df+1:3 b:28 b+2:3 n:70",
+    "32~b": "3:3 n:12 2:3 b:45 n:20",
+    "32~b,3": "3:3 n:12 2:3 b:36 b+3:3 n:70",
+    "ws12~b": "d:20 n:2 1:3 n:10 2:3 b:45 n:20",
+    "ff22~b": "f:2 n:2 f+2:3 n:12 2:3 b:50 n:30",
+    "ff21~b": "f:2 n:2 f+2:3 n:4 1:3 b:50 n:30",
+    "qcf12~b": "d:2 df:2 f:2 f+1+2:3 b:50 n:30",
+    "12~f": "1+2:3 f:50 n:30",
+    "12~b": "1+2:3 b:50 n:30",
+    "uf2~df": "uf+2:3 df:45 n:30",
+    "f12~df": "f+1+2:3 df:45 n:30",
+    "d1~d": "d+1:3 d:50 n:30",
+    "FCdf4": "d:20 df:5 df+4:3 n:70",
+    "dfhold4": "df:25 df+4:3 n:70",
+    "FCdf2": "df:25 df+2:3 n:70",
+    "FCdf2,2": "df:25 df+2:3 n:12 2:3 n:70",
+    "FCdf2,1": "df:25 df+2:3 n:4 1:3 n:70",
+    "df4 stand": "df+4:3 n:70",
+    "FCd4": "d:25 d+4:3 n:60",
+    "FCd3": "d:25 d+3:3 n:60",
+    "ws4": "d:25 n:2 4:3 n:60",
+    "ff21 early": "f:2 n:2 f+2:3 n:3 1:3 n:80",
+    "ff21 perfect": "f:2 n:2 f+2:3 n:12 1:3 n:80",
+    "demo regular": "d+4:3 n:12 2:3 n:9 1+2:3 n:90",
+    "demo +16": "d+4:3 n:12 2:3 n:16 1+2:3 n:90",
+    "demo +17": "d+4:3 n:12 2:3 n:17 1+2:3 n:90",
+    "demo +21, too late": "d+4:3 n:12 2:3 n:21 1+2:3 n:90",
+    "ub2": "ub+2:3 n:80",
+    "ub2 held": "ub+2:40 n:80",
+    "f12 held": "f+1+2:40 n:80",
+    "heat smash": "2+3:3 n:100 2+3:3 n:150",
+    "uf tap then 4": "uf:3 n:2 4:3 n:80",
+    "1+2 tap": "1+2:3 n:80",
+    "1+2 held, f": "1+2:17 f+1+2:15 f:5 n:50",
+    "1+2 held, b": "1+2:17 b+1+2:15 b:5 n:50",
+    "demo +18": "d+4:3 n:12 2:3 n:18 1+2:3 n:90",
+    "demo +19, perfect": "d+4:3 n:12 2:3 n:19 1+2:3 n:90",
+    "demo +20, perfect": "d+4:3 n:12 2:3 n:20 1+2:3 n:90",
+    "1+2 half charge": "1+2:32 n:80",
+    "1+2 full charge": "1+2:75 n:80",
+    "f+1+2": "f+1+2:3 n:80",
+}
+# after a launch, against the opponent on the floor
+GROUNDED = {
+    "b+4": "b+4:3",
+    "d+4": "d+4:3",
+    "f,F+4 far": "b:60 n:2 f:2 n:2 f+4:3",
+    "db+1+2": "db+1+2:3",
+    "db+2": "db+2:3",
+    "db+3": "db+3:3",
+    "db+4": "db+4:3",
+    "qcf+3": "d:2 df:2 f:2 f+3:3",
+    "qcb+3": "d:2 db:2 b:2 b+3:3",
+    "d+2": "d+2:3",
+    "d+1,4": "d+1:3 n:12 4:3",
+    "ws3": "d:20 n:2 3:3",
+    "2 misses": "2:3",
+    "df+1 misses": "df+1:3",
+}
+
+
 def suites():
     """name: (tests, half distance, opponent). Launch = df+2; the launched fighter lands 84 frames after the first input."""
     launch = "df+2:3 n:250"
@@ -81,7 +170,9 @@ def suites():
         guard["paul floor %s vs crouch guard" % k] = "n:96 %s n:150 | df+2:3 n:55 db:200" % v
     wavu = json.load(open(os.path.join(PIPE, "03_spec", "wavu_paul_notes.json"), encoding="utf-8"))["moves"]
     moves = {k: from_wavu(k) for k in wavu if wavu[k].get("hit")}
-    return [({"paul " + k: v for k, v in moves.items() if v}, 0.6, "fightman"),
+    special = {"paul special " + k: v for k, v in SPECIAL.items()}
+    grounded = {"paul grounded " + k: "df+2:3 n:84 %s n:90" % v for k, v in GROUNDED.items()}
+    return [({"paul " + k: v for k, v in moves.items() if v}, 0.6, "fightman"), (special, 0.6, "fightman"), (grounded, 0.4, "dummy"),
             (dict(paul, **dict(dummy, **guard)), 0.5, "dummy")]
 
 

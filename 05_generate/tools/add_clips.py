@@ -105,7 +105,7 @@ def add(project, skeleton, clips):
     have, at, end = _section(text, "clips")
     size = 0
     for path in clips:
-        c = json.load(open(path))
+        c = path if isinstance(path, dict) else json.load(open(path))          # a file, or a clip made in memory
         if any(h["name"] == c["name"] for h in have):
             continue
         fn = "pose-%04d.fepose" % len(have)
