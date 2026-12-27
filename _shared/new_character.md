@@ -29,6 +29,11 @@ Answer these before any long work. A "no" to one of the first three stops the ch
 | Is it 2D, or sprite based? | Then there is no model or motion to extract; this pipeline has no path for it yet |
 | Which systems have no equal in the engine (tag partners, assists, weapons)? | FightingEngine is one against one; decide what to leave out |
 
+### Then research the game's rules (required, once per game)
+Every game has its own system: guard, meters, scaling, stun, throws, forms. Write `games/<game>/system_mechanics.md` from the template before stage 6, with
+numbers and sources. The game's own files beat a wiki. Try each unusual rule once on a copy of FightMan in the simulator. **Never let the first character's rules
+stand in for the new game's**: borrowed moves are fine, borrowed rules are not.
+
 ## 3. One thin slice first
 Take **one idle, one walk, one jab and one launcher** through every stage until they play in the editor. Problems with scale, bone direction,
 hand poses and materials show up here, with four clips instead of two hundred.
@@ -64,7 +69,7 @@ Tried in the engine on copies of FightMan (2026-12-27). `build_character.py` doe
 | 3 Spec | a builder that writes `_shared/spec_format.md` | every move has clip, start-up and level, each with a source |
 | 4 Blender | weight clean-up for its helper bones, if any | the add-on's model check is clean |
 | 5 Generate | names and defaults only (`code_map.md` lists what is still fixed) | 0 lint errors; the slice plays in the editor |
-| 6 Mechanics | the game's own rules | one test per rule |
+| 6 Mechanics | the game's own rules, from `games/<game>/system_mechanics.md` | one test per rule |
 | 7 Test | its test cases | regression saved, then tested by hand |
 
 ## 5. Lessons from the first character

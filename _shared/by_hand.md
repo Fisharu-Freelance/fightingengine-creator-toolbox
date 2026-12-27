@@ -102,6 +102,6 @@ Another Tekken 8 fighter: use the path for any game. Take the clips with `02_nor
 | anything in the game itself | the table in `KNOWLEDGE.md`: what you see, why, what to change |
 
 ## What this path does not do
-- Game systems (meters, bounds, Heat, parries): stage 6, `06_mechanics/CONTRACT.md`. This needs changes in Python scripts.
+- Game systems (meters, guard rules, transformations): write them down in `games/<game>/system_mechanics.md`, then stage 6, `06_mechanics/CONTRACT.md`. This needs changes in Python scripts.
 - Stances, moves from a crouch or while rising, throws of your own, sounds on moves: not in the table yet.
 - The steps marked "you" need eyes. No script can judge whether an elbow bends the right way.

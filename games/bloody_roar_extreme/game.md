@@ -7,7 +7,7 @@ Pictures, meshes and the full report: `01_extract/raw/bloody_roar_extreme/alice_
 ## The game
 - Bloody Roar Extreme, **Xbox**, Europe. The user's folder says GameCube, but the ISO has `MICROSOFT*XBOX*MEDIA` at 0x18310000 and no GameCube
   header: little-endian data, `default.xbe`, and Dolphin can't run it (xemu can). HAL "sysdolphin" library (P).
-- 60 fps data: key times are whole 1/60 s (P). Whether the European disc plays at 50 Hz: ?. Full health: ?.
+- 60 fps data: key times are whole 1/60 s (P). Whether the European disc plays at 50 Hz: ?. Full health: 200 (P).
 - 3D, one against one. Buttons: Punch, Kick, Beast, Guard.
 
 ## Where the data is
@@ -20,6 +20,7 @@ Pictures, meshes and the full report: `01_extract/raw/bloody_roar_extreme/alice_
 | Textures | inside `.dat` | DXT1; swizzled 32-bit, 16-bit 4444, L8 and 8-bit with palette | `bre_model.py` | works |
 | Voice | `<name>/3000.xwb` | XACT wave bank v3, 16-bit mono PCM, 32 kHz | `bre_voice.py` | works |
 | Moves: active frames, level, limb | `<name>/0000.seq` | bytecode; flag names are in `default.xbe` | `bre_moves.py` (`--show N` prints a script) | partly: check moves with several hits by hand |
+| Health, attack and defence per form | same file | list at the start of the script | `bre_stats.py` | works for all 17 |
 | Links between moves | same file | command inputs and string lists | `bre_moves.py` | all of Alice's lists read; windows L |
 | Throws (both fighters) | clips from 286 | victim's half not traced | | unknown |
 
@@ -40,10 +41,8 @@ Nothing in a fighter's own files is encrypted or compressed.
 - `*.jcv` maps role numbers to joints; roles 0 and 1 carry travel and hip height. Constraint-driven twist joints need merging or baking.
 
 ## Frame data
-- Active frames, level and limb come from the game's own scripts (P). Power as damage: L. Block and hit stun, pushback and launch height: not found.
+- Active frames, level and limb come from the game's own scripts (P). Power is damage/stun (P, from the program). Rules and formulas: `system_mechanics.md`. Pushback and launch height: not found.
 - Not checked: whether frames count from 0 or 1. Mizuumi's wiki has pages for the game; its bot check stopped us, so contents and license are unknown.
 
-## Rules that differ from the engine
-- Beast change: a second model and move set in the same round, with a gauge; Beast Drive, Hyper Beast. The engine can swap models in a match (`forms`).
-- Guard: standing still blocks light, holding Guard blocks heavy; guard breaks.
-- Air cancels, guard cancels, dodge, breakable walls.
+## Rules
+Light and heavy guard, beast gauge, Hyper Beast, damage and stun: `system_mechanics.md`.

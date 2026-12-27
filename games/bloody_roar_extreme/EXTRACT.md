@@ -143,8 +143,8 @@ Add `--help` to any tool to see how it works. Examples:
 |---|---|
 | Hands and faces | The bones are there, but the animations do not move them. You have to pose the hands yourself. |
 | Throws | The attacker's animation is there. What the victim does is not found yet. |
-| Stun, push and launch height | Not found. You have to choose values, or measure them in the running game. |
-| Full health, and what `power` means | `power` is probably damage. Without full health you have to choose the scale. |
+| Push and launch height | Not found. You have to choose values, or measure them in the running game. |
+| Health and damage | `power` is damage/stun, full health is 200. Attack and defence per form: `bre_stats.py raw\ali\0000.seq`. Formulas: `system_mechanics.md`. |
 | Attacks with several hits | The table lists all frames, but which hit has which power needs a look by hand. |
 | First frame | Not proven whether the game counts from 0 or 1. Active frames could be off by one. |
 | Time limits in `strings.csv` | The two window numbers are copied from the game. Their exact meaning is not proven. |

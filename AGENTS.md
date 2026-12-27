@@ -20,6 +20,7 @@ Every step must stay possible by hand: a new step needs a command or written ins
 ## Defaults for every character (user, 2026-12-27)
 - **Native controls and feel.** Keep the original game's buttons and guard; change only what the engine forces. A new button is fine if a mechanic needs it.
   Every added button and every difference goes into `characters/<name>/README.md`.
+- **The original game's rules.** Research them first (`games/<game>/system_mechanics.md`: numbers and sources) and copy them as closely as the engine allows.
 - **A character who transforms is one character** with several forms, never two fighters.
 - **All costumes**, if the game's files have them. Doubtful looks (an outline, for example) get a switch.
 How the engine does each: `_shared/new_character.md`, "Controls, forms and costumes".
