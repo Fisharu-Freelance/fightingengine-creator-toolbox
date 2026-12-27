@@ -6,6 +6,7 @@ Goal: turn a fighter from any game the user owns into a FightingEngine character
 | Task | Load | Leave out |
 |---|---|---|
 | New game or character | `_shared/new_character.md`, the contract of the current stage, `games/<game>/game.md` | other games and characters |
+| Damage between games, fairness settings | `_shared/fairness/README.md` | character files |
 | Fighters of different games in one match, breakable walls | `_shared/cross_game_rules.md` | character files |
 | Use a mechanic in another game or fighter | `_shared/mechanics_catalogue.md`, then only the tool it names | |
 | Fix or edit a character | `characters/<name>/edit_list.md`, `KNOWLEDGE.md`, `games/<game>/knowledge.md` | stages 0-4 |

@@ -1,18 +1,26 @@
 {
- "_about": "Input for _shared/tools/damage_fairness.py. Source: the game's program, see system_mechanics.md. Hit stun is left out of the sum, so real combos scale a little harder.",
+ "_about": "Input for _shared/fairness/fairness.py. Source: the game's program, see system_mechanics.md. Hit stun is left out of the sum, so real combos scale a little harder. Real combos: waiting for an Alice player's list.",
  "name": "Bloody Roar Extreme",
  "health": 200,
  "curve": {
   "kind": "minus_total",
   "floor": 20
  },
- "reference_combo": [
-  20,
-  20,
-  20,
-  20,
-  20,
-  20
- ],
- "reference_is_measured": false
+ "reference_is_measured": false,
+ "reference_combos": [],
+ "strength": {
+  "_about": "bre_stats.py, average of all 17 fighters (256 in the file = 1)",
+  "": {
+   "attack": 0.869,
+   "takes": 1.184
+  },
+  "human": {
+   "attack": 0.744,
+   "takes": 1.325
+  },
+  "beast": {
+   "attack": 0.994,
+   "takes": 1.043
+  }
+ }
 }

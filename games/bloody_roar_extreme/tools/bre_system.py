@@ -157,6 +157,7 @@ class System:
         self.beast, self.human = beast, human or clips     # human: the first form's clips; whoever is thrown moves with those
         self.out, self.sheet, self.folder, self.clips, self.damage = out, sheet, folder, clips, damage
         self.conf = sheet.get("bre", {})
+        self.others = sheet.get("vs_other_games", {"deals": 1, "takes": 1})       # an opponent from another game counts as this game's average fighter
         self.moves = {int(r["id"]): r for r in table(folder, "moves.csv")}
         self.strings = table(folder, "strings.csv")
         self.throws = table(folder, "throws.csv")
@@ -283,7 +284,7 @@ class System:
         push = (size * 96 + 2048) / 32768 * 500 / 650
         special = {"trip": "br_trip", "down": "br_trip", "slam": "br_slam", "stagger": "br_stagger"}
         f.update({"active": "%d, %d" % (hits[0][0], hits[-1][1]), "level": {"any": "mid"}.get(lvl, lvl),
-                  "targets": ["standing", "airborne"] if lvl == "high" else ["standing", "crouching", "airborne"], "hitstop": self.conf.get("hitstop", 6),
+                  "targets": ["standing", "airborne"] if lvl == "high" else ["standing", "crouching", "airborne"], "hitstop": self.conf.get("hitstop", 0),
                   "reaction": special.get(effect, body), "counter_reaction": special.get(counter or effect, body), "crouch_reaction": special.get(effect, react["crouch"]),
                   "crouch_counter_reaction": special.get(counter or effect, react["crouch"]), "air_reaction": "br_float",
                   "guard_reaction": {"high": "guard_high", "low": "guard_low"}.get(lvl, "guard_mid"),
@@ -359,7 +360,7 @@ class System:
         back = " * (opponent.body.opponent_sector == 2 ? 1.195 : 1)"                        # hit from behind
         floor = " * (hit.body_height < 0.35 ? 0.75 : 1)" if lvl == "low" else ""             # on the ground, not made for it
         whole = "1" if oiuchi else "(hit.counter ? 1.195 : 1) * %s%s%s%s" % (scale, kicks, back, floor)
-        f["combat_rules"]["damage"] = "max(1, int(%s * %.5g * %s * %s * (1 + opponent.gauge.takes / 100) + 0.5))" % (power, self.damage, form, whole)
+        f["combat_rules"]["damage"] = "max(1, int(%s * %.5g * %s * %s * (opponent.gauge.takes > 0 ? 1 + opponent.gauge.takes / 100 : %.4g) + 0.5))" % (power, self.damage, form, whole, self.others["deals"])
         # `damage_taken` (other fighters' hits) is skipped when the attacker has such a formula, so another Bloody Roar fighter's factor comes from the gauge
         if "drive" in flags:
             f.update(self.drive(num(r["id"])))
@@ -765,7 +766,7 @@ class System:
             f = lambda x, d: "%g" % self.conf.get(x, d)
             d["functions"]["bre"] = {
                 "vars": {"br_sum": 0, "beast": 0, "hyper": 0, "grey": 0, "hp_last": UNIT, "gain": 0, "hurt": 0, "blocked": 0, "drive": 0, "mend": 0},
-                "damage_taken": [{"when": {"test": "value > 0"}, "value": "value * (beast > 0 ? %s : %s)" % (f("takes_beast", 1.1), f("takes_human", 1.35))}],
+                "damage_taken": [{"when": {"test": "value > 0"}, "value": "value * (beast > 0 ? %s : %s) * (opponent.gauge.takes > 0 ? 1 : %.4g)" % (f("takes_beast", 1.1), f("takes_human", 1.35), self.others["takes"])}],
                 "on_guarded": [{"set": {"blocked": "1"}}],
                 "per_frame": [
                     # 40 % of a loss can come back. What a blocked hit is worth: 7.5 x power; the engine doesn't tell the power, so 10 is assumed (ours)

@@ -5,6 +5,8 @@
     pipeline status <name>            which steps are done, and what to do next
     pipeline show <name> <step>       what one step does, with its exact command
     pipeline run <name> <step>        runs one step (only steps marked "command")
+    pipeline fairness                 damage factor of each game (settings: _shared/fairness/settings.json)
+    pipeline fairness check <a> <b>   plays two built fighters against each other and compares their damage
     pipeline checklist                opens the test checklists; every mark is saved in characters/<name>/test_results.json
 
 On Windows type  .\\pipeline  in PowerShell in this folder; it finds the right Python by itself. Guide: _shared/by_hand.md
@@ -194,6 +196,9 @@ def main(a):
                 return r.returncode
         print("\nFinished: %s." % step["id"], "Check: " + fill(step["check"], v) if step.get("check") else "", "\nNext: .\\pipeline status", v["name"])
         return 0
+    if a[0] == "fairness" and (len(a) == 1 or a[1] == "check"):
+        tool = [os.path.join(PIPE, "_shared", "fairness", "fairness.py")] if len(a) == 1 else [os.path.join(PIPE, "_shared", "fairness", "fairness_check.py")] + a[2:]
+        return subprocess.run([sys.executable] + tool).returncode
     if a == ["checklist"]:
         return subprocess.run([sys.executable, os.path.join(PIPE, "07_test", "tools", "checklist.py")]).returncode
     print(__doc__)

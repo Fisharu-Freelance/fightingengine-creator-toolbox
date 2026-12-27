@@ -55,7 +55,7 @@ Then add rows to the table and run `build` again; it takes about 20 seconds.
 - `rig`: `forward` (`-Y` if you see the face in Blender's front view), `pose` (`t_pose` or `a_pose`), `roles` (only body parts the command gets wrong).
 - `sheet`: `import` (a name for the raw import), `root_bone` (the bone that moves the fighter over the floor), `project` (the name you want), `moves`, `health` (full health in the game; damage is scaled
   to 100), `movement` (your own idle, walk, dash ...: `{"idle": ["clip name", 80]}`), `fill`, `buttons` (the game's own button names for the table, `{"P": "1"}`),
-  `damage_factor` (fairness between games, `_shared/cross_game_rules.md`).
+  and the damage size comes from `_shared/fairness/README.md`.
 
 ### The move table
 `characters/<name>/moves.csv`, one row per move. Rows that begin with `#` are ignored. Columns: first lines of `05_generate/tools/build_character.py`.

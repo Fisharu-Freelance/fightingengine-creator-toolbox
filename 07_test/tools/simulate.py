@@ -124,7 +124,7 @@ def run(tests, half=0.6, p2_holds="", p1=None, p2=None, jobs=4, stage=None, shif
             r = subprocess.run([os.path.join(FE, "Runtime", "bin", "check_match_playback.exe"), sf, p1, p2, cf, of] + (["--sound-trace"] if sounds else []),
                                capture_output=True, text=True)
             if not os.path.exists(of):
-                raise SystemExit("engine: " + (r.stdout + r.stderr)[-800:])
+                raise SystemExit("engine (code %d): %s" % (r.returncode, (r.stdout + r.stderr)[-800:]))
             return json.load(open(of))["cases"]
     chunks = [items[i::jobs] for i in range(jobs) if items[i::jobs]]
     with ThreadPoolExecutor(jobs) as ex:

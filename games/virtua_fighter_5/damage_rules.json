@@ -14,13 +14,6 @@
    31
   ]
  },
- "reference_combo": [
-  20,
-  20,
-  20,
-  20,
-  20,
-  20
- ],
- "reference_is_measured": false
+ "reference_is_measured": false,
+ "reference_combos": []
 }

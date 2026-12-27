@@ -17,7 +17,8 @@ split in advance.
 | `04_blender/tools/preview_motions.py` | any | Pictures of borrowed motions on the model, with the engine's own solver |
 | `04_blender/tools/build_cage.py` | any | Test stage with walls |
 | `04_blender/tools/build_dojo.py` | any | Test stage with breakable walls and a ledge; layout at the top of the file |
-| `_shared/tools/damage_fairness.py` | any | One damage factor per game, from `games/<game>/damage_rules.json` |
+| `_shared/fairness/` | any | Fisharu Fairness System: factor per game, settings, check |
+| `07_test/tools/make_match_pack.py` | any | Exports the QA match pack; fighters and stages at the top |
 | `05_generate/tools/assemble_project.py` | mostly any | `REBIND` names Tekken's movement clips |
 | `05_generate/tools/add_clips.py` | mostly any | Clip JSON -> engine poses; skeleton file given as an argument |
 | `05_generate/tools/gen_fe.py` | **mixed** | Reading a spec, writing states, lint: any. Constants near the top and the movement tables: Tekken and Paul |
@@ -40,7 +41,7 @@ split in advance.
 1. **Fixed file names.** `03_spec/character_spec.json`, `03_spec/clips.json` and `07_test/baseline.txt` are Paul's, without his name. Put a new character's files under
    his own name (`03_spec/<name>_spec.json`, `06_mechanics/mechanics_<name>.json`, `07_test/baseline_<name>.txt`) and pass them to the tools.
 2. **Paul's names in `gen_fe.py`:** the sound bank `paul:`, `PERFECT_VOICE`, state names such as `p_pl_...` in `MOVEMENT_EXTRA`, `MOVE_LIST_FROM`, `STANCE_*`, `MOTION_ATTACKS`.
-3. **`DAMAGE_SCALE = 100/190`** is Tekken 8's health.
+3. **`DAMAGE_SCALE = 100/190`** in `gen_fe.py` is only the dummy's; Paul and table-built fighters get theirs from the Fairness System.
 4. **Four attack buttons** named LP, RP, LK, RK. A six-button game needs its own table in the spec, `gen_fe.py` and `simulate.py`.
 5. **Movement:** hold back or neutral to guard, sidesteps, d/f parry and Tekken's dashes are built in. A game with a guard button, no sidestep or chain jumps needs other rules.
 6. **`apply()` in `gen_fe.py` adds Tekken's combo rules to every attack** (bound, wall routes). `"combo_rules": false` on a state leaves them out, as the dummy does.

@@ -35,6 +35,9 @@ def build():
     gen = _load("gen_fe", os.path.join(PIPE, "05_generate", "tools", "gen_fe.py"))
     if os.path.dirname(os.path.abspath(gen.__file__)) not in sys.path:
         sys.path.insert(0, os.path.dirname(os.path.abspath(gen.__file__)))
+    fair = _load("fairness", os.path.join(PIPE, "_shared", "fairness", "fairness.py"))
+    rules = fair.fighter("tekken8", "paul")
+    gen.DAMAGE_SCALE = rules["points"]
     floor = _load("tekken_floor", os.path.join(PIPE, "05_generate", "tools", "tekken_floor.py"))
     floor_files = floor.clip_files(os.path.join(PIPE, "02_normalize"))
     wall = _load("tekken_wall", os.path.join(PIPE, "05_generate", "tools", "tekken_wall.py"))
@@ -70,6 +73,7 @@ def build():
         floor.add_techs(OUT)                                            # the editor's Tech menu needs them here too
         labels.update(_load("tekken_defence", os.path.join(PIPE, "05_generate", "tools", "tekken_defence.py")).apply(OUT, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))))
         _load("tekken_input", os.path.join(PIPE, "05_generate", "tools", "tekken_input.py")).apply(OUT, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))["input_buffer"])
+        fair.stamp(OUT, rules)
         floor.set_labels(OUT, dict(labels, tech_back="Tech in place", tech_prone_back="Tech in place (face down)"))
         errs = gen.lint(OUT, json.load(open(os.path.join(PIPE, "03_spec", "clips.json"))) + list(wall.STATES) + [bound.NAME, tailspin.NAME] + heat.CLIPS)
     return buf.getvalue(), len(errs)

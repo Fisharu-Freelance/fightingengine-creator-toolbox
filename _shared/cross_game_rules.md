@@ -11,31 +11,7 @@ How the rules of two games share one match, so that it stays fair. Written 27 De
   A game whose gauge carries over gets a fixed start value instead (Alice: one bar).
 
 ## Keeping it fair
-Rule 1 was chosen by the user on 27 December 2026; the others are still a proposal.
-1. **Match the damage of a normal combo, not only the health bar.** Everybody has 100 health. Each fighter keeps its own game's combo scaling, and each game gets **one factor**
-   for all its damage, so a typical good combo costs a similar share of health in every game:
-   `damage here = original damage x (100 / original health) x factor`, `factor = Tekken 8's combo share / this game's combo share`.
-   - `python _shared/tools/damage_fairness.py` calculates it from `games/<game>/damage_rules.json`. A new game needs only that file. Tekken 8 is the yardstick (factor 1), so Paul doesn't change.
-   - The factor belongs to the game, not the fighter: strong and weak fighters of one game stay as far apart as they were.
-   - If it falls outside 0.8 to 1.25 the tool limits it and says so. Then the combo you compared is probably not a typical one.
-2. **Time is the same.** All games so far run at 60 frames a second, so frame data is copied without conversion.
-3. **Own system, own cost.** Heat, Rage, Beast and Hyper stay as in their game, but nobody starts a round with something the original has to earn.
-4. **The shared ends of a match are neutral.** Rounds, time, ring size and wall strength come from the stage or the match, never from a fighter.
-5. **Compare after the port:** fastest attack, damage of the best combo without gauge, the same with gauge, how far it carries, best attack that is safe on block. If one is far off,
-   change the fighter's overall damage first and leave the frame data alone.
-
-### Three scalings compared
-Six hits of 20 points each, in the original's own rules:
-| | How a combo shrinks | Share of the bar | Factor |
-|---|---|---|---|
-| Tekken 8 | by number of hits in the air: 100, 70, 50, 40, 30, 30% ... | 34% of 190 | 1 |
-| Bloody Roar Extreme | by damage so far: every hit does 100% minus the sum, at least 20% | 37% of 200 | 0.91 |
-| Virtua Fighter 5 | by number of hits, softer: 100, 75, 75, 60, 48, 38% ... | 40% of 200 | 0.85 |
-
-- Bloody Roar's scaling punishes **big** hits, Tekken's and Virtua Fighter's punish **many** hits. So no single curve is fair to all; a factor on top works for any curve.
-- Equal test hits only compare the rules. Before a port, replace `reference_combo` in the game's file by a real standard combo without gauge (original damage of each hit) and set
-  `reference_is_measured` to true. That has not been done for any game yet, so **0.91 for Bloody Roar is provisional**.
-- Virtua Fighter 5 is only an example. Its curve comes from a fan article that names no version, and its 200 health is not confirmed.
+That is the **Fisharu Fairness System**: `_shared/fairness/README.md`.
 
 ## Whose rule counts
 | Situation | Decided by |

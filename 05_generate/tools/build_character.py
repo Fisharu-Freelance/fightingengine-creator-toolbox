@@ -21,8 +21,7 @@ Block "sheet" of the recipe:
                character's folder and replaces moves, fill and most of the borrowed parts
   forms        optional, with "system": {form: {import, clips, skeleton, movement}} = other bodies of the same fighter (merge_form.py)
   costumes     optional: {"2": {project, name, import, skeleton, forms: {form: {import, skeleton}}}} = other models, same moves
-  damage_factor  optional, 1 if left out: extra factor on all damage of this fighter (fairness between games x the fighter's own
-                 attack strength; _shared/tools/damage_fairness.py)
+  (damage size    comes from the Fisharu Fairness System: _shared/fairness/README.md)
 
 Move table, one row per move (example: characters/_template/moves.csv):
   input    buttons 1 2 3 4 = left punch, right punch, left kick, right kick; directions u d f b (df = down-forward);
@@ -235,6 +234,9 @@ def main(path, check=False, costume=None, project=None):
     if project:                                                 # a copy next to the one that is being tested
         sheet = dict(sheet, project=project)
         recipe["name"] = project
+    fair = R._load("fairness", os.path.join(R.PIPE, "_shared", "fairness", "fairness.py"))
+    rules = fair.fighter(recipe["game"], os.path.basename(os.path.dirname(full(path))))
+    sheet = dict(sheet, vs_other_games=rules["vs_other_games"])
     imported = os.path.join(R.FE, "Projects", sheet["import"])
     out = os.path.join(R.FE, "Projects", sheet["project"])
     if not os.path.exists(os.path.join(imported, "import-report.json")):
@@ -280,6 +282,7 @@ def main(path, check=False, costume=None, project=None):
     if os.path.exists(out):
         shutil.rmtree(out)
     asm.main(R.FIGHTMAN, imported, out)
+    fair.stamp(out, rules)
     open(os.path.join(out, MARK), "w").write("Rebuilt by 05_generate/tools/build_character.py; do not edit by hand.\n")
     cj = os.path.join(out, "character.json")
     d = json.load(open(cj, encoding="utf-8"))
@@ -293,7 +296,7 @@ def main(path, check=False, costume=None, project=None):
     A.add(out, full(sheet["skeleton"]), [clips[c] for c in sorted(used)])
 
     if system:                                                  # another game's rules instead of the borrowed moves
-        made = system.build(out, sheet, os.path.dirname(full(path)), clips, 100 / sheet.get("health", 100) * sheet.get("damage_factor", 1))
+        made = system.build(out, sheet, os.path.dirname(full(path)), clips, rules["points"])
         need = set(made.used)
         for form, f in sheet.get("forms", {}).items():          # the same steps with the other model, then both in one folder
             tmp, own = out + "-" + form, find_clips(f["clips"])
@@ -304,7 +307,7 @@ def main(path, check=False, costume=None, project=None):
             asm.REBIND = {k: (v[0], v[1] if len(v) > 1 else None) for k, v in f.get("movement", {}).items()}
             asm.main(R.FIGHTMAN, os.path.join(R.FE, "Projects", f["import"]), tmp)
             open(os.path.join(tmp, MARK), "w").write("Made and deleted by 05_generate/tools/build_character.py.\n")
-            second = system.build(tmp, dict(sheet, **f), os.path.dirname(full(path)), own, 100 / sheet.get("health", 100) * sheet.get("damage_factor", 1), True, clips)
+            second = system.build(tmp, dict(sheet, **f), os.path.dirname(full(path)), own, rules["points"], True, clips)
             A.add(tmp, full(f["skeleton"]), [own[c] for c in sorted(second.used | {v[0] for v in f.get("movement", {}).values()}) if c in own and "victim" not in c])
             B.fit(tmp, R.FIGHTMAN, root_of(tmp))
             need |= set(system.join(second, out, tmp, form))
@@ -323,7 +326,7 @@ def main(path, check=False, costume=None, project=None):
         return n
 
     # own moves
-    scale, G.DAMAGE_SCALE = G.DAMAGE_SCALE, 100 / sheet.get("health", 100) * sheet.get("damage_factor", 1)
+    scale, G.DAMAGE_SCALE = G.DAMAGE_SCALE, rules["points"]
     for m in moves:
         F.put_state(out, "attacks", m["state"], G.state_text(m).replace("  (Tekken 8: %s)" % m["game_move"], "  (clip %s)" % m["clip"]))
         F.put_clip(out, m["state"], 'clip = "%s"\nblend_frames = 4' % m["clip"])

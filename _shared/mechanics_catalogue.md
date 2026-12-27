@@ -8,7 +8,7 @@ Settings are sections of the character's mechanics file (`06_mechanics/mechanics
 | Mechanic | Setting | Code | Reuse |
 |---|---|---|---|
 | Which moves break walls, or wear by damage | `wall_break`: `moves`, `per_damage` | `wall_wear()` in `gen_fe.py` | ready |
-| Damage size for a new game | `games/<game>/damage_rules.json` | `_shared/tools/damage_fairness.py` | ready; `DAMAGE_SCALE` in `gen_fe.py` is still Tekken's number |
+| Damage size for a new game | `games/<game>/damage_rules.json`, `_shared/fairness/settings.json` | `_shared/fairness/` | ready |
 | Following a sidestep, homing | `tracking` | `tracking()` in `gen_fe.py` | ready |
 | Armour while attacking | `power_crush` | `tekken_defence.py` | ready |
 | Damage scaling by number of hits, after a wall, on the floor, on counter hit | `damage_scaling` | `tekken_damage.py` | ready |
