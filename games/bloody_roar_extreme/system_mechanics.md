@@ -116,7 +116,7 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 | Beast gauge, gains, losses | gauge `beast_gauge` 0-15359 with events per move, as Paul's Heat. Gain x3 below 20% health: test on `health` | not tried; same parts as Heat |
 | Blue health, healing | function `recoverable` as in `tekken_heat.py`, with 40% and per-frame healing in beast states | not tried; same parts |
 | Attack and defence per form | `AttackMulSet`, `DefenceMulSet` while in a form's states | not tried |
-| Combo scaling by damage so far | a variable for the sum, and a multiplier from it on each move | not tried. The engine's own combo limits count hits, not damage |
+| Combo scaling by damage so far | a variable for the sum, and a multiplier from it on each move | built (`br_sum` in `bre_system.py`) |
 | Chip only as beast, never fatal | event as in `tekken_heat.py` | parts work for Paul |
 | Throw escape | as Paul's throw break: 10 frames, first press counts | parts work for Paul |
 | Push and launch | per move from `moves.csv` | not tried |
@@ -145,7 +145,7 @@ This list is newer than the "State" column above. All in `tools/bre_system.py`, 
 | Walls | `wall_impact = auto`, wear = 5 x power x factors: the fourth crash of K,K,6K breaks a dojo wall |
 | Air recovery, burst while hit | not possible so far: a lent state reads no buttons. Functions run there but can't change the state |
 | Gauge into round 2, clock stop | not possible |
-| Voices, intro, win line | built: calls from the script (`voices.csv`), intro = action 44, win = 42; pain and knockout sounds by ear |
+| Voices, intro, win line | built: calls from the script (`voices.csv`), intro = action 44, win = 42; pain and knockout sounds by length and position, not by listening |
 | Quick recovery, cracks | not built |
 
 ## 9. Open

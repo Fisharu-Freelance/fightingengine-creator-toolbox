@@ -32,6 +32,7 @@ split in advance.
 | `05_generate/tools/build_dummy.py` | Tekken 8 | Training opponent; `add_basics()` is also what `build_character.py` borrows from |
 | `05_generate/tools/make_dummy.py`, `make_sound_bank.py` | any | Dummy from a built project; sound list |
 | `06_mechanics/mechanics_paul.json` | Paul | Holds Tekken's shared numbers too |
+| `07_test/tools/checklist.py` | any | Shows `characters/<name>/test_checklist.html` and saves the marks in `test_results.json` |
 | `07_test/tools/simulate.py` | any | Its button names are 1-4 |
 | `07_test/tools/regression.py` | **mixed** | The runner: any. The cases: Paul |
 

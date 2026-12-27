@@ -722,7 +722,7 @@ class System:
         G.write(p, json.dumps(d, indent=1))
 
     def voices(self):
-        """Her sounds as the bank `own`. The scripts say when she shouts; pain and knockout are chosen by the original's program: ours, by ear."""
+        """Her sounds as the bank `own`. The scripts say when she shouts; pain and knockout are chosen by the original's program: ours, by length and position."""
         import make_sound_bank
         to = os.path.join(self.out, "audio", "own")
         os.makedirs(to, exist_ok=True)

@@ -12,7 +12,7 @@ Settings are sections of the character's mechanics file (`06_mechanics/mechanics
 | Following a sidestep, homing | `tracking` | `tracking()` in `gen_fe.py` | ready |
 | Armour while attacking | `power_crush` | `tekken_defence.py` | ready |
 | Damage scaling by number of hits, after a wall, on the floor, on counter hit | `damage_scaling` | `tekken_damage.py` | ready |
-| Damage scaling by damage so far | - | - | not built (Bloody Roar needs it) |
+| Damage scaling by damage so far | - | `br_sum` in `games/bloody_roar_extreme/tools/bre_system.py` | adapt: built for Alice |
 | Early input after block and hit | `input_buffer` | `tekken_input.py` | ready |
 | Throws, throw breaks | `throws`, `throw_pairs`, `throw_breaks` | `gen_fe.py`, `tekken_defence.py` | adapt: buttons |
 | Low parry | `low_parry` | `tekken_defence.py` | adapt: input d/f |

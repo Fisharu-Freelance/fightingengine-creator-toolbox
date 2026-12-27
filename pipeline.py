@@ -5,6 +5,7 @@
     pipeline status <name>            which steps are done, and what to do next
     pipeline show <name> <step>       what one step does, with its exact command
     pipeline run <name> <step>        runs one step (only steps marked "command")
+    pipeline checklist                opens the test checklists; every mark is saved in characters/<name>/test_results.json
 
 On Windows type  .\\pipeline  in PowerShell in this folder; it finds the right Python by itself. Guide: _shared/by_hand.md
 Steps come from the .json file named under "steps" in characters/<name>/recipe.json.
@@ -193,6 +194,8 @@ def main(a):
                 return r.returncode
         print("\nFinished: %s." % step["id"], "Check: " + fill(step["check"], v) if step.get("check") else "", "\nNext: .\\pipeline status", v["name"])
         return 0
+    if a == ["checklist"]:
+        return subprocess.run([sys.executable, os.path.join(PIPE, "07_test", "tools", "checklist.py")]).returncode
     print(__doc__)
     return 2
 

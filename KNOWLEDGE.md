@@ -97,6 +97,7 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 ## Symptom → fix log
 | Symptom | Cause | Fix (where) |
 |---|---|---|
+| Marks on a test checklist are gone after reopening | the app opens a local .html as a temporary page; its browser storage is thrown away | open it with `.\\pipeline checklist`, which saves each mark in `characters/<name>/test_results.json` (`07_test/tools/checklist.py`) |
 | "Character exceeds GPU palette capacity" | 545 bones | trimmed to 239 in the .blend |
 | "action channel does not belong to this rig" | orphan fcurves after bone trim | removed orphans; restore FE Common Idle from backup if emptied |
 | Editor import makes a bare sheet | New Character Sheet only binds idle | `assemble_project.py` merges FightMan's sheet |
