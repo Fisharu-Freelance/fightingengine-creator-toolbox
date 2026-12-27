@@ -82,7 +82,7 @@ def state_text(st):
         a0 = min(h["active"][0] for h in st["hits"])
         a1 = min(st["frames"], max(h["active"][1] for h in st["hits"]) + (0 if st.get("level") == "throw" else ACTIVE_EXTRA))
         names = [colname(st, h, s) for h in st["hits"] for s in h["segments"]]
-        if st.get("ground"):
+        if (st.get("ground") or st.get("reach_down")):
             names += [floor_reach(st, h)["name"] for h in st["hits"]]
         L += ["", "; Attack", "active = %d, %d" % (a0, max(a0, a1)), "damage = %d" % scaled(st.get("damage", 0)),
               # `level = throw` never touches a defender with guards_by = state (neutral_guard() in tekken_floor.py)
@@ -106,7 +106,7 @@ def state_text(st):
         # auto = knockbacks, launches and hits in the air splat on a wall, ordinary standing hits don't; weak = no splat (d+1+2
         # and SWA.3,2,1 bound a standing opponent, also next to a wall)
         if st.get("combo_rules", True):
-            L += ["wall_impact = " + ("weak" if st.get("reaction") == "nj_bound" else "auto"), "wall_damage = 0", "reaction_routes = " + jdump((BOUND_ROUTE if st.get("tornado") else []) + WALL_ROUTES + AFTER_BOUND)]
+            L += ["wall_impact = " + ("weak" if st.get("reaction") == "nj_bound" else "auto"), "wall_damage = 0", "reaction_routes = " + jdump((BOUND_ROUTE if st.get("tornado") else []) + WALL_ROUTES + (TAILSPIN_ROUTE if st.get("tailspin") else []) + AFTER_BOUND)]
         if st.get("wavu"):
             w = st["wavu"]
             L.append("; Wavu %s: i%s %s %s dmg, block %s, hit %s" % (w["input"], w["startup"].strip("i"), w["level"], w["damage"], w["block"], w["hit"]))
@@ -142,10 +142,14 @@ def state_text(st):
                  # on every move: at contact combo.hits still has the count before this hit, so after an opener that bounds
                  # (d+1+2) the second hit would clear the gauge
                  ("Bound used", {"landed": True, "opponent": {"from": BOUND_STATES}}, BOUND_FRAMES)]
+        if st.get("tailspin"):                     # an event runs once per move, so this counts moves
+            rules.append(("Tailspin used", {"landed": True, "opponent": {"from": TAILSPIN_STATES}}, None))
         for label, when, value in rules:
             n_ev += 1
             L += ["", "[Event %d]" % n_ev, "; " + label, frames, "clock = state", "phase = after_contact", "when = " + jdump(when),
-                  "gauge_set.bound = %d" % value]
+                  "gauge_add.tailspin = 1" if value is None else "gauge_set.bound = %d" % value]
+            if value == 0:
+                L.append("gauge_set.tailspin = 0")
     if st.get("perfect") and st.get("hits"):       # twinkle on contact (once per event)
         for how in ("landed", "guarded"):
             n_ev += 1
@@ -197,6 +201,14 @@ BOUND_ROUTE = [{"slot": "bound", "posture": "air", "guarded": False, "reaction":
 # Every air hit after the bound: a lower pop and less drift than a normal juggle hit (4.9 m/s up at most, 2.5 m/s away)
 AFTER_BOUND = [{"slot": "after_bound", "posture": "air", "guarded": False, "reaction": "air_hit", "vertical": 3.0, "horizontal": 1.2,
                 "when": {"gauge": {"bound": {"min": 1}}}}]
+# Strong Aerial Tailspin (tekken_tailspin.py): spins an airborne opponent up, separate from the bound. The attacker's "tailspin"
+# gauge counts them; past the limit the hit pushes far away instead. 5.9 m/s is close to the engine's cap (0.1 m per frame)
+TAILSPIN_LIMIT = 2
+TAILSPIN_STATES = ["borrowed:0::tk_tailspin", "borrowed:1::tk_tailspin", "tk_tailspin"]
+TAILSPIN_ROUTE = [{"slot": "tailspin", "posture": "air", "guarded": False, "reaction": "tk_tailspin", "override_air": True, "vertical": 0, "horizontal": 0,
+                   "when": {"gauge": {"tailspin": {"max": TAILSPIN_LIMIT - 1}}}},
+                  {"slot": "tailspin_out", "posture": "air", "guarded": False, "reaction": "air_hit", "vertical": 2.5, "horizontal": 5.9,
+                   "when": {"gauge": {"tailspin": {"min": TAILSPIN_LIMIT}}}}]
 # Hits on an opponent already splatted on a wall (states in tekken_wall.py): two more stay on the wall, the third drops them.
 # The bound comes first: a tornado move at the wall still bounds, if the combo has one left.
 def _wall_route(slot, states, reaction):
@@ -246,7 +258,8 @@ FLOOR_REACH = 1.1         # metres a move that hits grounded reaches below the f
 
 
 def floor_reach(st, hit):
-    """Upright cylinder under the striking hand or foot, for moves that also hit an opponent on the floor."""
+    """Upright cylinder under the striking hand or foot, for moves that also hit an opponent on the floor, and for
+    bound_version() moves."""
     s = hit["segments"][-1]
     return {"name": "%s_h%d_floor" % (st["state"], st["hits"].index(hit) + 1), "kind": "hit", "shape": "cylinder", "space": "world_offset",
             "bone": s["end_bone"], "end_bone": s["end_bone"], "a": [0, -FLOOR_REACH / 2, 0], "b": [0, -FLOOR_REACH / 2, 0],
@@ -623,7 +636,7 @@ def move_list(folder, spec, movement=None):
         if st.get("kind") == "reaction":
             continue
         for c in st["_routes"]:
-            if not c["target"].startswith("p_") or c.get("shared"):
+            if not c["target"].startswith("p_") or c.get("shared") or c.get("hidden"):
                 continue                                   # shared = the ordinary standing moves, listed once
             if c["start"] == 1 and c["end"] <= MULTI_LENIENCY and st["state"] != "idle":
                 continue                                   # 1 -> 1+2 conversions are not separate moves
@@ -758,7 +771,21 @@ def merge_mechanics(spec, mech):
     for name, fields in mech.get("state_fields", {}).items():
         by_state[name].setdefault("extra_fields", {}).update(fields)
         by_state[name].update({k: v for k, v in fields.items() if k.endswith("reaction")})
+    for name in mech.get("tailspin", []):          # last: the second version copies everything set above
+        by_state[name]["tailspin"] = True
+        bound_version(spec, by_state[name])
     return spec
+
+
+def bound_version(spec, st):
+    """A second version of a high move that also reaches down, chosen only while the opponent is in the bound: Deep Dive 1 passed
+    over that low body. The normal version stays a plain high. (The engine's `collider_patch` can only change boxes.)"""
+    new = dict(st, state=st["state"] + "_b", label=st["label"] + " (on a bounded opponent)", reach_down=True)
+    spec["states"][new["state"]] = new
+    for s in spec["states"].values():
+        s["commands"] = [x for c in s["commands"] for x in
+                         ([dict(c, target=new["state"], when=dict(c.get("when", {}), opponent={"from": BOUND_STATES}), hidden=True)]
+                          if c["target"] == st["state"] else []) + [c]]
 
 
 def apply(folder, spec_path, library=("paul", "motion/paul/source.femotion"), audio=None, mechanics=None):
@@ -833,7 +860,7 @@ def apply(folder, spec_path, library=("paul", "motion/paul/source.femotion"), au
     cols = [c for c in cdata["data"]["colliders"] if not c["name"].startswith("p_")]
     for st in states.values():
         for h in st.get("hits", []):
-            if st.get("ground"):
+            if (st.get("ground") or st.get("reach_down")):
                 cols.append(floor_reach(st, h))
             for s in h["segments"]:
                 cols.append({"name": colname(st, h, s), "kind": "hit", "bone": s["bone"], "end_bone": s["end_bone"],

@@ -1,7 +1,7 @@
 # FightingEngine Character Creation Pipeline
 
 **Goal:** a person who owns a game puts the data of one of its fighters into this pipeline and gets a fighter that plays inside
-FightingEngine (0.1.0), adjusted to that engine's rules. It is built to take characters from different games.
+[FightingEngine](https://fightingengine.com/docs/index.html) (0.1.0), adjusted to that engine's rules. It is built to take characters from different games.
 
 The first one, Paul from Tekken 8, plays in the engine. The next is a character from another game. What that test needs is in
 `_shared/new_character.md`; how much of the code is still tied to Tekken is in `_shared/code_map.md`.

@@ -163,12 +163,25 @@ BOUND = {
     "d+1+2, dash, d+4,2,1+2": "f:12 d+1+2:3 n:46 f:2 n:2 f:8 n:1 d+4:3 n:12 2:3 n:19 1+2:3 n:100",
 }
 
+# Strong Aerial Tailspin (DPD.1): own count next to the bound, two per combo, the third pushes far away. Still a high: misses crouchers
+_DPD1 = "df+3+4:3 df:2 df+1:3 "
+_TB = "f:12 df+2:3 n:40 db+2:3 n:72 " + _DPD1
+TAILSPIN = {
+    "bound, DPD.1, wr2": _TB + "n:54 f:2 n:2 f:2 n:2 f+2:3 n:80",
+    "b+1,2, DPD.1": "f:12 df+2:3 n:40 b+1:3 n:12 2:3 n:78 " + _DPD1 + "n:80",
+    "bound, DPD.1 x3": _TB + "n:54 " + _DPD1 + "n:54 " + _DPD1 + "n:100",
+    "new combo has it again": _TB + "n:54 " + _DPD1 + "n:54 " + _DPD1 + "n:180 f:40 n:3 df+2:3 n:40 db+2:3 n:72 " + _DPD1 + "n:80 | n:400 u:40 n:400",
+    "DPD.1 v crouch": _DPD1 + "n:60 | d:90",
+    "DPD.1 v standing": "n:10 " + _DPD1 + "n:60",
+}
+
 # in the test cage, opponent's back to the wall (last two: carried there from the middle)
 WALL = {
     "qcf+2": "d:2 df:2 f:2 f+2:3 n:180",
     "df+2, b+1,2": "n:14 df+2:3 n:24 f:6 n:2 f:4 b+1:3 n:12 2:3 n:120",
     "df+2, df+1, df+1, df+1": "n:14 df+2:3 n:24 f:6 n:2 f:4 df+1:3 n:26 f:4 df+1:3 n:26 f:4 df+1:3 n:120",
     "1,2 (no splat)": "n:14 1:3 n:8 2:3 n:120",
+    "df+2, db+2, DPD.1": "n:14 df+2:3 n:40 db+2:3 n:72 df+3+4:3 df:2 df+1:3 n:120",
     "d+1+2 (bound, no splat)": "n:14 d+1+2:3 n:150",
     "qcf+2 blocked": "d:2 df:2 f:2 f+2:3 n:150 | b:220",
 }
@@ -223,6 +236,7 @@ def suites():
     special = {"paul special " + k: v for k, v in SPECIAL.items()}
     grounded = {"paul grounded " + k: "df+2:3 n:84 %s n:90" % v for k, v in GROUNDED.items()}
     grounded.update({"paul bound " + k: v for k, v in BOUND.items()})
+    grounded.update({"paul tailspin " + k: v for k, v in TAILSPIN.items()})
     return [({"paul " + k: v for k, v in moves.items() if v}, 0.6, "fightman"), (special, 0.6, "fightman"),
             ({"paul wall " + k: v for k, v in WALL.items()}, 0.5, "dummy", 2.7), ({"paul carry " + k: v for k, v in CARRY.items()}, 0.5, "dummy", 1.1),
             (grounded, 0.4, "dummy"), ({"paul guard " + k: v for k, v in GUARD.items()}, 0.5, PAUL),

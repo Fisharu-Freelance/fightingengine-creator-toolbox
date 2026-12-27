@@ -23,11 +23,12 @@ The project was being edited during this review. Snapshot: `gen_fe.py` 19:52, `t
 
 ## 1. Where it stands (2026-12-27)
 
-**Built since the review:** grounded hits, bound once per combo, wall splats, tracking and homing, neutral guard, damage scaling, counter-hit damage, power crush, low parry, throw breaks,
+**Built since the review:** grounded hits, bound once per combo, wall splats, tracking and homing, neutral guard, damage scaling, counter-hit damage, tailspin, power crush, low parry, throw breaks,
 Rage damage. All work in the simulator; none is confirmed by hand yet. Per item: section 2 and `characters/paul/edit_list.md`.
 
-**Next:** Strong Aerial Tailspin. It is a second mid-air extender next to Tornado (which is our bound) and must keep its own count: a hit spins the opponent up for a follow-up, two per combo, a third
-pushes far away [wiki Attack]. Paul: DPD.1. Not built; an airborne opponent only gets a normal air hit from it now.
+**Strong Aerial Tailspin** is a second mid-air extender next to Tornado (which is our bound), with its own count: a hit spins the opponent up for a follow-up, two per combo, a third
+pushes far away [wiki Attack]. In the game's data it is hit condition 723 (airborne) with value 20 and reaction `aDw_drill_L`; Paul has it only on DPD.1. **Built** in `tekken_tailspin.py`, with the
+spin held longer (hittable 72 frames instead of 48) so running 2 connects. Longest carry measured with it: 4.8 m; 6.1 m with three in a row, whose last one is the push. The ring edge is 8.3 m from the start.
 
 **Missing:** Heat engagers, Heat Dash, chip and recoverable health; frame advantage per move not compared; wall and floor breaks.
 

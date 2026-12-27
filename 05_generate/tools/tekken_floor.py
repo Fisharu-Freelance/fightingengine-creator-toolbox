@@ -26,6 +26,14 @@ def put_state(folder, sub, name, text):
     G.add_to_files_list(os.path.join(folder, "character.festate"), [rel])
 
 
+def add_reaction(folder, name):
+    """Makes a state usable as a move's reaction."""
+    p = os.path.join(folder, "internal", "rules", "23-reactions.ferules")
+    d = json.load(open(p, encoding="utf-8"))
+    d["data"]["reactions"][name] = name
+    G.write(p, json.dumps(d, indent=2))
+
+
 def put_clip(folder, name, block):
     p = os.path.join(folder, "character.feanim")
     t = re.sub(r"(?ms)^\[State %s\]\n.*?(?=^\[State |\Z)" % re.escape(name), "", open(p, encoding="utf-8").read())

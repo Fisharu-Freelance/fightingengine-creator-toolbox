@@ -4,7 +4,8 @@ What holds for **any** source game. Search it for the symptom (an error text, or
 What holds for one game only is in `games/<game>/knowledge.md`; one fighter's status is in `characters/<name>/`.
 The examples come from the first character, Paul from Tekken 8, so file and state names in them are his.
 Which tool is general and which belongs to a game: `_shared/code_map.md`.
-Engine reference: the manual in FightingEngine's folder (local copy `Reference Material/FightingEngine_0.1.0_ref`); every valid field name is in `Runtime/engine/data/combat-fields.json`.
+Engine reference: the official manual, https://fightingengine.com/docs/index.html (0.1.0; reactions, flight, gauges, events, attacks, combos, known issues each have a page), also
+in FightingEngine's folder (local copy `Reference Material/FightingEngine_0.1.0_ref`); every valid field name is in `Runtime/engine/data/combat-fields.json`.
 
 ## Editor loop
 Run the character's rebuild script (Paul: `rebuild_paul.py`) → editor **Ctrl+O** `Projects\Paul\character.fedef` again, even if it is open → wait for the switch → check
@@ -105,6 +106,7 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 | The second hit of a blocked string connects | block stun lent by the attacker ignores `holds_guard` | guard keys left out of `reactions`, so the defender plays his own - `neutral_guard()` |
 | Throws never touch a fighter with `guards_by = state` | `level = throw` is skipped | throws get `level = unblockable` - `state_text()` |
 | Homing moves miss a sidestep, or a linear move follows one | attacks had no `turn.phases` | TRACKING in `gen_fe.py` (normal, good, homing); per move under `tracking` in `mechanics_paul.json`. `lose_evading` decides more than the turn rate |
+| An attack must reach further only against one opponent state | Hitboxes have no condition, and `collider_patch` only changes boxes | A copy of the state with an extra volume, and a route before the normal one with `when.opponent.from` (`bound_version()` in `gen_fe.py`) |
 
 ## Linter (gen_fe.lint) checks
 State numbering/duplicates, active ranges, hitboxes registered, route targets exist, start ≤ end, single-direction arrays,

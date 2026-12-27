@@ -15,7 +15,7 @@ split in advance.
 | `05_generate/tools/add_clips.py` | mostly any | Clip JSON -> engine poses; skeleton file given as an argument |
 | `05_generate/tools/gen_fe.py` | **mixed** | Reading a spec, writing states, lint: any. Constants near the top and the movement tables: Tekken and Paul |
 | `05_generate/tools/tekken_damage.py`, `tekken_defence.py` | 3D fighters | Method is general, numbers come from the mechanics file. The parry assumes d/f |
-| `05_generate/tools/tekken_wall.py`, `tekken_bound.py`, `tekken_floor.py` | Tekken 8 | Clips, inputs and timing; the engine technique can be reused |
+| `05_generate/tools/tekken_wall.py`, `tekken_bound.py`, `tekken_tailspin.py`, `tekken_floor.py` | Tekken 8 | Clips, inputs and timing; the engine technique can be reused |
 | `05_generate/tools/derived_clips.py`, `extra_audio.py`, `rebuild_paul.py` | Paul | |
 | `05_generate/tools/build_dummy.py` | Tekken 8 | Training opponent; uses Paul's skeleton file |
 | `06_mechanics/mechanics_paul.json` | Paul | Holds Tekken's shared numbers too |

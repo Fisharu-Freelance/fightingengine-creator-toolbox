@@ -18,17 +18,18 @@ TIMING = [(0, 0), (16, 16), (62, 27), (86, 54)]
 HITTABLE = 84                                      # last frame a normal hit picks the opponent up
 
 
-def _source(i):
-    for (a, x), (b, y) in zip(TIMING, TIMING[1:]):
+def _source(i, timing):
+    for (a, x), (b, y) in zip(timing, timing[1:]):
         if i <= b:
             return x + (y - x) * (i - a) / (b - a)
-    return TIMING[-1][1]
+    return timing[-1][1]
 
 
-def clip(files):
-    src = json.load(open(files[SOURCE]))
-    n = TIMING[-1][0] + 1
-    out = dict(src, name=NAME, frames=n - 1, tracks={})
+def clip(files, source=SOURCE, name=NAME, timing=TIMING):
+    """The game's clip played with another timing."""
+    src = json.load(open(files[source]))
+    n = timing[-1][0] + 1
+    out = dict(src, name=name, frames=n - 1, tracks={})
     for bone, t in src["tracks"].items():
         new = out["tracks"][bone] = {}
         for k, v in t.items():
@@ -37,7 +38,7 @@ def clip(files):
                 continue
             new[k] = []
             for i in range(n):
-                w = _source(i)
+                w = _source(i, timing)
                 j = min(int(w), len(v) - 1)
                 a, b, u = v[j], v[min(j + 1, len(v) - 1)], w - int(w)
                 if k == "q" and sum(x * y for x, y in zip(a, b)) < 0:

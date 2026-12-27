@@ -39,7 +39,8 @@ def build():
     floor_files = floor.clip_files(os.path.join(PIPE, "02_normalize"))
     wall = _load("tekken_wall", os.path.join(PIPE, "05_generate", "tools", "tekken_wall.py"))
     bound = _load("tekken_bound", os.path.join(PIPE, "05_generate", "tools", "tekken_bound.py"))
-    missing = [c for c in floor.wakeup_clips() + [wall.SOURCE, bound.SOURCE] if c not in floor_files]
+    tailspin = _load("tekken_tailspin", os.path.join(PIPE, "05_generate", "tools", "tekken_tailspin.py"))
+    missing = [c for c in floor.wakeup_clips() + [wall.SOURCE, bound.SOURCE, tailspin.SOURCE] if c not in floor_files]
     if missing:                                                         # before the old build is deleted
         raise SystemExit("wakeup clips not exported (02_normalize/tools/export_named.py): " + ", ".join(missing))
     derived = _load("derived_clips", os.path.join(PIPE, "05_generate", "tools", "derived_clips.py"))
@@ -51,7 +52,7 @@ def build():
         clips = os.path.join(PIPE, "02_normalize", "anim_throws")       # throws added after the last editor import
         _load("add_clips", os.path.join(PIPE, "05_generate", "tools", "add_clips.py")).add(
             OUT, os.path.join(PIPE, "02_normalize", "anim_test", "skeleton_grf_red_dogi.json"),
-            [os.path.join(clips, f) for f in ADDED_CLIPS] + derived.clips(os.path.join(PIPE, "02_normalize")) + [floor_files[c] for c in floor.wakeup_clips()] + wall.clips(floor_files) + [bound.clip(floor_files)])
+            [os.path.join(clips, f) for f in ADDED_CLIPS] + derived.clips(os.path.join(PIPE, "02_normalize")) + [floor_files[c] for c in floor.wakeup_clips()] + wall.clips(floor_files) + [bound.clip(floor_files), tailspin.clip(floor_files)])
         shutil.copytree(os.path.join(PIPE, "05_generate", "audio", "paul"), os.path.join(OUT, "audio", "paul"))
         _load("extra_audio", os.path.join(PIPE, "05_generate", "tools", "extra_audio.py")).main(os.path.join(OUT, "audio", "paul"))
         gen.apply(OUT, os.path.join(PIPE, "03_spec", "character_spec.json"), ("", ""), "audio/paul",
@@ -60,12 +61,13 @@ def build():
         labels = floor.add_wakeups(OUT, frames)
         labels.update(wall.add(OUT))                                    # wall splats
         labels.update(bound.add(OUT))
+        labels.update(tailspin.add(OUT))
         _load("tekken_damage", os.path.join(PIPE, "05_generate", "tools", "tekken_damage.py")).scale(OUT, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))["damage_scaling"], rage=True)
         floor.neutral_guard(OUT)
         floor.add_techs(OUT)                                            # the editor's Tech menu needs them here too
         labels.update(_load("tekken_defence", os.path.join(PIPE, "05_generate", "tools", "tekken_defence.py")).apply(OUT, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))))
         floor.set_labels(OUT, dict(labels, tech_back="Tech in place", tech_prone_back="Tech in place (face down)"))
-        errs = gen.lint(OUT, json.load(open(os.path.join(PIPE, "03_spec", "clips.json"))) + list(wall.STATES) + [bound.NAME])
+        errs = gen.lint(OUT, json.load(open(os.path.join(PIPE, "03_spec", "clips.json"))) + list(wall.STATES) + [bound.NAME, tailspin.NAME])
     return buf.getvalue(), len(errs)
 
 
