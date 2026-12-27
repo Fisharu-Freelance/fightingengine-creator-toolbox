@@ -166,6 +166,9 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 | A move entered part-way jumps metres forward | the clip's travel up to that frame is applied at once | cut the clip and restart its travel: `charged()` - `derived_clips.py` |
 | A sound list in `[Sound N]`: random choice unproven | documented for hit sounds only, and the simulator shows no `[Sound]` cues | one `[Event]` per line with `when = {"test":"(match.frame % 3) == 0"}` - `gen_fe.py` |
 | Bound refused in a fresh combo, or possible twice in one | a 4-second timer set by any tornado move that landed | set only while the opponent is in `borrowed:0::nj_bound`, cleared by the hit with `combo.hits == 1` - `state_text()`, BOUND_* in `gen_fe.py` |
+| Bound floats 2 m up, no time for a dash after it | the engine's juggle flight ran before FightMan's bound clip | own state `nj_bound` with Tekken 8's `aDw_tatakiB`; `vertical`/`horizontal` 0 in BOUND_ROUTE; timing in TIMING/HITTABLE - `tekken_bound.py` |
+| After a d+1+2 opener the bound counted as unused | at contact `combo.hits` still has the count before the hit, so the second hit reads 1 | every move marks the bound used when it hits an opponent in the bound state - `state_text()` |
+| Combos after a bound carry too far | hits after it used the normal juggle pop and drift | AFTER_BOUND in `gen_fe.py` (`vertical` 3.0, `horizontal` 1.2) |
 | 1+2 comes out in 15 frames | release acted at once | `execute` on `extra_commands` - `mechanics_paul.json` |
 
 ## Linter (gen_fe.lint) checks

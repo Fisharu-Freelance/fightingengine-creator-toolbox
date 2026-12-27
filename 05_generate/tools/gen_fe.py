@@ -105,7 +105,7 @@ def state_text(st):
         # auto = knockbacks, launches and hits in the air splat on a wall, ordinary standing hits don't; weak = no splat (d+1+2
         # and SWA.3,2,1 bound a standing opponent, also next to a wall)
         if st.get("combo_rules", True):
-            L += ["wall_impact = " + ("weak" if st.get("reaction") == "nj_bound" else "auto"), "wall_damage = 0", "reaction_routes = " + jdump((BOUND_ROUTE if st.get("tornado") else []) + WALL_ROUTES)]
+            L += ["wall_impact = " + ("weak" if st.get("reaction") == "nj_bound" else "auto"), "wall_damage = 0", "reaction_routes = " + jdump((BOUND_ROUTE if st.get("tornado") else []) + WALL_ROUTES + AFTER_BOUND)]
         if st.get("wavu"):
             w = st["wavu"]
             L.append("; Wavu %s: i%s %s %s dmg, block %s, hit %s" % (w["input"], w["startup"].strip("i"), w["level"], w["damage"], w["block"], w["hit"]))
@@ -137,9 +137,10 @@ def state_text(st):
             raise ValueError("unsupported controller type %s in %s" % (typ, st["state"]))
     if st.get("hits") and st.get("level") != "throw" and st.get("combo_rules", True):      # one bound per combo: see BOUND_ROUTE
         frames = "frames = %d, %d" % (min(h["active"][0] for h in st["hits"]) - 1, st["frames"] - 1)
-        rules = [("New combo: bound available again", {"landed": True, "test": "combo.hits == 1"}, 0)]
-        if st.get("tornado") or "nj_bound" in (st.get("reaction"), st.get("counter_reaction")):
-            rules.append(("Bound used", {"landed": True, "opponent": {"from": BOUND_STATES}}, BOUND_FRAMES))
+        rules = [("New combo: bound available again", {"landed": True, "test": "combo.hits == 1"}, 0),
+                 # on every move: at contact combo.hits still has the count before this hit, so after an opener that bounds
+                 # (d+1+2) the second hit would clear the gauge
+                 ("Bound used", {"landed": True, "opponent": {"from": BOUND_STATES}}, BOUND_FRAMES)]
         for label, when, value in rules:
             n_ev += 1
             L += ["", "[Event %d]" % n_ev, "; " + label, frames, "clock = state", "phase = after_contact", "when = " + jdump(when),
@@ -190,8 +191,11 @@ def perfect_effect(folder):
 # opponent leaves it alone) and cleared by the first hit of the next combo. It also runs down, as a safety net only.
 BOUND_FRAMES = 600
 BOUND_STATES = ["borrowed:0::nj_bound", "borrowed:1::nj_bound", "nj_bound"]     # the opponent plays the attacker's copy
-BOUND_ROUTE = [{"slot": "bound", "posture": "air", "guarded": False, "reaction": "nj_bound", "override_air": True,
+BOUND_ROUTE = [{"slot": "bound", "posture": "air", "guarded": False, "reaction": "nj_bound", "override_air": True, "vertical": 0, "horizontal": 0,
                 "when": {"gauge": {"bound": {"max": 0}}}}]
+# Every air hit after the bound: a lower pop and less drift than a normal juggle hit (4.9 m/s up at most, 2.5 m/s away)
+AFTER_BOUND = [{"slot": "after_bound", "posture": "air", "guarded": False, "reaction": "air_hit", "vertical": 3.0, "horizontal": 1.2,
+                "when": {"gauge": {"bound": {"min": 1}}}}]
 # Hits on an opponent already splatted on a wall (states in tekken_wall.py): two more stay on the wall, the third drops them.
 # The bound comes first: a tornado move at the wall still bounds, if the combo has one left.
 def _wall_route(slot, states, reaction):

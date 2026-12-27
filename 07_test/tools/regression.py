@@ -156,6 +156,10 @@ BOUND = {
     "d+1+2, db+2 (refused)": "d+1+2:3 n:56 db+2:3 n:90",
     "again after getting up": "df+2:3 n:40 db+2:3 n:200 f:30 n:3 df+2:3 n:40 db+2:3 n:70 | n:170 u:30 n:300",
     "db+2 opener, then launch, db+2": "db+2:3 n:180 f:30 n:3 df+2:3 n:40 db+2:3 n:70 | n:85 u:40 n:300",
+    # the user's baseline for follow-ups: dash up d+4,2,1+2 after a bound, every hit connects
+    "launch, db+2, dash, d+4,2,1+2": "f:12 df+2:3 n:40 db+2:3 n:50 f:2 n:2 f:8 n:1 d+4:3 n:12 2:3 n:19 1+2:3 n:100",
+    "launch, b+1,2, dash, d+4,2,1+2": "f:12 df+2:3 n:40 b+1:3 n:12 2:3 n:50 f:2 n:2 f:8 n:1 d+4:3 n:12 2:3 n:19 1+2:3 n:100",
+    "d+1+2, dash, d+4,2,1+2": "f:12 d+1+2:3 n:46 f:2 n:2 f:8 n:1 d+4:3 n:12 2:3 n:19 1+2:3 n:100",
 }
 
 # in the test cage, opponent's back to the wall (last two: carried there from the middle)

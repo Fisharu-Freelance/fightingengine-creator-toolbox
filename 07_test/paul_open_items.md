@@ -39,7 +39,7 @@ Each lead is a starting point, not a verified cause. Check against the Wavu wiki
 11. **Multi-hit stance moves miss** — **built; works in the simulator, needs your test.** DPD.2, DPD.2,1 and DPD.2,3 land every hit at 1.2 and 2.0 m.
     Also fixed: f,F+3 never hit, ws1,2 and ws3,2 were missing, d+1,4,2 skipped the 4, strings dropped inputs in hitstop.
 12. **Hit reactions** — **built; works in the simulator, needs your test.** Rebuilt from Wavu's normal and counter-hit columns. d+1+2 bounds on a normal hit.
-    d+1+2's bound leaves no follow-up: Paul recovers as the opponent lands.
+    d+1+2's bound leaves time for a dash into d+4,2,1+2 (`paul_edit_list.md`, B2).
 13. **While Rising and Sidestep moves** — **built; works in the simulator, needs your test.** WS1-4 from crouch (release down) and the first 5 rising
     frames; SS.1 and SS.3 with neutral + button in either sidestep (they start on frame 9).
 14. **Running 2 hit-grab** — **built; works in the simulator, needs your test.** It grabs on any hit (standing, crouching or airborne) and never on block.

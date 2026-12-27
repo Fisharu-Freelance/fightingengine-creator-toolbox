@@ -162,11 +162,11 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Question | What is known | Ours |
 |---|---|---|
 | Which moves | Set per move | Same: 6 states flagged `tornado`, plus d+1+2 and SWA.3,2,1 by hand |
-| What it does | Legs bounce up, the juggle continues; no tech [Tekkenpedia] | `nj_bound`, 77 frames, marked airborne on frames 6-50 |
+| What it does | Legs bounce up, the juggle continues; no tech [Tekkenpedia] | `tekken_bound.py`: 86 frames, hittable until 84; hits after it pop lower and drift less |
 | Once per combo | Yes [search summary of a Tag 2 wiki; page not read] | 240-frame timer on the attacker |
 | Floor breaks | In Tekken 6 and Tag 2 a bound move could break the floor, which used up the bound [wiki Stage break] | No floor breaks |
 | Body position, face up or down | **Unconfirmed** | One reaction for all |
-| Follow-up time | **Unconfirmed** | The airborne part of `nj_bound` |
+| Follow-up time | About 0.95 s in the user's Tekken 6 video | Dash into d+4,2,1+2 connects (the user's baseline) |
 | Damage scaling after it | **Unconfirmed** | None of its own |
 | At the wall | **Unconfirmed** | Not handled |
 
