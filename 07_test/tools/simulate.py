@@ -3,6 +3,7 @@
     python simulate.py "d:3 df:3 f+2:3 n:70"                    one test
     python simulate.py --far 1.0 --p2 u "n:14 db+2:3 n:110"     half the start distance in metres, P2 holds up
     python simulate.py --list tests.txt                         lines "name = inputs"
+    python simulate.py --player "<path>\\character.fedef" "n:14 1:3 n:80"        another fighter than Paul as P1
     python simulate.py --opponent dummy "n:97 3:3 n:150 | df+2:3 n:250"     P1 inputs | P2 inputs, against TekkenDummy
 
     python simulate.py --stage cage --shift 2.7 "n:14 df+2:3 n:200"     walls 4 m from the centre (07_test/stages/TestCage);
@@ -154,7 +155,7 @@ if __name__ == "__main__":
         T.update((x.split("=", 1)[0].strip(), x.split("=", 1)[1].strip()) for x in open(opt["list"], encoding="utf-8") if "=" in x)
     if not T:
         raise SystemExit(__doc__)
-    for n, r in run(T, float(opt.get("far", 0.6)), opt.get("p2", ""), p2=opponent(opt.get("opponent", "fightman")),
+    for n, r in run(T, float(opt.get("far", 0.6)), opt.get("p2", ""), p1=opponent(opt["player"]) if "player" in opt else None, p2=opponent(opt.get("opponent", "fightman")),
                     stage=CAGE if opt.get("stage") == "cage" else opt.get("stage"), shift=float(opt.get("shift", 0))).items():
         print("%s\n  hits %d, health P1 %.0f P2 %.0f\n  P1 %s\n  P2 %s" % (
             n, r["hits"][0], r["trace"][-1]["fighters"][0]["health"], r["trace"][-1]["fighters"][1]["health"], summary(r, 0), summary(r, 1)))

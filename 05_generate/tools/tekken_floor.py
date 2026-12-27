@@ -136,9 +136,9 @@ def one(mask, dirs=None):
 
 
 def clip_files(normalize):
-    """{game clip name: exported file} in 02_normalize/anim_floor, anim_moves, anim_throws."""
+    """{game clip name: exported file} in 02_normalize/anim_floor, anim_moves, anim_throws, anim_extra (the first one wins)."""
     files = {}
-    for d in ("anim_floor", "anim_moves", "anim_throws"):
+    for d in ("anim_floor", "anim_moves", "anim_throws", "anim_extra"):
         d = os.path.join(normalize, d)
         for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
             m = re.match(r"move_\d+_(.+)\.json$", f)

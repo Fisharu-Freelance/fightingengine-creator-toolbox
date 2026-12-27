@@ -1,0 +1,204 @@
+"""Tekken 8's Heat on the built project: Engagers, Heat Dash, timer costs, chip damage, recoverable health, Heat Smash slow motion.
+
+Numbers: `heat_rules` in the mechanics file (wavu.wiki/t/Heat and /t/Damage). Damage and health there are in Tekken's 190-health units.
+- Engager lands, Heat not used yet: Heat starts, Paul dashes up by himself and is +9. All engagers leave 8 frames after contact.
+- Engager touches while Heat runs and forward is held: Heat Dash. It ends Heat; +5 on block, a knockdown or launch on hit.
+- Both dashes and the reactions to the Heat Dash are the game's own clips (names ending in _STD belong to the Heat Dash:
+  their hit conditions ask for Heat running and forward held).
+- Recoverable health lives in the variable `grey` (1/10000 of full health) of the fighter who lost it; `apply_recover` is also for the dummy.
+Clips come from the user's own export: 02_normalize/tools/export_named.py ... 02_normalize/anim_floor, names in CLIPS.
+"""
+import glob
+import json
+import os
+import re
+
+import gen_fe as G
+import tekken_floor as F
+from tekken_defence import fields, value
+
+RUSH, DASH, STAGGER, GUARD = "tk_heat_rush", "tk_heat_dash", "tk_heat_stagger", "tk_heat_guard"
+LEAVE_RUSH, LEAVE_DASH = 8, 5                      # frames after contact when the engager turns into the dash (game data)
+RUSH_FRAMES, DASH_FRAMES = 47, 27                  # frames until Paul can act (game data: start frame of the dash's first cancels)
+# engager: reaction to its Heat Dash = state, clip, last frame it can be juggled, state after it
+DOWN = {"p_pl_rp00f": "crumple", "p_pl_rk00f": "crumple", "p_pl_hadoh03": "smash", "p_pl_swpong": "slide", "p_pl_9rp": "launch"}
+REACTIONS = {"crumple": ("sDm_nokoyara_STD", 62, "down"), "smash": ("sDm_hadoh03F_STD", 58, "down_prone"),
+             "slide": ("sDm_slide_short_STD", 45, "down"), "launch": ("sDm_atamatataki_STD", 83, "down")}
+STAGGER_WAY = 0.87                                 # share of the stagger's own way back, so that Paul ends the dash 1.2 m away, where jabs reach
+CLIPS = ["Co_ZoneDash_cancelAuto", "Co_ZoneDash_cancel", "sDm_grog_midL"] + [r[0] for r in REACTIONS.values()]
+FRAMES = {}
+UNIT = 10000                                       # full health in `grey`
+HP = 190                                           # full health in Tekken
+
+
+def events(text, new):
+    """Append [Event n] sections: each a dict of fields."""
+    n = len(re.findall(r"(?m)^\[Event \d+\]", text))
+    for label, e in new:
+        n += 1
+        text = text.rstrip("\n") + "\n\n[Event %d]\n; %s\n" % (n, label) + "".join("%s = %s\n" % (k, G.jdump(v) if isinstance(v, (dict, list)) else v) for k, v in e.items())
+    return text
+
+
+def heal_amount(damage, table):
+    return next(h for limit, h in table if damage <= limit)
+
+
+def travel(files, clip, last, step=6, scale=1.0):
+    """The clip's own way over the floor as travel sections (centimetres in the clip, positive = forward)."""
+    z = [p[2] / 100 * scale for p in json.load(open(files[clip]))["tracks"]["Top"]["p"]]
+    out, a, last = "", 0, min(last, len(z) - 1)
+    i = 0
+    while a < last:
+        b, i = min(a + step, last), i + 1
+        out += "\n[Travel %d]\nstart = %d\nend = %d\nvelocity = 0, %.4g\nspace = entry\nroot = replace\n" % (i, a + 1, b, (z[b] - z[a]) / (b - a))
+        a = b
+    return out
+
+
+def states(folder, files, conf):
+    head = G.HEADER_STATE + "; %s\n[State %s]\nframes = %d\nnext = %s\nfree = false\npush = true\nfloor_support = true\nmovement_fallback = stay\n"
+    labels = {RUSH: "Heat Engager dash", DASH: "Heat Dash", STAGGER: "Hit by a Heat Engager", GUARD: "Heat Dash blocked"}
+    F.put_state(folder, "states", RUSH, head % ("Heat Engager: automatic dash (Tekken 8: Co_ZoneDash_cancelAuto)", RUSH, RUSH_FRAMES, "idle") + travel(files, CLIPS[0], RUSH_FRAMES))
+    F.put_state(folder, "states", DASH, head % ("Heat Dash (Tekken 8: Co_ZoneDash_cancel)", DASH, DASH_FRAMES, "idle") + travel(files, CLIPS[1], DASH_FRAMES))
+    F.put_clip(folder, RUSH, 'clip = "%s"\nblend_frames = 6' % CLIPS[0])
+    F.put_clip(folder, DASH, 'clip = "%s"\nblend_frames = 4' % CLIPS[1])
+    n = LEAVE_RUSH + RUSH_FRAMES + conf["engager_advantage"] + conf["stun_offset"]
+    F.put_state(folder, "reactions", STAGGER, head % ("Standing stagger", STAGGER, n, "idle") + "hurtable = true\n" + travel(files, CLIPS[2], n, scale=STAGGER_WAY))
+    F.put_clip(folder, STAGGER, 'clip = "%s"\nblend_frames = 4' % CLIPS[2])
+    n = LEAVE_DASH + DASH_FRAMES + conf["dash_block_advantage"] + conf["stun_offset"]
+    src = open(os.path.join(folder, "reactions", "guard_mid.festate"), encoding="utf-8").read()
+    F.put_state(folder, "reactions", GUARD, fields(src.replace("[State guard_hit]", "[State %s]" % GUARD), {"frames": str(n)}))
+    F.put_clip(folder, GUARD, F.clip_block(folder, "guard_hit"))
+    F.add_reaction(folder, STAGGER)
+    F.add_reaction(folder, GUARD)
+    for name, (clip, last, nxt) in REACTIONS.items():
+        s = "tk_heat_" + name
+        n = json.load(open(files[clip]))["frames"]
+        # airborne by body mark only: the clip has the height (see tekken_tailspin.py)
+        F.put_state(folder, "reactions", s, head % ("Hit by a Heat Dash (Tekken 8: %s)" % clip, s, n, nxt)
+                    + 'hurtable = true\nbody_marks = [{"frames":[1,%d],"airborne":true}]\n' % last
+                    + "\n[Event 1]\nframe = %d\nclock = state\nsound = ground:fall\n" % (last - 1) + travel(files, clip, n))
+        F.put_clip(folder, s, 'clip = "%s"\nblend_frames = 4' % clip)
+        F.add_reaction(folder, s)
+        labels[s] = "Hit by a Heat Dash (%s)" % name
+    return labels
+
+
+READY = "gauge.heat >= 1 && gauge.heat_time <= 0"
+FORWARD = "gauge.heat_time > 0 && input.forward > 0"
+
+
+def engager(text, name, conf):
+    a0 = int(value(text, "active").split(",")[0])
+    routes = json.loads(value(text, "reaction_routes"))
+    base = {"override_air": True, "vertical": 0, "horizontal": 0}
+    new = [dict(base, slot="heat_dash", guarded=False, reaction="tk_heat_" + DOWN[name], when={"test": FORWARD}),
+           dict(base, slot="heat_dash_guard", guarded=True, reaction=GUARD, when={"test": FORWARD})]
+    new += [dict(base, slot="heat_start_%s" % p, posture=p, guarded=False, reaction=STAGGER, when={"test": READY}) for p in ("stand", "crouch")]
+    text = fields(text, {"reaction_routes": G.jdump(new + routes)})
+    m = value(text, "throw_options")
+    if m:                                          # f+2: no throw when the hit starts Heat or becomes a Heat Dash. The throw is
+        # tested after this frame's events, so it has to look at what they set
+        t = json.loads(m)
+        for e in t:
+            w = e.setdefault("when", {})
+            w["test"] = " && ".join(x for x in (w.get("test"), "gauge.heat_rush <= 0", "gauge.heat_dash <= 0") if x)
+        text = fields(text, {"throw_options": G.jdump(t)})
+    end = int(value(text, "frames")) - 1
+    at = {"frames": "%d, %d" % (a0 - 1, end), "clock": "state", "phase": "after_contact"}
+    ev = []
+    for kind in ("landed", "guarded"):
+        ev.append(("Heat Dash", dict(at, when={kind: True, "test": FORWARD}, **{"gauge_set.heat_dash": LEAVE_DASH + 3})))
+        ev.append(("Heat Dash: ends Heat", dict(at, when={kind: True, "test": "gauge.heat_dash > 0"}, **{"gauge_set.heat_time": 0})))
+    ev += heal("Heat Engager", dict(at, when={"landed": True, "test": READY}), conf["engager_heal"])
+    ev.append(("Heat Engager: Heat starts", dict(at, when={"landed": True, "test": READY}, **{"gauge_set.heat_time": conf["frames"], "gauge_set.heat": 0, "gauge_set.heat_rush": LEAVE_RUSH + 3})))
+    ev.append(("Into the dash", {"frame": a0 - 1 + LEAVE_DASH, "clock": "state", "when": {"test": "gauge.heat_dash > 0"}, "goto": DASH}))
+    ev.append(("Into the automatic dash", {"frame": a0 - 1 + LEAVE_RUSH, "clock": "state", "when": {"test": "gauge.heat_rush > 0"}, "goto": RUSH}))
+    return events(text, ev)
+
+
+def heal(label, at, points):
+    """Give back up to `points` (Tekken health) of what is recoverable."""
+    n = points * UNIT / HP
+    w = dict(at["when"])
+    w["test"] = " && ".join(x for x in (w.get("test"), "grey > 0") if x)
+    return [(label + ": recovers health", dict(at, when=w, health_add='"min(grey, %.0f) / %d"' % (n, UNIT))),
+            (label + ": recovered health is used", dict(at, when=w, **{"set.grey": '"max(0, grey - %.0f)"' % n}))]
+
+
+def attack(text, conf, heat=True):
+    """Healing, timer cost and chip of one attack. heat=False: only healing, for a fighter without Heat."""
+    dmg = float(value(text, "damage") or 0) * HP / 100
+    if dmg <= 0 or not value(text, "active"):
+        return text
+    a0 = int(value(text, "active").split(",")[0])
+    at = {"frames": "%d, %d" % (a0 - 1, int(value(text, "frames")) - 1), "clock": "state", "phase": "after_contact"}
+    if not heat:
+        return events(text, heal("Hit", dict(at, when={"landed": True}), heal_amount(dmg, conf["heal"])))
+    hot = "gauge.heat_time > 0"
+    out = heal("Hit", dict(at, when={"landed": True, "test": "gauge.heat_time <= 0"}), heal_amount(dmg, conf["heal"]))
+    out += heal("Hit in Heat", dict(at, when={"landed": True, "test": hot}), heal_amount(dmg, conf["heal_in_heat"]))
+    chip = max(1, round(dmg * conf["chip"] / 100)) / HP
+    out.append(("Chip damage in Heat, never the last bit of health", dict(at, when={"guarded": True, "test": hot + " && opponent.health > %.4f" % (chip + 0.001)}, opponent_health_add="%.4f" % -chip)))
+    out.append(("Heat lost by a hit", dict(at, when={"landed": True, "test": hot}, **{"gauge_add.heat_time": -round(dmg * conf["cost_hit"])})))
+    out.append(("Heat lost by a blocked hit", dict(at, when={"guarded": True, "test": hot}, **{"gauge_add.heat_time": -max(1, round(dmg * conf["cost_block"]))})))
+    return events(text, out)
+
+
+def smash(text, conf):
+    """Heat Smash: both fighters in strong slow motion from the moment it lands. The camera is left alone."""
+    a0 = int(value(text, "active").split(",")[0])
+    at = {"frames": "%d, %d" % (a0 - 1, int(value(text, "frames")) - 1), "clock": "state", "phase": "after_contact", "when": {"landed": True}}
+    return events(text, [("Heat Smash: slow motion (%s)" % who, dict(at, controller={"type": "TimeScale", "target": who, "value": conf["speed"], "duration": conf["ticks"]}))
+                         for who in ("opponent", "self")])
+
+
+def apply_recover(folder, heat):
+    """The fighter who loses health remembers which part of it can come back."""
+    p = os.path.join(folder, "internal", "rules", "13-functions.ferules")
+    d = json.load(open(p, encoding="utf-8"))
+    hot = "gauge.heat_time > 0" if heat else "0 > 1"
+    lost = "max(0, hp_last - int(health * %d + 0.5))" % UNIT
+    share = "(zhit == 3 ? {0} : zhit == 2 ? 0.7 * {0} : %s ? 0.3 * {0} : 0 - 0.3 * {0})".replace("%s", hot).format(lost)
+    d["data"]["functions"]["recoverable"] = {
+        "vars": {"grey": 0, "hp_last": UNIT, "zhit": 0},      # zhit: 1 standing, 2 airborne, 3 blocked
+        "on_hurt": [{"set": {"zhit": "hit.in_air ? 2 : 1"}}],
+        "on_guarded": [{"set": {"zhit": "3"}}],
+        "per_frame": [{"set": {"grey": "int(max(0, min(%d - health * %d, grey + %s)) + 0.5)" % (UNIT, UNIT, share)}},
+                      {"set": {"hp_last": "int(health * %d + 0.5)" % UNIT, "zhit": "0"}}]}
+    G.write(p, json.dumps(d, indent=2))
+    # the bar: a gauge that shows `grey` in percent of full health, copied every frame
+    p = os.path.join(folder, "internal", "rules", "14-gauges.ferules")
+    d = json.load(open(p, encoding="utf-8"))
+    d["data"]["gauges"]["recover"] = {"max": 100, "start": 0, "color": [0.62, 0.62, 0.66]}
+    G.write(p, json.dumps(d, indent=2))
+    p = os.path.join(folder, "internal", "rules", "03-actor_callbacks.ferules")
+    d = json.load(open(p, encoding="utf-8"))
+    row = next(x for x in d["data"]["actor_callbacks"] if x["slot"] == 9)
+    row["sequence"].insert(0, {"op": "event", "event": {"when": {"test": "grey >= 0"}, "gauge_set": {"recover": "grey * 100 / %d" % UNIT}}})
+    G.write(p, json.dumps(d, indent=2))
+
+
+def apply_dummy(folder, conf):
+    """The training opponent: the same recoverable health and healing, no Heat."""
+    for p in glob.glob(os.path.join(folder, "attacks", "*.festate")):
+        text = open(p, encoding="utf-8").read()
+        new = attack(text, conf, heat=False)
+        if new != text:
+            G.write(p, new)
+    apply_recover(folder, heat=False)
+
+
+def apply(folder, files, conf):
+    labels = states(folder, files, conf)
+    for p in glob.glob(os.path.join(folder, "attacks", "p_*.festate")):
+        name, text = os.path.basename(p)[:-8], open(p, encoding="utf-8").read()
+        text = attack(text, conf)
+        if name in DOWN:
+            text = engager(text, name, conf)
+        if name in conf["smash"]["states"]:
+            text = smash(text, conf["smash"]["states"][name])
+        G.write(p, text)
+    apply_recover(folder, heat=True)
+    return labels

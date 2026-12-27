@@ -1,4 +1,8 @@
-"""Minimal UEFormat (.uemodel) reader: header + bone list."""
+"""Minimal UEFormat (.uemodel) reader: header + bone list. Needs the package zstandard, which Blender's own Python has.
+
+    python uemodel.py <file.uemodel>                    prints the bones
+    python uemodel.py <file.uemodel> <skeleton.json>    writes the skeleton file the clip tools need
+"""
 import struct, sys
 import zstandard
 
@@ -57,6 +61,10 @@ def bones(path):
 if __name__ == '__main__':
     m, bs = bones(sys.argv[1])
     print(m['ident'], m['version'], m['name'], 'bones', len(bs))
-    for i, b in enumerate(bs[:80]):
-        p = bs[b['parent']]['name'] if b['parent'] >= 0 else '-'
-        print(i, b['name'], '<-', p, [round(x,2) for x in b['pos']], [round(x,3) for x in b['rot']])
+    if len(sys.argv) > 2:
+        import json
+        json.dump([{k: b[k] for k in ('name', 'parent', 'pos', 'rot')} for b in bs], open(sys.argv[2], 'w'))
+        print('wrote', sys.argv[2])
+    else:
+        for i, b in enumerate(bs[:80]):
+            print(i, b['name'], b['parent'])

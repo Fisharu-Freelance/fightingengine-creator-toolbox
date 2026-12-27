@@ -1,0 +1,376 @@
+{
+ "about": "Paul's way: a full spec from Tekken 8's move data. Another Tekken fighter: use _shared/steps.json with a move table.",
+ "steps": [
+  {
+   "id": "export",
+   "title": "Export the model, textures and sounds with FModel",
+   "how": [
+    "You need your own copy of the game and FModel, which you set up yourself. This project gives no keys.",
+    "Which folders and which export settings: games/tekken8/game.md, 'Extraction', and characters/{name}/intake.md, 'Model parts'.",
+    "Keep the folder structure of the export. Put it at {assets} or change \"vars\" in {recipe}."
+   ],
+   "makes": [
+    "{skeleton_model}"
+   ]
+  },
+  {
+   "id": "moves",
+   "title": "Extract the move data from the running game",
+   "how": [
+    "With UMIN's Polaris_TKDataModEditor: start the game offline, Practice mode, the fighter as player 1. Its extractor writes the folder {tk8}.",
+    "More: games/tekken8/game.md, 'Animations and moveset'."
+   ],
+   "makes": [
+    "{tk8}/moveset.motbin",
+    "{tk8}/moveset.anmbin"
+   ]
+  },
+  {
+   "id": "skeleton",
+   "title": "Read the skeleton",
+   "how": [
+    "Uses Blender's own Python, because it can unpack the file."
+   ],
+   "needs": [
+    "{skeleton_model}"
+   ],
+   "makes": [
+    "02_normalize/anim_test/skeleton_grf_red_dogi.json"
+   ],
+   "run": [
+    "{blender_py}",
+    "02_normalize/tools/uemodel.py",
+    "{skeleton_model}",
+    "02_normalize/anim_test/skeleton_grf_red_dogi.json"
+   ]
+  },
+  {
+   "id": "textures",
+   "title": "Bake the textures",
+   "how": [
+    "Tekken colors clothes while the game runs. This makes plain pictures. The list of materials in bake_textures.py is Paul's."
+   ],
+   "needs": [
+    "{assets}"
+   ],
+   "makes": [
+    "04_blender/textures/materials.json"
+   ],
+   "run": [
+    "{py}",
+    "02_normalize/tools/bake_textures.py",
+    "{assets}",
+    "{assets}",
+    "04_blender/textures"
+   ],
+   "check": "open a few pictures in 04_blender/textures: the colors are those of the game."
+  },
+  {
+   "id": "clips",
+   "title": "Export the animations of the move list",
+   "how": [
+    "One minute. The move list is 03_spec/paul_movelist_DRAFT.json."
+   ],
+   "needs": [
+    "{tk8}/moveset.motbin",
+    "02_normalize/anim_test/skeleton_grf_red_dogi.json"
+   ],
+   "makes": [
+    "02_normalize/anim_moves/index.json"
+   ],
+   "run": [
+    "{py}",
+    "02_normalize/tools/export_moves.py",
+    "{tk8}",
+    "03_spec/paul_movelist_DRAFT.json",
+    "02_normalize/anim_moves",
+    "--skeleton",
+    "02_normalize/anim_test/skeleton_grf_red_dogi.json"
+   ]
+  },
+  {
+   "id": "throws",
+   "title": "Export the throws, both halves",
+   "needs": [
+    "{tk8}/moveset.motbin",
+    "02_normalize/anim_test/skeleton_grf_red_dogi.json"
+   ],
+   "makes": [
+    "02_normalize/anim_throws/throws.json"
+   ],
+   "run": [
+    "{py}",
+    "02_normalize/tools/export_throws.py",
+    "{tk8}",
+    "{kamui}",
+    "02_normalize/anim_throws",
+    "--skeleton",
+    "02_normalize/anim_test/skeleton_grf_red_dogi.json"
+   ]
+  },
+  {
+   "id": "floor",
+   "title": "Export getting up, walls, bound and Heat",
+   "how": [
+    "Takes single animations by name out of the move data. The names are in the recipe under vars."
+   ],
+   "needs": [
+    "{tk8}/moveset.motbin",
+    "02_normalize/anim_test/skeleton_grf_red_dogi.json"
+   ],
+   "makes": [
+    "02_normalize/anim_floor/move_*_Co_AOzen.json"
+   ],
+   "run": [
+    "{py}",
+    "02_normalize/tools/export_named.py",
+    "{tk8}",
+    "{kamui}",
+    "02_normalize/anim_floor",
+    "--skeleton",
+    "02_normalize/anim_test/skeleton_grf_red_dogi.json",
+    "*clips_floor"
+   ]
+  },
+  {
+   "id": "extra",
+   "title": "Export steps, jumps and stance changes",
+   "how": [
+    "Takes single animations by name out of the move data. The names are in the recipe under vars."
+   ],
+   "needs": [
+    "{tk8}/moveset.motbin",
+    "02_normalize/anim_test/skeleton_grf_red_dogi.json"
+   ],
+   "makes": [
+    "02_normalize/anim_extra/move_*_sSTEP_01L.json"
+   ],
+   "run": [
+    "{py}",
+    "02_normalize/tools/export_named.py",
+    "{tk8}",
+    "{kamui}",
+    "02_normalize/anim_extra",
+    "--skeleton",
+    "02_normalize/anim_test/skeleton_grf_red_dogi.json",
+    "*clips_extra"
+   ]
+  },
+  {
+   "id": "round",
+   "title": "Export win and lose poses",
+   "how": [
+    "Takes single animations by name out of the move data. The names are in the recipe under vars."
+   ],
+   "needs": [
+    "{tk8}/moveset.motbin",
+    "02_normalize/anim_test/skeleton_grf_red_dogi.json"
+   ],
+   "makes": [
+    "02_normalize/anim_round/move_*_lose02Lp.json"
+   ],
+   "run": [
+    "{py}",
+    "02_normalize/tools/export_named.py",
+    "{tk8}",
+    "{kamui}",
+    "02_normalize/anim_round",
+    "--skeleton",
+    "02_normalize/anim_test/skeleton_grf_red_dogi.json",
+    "*clips_round"
+   ]
+  },
+  {
+   "id": "model",
+   "title": "Build the Blender file",
+   "how": [
+    "About one minute. Puts body, face, hair and beard on one skeleton, cleans the weights, sets the size and adds all animations.",
+    "What it uses is in {recipe} under \"model\"."
+   ],
+   "needs": [
+    "04_blender/textures/materials.json",
+    "02_normalize/anim_moves/index.json"
+   ],
+   "makes": [
+    "{model}"
+   ],
+   "run": [
+    "{blender}",
+    "--factory-startup",
+    "-b",
+    "--python",
+    "04_blender/tools/build_model.py",
+    "--",
+    "{recipe}"
+   ],
+   "check": "open {model} in Blender: no holes, right colors; choose an action and press the space bar."
+  },
+  {
+   "id": "rig",
+   "title": "Make the FightingEngine pack in Blender",
+   "how": [
+    "1. Open {model} in Blender. Click the skeleton. Press N and open the FE tab.",
+    "2. Type the source game and the name. Click Connect automatically. Go through the list of body parts and compare each with the name of the bone.",
+    "3. Set Forward: the blue arrow must point where the face looks.",
+    "4. Save a T pose (arms straight out) or an A pose (arms halfway down). The rest pose of most games is one of the two.",
+    "5. Test both ways: the mannequin's motion on your character, and your character's motion on the mannequin. Arms and legs must bend the right way.",
+    "6. Click Check model and repair what it lists. Then Add all actions, then Make editor folder. Choose an empty folder in 04_blender.",
+    "More: 04_blender/CONTRACT.md. To start again, close Blender without saving."
+   ],
+   "needs": [
+    "{model}"
+   ],
+   "check": "the add-on's model check is clean; the test motions look right from the front and from the side."
+  },
+  {
+   "id": "import",
+   "title": "Import the pack in the FightingEngine editor",
+   "how": [
+    "1. Start Editor.exe. File > New Character Sheet. Choose the folder from the step before.",
+    "2. The editor makes a new project, for example Character-01, in {projects}.",
+    "3. Its name must be the same as \"import\" in {recipe} (now: {import}).",
+    "Keep the folder from the step before: the build reads registration.json from it."
+   ],
+   "makes": [
+    "{projects}/{import}/import-report.json"
+   ],
+   "check": "the fighter stands on the floor in the editor and has the right size and colors."
+  },
+  {
+   "id": "sounds",
+   "title": "Convert the sounds",
+   "how": [
+    "FModel exports .wem files. Convert them with vgmstream to 16-bit WAV, into 05_generate/audio/paul.",
+    "Then this command writes the list the engine reads."
+   ],
+   "needs": [
+    "05_generate/audio/paul/*.wav"
+   ],
+   "makes": [
+    "05_generate/audio/paul/bank.json"
+   ],
+   "run": [
+    "{py}",
+    "05_generate/tools/make_sound_bank.py",
+    "05_generate/audio/paul"
+   ]
+  },
+  {
+   "id": "spec",
+   "title": "Write the character spec",
+   "how": [
+    "Joins the game's move data with the frame data from the Wavu wiki (03_spec/wavu_paul_full.txt), then adds the cancel timing."
+   ],
+   "needs": [
+    "{tk8}/moveset.motbin",
+    "03_spec/wavu_paul_full.txt"
+   ],
+   "makes": [
+    "03_spec/character_spec.json"
+   ],
+   "run": [
+    [
+     "{py}",
+     "03_spec/tools/build_spec.py",
+     "{tk8}",
+     "{kamui}",
+     "03_spec/paul_movelist_DRAFT.json",
+     "03_spec/wavu_paul_full.txt",
+     "03_spec/character_spec_pre_timing.json"
+    ],
+    [
+     "{py}",
+     "03_spec/tools/add_cancel_timing.py",
+     "{tk8}",
+     "{kamui}",
+     "03_spec/character_spec_pre_timing.json",
+     "03_spec/character_spec.json"
+    ]
+   ]
+  },
+  {
+   "id": "build",
+   "title": "Build the fighter",
+   "how": [
+    "About half a minute. Deletes and rebuilds {projects}\\{project}. Settings: 06_mechanics/mechanics_paul.json."
+   ],
+   "needs": [
+    "03_spec/character_spec.json",
+    "06_mechanics/mechanics_paul.json",
+    "{projects}/{import}/import-report.json"
+   ],
+   "makes": [
+    "{projects}/{project}/character.fedef"
+   ],
+   "run": [
+    "{py}",
+    "05_generate/tools/rebuild_paul.py"
+   ],
+   "check": "the last line says errors: 0."
+  },
+  {
+   "id": "dummy",
+   "title": "Build the Tekken training dummy",
+   "how": [
+    "FightMan with Tekken's floor options, blocking and basic moves."
+   ],
+   "needs": [
+    "{projects}/{import}/import-report.json"
+   ],
+   "makes": [
+    "{projects}/TekkenDummy/built-by-build_dummy.txt"
+   ],
+   "run": [
+    "{py}",
+    "05_generate/tools/build_dummy.py"
+   ],
+   "check": "errors: 0."
+  },
+  {
+   "id": "regression",
+   "title": "Compare all moves with the last good version",
+   "optional": true,
+   "how": [
+    "Several minutes. Run nothing else in the engine meanwhile. Every printed line is something that changed."
+   ],
+   "needs": [
+    "{projects}/{project}/character.fedef"
+   ],
+   "run": [
+    "{py}",
+    "07_test/tools/regression.py"
+   ]
+  },
+  {
+   "id": "play",
+   "title": "Try some inputs without the editor",
+   "optional": true,
+   "how": [
+    "Plays a jab, a throw and a jump kick against the dummy and prints what both fighters did.",
+    "Other inputs: 07_test/tools/simulate.py --help or its first lines."
+   ],
+   "needs": [
+    "{projects}/{project}/character.fedef"
+   ],
+   "run": [
+    "{py}",
+    "07_test/tools/simulate.py",
+    "--player",
+    "{projects}/{project}/character.fedef",
+    "n:14 1:3 n:80"
+   ],
+   "check": "P1 lists one of your moves, P2 a hit reaction, and the health of P2 has gone down."
+  },
+  {
+   "id": "hand",
+   "title": "Test by hand in the editor",
+   "how": [
+    "1. Editor: File > Open (Ctrl+O), {projects}\\{project}\\character.fedef. After every build open it again, even if it is still open.",
+    "2. Test > Validation must show no issues.",
+    "3. Play every move from both sides. Look at the feet on the floor, the reach, the sound, and getting up.",
+    "4. Write what is wrong into characters/{name}/edit_list.md. KNOWLEDGE.md has a table: what you see, why, and what to change."
+   ],
+   "check": "you would call it a playable first version."
+  }
+ ]
+}

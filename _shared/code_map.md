@@ -5,11 +5,14 @@ split in advance.
 
 | Tool | Belongs to | Note |
 |---|---|---|
+| `pipeline.py`, `pipeline.cmd` | any | Steps, their state and commands. Steps: `_shared/steps.json`, Paul `games/tekken8/steps.json`; paths: `characters/<name>/recipe.json` |
+| `games/bloody_roar_extreme/tools/` | Bloody Roar Extreme (Xbox) | Extraction from the disc image; guide `EXTRACT.md` |
 | `01_extract/build_manifest.py` | any | Sorts by file type; knows Unreal/FModel types best |
 | `02_normalize/tools/uemodel.py` | Unreal games | Skeleton from FModel's `.uemodel` |
 | `02_normalize/tools/` `tk8*`, `export_*`, `stance_follow`, `bake_textures`, `wavu_compare`, `build_movelist` | Tekken 8 | Formats, materials and wiki of that game |
 | `03_spec/tools/` (all) | Tekken 8 | `tk8*` are the same files as in stage 2 (identical copies; `stance_follow` differs) |
 | `04_blender/tools/tk8_anim_import.py`, `tk8_weights.py` | Tekken 8 | Bone names, helper bones |
+| `04_blender/tools/build_model.py` | any | Parts -> one Blender file. `"weights": "tk8"` adds Tekken's helper bone rules |
 | `04_blender/tools/build_cage.py` | any | Test stage with walls |
 | `05_generate/tools/assemble_project.py` | mostly any | `REBIND` names Tekken's movement clips |
 | `05_generate/tools/add_clips.py` | mostly any | Clip JSON -> engine poses; skeleton file given as an argument |
@@ -17,7 +20,10 @@ split in advance.
 | `05_generate/tools/tekken_damage.py`, `tekken_defence.py` | 3D fighters | Method is general, numbers come from the mechanics file. The parry assumes d/f |
 | `05_generate/tools/tekken_wall.py`, `tekken_bound.py`, `tekken_tailspin.py`, `tekken_floor.py` | Tekken 8 | Clips, inputs and timing; the engine technique can be reused |
 | `05_generate/tools/derived_clips.py`, `extra_audio.py`, `rebuild_paul.py` | Paul | |
-| `05_generate/tools/build_dummy.py` | Tekken 8 | Training opponent; uses Paul's skeleton file |
+| `05_generate/tools/tekken_heat.py`, `tekken_input.py` | Tekken 8 | Heat rules, recoverable health; early input after block and hit |
+| `05_generate/tools/build_character.py` | any | First version from a move table; borrows the rest |
+| `05_generate/tools/build_dummy.py` | Tekken 8 | Training opponent; `add_basics()` is also what `build_character.py` borrows from |
+| `05_generate/tools/make_dummy.py`, `make_sound_bank.py` | any | Dummy from a built project; sound list |
 | `06_mechanics/mechanics_paul.json` | Paul | Holds Tekken's shared numbers too |
 | `07_test/tools/simulate.py` | any | Its button names are 1-4 |
 | `07_test/tools/regression.py` | **mixed** | The runner: any. The cases: Paul |

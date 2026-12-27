@@ -28,3 +28,13 @@ Claude outputs/
 __pycache__/
 *.pyc
 *_pre_routes.py
+# extracted files of other games
+*.glb
+*.dat
+*.mot
+*.seq
+*.xwb
+*.jcv
+*.iso
+*.blend
+*.blend1

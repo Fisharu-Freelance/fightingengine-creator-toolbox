@@ -30,7 +30,7 @@ Rage damage. All work in the simulator; none is confirmed by hand yet. Per item:
 pushes far away [wiki Attack]. In the game's data it is hit condition 723 (airborne) with value 20 and reaction `aDw_drill_L`; Paul has it only on DPD.1. **Built** in `tekken_tailspin.py`, with the
 spin held longer (hittable 72 frames instead of 48) so running 2 connects. Longest carry measured with it: 4.8 m; 6.1 m with three in a row, whose last one is the push. The ring edge is 8.3 m from the start.
 
-**Missing:** Heat engagers, Heat Dash, chip and recoverable health; frame advantage per move not compared; wall and floor breaks.
+**Missing:** the powered moves of Heat; frame advantage per move not compared; wall and floor breaks.
 
 The engine has more than the manual says: combo limits, health pools, reversals, clash, wall durability. [field, binary]
 
@@ -68,7 +68,7 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Special mid | Blocked standing or crouching | Missing | No level value found. Lead: `guard_high` / `guard_low` on the move [field] |
 | High crush | High attacks miss crouching bodies | Partial | Highs leave out crouching targets. Crushing during attacks: `body_marks` with `crouching` [binary], or NotHitBy [manual] |
 | Low crush | Low attacks miss airborne bodies | Partial | Jump states only. `body_marks` with `airborne` (used in `nj_bound`) |
-| Chip damage | 20% on block, in Heat only [wiki Damage] | Missing | `guard_damage` [field] |
+| Chip damage | 20% on block, in Heat only [wiki Damage] | Done | `tekken_heat.py`, `opponent_health_add` |
 | Recoverable health | Part of some damage can be won back | Missing | `health_pools`: `primary`, `reserve`, `charge_rate` [field] |
 | Pushback, frame advantage | Set per move | Partial | One pushback value for all moves in `state_text()`. Wavu's numbers are only a comment in the file |
 | Input buffer | 8 frames [wiki Input buffer] | Partial | 15 frames, in `16-input_buffer.ferules` |
@@ -91,14 +91,14 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 
 | Mechanic | Rule in short | Status | Evidence and engine support |
 |---|---|---|---|
-| Heat timer | 900 frames; burst spends 300 [wiki Heat] | Partial | Burst starts at 600, which matches 900 - 300. No engager start |
+| Heat timer | 900 frames; burst spends 300 [wiki Heat] | Done | Engager 900, Burst 600 |
 | Once per round | Yes | Done | `heat` gauge, max 1 |
 | Heat Burst | Works also as a combo extender | Partial | Slow motion built. Extender not built |
-| Engagers | Start Heat on hit | Missing | 7 states are flagged in the spec, nothing uses the flag. `gauge_set` in an `[Event]` |
-| Heat Dash | Hold forward after an engager; spends the rest | Missing | Route with `landed` + gauge, dash clip already present |
-| Heat Smash | Spends the rest | Done | `p_pl_2wk_ex` sets `heat_time` to 0 |
-| Timer loss when hit | About 2 frames per point of damage [wiki Heat] | Missing | `on_hurt`, `on_guard` on the gauge [field] |
-| Heat chip and healing | See 2.2 | Missing | Needs chip and `health_pools` first |
+| Engagers | Start Heat on hit, +9 | Done | `tekken_heat.py`; five moves |
+| Heat Dash | Forward held with an engager in Heat; spends the rest; +5 on block | Done | The game's `_STD` reactions belong to it. Its extra healing is missing |
+| Heat Smash | Spends the rest | Done | By request slow motion instead of a cut scene |
+| Timer loss | 2 frames per point of damage on hit, 0.5 on block [wiki Heat] | Done | Taken when Paul's moves connect |
+| Heat chip and healing | See 2.2 | Done | `recoverable` function, gauge `recover` |
 | Rage threshold | 45 of 190 health, about 24% [wiki Rage] | Done | 25% in `route_tests` |
 | Rage damage | +10% [wiki Rage] | Built | In every row of `damage_dealt` |
 | Rage Art | Base 55; armor by frame 8; 25% less damage taken [wiki Rage] | Partial | Damage, cinematic and armor built; no 25% reduction. Never checked by hand |

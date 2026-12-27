@@ -9,6 +9,7 @@ The first one, Paul from Tekken 8, plays in the engine. The next is a character 
 ## Where to start
 | You want to | Read |
 |---|---|
+| Do it yourself, step by step, without an AI assistant | `_shared/by_hand.md`; type `.\pipeline` in this folder |
 | Bring in a new character or a new game | `_shared/new_character.md` |
 | Work on Paul | `characters/paul/edit_list.md`, then `KNOWLEDGE.md` and `games/tekken8/` |
 | Debug something | `KNOWLEDGE.md` (engine), then `games/<game>/knowledge.md` |

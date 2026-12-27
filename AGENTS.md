@@ -10,6 +10,9 @@ Goal: turn a fighter from any game the user owns into a FightingEngine character
 | Game rules (combo, meter, throws) | `games/<game>/system_mechanics.md`, `06_mechanics/CONTRACT.md` | asset and format parts |
 | Change a tool | `_shared/code_map.md`, the tool's own docstring | |
 
+`python pipeline.py status <name>` shows the state of a character and the next step (guide for people: `_shared/by_hand.md`).
+Every step must stay possible by hand: a new step needs a command or written instructions, and a row in the steps file.
+
 ## Where to write
 - True for any game: `KNOWLEDGE.md`. True for one game: `games/<game>/`. One fighter's status and the user's requests: `characters/<name>/`.
 - Never put a game's name, notation or format into a stage contract or `_shared/`, except as a named example.

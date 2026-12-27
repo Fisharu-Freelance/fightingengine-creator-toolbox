@@ -1,0 +1,5 @@
+input,after,cancel,name,clip,frames,start,end,level,damage,bone,from_bone,radius,reaction,counter,air
+#1,,,Example: jab,name_of_clip,,10,11,high,5,L_Hand,L_LowerArm,,,,
+#2,1,12,Example: second hit of a string,name_of_clip,,14,15,high,12,R_Hand,R_LowerArm,,,,
+#df+2,,,Example: launcher,name_of_clip,,15,16,mid,13,R_Hand,R_LowerArm,,upper_launch,,
+"#d,df,f+2",,,Example: motion input,name_of_clip,,13,14,mid,25,R_Hand,R_LowerArm,,far_fly,,

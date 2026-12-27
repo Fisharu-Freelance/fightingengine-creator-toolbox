@@ -158,7 +158,7 @@ BOUND = {
     "again after getting up": "df+2:3 n:40 db+2:3 n:200 f:30 n:3 df+2:3 n:40 db+2:3 n:70 | n:170 u:30 n:300",
     "db+2 opener, then launch, db+2": "db+2:3 n:180 f:30 n:3 df+2:3 n:40 db+2:3 n:70 | n:85 u:40 n:300",
     # the user's baseline for follow-ups: dash up d+4,2,1+2 after a bound, every hit connects
-    "launch, db+2, dash, d+4,2,1+2": "f:12 df+2:3 n:40 db+2:3 n:50 f:2 n:2 f:8 n:1 d+4:3 n:12 2:3 n:19 1+2:3 n:100",
+    "launch, db+2, dash, d+4,2,1+2": "f:12 df+2:3 n:40 db+2:3 n:52 f:2 n:2 f:8 n:1 d+4:3 n:12 2:3 n:19 1+2:3 n:100",
     "launch, b+1,2, dash, d+4,2,1+2": "f:12 df+2:3 n:40 b+1:3 n:12 2:3 n:50 f:2 n:2 f:8 n:1 d+4:3 n:12 2:3 n:19 1+2:3 n:100",
     "d+1+2, dash, d+4,2,1+2": "f:12 d+1+2:3 n:46 f:2 n:2 f:8 n:1 d+4:3 n:12 2:3 n:19 1+2:3 n:100",
 }
@@ -178,8 +178,8 @@ TAILSPIN = {
 # in the test cage, opponent's back to the wall (last two: carried there from the middle)
 WALL = {
     "qcf+2": "d:2 df:2 f:2 f+2:3 n:180",
-    "df+2, b+1,2": "n:14 df+2:3 n:24 f:6 n:2 f:4 b+1:3 n:12 2:3 n:120",
-    "df+2, df+1, df+1, df+1": "n:14 df+2:3 n:24 f:6 n:2 f:4 df+1:3 n:26 f:4 df+1:3 n:26 f:4 df+1:3 n:120",
+    "df+2, b+1,2": "n:14 df+2:3 n:27 f:6 n:2 f:4 b+1:3 n:12 2:3 n:120",
+    "df+2, df+1, df+1, df+1": "n:14 df+2:3 n:27 f:6 n:2 f:4 df+1:3 n:40 f:4 df+1:3 n:38 f:4 df+1:3 n:120",
     "1,2 (no splat)": "n:14 1:3 n:8 2:3 n:120",
     "df+2, db+2, DPD.1": "n:14 df+2:3 n:40 db+2:3 n:72 df+3+4:3 df:2 df+1:3 n:120",
     "d+1+2 (bound, no splat)": "n:14 d+1+2:3 n:150",
@@ -201,14 +201,26 @@ DEFENCE.update({"parry %d before v %s" % (n, k): "n:%d df:40 n:60 | %s" % (40 - 
 DEFENCE.update({"break %s with %s" % (t, b): "n:20 %s n:80 | n:%d %s:3 n:90" % (x, w, b)
                 for t, x, w in (("1+3", "1+3:3", 38), ("2+4", "2+4:3", 38), ("uf+1+2", "uf+1+2:3", 38), ("b+1+4", "b+1+4:3", 37)) for b in ("1", "2", "1+2")})
 DEFENCE.update({"break 1+3 too late": "n:20 1+3:3 n:80 | n:60 1:3 n:90", "break the dummy's 1+3": "n:38 1:3 n:90 | n:20 1+3:3 n:90"})
+# Heat (tekken_heat.py): engagers, Heat Dash (f held after a Heat Burst), chip, Heat Smash, recoverable health
+BURST = "2+3:3 n:150 "
+ENGAGER = {"f+2": "f+2:3", "f+4": "f+4:3", "qcf+2": "d:2 df:2 f:2 f+2:3", "qcb+2": "d:2 db:2 b:3 2:3", "uf+2": "uf+2:3"}
+HEAT = dict({"engager " + k: v + " n:140" for k, v in ENGAGER.items()}, **{"dash " + k: BURST + v + " f:30 n:140" for k, v in ENGAGER.items()})
+HEAT.update({"dash f+4 blocked": BURST + "f+4:3 f:30 n:100 | b:400", "smash": BURST + "2+3:3 n:260", "smash blocked": BURST + "2+3:3 n:240 | db:400",
+             "engager in a juggle": "f:12 df+2:3 n:48 f+4:3 n:140", "launch into Heat Dash": BURST + "f:12 df+2:3 n:48 f+4:3 f:30 n:140",
+             "engager gives back health": "f:30 n:150 u:3 n:45 f:2 n:2 f:35 n:14 f+4:3 n:100 | n:14 df+2:3 n:40 df+1:3 n:280",
+             "jab gives back health": "f:30 n:150 u:3 n:45 f:2 n:2 f:45 n:14 1:3 n:80 | n:14 df+2:3 n:40 df+1:3 n:280"})
+# early input (tekken_input.py): 7 frames before the fighter can act comes out at once, 12 is too early
+BUFFER = {"%s, %s %d early" % (k, m, e): pre % (n - 3 - e) + x + ":3 n:20" + opp
+          for k, (pre, n, opp) in {"after a jab": ("1:3 n:%d ", 39, ""), "block": ("n:%d ", 51, " | n:20 1:3 n:60"), "hit": ("f:32 n:%d ", 22, " | n:20 1:3 n:60")}.items()
+          for m, x in {"df+2": "df+2", "1+3": "1+3"}.items() for e in (7, 12)}
 # sidesteps: move, frames from the first input to the hit; the step is 18, 14 or 10 frames old when the move connects
 STEP = {"1": ("1:3", 10), "df+1": ("df+1:3", 13), "df+2": ("df+2:3", 15), "qcf+2": ("d:2 df:2 f:2 f+2:3", 19), "3": ("3:3", 15),
         "b+3": ("b+3:3", 14), "f+3": ("f+3:3", 16), "qcf+3": ("d:2 df:2 f:2 f+3:3", 20), "1+3": ("1+3:3", 12), "db+2": ("db+2:3", 19)}
 STEPS = {"%s v step %s %d" % (m, side, n): "n:%d %s n:12 | n:%d %s:3 n:90" % (50 - i, x, 50 - n, key)
          for m, (x, i) in STEP.items() for side, key in (("left", "u"), ("right", "d")) for n in (18, 14, 10)}
 CARRY = {
-    "df+2, db+2": "n:14 df+2:3 n:26 f:10 db+2:3 n:150",
-    "df+2, b+1,2": "n:14 df+2:3 n:26 f:10 b+1:3 n:12 2:3 n:150",
+    "df+2, db+2": "n:14 df+2:3 n:29 f:10 db+2:3 n:150",
+    "df+2, b+1,2": "n:14 df+2:3 n:29 f:10 b+1:3 n:12 2:3 n:150",
 }
 
 
@@ -242,6 +254,8 @@ def suites():
             (grounded, 0.4, "dummy"), ({"paul guard " + k: v for k, v in GUARD.items()}, 0.5, PAUL),
             ({"paul " + k: v for k, v in STEPS.items()}, 0.6, "dummy"),
             ({"paul " + k: v for k, v in DEFENCE.items()}, 0.6, "dummy"),
+            ({"paul heat " + k: v for k, v in HEAT.items()}, 0.5, "dummy"),
+            ({"paul buffer " + k: v for k, v in BUFFER.items()}, 0.5, "dummy"),
             (dict(paul, **dict(dummy, **guard)), 0.5, "dummy")]
 
 

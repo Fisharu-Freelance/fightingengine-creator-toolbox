@@ -29,9 +29,10 @@ FROM_PAUL = {"p_pl_t_srpf": "Launcher (df+2)", "p_co_jprk00f": "Hopkick (uf+4)",
              "p_thrmvlb2_00": "Throw (1+3)", "p_thrmvrb2_00": "Throw (2+4)"}
 THROWS = {"p_thrmvlb2_00": ("V_pljn", 35), "p_thrmvrb2_00": ("asagao", 35)}
 
-def library(states):
+def library(states, folder=None):
     """Motion library folder: Paul's skeleton (no mesh), its A pose, and one .fepose per clip."""
-    out = os.path.join(OUT, "motion", LIB)
+    folder = folder or OUT
+    out = os.path.join(folder, "motion", LIB)
     os.makedirs(out)
     src = os.path.join(R.IMPORTED, "fighter.json")
     text = open(src, encoding="utf-8").read()
@@ -49,7 +50,7 @@ def library(states):
         frames[name] = c["frames"]
     rigj = {"schema": 1, "nodes": A._section(text, "nodes")[0], "joints": A._section(text, "joints")[0],
             "inverse_bind": A._section(text, "inverse_bind")[0], "vertices": [], "indices": [],
-            "parts": json.load(open(os.path.join(OUT, "motion", "rising_kick", "motion-rig.json")))["parts"],
+            "parts": json.load(open(os.path.join(folder, "motion", "rising_kick", "motion-rig.json")))["parts"],
             "materials": [], "clips": clips}
     json.dump(rigj, open(os.path.join(out, "motion-rig.json"), "w"), separators=(",", ":"))
     report = json.load(open(os.path.join(R.IMPORTED, "import-report.json"), encoding="utf-8"))
@@ -83,6 +84,71 @@ def standing_routes(blk):
     return []
 
 
+def add_basics(folder, more_clips=(), own=lambda cmd_file: []):
+    """Gives a project what a fighter needs besides its own moves, from Paul and FightMan: basic attacks on four buttons, two throws,
+    getting up, techs, throw breaks. own(command file) returns routes that go in front. Also used by build_character.py."""
+    # Paul's own launcher, hopkick and two throws, as in his project
+    spec = json.load(open(os.path.join(R.PIPE, "03_spec", "character_spec.json"), encoding="utf-8"))
+    mech = json.load(open(os.path.join(R.PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))
+    paul = {s["state"]: s for s in spec["states"].values() if s["state"] in FROM_PAUL}
+    mini = {"states": {s["game_move"]: dict(s, commands=[], label=FROM_PAUL[k]) for k, s in paul.items()}}
+    pairs = {t[0]: mech["throw_pairs"][t[0]] for t in THROWS.values()}
+    G.merge_throws(mini, {"throw_pairs": pairs, "throws": {k: {"default": {"pair": a, "damage": n}} for k, (a, n) in THROWS.items()}},
+                   {s["state"]: s for s in mini["states"].values()})
+    for s in mini["states"].values():
+        s["label"] = s["label"].replace("Thrown by Paul", "Thrown")
+        s.pop("homing", None)
+        s.pop("tornado", None)
+        s["combo_rules"] = False            # bound gauge and wall splat states are only in Paul's project
+    clips = [{"clip": s["clip"]} for s in mini["states"].values()] + [{"clip": c} for c in F.wakeup_clips() + list(more_clips)]
+    frames = library(clips, folder)
+
+    p = os.path.join(folder, "character.feanim")
+    t = open(p, encoding="utf-8").read()
+    m = re.search(r"(?m)^motion_libraries\s*=\s*(\{.*\})\s*$", t)
+    libs = json.loads(m.group(1))
+    libs[LIB] = "motion/%s/source.femotion" % LIB
+    G.write(p, t[:m.start(1)] + G.jdump(libs) + t[m.end(1):])
+    labels, hits = {}, []
+    for s in mini["states"].values():
+        F.put_state(folder, "reactions" if s.get("kind") == "reaction" else "attacks", s["state"], G.state_text(s))
+        F.put_clip(folder, s["state"], 'motion_library = %s\nclip = "%s"\nblend_frames = 4' % (LIB, s["clip"]))
+        labels[s["state"]] = s["label"]
+        hits.append(s)
+    F.add_colliders(folder, hits)
+    F.neutral_guard(folder, idle=False)
+    R._load("tekken_damage", os.path.join(R.PIPE, "05_generate", "tools", "tekken_damage.py")).scale(folder, mech["damage_scaling"])
+    R._load("tekken_heat", os.path.join(R.PIPE, "05_generate", "tools", "tekken_heat.py")).apply_dummy(folder, mech["heat_rules"])
+    p = os.path.join(folder, "internal", "rules", "23-reactions.ferules")
+    d = json.load(open(p, encoding="utf-8"))
+    d["data"]["reactions"].update(mini["reaction_keys"])
+    G.write(p, json.dumps(d, indent=1))
+
+    # standing: every state that can jab gets the Tekken buttons
+    for f in sorted(os.listdir(os.path.join(folder, "commands"))):
+        blocks = G.existing_command_blocks(open(os.path.join(folder, "commands", f), encoding="utf-8").read())
+        new = [r for b in blocks for r in standing_routes(b)]
+        if new:
+            F.edit_commands(folder, f[:-6], first=own(f[:-6]) + new)
+    bt = {"back_turned": False}
+    F.edit_commands(folder, "nj_p", first=[F.route("p_thrmvlb2_00", 1, 3, both(LP | LK), bt), F.route("nj_pp", 1, 16, one(RP), bt, 11),
+                                        F.route("nj_pp", 1, 16, one(LP), bt, 11)])
+    F.edit_commands(folder, "nj_pp", first=[F.route("p_thrmvrb2_00", 1, 3, both(RP | RK), bt), F.route("high_kick", 1, 18, one(RK), bt, 13),
+                                         F.route("nj_pppp", 1, 18, one(LP), bt, 13)])
+    F.edit_commands(folder, "side_kick", first=[F.route("p_thrmvlb2_00", 1, 3, both(LP | LK), bt)])
+    F.edit_commands(folder, "high_kick", first=[F.route("p_thrmvrb2_00", 1, 3, both(RP | RK), bt)])
+    F.edit_commands(folder, "movement_set_jump", first=[F.route("p_co_jprk00f", 1, 8, one(RK, [9]))])
+    F.edit_commands(folder, "movement_set_crouch", first=[F.route("low_kick16", 1, 89, one(RK, [1, 2, 3]), bt), F.route("lk_low", 1, 89, one(LK, [1, 2, 3]), bt)])
+
+    labels.update(F.add_wakeups(folder, frames, LIB))
+    F.add_techs(folder)
+    labels.update(tech_back="Tech in place", tech_prone_back="Tech in place (face down)")
+
+    labels.update(R._load("tekken_defence", os.path.join(R.PIPE, "05_generate", "tools", "tekken_defence.py")).apply(folder, {"throw_breaks": mech["throw_breaks"]}))
+    F.set_labels(folder, labels)
+    return frames
+
+
 def main():
     if os.path.exists(OUT):
         if not os.path.exists(os.path.join(OUT, MARK)):
@@ -99,64 +165,7 @@ def main():
     d["data"]["_info"].update(name="Tekken Dummy", displayname="Tekken Dummy")
     json.dump(d, open(p, "w", encoding="utf-8"), indent=2)
 
-    # Paul's own launcher, hopkick and two throws, as in his project
-    spec = json.load(open(os.path.join(R.PIPE, "03_spec", "character_spec.json"), encoding="utf-8"))
-    mech = json.load(open(os.path.join(R.PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))
-    paul = {s["state"]: s for s in spec["states"].values() if s["state"] in FROM_PAUL}
-    mini = {"states": {s["game_move"]: dict(s, commands=[], label=FROM_PAUL[k]) for k, s in paul.items()}}
-    pairs = {t[0]: mech["throw_pairs"][t[0]] for t in THROWS.values()}
-    G.merge_throws(mini, {"throw_pairs": pairs, "throws": {k: {"default": {"pair": a, "damage": n}} for k, (a, n) in THROWS.items()}},
-                   {s["state"]: s for s in mini["states"].values()})
-    for s in mini["states"].values():
-        s["label"] = s["label"].replace("Thrown by Paul", "Thrown")
-        s.pop("homing", None)
-        s.pop("tornado", None)
-        s["combo_rules"] = False            # bound gauge and wall splat states are only in Paul's project
-    clips = [{"clip": s["clip"]} for s in mini["states"].values()] + [{"clip": c} for c in F.wakeup_clips()]
-    frames = library(clips)
-
-    p = os.path.join(OUT, "character.feanim")
-    t = open(p, encoding="utf-8").read()
-    m = re.search(r"(?m)^motion_libraries\s*=\s*(\{.*\})\s*$", t)
-    libs = json.loads(m.group(1))
-    libs[LIB] = "motion/%s/source.femotion" % LIB
-    G.write(p, t[:m.start(1)] + G.jdump(libs) + t[m.end(1):])
-    labels, hits = {}, []
-    for s in mini["states"].values():
-        F.put_state(OUT, "reactions" if s.get("kind") == "reaction" else "attacks", s["state"], G.state_text(s))
-        F.put_clip(OUT, s["state"], 'motion_library = %s\nclip = "%s"\nblend_frames = 4' % (LIB, s["clip"]))
-        labels[s["state"]] = s["label"]
-        hits.append(s)
-    F.add_colliders(OUT, hits)
-    F.neutral_guard(OUT, idle=False)
-    R._load("tekken_damage", os.path.join(R.PIPE, "05_generate", "tools", "tekken_damage.py")).scale(OUT, mech["damage_scaling"])
-    p = os.path.join(OUT, "internal", "rules", "23-reactions.ferules")
-    d = json.load(open(p, encoding="utf-8"))
-    d["data"]["reactions"].update(mini["reaction_keys"])
-    G.write(p, json.dumps(d, indent=1))
-
-    # standing: every state that can jab gets the Tekken buttons
-    for f in sorted(os.listdir(os.path.join(OUT, "commands"))):
-        blocks = G.existing_command_blocks(open(os.path.join(OUT, "commands", f), encoding="utf-8").read())
-        new = [r for b in blocks for r in standing_routes(b)]
-        if new:
-            F.edit_commands(OUT, f[:-6], first=new)
-    bt = {"back_turned": False}
-    F.edit_commands(OUT, "nj_p", first=[F.route("p_thrmvlb2_00", 1, 3, both(LP | LK), bt), F.route("nj_pp", 1, 16, one(RP), bt, 11),
-                                        F.route("nj_pp", 1, 16, one(LP), bt, 11)])
-    F.edit_commands(OUT, "nj_pp", first=[F.route("p_thrmvrb2_00", 1, 3, both(RP | RK), bt), F.route("high_kick", 1, 18, one(RK), bt, 13),
-                                         F.route("nj_pppp", 1, 18, one(LP), bt, 13)])
-    F.edit_commands(OUT, "side_kick", first=[F.route("p_thrmvlb2_00", 1, 3, both(LP | LK), bt)])
-    F.edit_commands(OUT, "high_kick", first=[F.route("p_thrmvrb2_00", 1, 3, both(RP | RK), bt)])
-    F.edit_commands(OUT, "movement_set_jump", first=[F.route("p_co_jprk00f", 1, 8, one(RK, [9]))])
-    F.edit_commands(OUT, "movement_set_crouch", first=[F.route("low_kick16", 1, 89, one(RK, [1, 2, 3]), bt), F.route("lk_low", 1, 89, one(LK, [1, 2, 3]), bt)])
-
-    labels.update(F.add_wakeups(OUT, frames, LIB))
-    F.add_techs(OUT)
-    labels.update(tech_back="Tech in place", tech_prone_back="Tech in place (face down)")
-
-    labels.update(R._load("tekken_defence", os.path.join(R.PIPE, "05_generate", "tools", "tekken_defence.py")).apply(OUT, {"throw_breaks": mech["throw_breaks"]}))
-    F.set_labels(OUT, labels)
+    add_basics(OUT)
     for base, _, files in os.walk(OUT):                          # gen_fe's safety copies are pointless in a rebuilt folder
         for f in files:
             if f.endswith(".bak"):

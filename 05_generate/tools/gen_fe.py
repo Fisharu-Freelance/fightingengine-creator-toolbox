@@ -355,6 +355,7 @@ def string_timing(st, cmd):
     if c["start"] == c["end"] == 1 and multi:
         c["end"] = min(st["frames"], MULTI_LENIENCY)
         c["execute"] = 1
+        c["when"] = dict(c.get("when", {}), frame={"max": c["end"] - 1})     # a route of its own, see tekken_input.py
         return c
     ex = c.get("game_execute", c["execute"])
     a0 = st["hits"][0]["active"][0]
