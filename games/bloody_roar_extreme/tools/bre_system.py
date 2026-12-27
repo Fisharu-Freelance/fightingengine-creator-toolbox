@@ -1,7 +1,7 @@
 """Bloody Roar's rules for FightingEngine: moves, strings, stun, launches, guard, throws, beast form. Called by
 05_generate/tools/build_character.py when the recipe's block "sheet" has "system": "games/bloody_roar_extreme/tools/bre_system.py".
 
-Reads the tables of make_table.py (moves.csv, strings.csv, throws.csv in the character's folder) and the recipe block "sheet.bre".
+Reads the tables of make_table.py (moves.csv, strings.csv, throws.csv, voices.csv in the character's folder) and the recipe block "sheet.bre".
 The rules themselves are explained in games/bloody_roar_extreme/system_mechanics.md; the numbers here are the game's unless marked "ours".
 
 States: a_* = Alice-like fighter's own moves (a_<id>, second copies a_<id>_2 where a string goes on differently), br_* = reactions lent
@@ -19,6 +19,7 @@ import tekken_defence as T
 import tekken_floor as F
 import tekken_heat as H
 
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 P, B, K, BG = 64, 32, 16, 128                     # buttons on the pad: 1 2 3 4
 LEFT, RIGHT, HYPER = 1, 2, 4                      # added buttons 1 2 3 (keys A S Z): sidestep into the screen, out of it, Hyper Beast
 BUTTON = {"P": P, "B": B, "K": K, "G": BG}
@@ -122,7 +123,7 @@ def no_side(clip, name):
 
 
 # ------------------------------------------------------------------------------------------------ states
-def text_of(name, frames, nxt, fields, events=(), hits=(), travel=(), note=""):
+def text_of(name, frames, nxt, fields, events=(), hits=(), travel=(), note="", sounds=()):
     """One .festate file. fields override the defaults; hits = [(first, last, damage, segments, extra)], travel = [(start, end, side, forward)]."""
     base = {"free": "false", "push": "true", "floor_support": "true", "movement_fallback": "stay"}
     base.update(fields)
@@ -134,6 +135,8 @@ def text_of(name, frames, nxt, fields, events=(), hits=(), travel=(), note=""):
             L += ["", "[Segment %d]" % j, "name = s%d_%d" % (i, j), "bone = %s" % bone, "end_bone = %s" % end, "a = [0, 0, 0]", "b = [0, 0, 0]", "radius = %.3g" % r]
     for i, (a, b, side, fwd) in enumerate(travel, 1):
         L += ["", "[Travel %d]" % i, "start = %d" % a, "end = %d" % b, "velocity = %.5g, %.5g" % (side, fwd), "space = entry", "root = replace"]
+    for i, (frame, sound) in enumerate(sounds, 1):
+        L += ["", "[Sound %d]" % i, "frame = %d" % frame, "sound = %s" % sound]
     return H.events("\n".join(L) + "\n", events)
 
 
@@ -158,14 +161,20 @@ class System:
         self.strings = table(folder, "strings.csv")
         self.throws = table(folder, "throws.csv")
         self.first, self.last, self.labels, self.put, self.used, self.reactions = {}, {}, {}, [], set(), []
+        self.voice = sheet.get("voice")                    # {folder: extracted .wav files, hurt/heavy/ko: lists of file numbers}
+        self.calls = {}
+        for r in table(folder, "voices.csv") if self.voice else []:
+            if r["form"] in ("any", "beast" if beast else "human"):
+                self.calls.setdefault(int(r["action"]), []).append((int(r["frame"]), "own:voice_%02d" % int(r["voice"])))
 
     # -------------------------------------------------------------------------------------------- small helpers
     def frames(self, clip):
         return self.clips[clip]["frames"]
 
-    def state(self, name, clip, frames=None, nxt="idle", fields=None, sub="states", label="", blend=4, **kw):
+    def state(self, name, clip, frames=None, nxt="idle", fields=None, sub="states", label="", blend=4, says=None, **kw):
+        """says: number of the original's action, for its voice calls."""
         n = frames or self.frames(clip)
-        F.put_state(self.out, sub, name, text_of(name, n, nxt, fields or {}, note=label, **kw))
+        F.put_state(self.out, sub, name, text_of(name, n, nxt, fields or {}, note=label, sounds=[c for c in self.calls.get(says, []) if c[0] <= n], **kw))
         self.clip(name, clip, blend)
         self.put.append(name)
         if label:
@@ -260,7 +269,7 @@ class System:
         f.update({"turn.entry": "face", "turn.turns": "all",
                   "turn.phases": [{"mode": "track", "until_active": True, "rate": 3, "budget": 180, "cone": 120, "lose_evading": False}]})
         if not hits:
-            self.state(name, r["clip"], n, nxt, f, "attacks", label)
+            self.state(name, r["clip"], n, nxt, f, "attacks", label, says=num(r["id"]))
             return n
         power, stun = self.by_hit(hits, 2), self.by_hit(hits, 3)
         form = "1" if beast else str(self.conf.get("attack_human", 0.75))
@@ -357,7 +366,7 @@ class System:
             ev += [("Beast Drive: takes the whole gauge", {"frame": 0, "clock": "state", "set.drive": '"gauge.beast_gauge / %d"' % BAR}),
                    ("Beast Drive: gauge empty", {"frame": 1, "clock": "state", "when": {"test": "hyper <= 0"}, "gauge_set.beast_gauge": 0}),
                    ("After it: human again", {"frame": n - 1, "clock": "state", "set.beast": '"hyper > 0 ? 1 : 0"'})]
-        self.state(name, r["clip"], n, nxt, f, "attacks", label, events=ev, hits=text_hits)
+        self.state(name, r["clip"], n, nxt, f, "attacks", label, events=ev, hits=text_hits, says=num(r["id"]))
         return n
 
     DRIVES = {286: (391, 100), 287: (392, 70)}                       # move: (throw that follows a hit, its power)
@@ -373,7 +382,7 @@ class System:
         at = min(n - 2, c["frames"] - 30, max(30, max(k for k in range(1, len(h)) if h[k - 1] >= 22 > h[k]) if falls and min(h) < 22 else c["frames"] * 2 // 3))
         pts = lambda x: x * self.damage                              # percent of full health
         more = "%.5g * drive" % (pts(0.2 * power) / 100)
-        self.state(grab, r["clip_file"], label="Beast Drive", fields={"push": "false", "body_marks": [{"frames": [1, n], "invincible": True}]}, events=[
+        self.state(grab, r["clip_file"], label="Beast Drive", says=i, fields={"push": "false", "body_marks": [{"frames": [1, n], "invincible": True}]}, events=[
             ("Damage that grows with the gauge", {"frame": at - 1, "clock": "state", "opponent_health_add": '"0 - min(max(0, opponent.health - 0.01), %s)"' % more}),
             ("As much blue health comes back", {"frame": at, "clock": "state", "health_add": '"min(grey / %d, %.5g + %s)"' % (UNIT, pts(0.7 * power) / 100, more)}),
             ("After it: human again", {"frame": n - 1, "clock": "state", "set.beast": '"hyper > 0 ? 1 : 0"'})])
@@ -575,8 +584,13 @@ class System:
         for s, c, n in (("down_hit", "cmn_0105", 26), ("down_prone_hit", "cmn_0106", 26), ("rise_center", "cmn_0113", 30), ("rise_prone", "cmn_0119", 30),
                         ("roll_forward", "cmn_0115", 48), ("roll_back", "cmn_0116", 48), ("guard_high_hit", "cmn_0033", None), ("guard_hit", "cmn_0035", None),
                         ("guard_crouch_hit", "cmn_0037", None), ("round_win", "ali_0252", 90), ("round_win_hold", "ali_0200", None),
-                        ("round_lose", "cmn_0108", 125), ("round_lose_hold", "cmn_0104", None)):
+                        ("round_lose", "cmn_0108", 125), ("round_lose_hold", "cmn_0104", None)) + ((("round_intro", "ali_0242", 230),       # the match gives 176 + 60 frames; the clip has 240
+                         ) if self.voice else ()):
             self.rebind(s, c, n)
+        for s, i in (("round_intro", 44), ("round_win", 42)) if self.voice else ():      # FightMan's steps and shout go, the original's voice comes
+            p = os.path.join(self.out, "states", s + ".festate")
+            t = re.sub(r"(?ms)^\[Sound \d+\]\n.*?(?=^\[|\Z)", "", open(p, encoding="utf-8").read()).rstrip("\n") + "\n"
+            G.write(p, t + "".join("\n[Sound %d]\nframe = %d\nsound = %s\n" % (k, a, x) for k, (a, x) in enumerate(self.calls.get(i, []), 1)))
         kick = dict(self.moves[161], start="19", end="28", level="mid", damage="13", stun="13", more_hits="", effect="trip", counter="", flags="", limb="kick",
                     bones="R_Shin:76 R_Foot:102 L_Shin:76 L_Foot:102", form="any", frames="67")
         for name, clip, where in (("a_rise_kick", "cmn_0114", F.UP_STATES), ("a_rise_kick_prone", "cmn_0120", F.PRONE_STATES)):
@@ -601,7 +615,7 @@ class System:
             h = [x[0] for x in c["tracks"]["HipMove"]["p"]]
             falls = h[-1] < 30
             hit = next((k for k in range(20, len(h)) if h[k] < 22), len(h) - 1) if falls else c["frames"] // 2
-            n = self.state(grab, r["clip_file"], label="Throw " + r["input"].replace(" ", ""), fields={"push": "false"})
+            n = self.state(grab, r["clip_file"], label="Throw " + r["input"].replace(" ", ""), says=i, fields={"push": "false"})
             self.lent(held, c["name"], nxt=("down" if lands_on_back(c, self.human) else "down_prone") if falls else "idle",
                       fields={"push": "false", "floor_support": "false", "hurtable": "false"}, blend=2)
             test = any_button + (" && opponent.input.forward > 0" if i == 401 else "")
@@ -707,6 +721,26 @@ class System:
         change(d["data"][key] if key else d["data"])
         G.write(p, json.dumps(d, indent=1))
 
+    def voices(self):
+        """Her sounds as the bank `own`. The scripts say when she shouts; pain and knockout are chosen by the original's program: ours, by ear."""
+        import make_sound_bank
+        to = os.path.join(self.out, "audio", "own")
+        os.makedirs(to, exist_ok=True)
+        src = os.path.join(ROOT, self.voice["folder"])
+        for f in sorted(os.listdir(src)):
+            if f.endswith(".wav"):
+                shutil.copyfile(os.path.join(src, f), os.path.join(to, f))
+        make_sound_bank.main(to)
+        self.rules("04-audio.ferules", lambda d: d["banks"].update(own="audio/own/bank.json"), "audio")
+
+        pick = lambda k: ["own:voice_%02d" % i for i in self.voice[k]]
+
+        def change(d):                                          # one set for all forms: the engine's rule knows none, and events of the callbacks make no sound
+            d.pop("attack", None)
+            d["hurt"].update(light=pick("hurt"), heavy=pick("heavy"))
+            d["ko"]["sounds"] = pick("ko")
+        self.rules("33-voices.ferules", change, "voices")
+
     def numbers(self):
         """Gauges, variables, damage taken."""
         self.rules("14-gauges.ferules", lambda d: (d.pop("easy_power", None), d.update({
@@ -741,6 +775,8 @@ class System:
                     {"set": {"hp_last": "health * %d" % UNIT, "blocked": "0", "beast": "hyper > 0 && gauge.beast_gauge <= 0 ? 0 : beast"}},
                     {"set": {"hyper": "gauge.beast_gauge <= 0 ? 0 : hyper", "mend": "beast > 0 && hurt <= 0 && health > 0 ? min(grey, %.5g) : 0" % (self.conf.get("heals", 2.8) / 2 / 100 / FPS * UNIT)}}]}
         self.rules("13-functions.ferules", fn)
+        if self.voice:
+            self.voices()
         self.rules("06-combo.ferules", lambda d: d["damage"].update(after_wall=100), "combo")
         self.rules("air_hit_damage.ferules", lambda d: d["air_hit_damage"].update(first_percent=100, later_percent=100))
 

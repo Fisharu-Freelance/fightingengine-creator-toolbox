@@ -60,6 +60,7 @@ Tried in the engine on copies of FightMan (2026-12-27). `build_character.py` doe
 | Staying transformed | until the game says otherwise | every hit ends in the first form's `idle`. Keep a gauge, for example `beast`; an event on frame 0 of `idle` sends the fighter to the form's idle while it is 1. Turning back goes through a state that sets it to 0 |
 | Hit reactions of a form | automatic | the engine moves them onto the form's skeleton. Lying and getting up are still the first form's: make own ones |
 | Costumes | all of them | `sheet.costumes` in the recipe, then `build_character.py <recipe> --costume 2`: one list entry per costume: own model (`character`), same moves (`combat`). Chosen before the match. Each model needs all clips under the same names |
+| Rebuild while the character is open in the editor | build a copy: `build_character.py <recipe> --project <Name>-test` | same moves, its own entry; delete it later |
 | Outline and other doubtful looks | on, with a switch | own mesh part; leave it out in the recipe, or hide its material slot with a `Visibility` controller (from the manual, not tried) |
 
 ## 4. Stages

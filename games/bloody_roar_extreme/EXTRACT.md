@@ -107,6 +107,7 @@ To see just the model, open Blender and choose File > Import > glTF 2.0, then a 
 | `moves/moves.csv` | every attack: input, animation, level (high, middle, low), frames in which it can hit, power |
 | `moves/inputs.csv`, `moves/strings.csv` | special inputs, and which move follows which, with the timing |
 | `moves/throws.csv` | throws: the animation of the thrower and of the one who is thrown |
+| `moves/voices.csv` | which move calls which voice file, at which frame, for which form |
 | `raw/` | the untouched game files. The tools need them if you repeat a step |
 
 Directions use the number pad: `6` forward, `4` back, `8` up, `2` down. `P` punch, `K` kick, `B` beast, `G` guard.
@@ -117,7 +118,7 @@ Add `--help` to any tool to see how it works. Examples:
 ```powershell
 & $py "$tools\bre_model.py"   "$out\ali\raw\ali\0000.dat" "$out\test" --outline
 & $py "$tools\bre_clips.py"   "$out\ali\raw\ali\0000.mot" "$out\ali\raw\ali\0000.dat" "$out\test" --only 0 144
-& $py "$tools\bre_voice.py"   "$out\ali\raw\ali\3000.xwb" "$out\test"
+& $py "$tools\bre_voice.py"   "$out\ali\raw\ali\3000.xwb" "$out\test" --calls GAME.iso "$out\ali\raw\ali\0000.seq"
 & $py "$tools\bre_moves.py"   "$out\ali\raw\ali\0000.seq" "$out\test"
 & $py "$tools\bre_preview.py" "$out\ali" --clip ali_0144
 ```

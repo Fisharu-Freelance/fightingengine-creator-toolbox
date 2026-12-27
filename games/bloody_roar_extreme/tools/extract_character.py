@@ -96,6 +96,9 @@ def main():
         print("    %d sounds" % n)
         done.append("voice/: %d sounds (.wav)" % n)
         skipped += sk
+        rows = bre_voice.calls(os.path.join(raw, "0000.seq"), disc.read("default.xbe"), code)
+        bre_voice.write_calls(rows, os.path.join(out, "moves"))
+        done.append("moves/voices.csv: %d places where a move calls a voice" % len(rows))
     except Exception as e:
         failed.append("voice: %s" % e)
 

@@ -145,7 +145,8 @@ This list is newer than the "State" column above. All in `tools/bre_system.py`, 
 | Walls | `wall_impact = auto`, wear = 5 x power x factors: the fourth crash of K,K,6K breaks a dojo wall |
 | Air recovery, burst while hit | not possible so far: a lent state reads no buttons. Functions run there but can't change the state |
 | Gauge into round 2, clock stop | not possible |
-| Quick recovery, cracks, voices, intro | not built |
+| Voices, intro, win line | built: calls from the script (`voices.csv`), intro = action 44, win = 42; pain and knockout sounds by ear |
+| Quick recovery, cracks | not built |
 
 ## 9. Open
 The strength of the walls; the second value of the push pair (few moves use it). Read from the program but not seen in the running game: push, launch height, scaling,

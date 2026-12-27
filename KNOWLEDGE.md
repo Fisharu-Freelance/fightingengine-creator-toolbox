@@ -44,7 +44,7 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
   - `throw_needs_hit = true` + `throw_options` = a strike that becomes a throw on hit. Posture is read after the hit reaction
     has started: `{"stance":["airborne"]}` never matches; use `not` standing/crouching.
 - **Headless engine:** `Runtime/bin/check_match_playback.exe SCENE P1.fedef P2.fedef CASES.json OUT.json` runs real matches and
-  traces every frame. Input keys: buttons, left, right, up, down. It shows states, hits and positions, not looks or sound.
+  traces every frame. Input keys: buttons, left, right, up, down. It shows states, hits and positions, not looks.
 - **Opponent slow motion:** `[Event N]` `opponent_freeze = 3` every 4 frames = quarter speed, attacker in real time.
   `opponent_update_pause` is one freeze per move only (`[first,last]`, or updates x period frames).
 - `reaction_routes` rows (first match wins) choose a reaction by posture, state, gauge ...; the check runs before this hit's own
@@ -125,7 +125,9 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 | "Outgoing wall graph must be passive" | an attack is reachable from `down`, which `wall_bounce_air` lends to the other fighter | end the wall fall in a lying state without inputs (`tk_wall_down`) - `add_wakeups()` in `tekken_floor.py` |
 | "Move.throwable: expected a string" | `throwable = false` is not a plain field | `body_marks = [{"frames":[1,n],"throwable":false}]` - `tekken_floor.py` |
 | A move entered part-way jumps metres forward | the clip's travel up to that frame is applied at once | cut the clip and restart its travel: `charged()` - `derived_clips.py` |
-| A sound list in `[Sound N]`: random choice unproven | documented for hit sounds only, and the simulator shows no `[Sound]` cues | one `[Event]` per line with `when = {"test":"(match.frame % 3) == 0"}` - `gen_fe.py` |
+| A sound list in `[Sound N]`: random choice unproven | documented for hit sounds only, and unchecked (the simulator lists sounds with `sounds=True`) | one `[Event]` per line with `when = {"test":"(match.frame % 3) == 0"}` - `gen_fe.py` |
+| An event in `actor_callbacks` with `sound` stays silent | sounds of events play only in states; checked with the simulator | the character's rule `33-voices` for pain and knockout (light, heavy, ko; one set, no forms), `[Sound N]` in states - `bre_system.py`, `System.voices` |
+| What does a fighter say, and when? | the engine can list it | `simulate.run(..., sounds=True)`, then `presentation_sounds` of the case: frame, side, kind, sound. Round intros don't run in the simulator |
 | Standing still doesn't block | FightMan guards by holding back; the engine's `neutral_guard` switch does nothing | `guards_by = state` + `holds_guard` per state - `neutral_guard()` in `tekken_floor.py` |
 | Editor: Tech / Guard Mode "Standing guard" is on, the dummy still gets hit | the setting only works on opponents without `guards_by = state`; it doesn't move them out of `idle` | build the training dummy without it: `neutral_guard(folder, idle=False)` |
 | The second hit of a blocked string connects | block stun lent by the attacker ignores `holds_guard` | guard keys left out of `reactions`, so the defender plays his own - `neutral_guard()` |

@@ -35,11 +35,11 @@ DOJO = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 CAGE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "stages", "TestCage", "stage.json")
 
 
-def scene(p1, p2, half, stage=None, shift=0.0):
+def scene(p1, p2, half, stage=None, shift=0.0, intro=1, ready=1):
     p1d, p2d = os.path.dirname(p1), os.path.dirname(p2)
     s = {"schema": 1, "characters": [os.path.join(p1d, "fighter.json"), os.path.join(p2d, "fighter.json")],
-         "rounds": {"wins_required": 2, "ready_frames": 1, "time_limit_frames": 3600, "result_frames": 300,
-                    "result_motion": True, "intro_frames": 1},
+         "rounds": {"wins_required": 2, "ready_frames": ready, "time_limit_frames": 3600, "result_frames": 300,
+                    "result_motion": True, "intro_frames": intro},
          "actors": [{"character": 0, "position": [shift - half, 0, 0], "yaw": 1.5707963267948966},
                     {"character": 1, "position": [shift + half, 0, 0], "yaw": -1.5707963267948966}],
          "combat_packages": [p1, p2],
@@ -105,8 +105,8 @@ def phases(text, p2=""):
     return out
 
 
-def run(tests, half=0.6, p2_holds="", p1=None, p2=None, jobs=4, stage=None, shift=0.0):
-    """{name: inputs} -> {name: engine report with a trace per frame}"""
+def run(tests, half=0.6, p2_holds="", p1=None, p2=None, jobs=4, stage=None, shift=0.0, sounds=False):
+    """{name: inputs} -> {name: engine report with a trace per frame}. sounds: also what would be played, in "presentation_sounds" """
     p1 = p1 or os.path.join(FE, "Projects", "Paul", "character.fedef")
     p2 = p2 or os.path.join(FE, "Characters", "FightMan", "character.fedef")
     items = list(tests.items())
@@ -121,7 +121,7 @@ def run(tests, half=0.6, p2_holds="", p1=None, p2=None, jobs=4, stage=None, shif
                 cases.append({"name": name, "frames": sum(x["frames"] for x in ph), "full_trace": True, "phases": ph,
                               "expect": {"p1_states": ["idle"]}})
             json.dump({"version": 1, "cases": cases}, open(cf, "w"))
-            r = subprocess.run([os.path.join(FE, "Runtime", "bin", "check_match_playback.exe"), sf, p1, p2, cf, of],
+            r = subprocess.run([os.path.join(FE, "Runtime", "bin", "check_match_playback.exe"), sf, p1, p2, cf, of] + (["--sound-trace"] if sounds else []),
                                capture_output=True, text=True)
             if not os.path.exists(of):
                 raise SystemExit("engine: " + (r.stdout + r.stderr)[-800:])

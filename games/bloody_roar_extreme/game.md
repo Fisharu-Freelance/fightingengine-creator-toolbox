@@ -19,6 +19,7 @@ Pictures, meshes and the full report: `01_extract/raw/bloody_roar_extreme/alice_
 | Hand and face poses | joints exist, no tracks in `.mot` | ? | | unknown |
 | Textures | inside `.dat` | DXT1; swizzled 32-bit, 16-bit 4444, L8 and 8-bit with palette | `bre_model.py` | works |
 | Voice | `<name>/3000.xwb` | XACT wave bank v3, 16-bit mono PCM, 32 kHz | `bre_voice.py` | works |
+| Which move says what | `0000.seq` step `24 17 0b 00 nn 02`; list number -> sound per fighter in `default.xbe` (file 0x9a95cc: 17 pointers in alphabetical order, from 0x9a9614 each fighter's first sound) | the step before says who speaks: `24 07 08 08` human, `24 07 07 08` beast | `bre_voice.py --calls` | works, the list fits the number of sounds of all 17 fighters. Not found: which sounds the program plays for pain and knockout |
 | Moves: active frames, level, limb | `<name>/0000.seq` | bytecode; flag names are in `default.xbe` | `bre_moves.py` (`--show N` prints a script) | partly: check moves with several hits by hand |
 | Health, attack and defence per form | same file | list at the start of the script | `bre_stats.py` | works for all 17 |
 | Inputs, links between moves | same file; the basic attacks are fixed in the program | command inputs and string lists. **They count attacks from 0: add 144** | `bre_moves.py` | works for all 17: `input`, `press_until`, `next_starts` |

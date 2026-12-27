@@ -3,6 +3,7 @@
     python build_character.py characters/<name>/recipe.json          -> Projects/<project> (deleted and rebuilt each time)
     python build_character.py characters/<name>/recipe.json --check  only checks the recipe and the move table
     python build_character.py characters/<name>/recipe.json --costume 2   another look as its own project (sheet.costumes)
+   python build_character.py characters/<name>/recipe.json --project Alice-test   under another name, while the usual project is open
 
 Needs: the editor's import of the Blender pack (stage 4), clips as JSON (format: _shared/spec_format.md), a move table.
 The result has FightMan's movement, reactions and rules on your model. In front of them come the moves of the table. What the table
@@ -224,13 +225,16 @@ def find_clips(paths):
     return clips
 
 
-def main(path, check=False, costume=None):
+def main(path, check=False, costume=None, project=None):
     recipe, sheet = load_recipe(path)
     if costume:                                                 # same fighter, other models
         look = sheet.get("costumes", {}).get(costume) or sys.exit("no costume %r in the recipe" % costume)
         forms = {k: dict(v, **look.get("forms", {}).get(k, {})) for k, v in sheet.get("forms", {}).items()}
         sheet = dict(sheet, **dict(look, forms=forms))
         recipe["name"] = look.get("name", sheet["project"])
+    if project:                                                 # a copy next to the one that is being tested
+        sheet = dict(sheet, project=project)
+        recipe["name"] = project
     imported = os.path.join(R.FE, "Projects", sheet["import"])
     out = os.path.join(R.FE, "Projects", sheet["project"])
     if not os.path.exists(os.path.join(imported, "import-report.json")):
@@ -385,4 +389,5 @@ def main(path, check=False, costume=None):
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
-    sys.exit(1 if main(sys.argv[1], "--check" in sys.argv, sys.argv[sys.argv.index("--costume") + 1] if "--costume" in sys.argv else None) else 0)
+    option = lambda x: sys.argv[sys.argv.index(x) + 1] if x in sys.argv else None
+    sys.exit(1 if main(sys.argv[1], "--check" in sys.argv, option("--costume"), option("--project")) else 0)
