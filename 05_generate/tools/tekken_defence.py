@@ -1,0 +1,118 @@
+"""Defence rules on the built files, for Paul and the dummy: power crush armour, throws that miss a crouching opponent,
+throw breaks and Paul's low parry.
+
+Runs over every state file, because the attacker's moves have to carry marks for the defender's rules: `traits.low_hit` on lows and
+`traits.throw_hit` on throws. Moves of other fighters (the original FightMan) have no marks, so armour also absorbs their lows.
+"""
+import glob
+import json
+import os
+import re
+
+import gen_fe as G
+import tekken_floor as F
+
+PARRY_FRAMES = 30                                  # recovery after a low parry; the bound can be hit until frame 84
+STANDING = {"stance": ["standing"]}
+
+
+def fields(text, new):
+    """Set fields of the state in a file, in front of its first event, effect or sound."""
+    for k in new:
+        text = re.sub(r"(?m)^%s = .*\n" % re.escape(k), "", text)
+    block = "".join("%s = %s\n" % kv for kv in new.items())
+    m = re.search(r"(?m)^\[(?:Event|Effect|Sound|Clsn|Body)[^\n]*\]", text)
+    if not m:
+        return text.rstrip("\n") + "\n" + block
+    return text[:m.start()].rstrip("\n") + "\n" + block + "\n" + text[m.start():]
+
+
+def value(text, key):
+    m = re.search(r"(?m)^%s = (.*)$" % re.escape(key), text)
+    return re.sub(r"\s;.*", "", m.group(1)).strip() if m else None       # FightMan's files have comments behind values
+
+
+def low_parry(folder, frames):
+    """d/f catches a low in its first `frames` frames and puts the attacker in the bound, which spends the combo's bound.
+
+    d/f gets its own two crouch states, so plain d still blocks lows; they don't block, because a block would come before the parry.
+    """
+    rd = lambda rel: open(os.path.join(folder, rel), encoding="utf-8").read()
+    ways = (("tk_parry_crouch", "movement_set_crouch_start", "tk_parry_crouch2", 10), ("tk_parry_crouch2", "movement_set_crouch", "movement_set_crouch", frames - 10))
+    for name, src, nxt, n in ways:
+        t = re.sub(r"(?m)^holds_guard = .*\n", "", rd("states/%s.festate" % src)).replace("[State %s]" % src, "[State %s]" % name)
+        F.put_state(folder, "states", name, fields(t, {"frames": str(n), "next": nxt, "loop": "false", "reversals": G.jdump(
+            [{"start": 1, "end": n, "target": "tk_low_parry", "victim": "nj_bound", "levels": ["low"]}])}))
+        F.put_clip(folder, name, F.clip_block(folder, src))
+        F.edit_commands(folder, name, first=[re.sub(r"(?m)^end = (\d+)", lambda m: "end = %d" % min(int(m[1]), n), b)
+                                             for b in G.existing_command_blocks(rd("commands/%s.fecmd" % src))])
+    F.put_state(folder, "states", "tk_low_parry", G.HEADER_STATE + "; Low parry\n[State tk_low_parry]\nframes = %d\nnext = idle\nfree = false\n" % PARRY_FRAMES
+                + "push = true\nfloor_support = true\nmovement_fallback = stay\n\n[Event 1]\nframe = 1\nclock = state\ngauge_set.bound = %d\nsound = reel:guard_1\n" % G.BOUND_FRAMES)
+    F.put_clip(folder, "tk_low_parry", F.clip_block(folder, "guard_crouch_hit"))       # stand-in: no parry clip in the exports
+    for p in glob.glob(os.path.join(folder, "commands", "*.fecmd")):
+        state, new = os.path.basename(p)[:-6], []
+        if state.startswith("tk_parry"):
+            continue
+        old = G.existing_command_blocks(open(p, encoding="utf-8").read())
+        for b in old:
+            if G.block_target(b) == "movement_set_crouch_start" and "directions = 1, 2, 3" in b:
+                new.append(b.replace("target = movement_set_crouch_start", "target = tk_parry_crouch").replace("directions = 1, 2, 3", "directions = [3]"))
+            new.append(b)
+        if len(new) > len(old):
+            F.edit_commands(folder, state, first=new, drop=lambda b: True)
+    return {"tk_parry_crouch": "Crouch (low parry window)", "tk_parry_crouch2": "Crouch (low parry window 2)", "tk_low_parry": "Low parry"}
+
+
+def throw_breaks(folder, conf):
+    """The opponent's button in the first `frames` frames ends the throw without damage.
+
+    The victim plays a state lent by the thrower and can't act, so the thrower's own state reads the opponent's buttons; that works
+    against every fighter. `hit_mid` is the opponent's own reaction. Breaks with 1 or 2 fail when both are pressed, and the reverse.
+    """
+    one, two = ("bit(opponent.%s, %d)" % (k, b) for k, b in (("buttons", F.LP), ("buttons", F.RP)))
+    h1, h2 = ("bit(opponent.held_buttons, %d)" % b for b in (F.LP, F.RP))
+    tests = {"1": "%s && !%s" % (one, h2), "2": "%s && !%s" % (two, h1), "1 or 2": "(%s && !%s) || (%s && !%s)" % (one, h2, two, h1),
+             "1+2": "(%s || %s) && %s && %s" % (one, two, h1, h2)}
+    done = 0
+    for state, button in conf["buttons"].items():
+        if not glob.glob(os.path.join(folder, "*", state + ".festate")):
+            continue                                        # the dummy has only the throws of 1+3 and 2+4
+        F.edit_commands(folder, state, first=['[Command 0]\ntarget = tk_throw_broken\nstart = 1\nend = %d\nexecute = 1\npartner_reaction = hit_mid\n'
+                                              'when = {"test":"%s"}\n\n[Input]\ndirections = 1, 2, 3, 4, 5, 6, 7, 8, 9' % (conf["frames"], tests[button])])
+        done += 1
+    if not done:
+        return {}
+    F.put_state(folder, "states", "tk_throw_broken", G.HEADER_STATE + "; Throw broken by the opponent\n[State tk_throw_broken]\nframes = %d\nnext = idle\n"
+                "free = false\npush = true\nfloor_support = true\nmovement_fallback = stay\n\n[Event 1]\nframe = 1\nclock = state\nsound = reel:guard_1\n" % conf["recovery"])
+    F.put_clip(folder, "tk_throw_broken", F.clip_block(folder, "hit_mid"))
+    return {"tk_throw_broken": "Throw broken"}
+
+
+def apply(folder, conf):
+    armour = {k: v for k, v in conf.get("power_crush", {}).items() if not k.startswith("_")}
+    for p in glob.glob(os.path.join(folder, "*", "*.festate")):
+        name = os.path.basename(p)[:-8]
+        old = t = open(p, encoding="utf-8").read()
+        new = {}
+        if value(t, "level") == "low":
+            new["traits.low_hit"] = "1"
+        if value(t, "throw_needs_hit") == "false":              # grabs on range, whatever `targets` says
+            new["traits.throw_hit"] = "1"
+            new["targets"] = '["standing"]'
+            opts = json.loads(value(t, "throw_options") or "[]")
+            for o in opts:
+                o["when"] = dict(o.get("when", {}), opponent=dict(o.get("when", {}).get("opponent", {}), **STANDING))
+            new["throw_options"] = json.dumps(opts, separators=(",", ":"))
+        if name in armour:
+            new["hit_rules"] = json.dumps([{"without_traits": ["low_hit", "throw_hit"], "frames": armour.pop(name), "refuse": "state"}],
+                                          separators=(",", ":"))
+        if new:
+            t = fields(t, new)
+        if t != old:
+            open(p, "w", encoding="utf-8", newline="\n").write(t)
+    if armour:
+        raise ValueError("power_crush: no such state " + ", ".join(armour))
+    labels = throw_breaks(folder, conf["throw_breaks"])
+    if conf.get("low_parry"):
+        labels.update(low_parry(folder, conf["low_parry"]))
+    return labels

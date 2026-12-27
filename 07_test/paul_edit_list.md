@@ -38,6 +38,12 @@ Found on the way and fixed: 1+2 came out in 15 frames instead of 28 (the release
 | G1 | Neutral guard: Paul blocks highs and mids when idle or walking back, lows when crouching; walking or dashing forward, attacks, steps and stances don't block. The dummy only guards when it holds back or crouches, so it stays open for combos. FightMan's own strings (not the dummy's) can still break through on the second hit | needs your test |
 | G2 | Tracking: homing moves (f+3, f+4, SWA.4, DPD.1, held ub+2, 1+3, 2+4) and qcf+3 catch steps both ways, b+3 nearly always; 3, ws1,2 and DPD.4 track well; every other move loses to a step that is about 14-18 frames old when it connects. Paul's f,F+4 and uf+2 are the most linear; f+1+4 has no tracking (turning made it miss). Not possible per side in the engine: 3 and b+3 catch steps to both sides, on Wavu to one | needs your test |
 | G3 | Combo damage scaling as in Tekken 8: launcher 100%, then 70/50/40/30% per airborne hit, a further 80% after a wall splat, 80% on an opponent on the floor, grounded strings unscaled. Rounded to the nearest whole point | needs your test |
+| G4 | Counter hits do 120% (first hit of a combo) | needs your test |
+| G5 | Power crush: b+1+2, db+1+2 and the Rage Art take a high or mid and go on; lows and throws beat them. Missing: grey health, Heat Burst's armour. The original FightMan's lows are absorbed too | needs your test |
+| G6 | Throws miss a crouching opponent (Paul and dummy) | needs your test |
+| G7 | Low parry: d/f within 20 frames before a low hits puts the attacker in the bound, which uses up the combo's bound. Only Paul has it. Stand-in animation (crouching block): no parry clip in the exports | needs your test; clip needs an export |
+| G8 | Throw breaks, 20 frames: 1 or 2 for 1+3 and 2+4, 2 for Chest Crusher and the right throw, 1 for the left throw, df+1+3 and b+1+4, 1+2 for f,F+1+2 and uf+1+2. Paul can break the dummy's throws. Missing: the shorter window on counter hit, the tackle's breaks | needs your test |
+| G9 | Rage: all damage +10% at 25% health or less, until the Rage Art is used | needs your test |
 
 ### Wall splats
 

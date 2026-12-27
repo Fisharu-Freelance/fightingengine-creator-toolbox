@@ -155,6 +155,7 @@ def main():
     F.add_techs(OUT)
     labels.update(tech_back="Tech in place", tech_prone_back="Tech in place (face down)")
 
+    labels.update(R._load("tekken_defence", os.path.join(R.PIPE, "05_generate", "tools", "tekken_defence.py")).apply(OUT, {"throw_breaks": mech["throw_breaks"]}))
     F.set_labels(OUT, labels)
     for base, _, files in os.walk(OUT):                          # gen_fe's safety copies are pointless in a rebuilt folder
         for f in files:

@@ -3,6 +3,8 @@
 juggle: percent for the 1st, 2nd, ... hit on an airborne opponent after the launcher; the last one repeats.
 wall: further percent once the combo has used a wall splat (the engine's own rule, 06-combo).
 lying: percent on an opponent lying on the floor.
+counter: percent for a counter hit that starts a combo.
+rage: percent for all hits while Rage is available (25% health or less, Rage Art not used yet); only Paul has the gauge.
 Grounded strings are not scaled. Replaces FightMan's 80/70/60/50 for grounded combos and 80/50 for air hits.
 
 `air_hits` counts the hits on an airborne opponent in this combo. The engine's own counts don't fit: hit.juggles starts again after a
@@ -12,7 +14,7 @@ import json
 import os
 
 
-def scale(folder, conf):
+def scale(folder, conf, rage=False):
     rules = os.path.join(folder, "internal", "rules")
 
     def edit(name, change):
@@ -30,8 +32,14 @@ def scale(folder, conf):
         # nearest whole number, at least 1: health is 100 here, so rounding down as Tekken does (190) would cost twice as much
         f["damage_dealt"] = [{"when": {"test": "hit.in_air && value > 0 && combo.hits > 0 && air_hits %s %d" % (">=" if i == last else "==", i)},
                               "value": "max(1, int(value * %d / 100 + 0.5))" % pct} for i, pct in enumerate(juggle)]
+        f["damage_dealt"].append({"when": {"test": "hit.counter && value > 0 && combo.hits == 0"},
+                                  "value": "int(value * %d / 100 + 0.5)" % conf["counter"]})
         f["damage_dealt"].append({"when": {"test": "!hit.in_air && value > 0", "opponent": {"stance": ["lying"]}},
                                   "value": "max(1, int(value * %d / 100 + 0.5))" % conf["lying"]})
+        if rage:                                 # the first matching row decides, so the bonus goes into every one
+            f["damage_dealt"].append({"when": {"test": "value > 0"}, "value": "int(value * 100 / 100 + 0.5)"})
+            for row in f["damage_dealt"]:
+                row["value"] = row["value"].replace("/ 100", "/ 100 * (health <= 0.25 && gauge.rage >= 1 ? %d : 100) / 100" % conf["rage"])
     edit("13-functions.ferules", functions)
     edit("air_hit_damage.ferules", lambda d: d["air_hit_damage"].update(first_percent=100, later_percent=100))
     edit("06-combo.ferules", lambda d: d["combo"]["damage"].update(after_wall=conf["wall"]))

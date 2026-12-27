@@ -60,9 +60,10 @@ def build():
         labels = floor.add_wakeups(OUT, frames)
         labels.update(wall.add(OUT))                                    # wall splats
         labels.update(bound.add(OUT))
-        _load("tekken_damage", os.path.join(PIPE, "05_generate", "tools", "tekken_damage.py")).scale(OUT, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))["damage_scaling"])
+        _load("tekken_damage", os.path.join(PIPE, "05_generate", "tools", "tekken_damage.py")).scale(OUT, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))["damage_scaling"], rage=True)
         floor.neutral_guard(OUT)
         floor.add_techs(OUT)                                            # the editor's Tech menu needs them here too
+        labels.update(_load("tekken_defence", os.path.join(PIPE, "05_generate", "tools", "tekken_defence.py")).apply(OUT, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))))
         floor.set_labels(OUT, dict(labels, tech_back="Tech in place", tech_prone_back="Tech in place (face down)"))
         errs = gen.lint(OUT, json.load(open(os.path.join(PIPE, "03_spec", "clips.json"))) + list(wall.STATES) + [bound.NAME])
     return buf.getvalue(), len(errs)

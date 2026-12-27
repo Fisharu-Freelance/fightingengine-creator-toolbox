@@ -134,6 +134,9 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 | Win / lose pose snaps to default | *_hold states still used FightMan clips | `round_win_hold`, `round_lose_hold` in `mechanics_paul.json` (untested) |
 | Damage too high | Tekken damage on 100 health | DAMAGE_SCALE = 100/190 — `gen_fe.py`, hits and throws (checked in the simulator) |
 | Combo damage off, or full damage again after a bound | FightMan scales grounded strings too, and `hit.juggles` restarts after a bound | own `air_hits` counter in `tekken_damage.py`; percentages under `damage_scaling` in `mechanics_paul.json` |
+| Armour absorbs a low or throw | the attacker's move lacks `traits.low_hit` / `traits.throw_hit` | `tekken_defence.py` marks every state of Paul and the dummy; FightMan's files have comments behind values, strip them. The original FightMan has no marks |
+| Low parry doesn't come out, d/f blocks instead | a state with `holds_guard` blocks before `reversals` are read | d/f has its own crouch states without it (`low_parry()` in `tekken_defence.py`) |
+| Throw can't be broken | the victim's lent state takes no input | the thrower's `_n` state reads `opponent.buttons` and leaves with `partner_reaction`; a route needs an input, so all nine directions. Buttons per throw: `throw_breaks` in `mechanics_paul.json` |
 | Pupils all black | iris texture baked without the eye white | `bake_eye()` - `bake_textures.py` |
 | Black frayed edge on the wrist bandage; fuzzy see-through hair | alpha blending; bandage opacity mask not baked | OPACITY - `bake_textures.py`; `fix_materials()` sets MASK - `assemble_project.py` |
 | Second button of a string ignored (3,2 at some speeds) | press fell inside `hitstop = 4` | hitstop 0 - `gen_fe.py` |

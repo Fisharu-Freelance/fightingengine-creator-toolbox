@@ -176,6 +176,18 @@ WALL = {
 GUARD = {"%s v %s" % (a, d): "n:14 %s:3 n:70 | %s" % (a, x) for a in ("1", "df+1", "d+4", "1+3")
          for d, x in {"idle": "n:90", "back": "b:90", "forward": "f:90", "crouch": "d:90"}.items()}
 GUARD["1,2 v idle, then crouch"] = "n:14 1:3 n:8 2:3 n:80 | n:30 d:80"
+# defence rules (tekken_defence.py, tekken_damage.py): the opponent's attack lands at frame 40
+_IN = {"jab": ("1:3", 10), "mid": ("df+1:3", 13), "low": ("d+4:3", 16), "throw": ("1+3:3", 12)}
+_AT = lambda k: "n:%d %s n:90" % (40 - _IN[k][1], _IN[k][0])
+DEFENCE = {"armour %s v %s" % (m, k): "n:28 %s:3 n:80 | %s" % (m, _AT(k)) for m in ("b+1+2", "db+1+2") for k in _IN}
+DEFENCE.update({"armour not yet v jab": "n:37 b+1+2:3 n:80 | " + _AT("jab"), "crouch v throw": "d:60 n:60 | " + _AT("throw"),
+                "throw v crouch": "n:28 1+3:3 n:80 | d:90", "crouch v low": "d:60 n:60 | " + _AT("low"),
+                "parry, combo": "n:42 df:10 n:25 f:2 n:2 f:8 n:1 d+4:3 n:12 2:3 n:19 1+2:3 n:60 | n:34 d+4:3 n:200",
+                "counter hit": "n:22 d+4:3 n:50 | n:27 4:3 n:60"})
+DEFENCE.update({"parry %d before v %s" % (n, k): "n:%d df:40 n:60 | %s" % (40 - n, _AT(k)) for n, k in ((4, "low"), (15, "low"), (25, "low"), (4, "mid"))})
+DEFENCE.update({"break %s with %s" % (t, b): "n:20 %s n:80 | n:%d %s:3 n:90" % (x, w, b)
+                for t, x, w in (("1+3", "1+3:3", 38), ("2+4", "2+4:3", 38), ("uf+1+2", "uf+1+2:3", 38), ("b+1+4", "b+1+4:3", 37)) for b in ("1", "2", "1+2")})
+DEFENCE.update({"break 1+3 too late": "n:20 1+3:3 n:80 | n:60 1:3 n:90", "break the dummy's 1+3": "n:38 1:3 n:90 | n:20 1+3:3 n:90"})
 # sidesteps: move, frames from the first input to the hit; the step is 18, 14 or 10 frames old when the move connects
 STEP = {"1": ("1:3", 10), "df+1": ("df+1:3", 13), "df+2": ("df+2:3", 15), "qcf+2": ("d:2 df:2 f:2 f+2:3", 19), "3": ("3:3", 15),
         "b+3": ("b+3:3", 14), "f+3": ("f+3:3", 16), "qcf+3": ("d:2 df:2 f:2 f+3:3", 20), "1+3": ("1+3:3", 12), "db+2": ("db+2:3", 19)}
@@ -215,6 +227,7 @@ def suites():
             ({"paul wall " + k: v for k, v in WALL.items()}, 0.5, "dummy", 2.7), ({"paul carry " + k: v for k, v in CARRY.items()}, 0.5, "dummy", 1.1),
             (grounded, 0.4, "dummy"), ({"paul guard " + k: v for k, v in GUARD.items()}, 0.5, PAUL),
             ({"paul " + k: v for k, v in STEPS.items()}, 0.6, "dummy"),
+            ({"paul " + k: v for k, v in DEFENCE.items()}, 0.6, "dummy"),
             (dict(paul, **dict(dummy, **guard)), 0.5, "dummy")]
 
 

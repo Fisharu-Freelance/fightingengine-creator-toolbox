@@ -29,7 +29,7 @@ The project was being edited during this review. Snapshot: `gen_fe.py` 19:52, `t
 4. **No attack of Paul's has a wall setting.** 0 of 109 have `wall_impact`. With a wall 1.8 m from the centre, two tests gave no wall reaction. [code, sim]
 5. **Standing still does not guard.** A jab hits an idle opponent; holding back blocks it. Tekken blocks in both cases. [sim]
 6. **Heat is only a burst, a timer and gated moves.** Engagers, dash, chip and recoverable health are missing. [code]
-7. **Low parry, power crush, throw breaks, the counter-hit damage bonus and the Rage damage bonus are missing.** [code]
+7. Low parry, power crush, throw breaks, the counter-hit bonus and the Rage bonus were missing; **built** since (`tekken_defence.py`, `tekken_damage.py`).
 8. The engine has more than the manual says: combo limits, damage by hit, health pools, reversals, clash, wall durability. [field, binary]
 
 ---
@@ -76,12 +76,12 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Mechanic | Rule in short | Status | Evidence and engine support |
 |---|---|---|---|
 | Counter hit reactions | Some moves change on counter | Done | `counter_reaction`, from the Wavu notes |
-| Counter hit damage | 120% [wiki Attack] | Missing | No such rule in our code. Leads: `reaction_routes` `counter`, `damage_taken` |
+| Counter hit damage | 120% [wiki Attack] | Built | `hit.counter` in `tekken_damage.py` |
 | Punish counter | No reliable rule found | Unconfirmed | Decide after a source is found |
-| Low parry | d/f; 20 frames standing, 10 from crouch; leads to tornado [wiki Low parry, Parry] | Missing | `reversals` [field], or `hit_rules` with `"enter":"parry"` [manual] |
-| Power crush | Absorbs high and mid; loses to lows and throws; armor by about frame 7 [wiki Power crush] | Missing | 0 moves flagged in the spec. `hit_rules` with `"refuse":"state"` keeps the move going and takes damage [manual] |
+| Low parry | d/f; 20 frames standing, 10 from crouch; leads to tornado [wiki Low parry, Parry] | Built | `reversals`; Paul only; stand-in animation; no 10-frame version from crouch |
+| Power crush | Absorbs high and mid; loses to lows and throws; armor by about frame 7 [wiki Power crush] | Built | `hit_rules`; b+1+2, db+1+2, Rage Art. No grey health, no freeze |
 | Throws | Fast highs, side and back versions | Done | `merge_throws()` |
-| Throw breaks | 1, 2 or 1+2; 20 frames, 14 on counter; back throws unbreakable [wiki Throw] | No setting found | Lead: a branch in the thrown state; borrowed states limit this. `on_break` is a field with unknown meaning |
+| Throw breaks | 1, 2 or 1+2; 20 frames, 14 on counter; back throws unbreakable [wiki Throw] | Built | `partner_reaction` on the thrower's state; no shorter window on counter hit |
 | Clash | Two attacks cancel | Unconfirmed | Rule not covered in the sources. Engine has `clash` (`priority`, `reaction`) and `on_clash` |
 | Perfect-input moves | Stronger version on exact timing | Missing | Edit item 8. Two routes with different `start`/`end` |
 
@@ -98,8 +98,8 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Timer loss when hit | About 2 frames per point of damage [wiki Heat] | Missing | `on_hurt`, `on_guard` on the gauge [field] |
 | Heat chip and healing | See 2.2 | Missing | Needs chip and `health_pools` first |
 | Rage threshold | 45 of 190 health, about 24% [wiki Rage] | Done | 25% in `route_tests` |
-| Rage damage | +10% [wiki Rage] | Missing | AttackMulSet [manual] |
-| Rage Art | Base 55; armor by frame 8; 25% less damage taken [wiki Rage] | Partial | Damage and cinematic built, no armor. Never checked by hand |
+| Rage damage | +10% [wiki Rage] | Built | In every row of `damage_dealt` |
+| Rage Art | Base 55; armor by frame 8; 25% less damage taken [wiki Rage] | Partial | Damage, cinematic and armor built; no 25% reduction. Never checked by hand |
 
 ### 2.5 Juggles and combos
 
@@ -150,7 +150,7 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Two standard throws, side and back throws | Done |
 | Floor kicks, rolls, techs | Done, both fighters |
 | Jumping attacks | Partial (edit item 4) |
-| Low parry, back-turned attacks, long-range throws (f+1+3, f+2+4) | Missing or not found |
+| Low parry animation, back-turned attacks, long-range throws (f+1+3, f+2+4) | Missing or not found |
 | Running tackle, shoulder, stomp, slide, dive | Unconfirmed; not checked one by one |
 
 ---
@@ -216,10 +216,10 @@ Build throwaway characters outside the project. Write each answer into `KNOWLEDG
 
 | Step | Files | Engine features | Size | Test | Needs |
 |---|---|---|---|---|---|
-| 2a. Low parry | shared file, `build_dummy.py` | `reversals` or `hit_rules` | M | d/f against a low, a mid and a throw | Phase 0 |
-| 2b. Power crush | spec flag, `gen_fe.py` | `hit_rules` with frames | M | Absorb a jab; lose to a low | Phase 0 |
-| 2c. Counter hit +20% | shared file | `damage_taken` or routes | S | Same move, normal and counter | - |
-| 2d. Throw breaks | `gen_fe.py`, `build_dummy.py` | Unknown | L | 1, 2 and 1+2 | Phase 0; may be impossible |
+| 2a. **Built**: Low parry | shared file, `build_dummy.py` | `reversals` or `hit_rules` | M | d/f against a low, a mid and a throw | Phase 0 |
+| 2b. **Built**: Power crush | spec flag, `gen_fe.py` | `hit_rules` with frames | M | Absorb a jab; lose to a low | Phase 0 |
+| 2c. **Built**: Counter hit +20% | shared file | `damage_taken` or routes | S | Same move, normal and counter | - |
+| 2d. **Built**: Throw breaks | `gen_fe.py`, `build_dummy.py` | Unknown | L | 1, 2 and 1+2 | Phase 0; may be impossible |
 | 2e. Input buffer 8 | `assemble_project.py` | `input_buffer` | S | Strings and punishes by hand | Regression run |
 
 ### Phase 3: Heat and Rage
@@ -230,7 +230,7 @@ Build throwaway characters outside the project. Write each answer into `KNOWLEDG
 | 3b. Heat Dash | Route on `landed` + gauge | M | 3a |
 | 3c. Timer loss when hit or blocking | Gauge `on_hurt`, `on_guard` | S | 3a |
 | 3d. Chip and recoverable health | `guard_damage`, `health_pools` | L | Phase 0 |
-| 3e. Rage +10%, Rage Art armor | AttackMulSet, `hit_rules` | S-M | 2b |
+| 3e. **Built**: Rage +10%, Rage Art armor | AttackMulSet, `hit_rules` | S-M | 2b |
 
 Files: `mechanics_paul.json`, `gen_fe.py`. Test in the simulator (gauges appear in the trace), then by hand.
 
