@@ -18,4 +18,6 @@ The game's formats and tools are in `games/<game>/game.md`; here only what is th
   throws and their breaks; getting up; intro, win, lose and draw motions; voice lines and hit sounds.
 - Size of the move list, stances, throws:
 - What to leave out at first:
+- Original buttons, and how it guards:
+- Forms (transformations), costumes:
 - Decisions made by the user:

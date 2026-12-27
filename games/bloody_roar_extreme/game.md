@@ -44,6 +44,6 @@ Nothing in a fighter's own files is encrypted or compressed.
 - Not checked: whether frames count from 0 or 1. Mizuumi's wiki has pages for the game; its bot check stopped us, so contents and license are unknown.
 
 ## Rules that differ from the engine
-- Beast change: a second model and move set in the same round, with a gauge; Beast Drive, Hyper Beast. **Not checked: can the engine swap models in a match?**
+- Beast change: a second model and move set in the same round, with a gauge; Beast Drive, Hyper Beast. The engine can swap models in a match (`forms`).
 - Guard: standing still blocks light, holding Guard blocks heavy; guard breaks.
 - Air cancels, guard cancels, dodge, breakable walls.

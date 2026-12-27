@@ -78,6 +78,8 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 
 - Camera: per move `camera_keys` (position, target, zoom), `camera_track`, `camera_on_hit`, `cinematic_hit`; the timeline has a camera row. Also controllers `CameraSet`,
   `EnvShake`, `ScreenFade`. `SuperPause` stops time. Read from the docs and schema, not used in a build yet.
+- Forms: `form` is a field of moves, links and conditions. Gauges carry over a change of form. A state without `form` belongs to the first model.
+- The engine's `guard_button` and `neutral_guard` fields did nothing in our tests; `guards_by = state` with `holds_guard` (`stand`, `crouch`, `none`) works, also with a button.
 - Slow motion for one side: `controller = {"type":"TimeScale","target":"opponent","value":0.2,"duration":40}` in an `[Event]`.
 - `health_add`, `opponent_health_add` and `set.<variable>` accept expressions, also with own variables from `functions`.
 
@@ -118,6 +120,7 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 | Sidestep by itself after a crouch | `after_reactions` replays the released down | leave `movement_set_crouch_end` out under `moves` of `input_buffer` |
 | A gauge or variable loses a little every frame | health is a fraction and was cut off, not rounded | `int(health * N + 0.5)` - `tekken_heat.py` |
 | An event's `test` doesn't see a gauge set at the same contact | tests on routes run after the events, tests on events before | let the later one look at the gauge, not at the condition again |
+| A transformed fighter turns back after every hit | hit reactions end in `idle`, which belongs to the first form | gauge plus an event with `goto` on frame 0 of `idle` - `_shared/new_character.md` |
 
 ## Linter (gen_fe.lint) checks
 State numbering/duplicates, active ranges, hitboxes registered, route targets exist, start ≤ end, single-direction arrays,

@@ -76,6 +76,9 @@ recording. Don't guess.
 If Paul's files are missing, the build says so and uses FightMan. After each build `characters/<name>/borrowed.md` lists everything borrowed.
 A row in the table with the same input replaces the borrowed move.
 
+### How the fighter plays
+Keep the original buttons. Write them, and every difference, into `characters/<name>/README.md`; the template has the tables.
+
 ### Optional: a training dummy for the game
 Do this once per game, best with the game's default player 1 character: bring that one in first with a small table (jab, string, low, launcher).
 Then run its `dummy` step. The dummy is a copy, so later changes to the fighter don't change it. Its rules are those built into that project.

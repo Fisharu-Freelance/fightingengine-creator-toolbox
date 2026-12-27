@@ -17,6 +17,13 @@ Every step must stay possible by hand: a new step needs a command or written ins
 - True for any game: `KNOWLEDGE.md`. True for one game: `games/<game>/`. One fighter's status and the user's requests: `characters/<name>/`.
 - Never put a game's name, notation or format into a stage contract or `_shared/`, except as a named example.
 
+## Defaults for every character (user, 2026-12-27)
+- **Native controls and feel.** Keep the original game's buttons and guard; change only what the engine forces. A new button is fine if a mechanic needs it.
+  Every added button and every difference goes into `characters/<name>/README.md`.
+- **A character who transforms is one character** with several forms, never two fighters.
+- **All costumes**, if the game's files have them. Doubtful looks (an outline, for example) get a switch.
+How the engine does each: `_shared/new_character.md`, "Controls, forms and costumes".
+
 ## Working rules
 - The user tests by hand in the **editor**, not the main game. A result from the simulator is "works in the simulator", never "confirmed".
 - Generated projects (`Projects\Paul`, `Projects\TekkenDummy`) are deleted on every rebuild: change the sources, not the project.
