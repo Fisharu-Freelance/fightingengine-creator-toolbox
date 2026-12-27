@@ -60,6 +60,7 @@ def build():
         labels = floor.add_wakeups(OUT, frames)
         labels.update(wall.add(OUT))                                    # wall splats
         labels.update(bound.add(OUT))
+        _load("tekken_damage", os.path.join(PIPE, "05_generate", "tools", "tekken_damage.py")).scale(OUT, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))["damage_scaling"])
         floor.neutral_guard(OUT)
         floor.add_techs(OUT)                                            # the editor's Tech menu needs them here too
         floor.set_labels(OUT, dict(labels, tech_back="Tech in place", tech_prone_back="Tech in place (face down)"))

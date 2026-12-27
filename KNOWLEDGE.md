@@ -133,6 +133,7 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 | Backdash cancel (b,b,d/b,b,b) and qcf > sidestep > qcf fail | FightMan's crouch/rising states have no dash, stances no sidestep | `movement_extra()`, `add_stance_sidesteps()` — `gen_fe.py` (checked in the simulator) |
 | Win / lose pose snaps to default | *_hold states still used FightMan clips | `round_win_hold`, `round_lose_hold` in `mechanics_paul.json` (untested) |
 | Damage too high | Tekken damage on 100 health | DAMAGE_SCALE = 100/190 — `gen_fe.py`, hits and throws (checked in the simulator) |
+| Combo damage off, or full damage again after a bound | FightMan scales grounded strings too, and `hit.juggles` restarts after a bound | own `air_hits` counter in `tekken_damage.py`; percentages under `damage_scaling` in `mechanics_paul.json` |
 | Pupils all black | iris texture baked without the eye white | `bake_eye()` - `bake_textures.py` |
 | Black frayed edge on the wrist bandage; fuzzy see-through hair | alpha blending; bandage opacity mask not baked | OPACITY - `bake_textures.py`; `fix_materials()` sets MASK - `assemble_project.py` |
 | Second button of a string ignored (3,2 at some speeds) | press fell inside `hitstop = 4` | hitstop 0 - `gen_fe.py` |

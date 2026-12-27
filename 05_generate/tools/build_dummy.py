@@ -129,6 +129,7 @@ def main():
         hits.append(s)
     F.add_colliders(OUT, hits)
     F.neutral_guard(OUT, idle=False)
+    R._load("tekken_damage", os.path.join(R.PIPE, "05_generate", "tools", "tekken_damage.py")).scale(OUT, mech["damage_scaling"])
     p = os.path.join(OUT, "internal", "rules", "23-reactions.ferules")
     d = json.load(open(p, encoding="utf-8"))
     d["data"]["reactions"].update(mini["reaction_keys"])

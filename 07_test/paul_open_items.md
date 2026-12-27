@@ -31,7 +31,7 @@ Each lead is a starting point, not a verified cause. Check against the Wavu wiki
    Paul's own clean-hit sound. **Still open:** all other hits use FightMan's sounds, because Tekken's common impact sounds are not in the
    exported files. They need an FModel export of the common SE first.
 8. **Damage too high** — **built; works in the simulator, needs your test.** Hits and throws scaled by 100/190 (Tekken 8 health is 190 since v3.02.01).
-   Combo scaling reviewed: FightMan already scales to 80/70/60/50%, nothing to change.
+   Combo scaling now follows Tekken 8 (G3 in `paul_edit_list.md`).
 9. **Heat Burst slow motion** — **built; works in the simulator, needs your test.** The opponent runs at quarter speed until the hit,
    Paul in real time. Tune with `SlowOpponent` (freeze / every) in `mechanics_paul.json`.
 10. **Tornado → old bound** — **built; works in the simulator, needs your test.** Tornado moves (b+1,2, db+2, CS.3+4, CS.1+2, SWA.1+2, DPD.2,1,

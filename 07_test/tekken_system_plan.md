@@ -106,9 +106,9 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Mechanic | Rule in short | Status | Evidence and engine support |
 |---|---|---|---|
 | Gravity | Falls faster as hits add up | Partial | FightMan's `18-juggle_flight.ferules`; not compared with Tekken |
-| Air damage scaling | 70, 50, 40, then 30% [wiki Combo] | Partial | FightMan's values: `air_hit_damage` 80 then 50%. `combo.damage.by_hit` takes a list [binary] |
-| Wall scaling | Further 80% [wiki Combo] | Partial | `combo.damage.after_wall = 80` is set; not reached in tests |
-| Grounded hit scaling | 80% [wiki Combo] | Missing | Nothing hits grounded yet |
+| Air damage scaling | 70, 50, 40, then 30% [wiki Combo] | Built | `tekken_damage.py`, own `air_hits` counter |
+| Wall scaling | Further 80% [wiki Combo] | Built | `combo.damage.after_wall = 80`; works in the simulator |
+| Grounded hit scaling | 80% [wiki Combo] | Built | Opponent stance `lying` |
 | Tornado | One extender per combo; does not break walls [wiki Juggle, Stage break] | Replaced | Old bound used instead, as the user asked |
 | Combo end | Not needed in Tekken | - | `combo.end` exists [binary] if a safety limit is wanted |
 
@@ -208,7 +208,7 @@ Build throwaway characters outside the project. Write each answer into `KNOWLEDG
 | 1b. Bound limit | `gen_fe.py`, `mechanics_paul.json` | See section 3 | S-M | db+2 opener, then a bound; d+1+2, then a second bound |
 | 1c. **Built**: tracking and homing | `build_spec.py`, `gen_fe.py` | `turn.phases` | M | Step both ways against f+2 and f+3 |
 | 1d. **Built** (`guards_by`, not `neutral_guard`): neutral guard | `assemble_project.py`, `build_dummy.py` | `neutral_guard` | S | Jab an idle opponent |
-| 1e. Damage scaling | rules files | `combo.damage.by_hit`, or `air_hit_damage` | S | Health after a fixed combo |
+| 1e. **Built** (`tekken_damage.py`): damage scaling | rules files | `combo.damage.by_hit`, or `air_hit_damage` | S | Health after a fixed combo |
 
 1c needs a tracking value per move. Start with three groups (normal, weak side, homing) and tune by hand.
 
