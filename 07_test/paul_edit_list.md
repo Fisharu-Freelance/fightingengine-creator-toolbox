@@ -31,6 +31,12 @@ Found on the way and fixed: 1+2 came out in 15 frames instead of 28 (the release
 | B1 | One bound per combo: used only when a bound really happens, so a db+2 opener keeps it and d+1+2 spends it; back again with the next combo | built; works in the simulator, **needs your test** |
 | B2 | Bound rebuilt from the user's Tekken 6 video: slam onto the shoulders, legs up, about 1.4 s to flat (Tekken 8 animation). Baseline: after a bound, dash up d+4,2,1+2 connects (db+2, b+1,2 and d+1+2). Hits after the bound pop lower and drift less, so combos don't carry to the ring edge from round start | needs your test |
 
+### System mechanics (from `tekken_system_plan.md`, phase 1)
+
+| # | What | Status |
+|---|---|---|
+| G1 | Neutral guard: Paul blocks highs and mids when idle or walking back, lows when crouching; walking or dashing forward, attacks, steps and stances don't block. The dummy only guards when it holds back or crouches, so it stays open for combos. FightMan's own strings (not the dummy's) can still break through on the second hit | needs your test |
+
 ### Wall splats
 
 | # | What | Status |

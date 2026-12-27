@@ -128,6 +128,7 @@ def main():
         labels[s["state"]] = s["label"]
         hits.append(s)
     F.add_colliders(OUT, hits)
+    F.neutral_guard(OUT, idle=False)
     p = os.path.join(OUT, "internal", "rules", "23-reactions.ferules")
     d = json.load(open(p, encoding="utf-8"))
     d["data"]["reactions"].update(mini["reaction_keys"])

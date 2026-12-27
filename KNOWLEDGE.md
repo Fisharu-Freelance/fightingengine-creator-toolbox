@@ -169,6 +169,9 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 | Bound floats 2 m up, no time for a dash after it | the engine's juggle flight ran before FightMan's bound clip | own state `nj_bound` with Tekken 8's `aDw_tatakiB`; `vertical`/`horizontal` 0 in BOUND_ROUTE; timing in TIMING/HITTABLE - `tekken_bound.py` |
 | After a d+1+2 opener the bound counted as unused | at contact `combo.hits` still has the count before the hit, so the second hit reads 1 | every move marks the bound used when it hits an opponent in the bound state - `state_text()` |
 | Combos after a bound carry too far | hits after it used the normal juggle pop and drift | AFTER_BOUND in `gen_fe.py` (`vertical` 3.0, `horizontal` 1.2) |
+| Standing still doesn't block | FightMan guards by holding back; the engine's `neutral_guard` switch does nothing | `guards_by = state` + `holds_guard` per state - `neutral_guard()` in `tekken_floor.py` (dummy: `idle=False`, it stays open) |
+| The second hit of a blocked string connects | block stun lent by the attacker ignores `holds_guard` | guard keys left out of `reactions`, so the defender plays his own - `neutral_guard()` |
+| Throws never touch a fighter with `guards_by = state` | `level = throw` is skipped | throws get `level = unblockable` - `state_text()` |
 | 1+2 comes out in 15 frames | release acted at once | `execute` on `extra_commands` - `mechanics_paul.json` |
 
 ## Linter (gen_fe.lint) checks

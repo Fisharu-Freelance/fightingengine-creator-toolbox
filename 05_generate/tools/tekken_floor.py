@@ -143,6 +143,51 @@ def wakeup_clips():
     return sorted({v[1] for v in list(FLOOR.values()) + list(ROLLS.values())})
 
 
+# What a fighter blocks is decided by the state, not by holding back: standing still blocks highs and mids, crouching blocks lows.
+# Every other state (walking or dashing forward, attacks, sidesteps, stances, back turned) blocks nothing.
+GUARD_STATES = {"stand": ["idle", "guard_ready", "guard_hit", "guard_high_hit", "rb_elbow_guard", "rb_jab_guard", "rb_pp_guard",
+                          "side_kick_guard", "pp_hit_open", "movement_set_walk_back_start", "movement_set_walk_back",
+                          "movement_set_walk_back_stop", "movement_set_walk_forward_stop", "movement_set_run_stop",
+                          "movement_set_run_stop_l", "movement_set_sidewalk_left_stop", "movement_set_sidewalk_right_stop",
+                          "movement_set_crouch_end", "movement_set_crouch_end_back"],
+                "crouch": ["movement_set_crouch_start", "movement_set_crouch", "guard_crouch_hit"]}
+
+
+# The training opponent must stay open when the editor's guard setting is off: it only guards while walking back or crouching
+NEUTRAL = ["idle", "pp_hit_open", "movement_set_walk_back_stop", "movement_set_walk_forward_stop", "movement_set_run_stop",
+           "movement_set_run_stop_l", "movement_set_sidewalk_left_stop", "movement_set_sidewalk_right_stop", "movement_set_crouch_end"]
+
+
+def neutral_guard(folder, idle=True):
+    """Tekken's neutral guard; idle=False leaves out the states with no direction held. The engine's `neutral_guard` switch did
+    nothing; `guards_by` and `holds_guard` do it (not in its guide). A state lent by the attacker ignores `holds_guard`, so block
+    stun must not be lent, or the second hit of a string connects: without the key in `reactions` the defender plays his own."""
+    p = os.path.join(folder, "internal", "character.ferules")
+    d = json.load(open(p, encoding="utf-8"))
+    d["data"]["guards_by"] = "state"
+    G.write(p, json.dumps(d, indent=2))
+    p = os.path.join(folder, "internal", "rules", "23-reactions.ferules")
+    d = json.load(open(p, encoding="utf-8"))
+    common = json.load(open(os.path.join(folder, "internal", "rules", "08-fallback_reactions.ferules"), encoding="utf-8"))["data"]["fallback_reactions"]
+    stun = {s for names in GUARD_STATES.values() for s in names}
+    d["data"]["reactions"] = {k: v for k, v in d["data"]["reactions"].items()       # Paul keeps the special ones (rb_jab_guard ...),
+                              if v not in stun or idle and k.split(".")[-1] not in list(common) + ["guard_crouch"]}    # to answer the opponent's jabs
+    G.write(p, json.dumps(d, indent=1))
+    want = {s: g for g, names in GUARD_STATES.items() for s in names if idle or s not in NEUTRAL}
+    for sub in ("states", "reactions"):
+        for f in sorted(os.listdir(os.path.join(folder, sub))):
+            p = os.path.join(folder, sub, f)
+            if not f.endswith(".festate"):
+                continue
+            t = open(p, encoding="utf-8").read()
+            new = re.sub(r"(?m)^\[State ([^\]]+)\][^\n]*\n",
+                         lambda m: m.group(0) + ("holds_guard = %s\n" % want.pop(m.group(1)) if m.group(1) in want else ""), t)
+            if new != t:
+                G.write(p, new)
+    if want:
+        raise SystemExit("neutral_guard: no state " + ", ".join(sorted(want)))
+
+
 def add_colliders(folder, states):
     p = os.path.join(folder, "internal", "rules", "05-colliders.ferules")
     d = json.load(open(p, encoding="utf-8"))

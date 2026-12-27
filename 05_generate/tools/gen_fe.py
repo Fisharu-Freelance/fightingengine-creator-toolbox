@@ -85,7 +85,8 @@ def state_text(st):
         if st.get("ground"):
             names += [floor_reach(st, h)["name"] for h in st["hits"]]
         L += ["", "; Attack", "active = %d, %d" % (a0, max(a0, a1)), "damage = %d" % scaled(st.get("damage", 0)),
-              "level = %s" % st.get("level", "mid"), 'targets = ["standing","crouching","airborne"]', "hitstop = 0",
+              # `level = throw` never touches a defender with guards_by = state (neutral_guard() in tekken_floor.py)
+              "level = %s" % ("unblockable" if st.get("level") == "throw" else st.get("level", "mid")), 'targets = ["standing","crouching","airborne"]', "hitstop = 0",
               "hitboxes = %s" % jdump(names)]
         if st.get("level") == "high":
             L[-3] = 'targets = ["standing","airborne"]'

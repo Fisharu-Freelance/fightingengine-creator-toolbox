@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import simulate as M  # noqa: E402
 
 PIPE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PAUL = os.path.join(M.FE, "Projects", "Paul", "character.fedef")
 BASE = os.path.join(PIPE, "07_test", "baseline.txt")
 STANCE = {"CS": "d:2 df:2 f:2 ", "SWA": "d:2 db:2 b:3 ", "SS": "u:3 n:9 "}
 SKIP = r"[HR]\.|FC|hFC|OTG|Take|Left|Right|Back|db\+4|1\+2\+3|qcf|cd|d,db"
@@ -171,6 +172,10 @@ WALL = {
     "d+1+2 (bound, no splat)": "n:14 d+1+2:3 n:150",
     "qcf+2 blocked": "d:2 df:2 f:2 f+2:3 n:150 | b:220",
 }
+# Paul against Paul: what he blocks in each stance (high and mid when idle or walking back, low when crouching, nothing else)
+GUARD = {"%s v %s" % (a, d): "n:14 %s:3 n:70 | %s" % (a, x) for a in ("1", "df+1", "d+4", "1+3")
+         for d, x in {"idle": "n:90", "back": "b:90", "forward": "f:90", "crouch": "d:90"}.items()}
+GUARD["1,2 v idle, then crouch"] = "n:14 1:3 n:8 2:3 n:80 | n:30 d:80"
 CARRY = {
     "df+2, db+2": "n:14 df+2:3 n:26 f:10 db+2:3 n:150",
     "df+2, b+1,2": "n:14 df+2:3 n:26 f:10 b+1:3 n:12 2:3 n:150",
@@ -182,10 +187,10 @@ def suites():
     launch = "df+2:3 n:250"
     paul, dummy, guard = {}, {}, {}
     for k, v in FLOOR.items():
-        paul["paul floor " + k] = "n:96 %s n:150 | %s" % (v, launch)
+        paul["paul floor " + k] = "f:15 n:81 %s n:150 | %s" % (v, launch)          # walking forward: he blocks when idle
         dummy["dummy floor " + k] = "%s | n:96 %s n:150" % (launch, v)
     for k, v in TECH.items():
-        paul["paul tech " + k] = "n:85 %s n:150 | %s" % (v, launch)
+        paul["paul tech " + k] = "f:15 n:70 %s n:150 | %s" % (v, launch)
         dummy["dummy tech " + k] = "%s | n:85 %s n:150" % (launch, v)
     face_down = "f:2 n:2 f:2 n:2 f+2:3 n:380"                        # running 2 leaves the dummy face down
     for k, v in {"3": "n:204 3:3", "4": "n:204 4:3", "u": "n:204 u:3", "tech u": "n:187 u:5", "tech f": "n:187 f:5"}.items():
@@ -193,8 +198,8 @@ def suites():
     for k, v in STAND.items():
         dummy["dummy " + k] = "n:1 | %s n:110" % v
     for k, v in {"3": "3:3", "4": "4:3", "d+4": "d+4:3"}.items():
-        guard["paul floor %s vs stand guard" % k] = "n:96 %s n:150 | df+2:3 n:%d b:60" % (v, 90 if k == "d+4" else 99)
-        guard["paul floor %s vs crouch guard" % k] = "n:96 %s n:150 | df+2:3 n:55 db:200" % v
+        guard["paul floor %s vs stand guard" % k] = "f:15 n:81 %s n:150 | df+2:3 n:%d b:60" % (v, 90 if k == "d+4" else 99)
+        guard["paul floor %s vs crouch guard" % k] = "f:15 n:81 %s n:150 | df+2:3 n:55 db:200" % v
     wavu = json.load(open(os.path.join(PIPE, "03_spec", "wavu_paul_notes.json"), encoding="utf-8"))["moves"]
     moves = {k: from_wavu(k) for k in wavu if wavu[k].get("hit")}
     special = {"paul special " + k: v for k, v in SPECIAL.items()}
@@ -202,7 +207,7 @@ def suites():
     grounded.update({"paul bound " + k: v for k, v in BOUND.items()})
     return [({"paul " + k: v for k, v in moves.items() if v}, 0.6, "fightman"), (special, 0.6, "fightman"),
             ({"paul wall " + k: v for k, v in WALL.items()}, 0.5, "dummy", 2.7), ({"paul carry " + k: v for k, v in CARRY.items()}, 0.5, "dummy", 1.1),
-            (grounded, 0.4, "dummy"),
+            (grounded, 0.4, "dummy"), ({"paul guard " + k: v for k, v in GUARD.items()}, 0.5, PAUL),
             (dict(paul, **dict(dummy, **guard)), 0.5, "dummy")]
 
 
