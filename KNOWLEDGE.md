@@ -84,6 +84,8 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 - `.feanim` `pose_times = [t, t, ...]` (seconds, one per state frame): repeat one time to hold a pose.
 - Controllers usable in scripts: `SuperPause` (stops the opponent; `pause_rank`, `pause_projectiles`), `HitBy`/`NotHitBy`,
   `AttackMulSet`, `DefenceMulSet`, `Helper`.
+- In a state's `when`: `{"opponent":{"from":["borrowed:0::<state>"]}}` sees a state our own move lends (the plain name does not match; `borrowed:1::` when the attacker is player 2, checked by simulator).
+  `combo.hits` is the attacker's count: N after the Nth hit, N-1 inside `reaction_routes`. `opponent.combo.hits` and `combo.points` read 0 there; `combo_add` takes a whole number, not a name.
 
 ## Tekken data facts
 - Cancel entry: `command` (high dword = buttons 1/2/4/8 | 0x40000000, low dword = direction bits), `window` (start,end),
@@ -155,6 +157,7 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 | Perfect input always or never comes out | windows were widened for strings | `EXACT` / `PERFECT` - `build_spec.py` |
 | A move entered part-way jumps metres forward | the clip's travel up to that frame is applied at once | cut the clip and restart its travel: `charged()` - `derived_clips.py` |
 | A sound list in `[Sound N]`: random choice unproven | documented for hit sounds only, and the simulator shows no `[Sound]` cues | one `[Event]` per line with `when = {"test":"(match.frame % 3) == 0"}` - `gen_fe.py` |
+| Bound refused in a fresh combo, or possible twice in one | a 4-second timer set by any tornado move that landed | set only while the opponent is in `borrowed:0::nj_bound`, cleared by the hit with `combo.hits == 1` - `state_text()`, BOUND_* in `gen_fe.py` |
 | 1+2 comes out in 15 frames | release acted at once | `execute` on `extra_commands` - `mechanics_paul.json` |
 
 ## Linter (gen_fe.lint) checks

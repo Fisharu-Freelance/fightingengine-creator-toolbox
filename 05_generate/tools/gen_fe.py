@@ -133,10 +133,15 @@ def state_text(st):
                 L += ["frame = %d" % c.get("frame", 0), "clock = state", "goto = %s" % c["value"]]
         else:
             raise ValueError("unsupported controller type %s in %s" % (typ, st["state"]))
-    if st.get("tornado") and st.get("hits"):       # spent: no second bound in the same combo
-        n_ev += 1
-        L += ["", "[Event %d]" % n_ev, "; Bound used", "frames = %d, %d" % (min(h["active"][0] for h in st["hits"]) - 1, st["frames"] - 1),
-              "clock = state", "phase = after_contact", 'when = {"landed":true}', "gauge_set.bound = %d" % BOUND_FRAMES]
+    if st.get("hits") and st.get("level") != "throw":      # one bound per combo: see BOUND_ROUTE
+        frames = "frames = %d, %d" % (min(h["active"][0] for h in st["hits"]) - 1, st["frames"] - 1)
+        rules = [("New combo: bound available again", {"landed": True, "test": "combo.hits == 1"}, 0)]
+        if st.get("tornado") or "nj_bound" in (st.get("reaction"), st.get("counter_reaction")):
+            rules.append(("Bound used", {"landed": True, "opponent": {"from": BOUND_STATES}}, BOUND_FRAMES))
+        for label, when, value in rules:
+            n_ev += 1
+            L += ["", "[Event %d]" % n_ev, "; " + label, frames, "clock = state", "phase = after_contact", "when = " + jdump(when),
+                  "gauge_set.bound = %d" % value]
     if st.get("perfect") and st.get("hits"):       # twinkle on contact (once per event)
         for how in ("landed", "guarded"):
             n_ev += 1
@@ -179,8 +184,10 @@ def perfect_effect(folder):
 
 
 # Tornado moves put an airborne opponent into FightMan's bound (legs up, one more string), once per combo:
-# the attacker's "bound" gauge is set when such a move lands and runs down over BOUND_FRAMES.
-BOUND_FRAMES = 240
+# the attacker's "bound" gauge is set when the opponent really enters the bound (a tornado move that hits a standing
+# opponent leaves it alone) and cleared by the first hit of the next combo. It also runs down, as a safety net only.
+BOUND_FRAMES = 600
+BOUND_STATES = ["borrowed:0::nj_bound", "borrowed:1::nj_bound", "nj_bound"]     # the opponent plays the attacker's copy
 BOUND_ROUTE = [{"slot": "bound", "posture": "air", "guarded": False, "reaction": "nj_bound", "override_air": True,
                 "when": {"gauge": {"bound": {"max": 0}}}}]
 HOMING_LIMBS = {"R_Hand": ("R_LowerArm", "R_Hand"), "L_Hand": ("L_LowerArm", "L_Hand"),

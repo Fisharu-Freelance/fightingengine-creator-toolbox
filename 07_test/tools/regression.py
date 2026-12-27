@@ -149,6 +149,15 @@ GROUNDED = {
     "df+1 misses": "df+1:3",
 }
 
+# one bound per combo: a second one is refused, an opener that doesn't bound leaves it, a new combo has it again
+BOUND = {
+    "db+2 opener": "db+2:3 n:80",
+    "launch, db+2": "df+2:3 n:40 db+2:3 n:90",
+    "d+1+2, db+2 (refused)": "d+1+2:3 n:56 db+2:3 n:90",
+    "again after getting up": "df+2:3 n:40 db+2:3 n:200 f:30 n:3 df+2:3 n:40 db+2:3 n:70 | n:170 u:30 n:300",
+    "db+2 opener, then launch, db+2": "db+2:3 n:180 f:30 n:3 df+2:3 n:40 db+2:3 n:70 | n:85 u:40 n:300",
+}
+
 
 def suites():
     """name: (tests, half distance, opponent). Launch = df+2; the launched fighter lands 84 frames after the first input."""
@@ -172,6 +181,7 @@ def suites():
     moves = {k: from_wavu(k) for k in wavu if wavu[k].get("hit")}
     special = {"paul special " + k: v for k, v in SPECIAL.items()}
     grounded = {"paul grounded " + k: "df+2:3 n:84 %s n:90" % v for k, v in GROUNDED.items()}
+    grounded.update({"paul bound " + k: v for k, v in BOUND.items()})
     return [({"paul " + k: v for k, v in moves.items() if v}, 0.6, "fightman"), (special, 0.6, "fightman"), (grounded, 0.4, "dummy"),
             (dict(paul, **dict(dummy, **guard)), 0.5, "dummy")]
 
@@ -180,7 +190,7 @@ def report(only=""):
     lines = []
     todo = [({k: v for k, v in t.items() if only in k}, half, who) for t, half, who in suites()]
     todo = [x for x in todo if x[0]]
-    with ThreadPoolExecutor(2) as ex:                               # both suites at once, 4 engine processes each
+    with ThreadPoolExecutor(3) as ex:                               # three suites at once, 4 engine processes each
         done = list(ex.map(lambda x: M.run(x[0], x[1], p2=M.opponent(x[2])), todo))
     for cases in done:
         for name, c in cases.items():

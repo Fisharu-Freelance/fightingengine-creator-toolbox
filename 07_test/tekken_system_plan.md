@@ -15,6 +15,7 @@ names and holds no game assets, so it can carry original characters with their o
 - **Unconfirmed** no good source, or not tested
 
 **Since then:** grounded hits (1a), Paul's movement clips, jump attacks and perfect inputs are built; see `paul_edit_list.md`. The rest stands.
+The bound limit (1b) is built too, with the recommended answers to decisions 2 and 3; the two faults in section 3 are fixed.
 
 The project was being edited during this review. Snapshot: `gen_fe.py` 19:52, `tekken_floor.py` 19:59, `Projects\Paul` 19:59.
 

@@ -26,6 +26,10 @@ Status: new → building → **needs your test** → confirmed. Use "blocked" wi
 
 Found on the way and fixed: 1+2 came out in 15 frames instead of 28 (the release now waits for the game's frame 16).
 
+| # | Bound rules (from `tekken_system_plan.md`, 1b) | Status |
+|---|---|---|
+| B1 | One bound per combo: used only when a bound really happens, so a db+2 opener keeps it and d+1+2 spends it; back again with the next combo | built; works in the simulator, **needs your test** |
+
 ### Long-term tasks
 | # | Request (user's words) | Status |
 |---|---|---|
