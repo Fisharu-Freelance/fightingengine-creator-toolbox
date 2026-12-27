@@ -41,8 +41,8 @@ Nothing in a fighter's own files is encrypted or compressed.
 - `*.jcv` maps role numbers to joints; roles 0 and 1 carry travel and hip height. Constraint-driven twist joints need merging or baking.
 
 ## Frame data
-- Active frames, level and limb come from the game's own scripts (P). Power is damage/stun (P, from the program). Rules and formulas: `system_mechanics.md`. Pushback and launch height: not found.
-- Not checked: whether frames count from 0 or 1. Mizuumi's wiki has pages for the game; its bot check stopped us, so contents and license are unknown.
+- Active frames, level and limb come from the game's own scripts (P). Power is damage/stun (P, from the program). Rules and formulas: `system_mechanics.md`. Push and launch come from one more value per move (P; formulas read by hand).
+- Frames count from 1; checked against the Mizuumi wiki, whose pages the user saved in `Reference Material/Bloody Roar Extreme/` (local only, don't copy them into the repo).
 
 ## Rules
 Light and heavy guard, beast gauge, Hyper Beast, damage and stun: `system_mechanics.md`.

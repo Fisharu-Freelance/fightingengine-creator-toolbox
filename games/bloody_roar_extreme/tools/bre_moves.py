@@ -7,6 +7,7 @@ The .mot of the fighter must lie beside the .seq, and the shared one in ../cmn, 
 """
 import argparse
 import csv
+import math
 import os
 import re
 import struct
@@ -19,6 +20,7 @@ from bre_common import Problem, need_file, role_name, run
 # Bits of the attack word, bit 0 first. The names come from a table in the game's own program.
 FLAGS = ("REPLAY BDRIVE BIT2 POW_W POW_M POW_S LOW MIDDLE HIGH PUNCH KICK THROW OIUCHI SPECIAL NOGUARD TDOWN COUNTER BREAK COMBO "
          "DOWN YORO BUTT UKI FURI KORO REACH_L TATA HENSIN BEAST FREEZE CANCEL ATKCAN").split()
+WEIGHT = 650                                                     # of the one who is hit; Alice's (bre_stats.py)
 PLAY = struct.pack("<I", 0xBA0)                                  # script routine "play this clip", the same in all fighters
 DIRECTIONS = {1: "6", 2: "4", 4: "8", 5: "9", 6: "7", 8: "2", 9: "3", 10: "1"}
 BUTTONS = ((0x10, "P"), (0x20, "K"), (0x40, "B"), (0x200, "G"))
@@ -52,7 +54,7 @@ def read_attack(s, n, clips):
     b = s.b
     at, end = s.span(n)
     clip = attr = None
-    active, limbs, power = [], [], []
+    active, limbs, power, push = [], [], [], []
     for o in range(at, min(end, len(b) - 12), 4):
         h = b[o:o + 4]
         if h == b"\x04\x02\x02\x3f" and b[o + 8:o + 12] == b"\x01\x3c\0\0" and b[o + 12:o + 16] == PLAY and clip is None:
@@ -62,11 +64,13 @@ def read_attack(s, n, clips):
         elif h[0] == 0x21 and h[2:] == b"\0\x26":
             p, q = s.u16(o + 4), s.u16(o + 6)
             if h[1] == 7:
-                active.append((p, q))
+                active.append((p, q - 1))                        # the script names the first frame after the hit
             elif h[1] == 4:
                 limbs.append("%s:%d" % (role_name(p), q))
             elif h[1] == 5:
                 power.append("%d/%d" % (p, q))
+            elif h[1] == 6:
+                push.append(p)
     if attr is None and not active:
         return None
     source, frames = "", ""
@@ -93,8 +97,18 @@ def read_attack(s, n, clips):
     return dict(action=n, clip=clip if clip is not None else "", clip_file="%s_%04d" % (source, clip) if frames else "", clip_frames=frames,
                 form="beast" if "BEAST" in names else "human", level="+".join(f.lower() for f in names if f in ("LOW", "MIDDLE", "HIGH")),
                 limb="+".join(f.lower() for f in names if f in ("PUNCH", "KICK", "THROW")),
-                active=" ".join("%d-%d" % a for a in active), power=" ".join(power), flags=" ".join(names),
+                active=" ".join("%d-%d" % a for a in active), power=" ".join(power),
+                push=" ".join("0x%04x" % p for p in push), launch_m=" ".join("%.2f/%.2f" % launch(p) for p in push) if {"UKI", "FURI", "DOWN"} & set(names) else "", flags=" ".join(names),
                 hit_bones_radius=" ".join(limbs), check="; ".join(check))
+
+
+def launch(push, weight=WEIGHT, combo=1):
+    """Height and distance in metres of a launch (flags UKI, FURI, DOWN), first hit of a combo. From the program, address 4b3d0; not measured in the running game."""
+    push = push or 0x4000                                        # the program's default
+    a = (abs(push if push < 0x8000 else push - 0x10000) * 6 // 8 + 0x2000) * (65 - combo) / 64 * 2 * math.pi / 0x10000
+    k = 4800 / (4000 + weight)
+    up, back = -1.015625 * math.cos(a) * k, 0.390625 * math.sin(a) * k
+    return (max(up, 0) ** 2 / (2 * 0.048828) * 0.1, abs(back) * max(up, 0) * 2 / 0.048828 * 0.1)
 
 
 def button(v):
@@ -207,7 +221,7 @@ def show(s, n):
         raise Problem("there is no action %d (0 to %d)" % (n, len(s.actions) - 1))
     at, end = s.span(n)
     known = {b"\x01\x32": "jump", b"\x01\x33": "jump if", b"\x01\x34": "jump if not", b"\x01\x3c": "call"}
-    ops = {4: "touch: bone, radius", 5: "power", 6: "unknown, one value", 7: "active: first, last"}
+    ops = {4: "touch: bone, radius", 5: "power", 6: "push direction", 7: "active: first, first after"}
     o = at
     while o < end:
         h, t = s.b[o:o + 4], ""

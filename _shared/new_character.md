@@ -31,7 +31,7 @@ Answer these before any long work. A "no" to one of the first three stops the ch
 
 ### Then research the game's rules (required, once per game)
 Every game has its own system: guard, meters, scaling, stun, throws, forms. Write `games/<game>/system_mechanics.md` from the template before stage 6, with
-numbers and sources. The game's own files beat a wiki. Try each unusual rule once on a copy of FightMan in the simulator. **Never let the first character's rules
+numbers and sources. The game's own files beat a wiki. Use guides for what the files don't show, and to check your formulas on two or three moves. Leave out the original's training mode: the engine has its own. Try each unusual rule once on a copy of FightMan in the simulator. **Never let the first character's rules
 stand in for the new game's**: borrowed moves are fine, borrowed rules are not.
 
 ## 3. One thin slice first
