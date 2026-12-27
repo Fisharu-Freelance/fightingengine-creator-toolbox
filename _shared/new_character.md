@@ -38,6 +38,7 @@ stand in for the new game's**: borrowed moves are fine, borrowed rules are not.
 Take **one idle, one walk, one jab and one launcher** through every stage until they play in the editor. Problems with scale, bone direction,
 hand poses and materials show up here, with four clips instead of two hundred.
 
+All steps up to a playable fighter are commands (`by_hand.md`); Alice's slice went through them that way.
 Build the slice with `05_generate/tools/build_character.py` and a move table of two rows. It fills the rest.
 
 ### Fill the gaps

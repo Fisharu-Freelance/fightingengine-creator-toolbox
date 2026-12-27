@@ -95,6 +95,9 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 | Editor import makes a bare sheet | New Character Sheet only binds idle | `assemble_project.py` merges FightMan's sheet |
 | "Actor callback 9[0].clip: no clip named rise_up_hand_post" | FightMan-only animation layers | stripped in `assemble_project.py` (FIGHTMAN_ONLY_CLIPS) |
 | Editor title says FightMan | `01-_info` name | set in `assemble_project.py` |
+| Engine refuses the fighter: "Unknown bone: L_LowerLeg" | FightMan's hit shapes and floor points use his bone names; only Tekken skeletons share them | `fit_body.py`, called by `build_character.py`: names by body part, floor points measured on the model's skin |
+| Legs swing with the upper body, gaps at the waist | the add-on took a helper bone as pelvis and the pelvis as spine | `rig.roles` in the recipe - `make_pack.py` prints what it chose |
+| Buttons do nothing in the last frames of walking, or commands reach past the end | borrowed commands end where FightMan's clip ends | `fit_commands()` in `build_character.py` |
 | Character floats high above the floor | FightMan cm offsets on metre bones | `root_scale()` conversion in `assemble_project.py` |
 | Most moves unreachable | routes only in idle; idle 129 f vs routes to 70 | `movement_routes()`, idle frames = clip length — `gen_fe.py` |
 | Two-button moves (1+2, 3+4, 1+3) hard/impossible | same-frame requirement | `pressed_any`+`held` — `btn_fields()` |

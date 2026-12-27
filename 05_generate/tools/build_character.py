@@ -14,6 +14,9 @@ Block "sheet" of the recipe:
   skeleton     skeleton JSON the clips belong to          root_scale centimetres of the clips -> metres (default 0.01 x model scale)
   health       full health in the game (damage is scaled) movement   {engine state: [clip, frames]}, e.g. "movement_set_walk_forward"
   fill         "paul" or "fightman"
+  buttons      optional: the game's own button names for the table, {"P": "1", "K": "3"} = P is written instead of 1
+  damage_factor  optional, 1 if left out: extra factor on all damage of this fighter (fairness between games x the fighter's own
+                 attack strength; _shared/tools/damage_fairness.py)
 
 Move table, one row per move (example: characters/_template/moves.csv):
   input    buttons 1 2 3 4 = left punch, right punch, left kick, right kick; directions u d f b (df = down-forward);
@@ -40,6 +43,7 @@ import rebuild_paul as R       # noqa: E402
 MARK = "built-by-build_character.txt"
 PAD = {"d": 2, "u": 8, "f": 6, "b": 4, "df": 3, "db": 1, "uf": 9, "ub": 7, "n": 5}
 BUTTON = {"1": 64, "2": 32, "3": 16, "4": 128}
+ALIAS = {}                     # the game's own button names, from the recipe
 BY_LEVEL = {"high": "hit_high", "mid": "hit_mid", "low": "hit_low", "unblockable": "far_fly"}
 GUARD = {"high": "guard_high", "mid": "guard_mid", "low": "guard_low"}
 SIDESTEPS = {"sidestep_left": ("sSTEP_01L", 41), "sidestep_right": ("sSTEP_01R", 41)}       # FightMan's own only fit his model
@@ -55,12 +59,13 @@ def parse_input(text):
     for part in text.replace(" ", "").split(","):
         d, b = [], 0
         for x in part.split("+"):
+            x = ALIAS.get(x, x)
             if x in BUTTON:
                 b |= BUTTON[x]
             elif x in PAD:
                 d = [PAD[x]]
             else:
-                raise ValueError("input %r: %r is not a direction (u d f b df db uf ub n) or a button (1 2 3 4)" % (text, x))
+                raise ValueError("input %r: %r is not a direction (u d f b df db uf ub n) or a button (%s)" % (text, x, " ".join(["1 2 3 4"] + list(ALIAS))))
         steps.append(dict({"directions": d}, **({"buttons": b} if b else {})))
     if not steps[-1].get("buttons"):
         raise ValueError("input %r has no button" % text)
@@ -168,6 +173,32 @@ def borrowed(folder, own):
     return out
 
 
+def fit_commands(out, movement):
+    """Borrowed commands reach to the end of the borrowed clip. Our own clip is shorter (commands past the end) or longer
+    (buttons dead near the end): let them reach to the end of ours. The move list repeats start, end and execute."""
+    lp = os.path.join(out, "internal", "rules", "00-_command_list.ferules")
+    listing = json.load(open(lp, encoding="utf-8"))
+    idle = G.state_frames(R.FIGHTMAN, "idle")
+    for s in movement:
+        p, old, new = os.path.join(out, "commands", s + ".fecmd"), G.state_frames(R.FIGHTMAN, s), G.state_frames(out, s)
+        if not (os.path.exists(p) and old and new) or old == new:
+            continue
+
+        def fit(key, n):
+            return new if key == "end" and n in (old, idle) else min(new, n)
+        text = open(p, encoding="utf-8").read()
+        text = re.sub(r"(?m)^(start|end|execute) = (\d+)", lambda m: "%s = %d" % (m.group(1), fit(m.group(1), int(m.group(2)))), text)
+        open(p, "w", encoding="utf-8", newline="\n").write(text)
+        for e in listing["data"]["_command_list"]:
+            if e["from"] == s:
+                e["match"].update({k: fit(k, e["match"][k]) for k in ("start", "end", "execute") if k in e["match"]})
+    json.dump(listing, open(lp, "w", encoding="utf-8", newline="\n"), indent=1)
+
+
+def root_of(out):
+    return re.search(r"(?m)^root_bone\s*=\s*(\S+)", open(os.path.join(out, "character.fedef"), encoding="utf-8").read()).group(1)
+
+
 def load_recipe(path):
     recipe = json.load(open(full(path), encoding="utf-8"))
     if "sheet" not in recipe:
@@ -198,6 +229,11 @@ def main(path, check=False):
         raise SystemExit("%s exists and was not made by this tool. Choose another \"project\" in the recipe." % out)
     clips = find_clips(sheet["clips"])
     bones = {b["name"] for b in json.load(open(full(sheet["skeleton"])))}
+    ALIAS.clear()
+    ALIAS.update(sheet.get("buttons", {}))
+    wrong = [k for k, v in ALIAS.items() if v not in BUTTON or k in PAD or k in BUTTON]
+    if wrong:
+        raise SystemExit("sheet.buttons: %s must be a new name for one of 1 2 3 4" % ", ".join(wrong))
     moves, bad = read_moves(full(sheet["moves"]), clips, bones)
     movement = sheet.get("movement", {})
     bad += ["movement %s: no clip named %r" % (k, v[0]) for k, v in movement.items() if v[0] not in clips]
@@ -210,6 +246,7 @@ def main(path, check=False):
 
     fill = sheet.get("fill", "paul")
     import build_dummy as D
+    import fit_body as B
     import tekken_floor as F
     if fill == "paul":
         have = F.clip_files(os.path.join(R.PIPE, "02_normalize"))
@@ -236,7 +273,7 @@ def main(path, check=False):
     A.add(out, full(sheet["skeleton"]), [clips[c] for c in sorted(used)])
 
     # own moves
-    scale, G.DAMAGE_SCALE = G.DAMAGE_SCALE, 100 / sheet.get("health", 100)
+    scale, G.DAMAGE_SCALE = G.DAMAGE_SCALE, 100 / sheet.get("health", 100) * sheet.get("damage_factor", 1)
     for m in moves:
         F.put_state(out, "attacks", m["state"], G.state_text(m).replace("  (Tekken 8: %s)" % m["game_move"], "  (clip %s)" % m["clip"]))
         F.put_clip(out, m["state"], 'clip = "%s"\nblend_frames = 4' % m["clip"])
@@ -273,6 +310,8 @@ def main(path, check=False):
                 and x["_inp"]["buttons"] & m["_inp"]["buttons"] and bin(m["_inp"]["buttons"]).count("1") == 1]
         if late:
             F.edit_commands(out, m["state"], first=blocks(late, 3))
+    fit_commands(out, movement)
+    B.fit(out, R.FIGHTMAN, root_of(out))
     F.set_labels(out, {m["state"]: "%s \u00b7 %s" % (m["label"], ("%s, " % m["_after"] if m["_after"] else "") + m["_input"]) for m in moves})
     rest = borrowed(out, [m["_inp"] for m in starters])
     lines = ["# Still borrowed: %s" % recipe.get("name", sheet["project"]), "",

@@ -13,6 +13,8 @@ split in advance.
 | `03_spec/tools/` (all) | Tekken 8 | `tk8*` are the same files as in stage 2 (identical copies; `stance_follow` differs) |
 | `04_blender/tools/tk8_anim_import.py`, `tk8_weights.py` | Tekken 8 | Bone names, helper bones |
 | `04_blender/tools/build_model.py` | any | Parts -> one Blender file. `"weights": "tk8"` adds Tekken's helper bone rules |
+| `04_blender/tools/make_pack.py`, `import_pack.py` | any | The add-on's FE tab and the editor's New Character Sheet as commands |
+| `04_blender/tools/preview_motions.py` | any | Pictures of borrowed motions on the model, with the engine's own solver |
 | `04_blender/tools/build_cage.py` | any | Test stage with walls |
 | `04_blender/tools/build_dojo.py` | any | Test stage with breakable walls and a ledge; layout at the top of the file |
 | `_shared/tools/damage_fairness.py` | any | One damage factor per game, from `games/<game>/damage_rules.json` |
@@ -24,6 +26,7 @@ split in advance.
 | `05_generate/tools/derived_clips.py`, `extra_audio.py`, `rebuild_paul.py` | Paul | |
 | `05_generate/tools/tekken_heat.py`, `tekken_input.py` | Tekken 8 | Heat rules, recoverable health; early input after block and hit |
 | `05_generate/tools/build_character.py` | any | First version from a move table; borrows the rest |
+| `05_generate/tools/fit_body.py` | any | FightMan's hit and hurt shapes on another skeleton; floor points measured on the model's skin |
 | `05_generate/tools/build_dummy.py` | Tekken 8 | Training opponent; `add_basics()` is also what `build_character.py` borrows from |
 | `05_generate/tools/make_dummy.py`, `make_sound_bank.py` | any | Dummy from a built project; sound list |
 | `06_mechanics/mechanics_paul.json` | Paul | Holds Tekken's shared numbers too |

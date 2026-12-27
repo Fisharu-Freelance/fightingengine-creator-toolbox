@@ -15,9 +15,15 @@
   ],
   "out": "04_blender/<name>_built.blend"
  },
+ "rig": {
+  "forward": "-Y",
+  "pose": "t_pose",
+  "roles": {}
+ },
  "sheet": {
   "project": "<Name>",
-  "import": "Character-03",
+  "import": "<Name>-import",
+  "root_bone": "",
   "moves": "characters/<name>/moves.csv",
   "clips": [
    "C:/path/to/clips"

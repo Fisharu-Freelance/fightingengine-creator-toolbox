@@ -37,10 +37,11 @@ It checks your programs and lists the characters. The rest:
 |---|---|---|
 | `export` | you | get model, textures, animations and frame data out of the game: `games/<game>/EXTRACT.md` or `game.md` |
 | `model` | command | one Blender file: all parts on one skeleton, right size, animations |
-| `rig` | you, in Blender | tell the add-on which bone is which, save a T or A pose, make the folder for the editor |
-| `import` | you, in the editor | File > New Character Sheet |
+| `rig` | command | tells the add-on which bone is which, tests motions, makes the folder for the editor. You compare the printed list and look at one picture |
+| `import` | command | the editor's own import, with the editor closed |
 | `table` | you, in a spreadsheet | one row per move; the command checks it and names mistakes by line |
 | `build` | command | the playable project |
+| `looks` | command, optional | pictures of the borrowed motions (hits, falls, crouch) on your fighter |
 | `dummy` | command, optional | a training dummy with this game's rules |
 | `play`, `hand` | you | try it, write down what is wrong |
 
@@ -48,11 +49,13 @@ It checks your programs and lists the characters. The rest:
 Then add rows to the table and run `build` again; it takes about 20 seconds.
 
 ### The recipe
-`characters/<name>/recipe.json` says where your files are. Open it in Notepad. Write paths with `/`, not `\`. Two blocks:
+`characters/<name>/recipe.json` says where your files are. Open it in Notepad. Write paths with `/`, not `\`. Three blocks:
 - `model`: `parts` (.glb or .uemodel, body first), `skeleton`, `height` in metres, `clips` (folders), `out`. More settings, such as textures or
   a bone for the top of the head: first lines of `04_blender/tools/build_model.py`, and Paul's recipe as an example.
-- `sheet`: `import` (the project the editor made), `project` (the name you want), `moves`, `health` (full health in the game; damage is scaled
-  to 100), `movement` (your own walk, dash ...), `fill`.
+- `rig`: `forward` (`-Y` if you see the face in Blender's front view), `pose` (`t_pose` or `a_pose`), `roles` (only body parts the command gets wrong).
+- `sheet`: `import` (a name for the raw import), `root_bone` (the bone that moves the fighter over the floor), `project` (the name you want), `moves`, `health` (full health in the game; damage is scaled
+  to 100), `movement` (your own idle, walk, dash ...: `{"idle": ["clip name", 80]}`), `fill`, `buttons` (the game's own button names for the table, `{"P": "1"}`),
+  `damage_factor` (fairness between games, `_shared/cross_game_rules.md`).
 
 ### The move table
 `characters/<name>/moves.csv`, one row per move. Rows that begin with `#` are ignored. Columns: first lines of `05_generate/tools/build_character.py`.
@@ -97,7 +100,8 @@ Another Tekken 8 fighter: use the path for any game. Take the clips with `02_nor
 | `recipe.json, line ...` | a comma is missing, or a path has `\` |
 | `Correct these first, nothing was built` | mistakes in the move table, with line numbers |
 | `exists and was not made by this tool` | another project has that name; choose a new `project` in the recipe |
-| the fighter is giant, tiny or lies down | `height` and `root_scale` in the recipe; Forward in the FE tab |
+| the fighter is giant, tiny or lies down | `height` and `root_scale` in the recipe; `forward` in its block `rig` |
+| legs swing when the upper body turns | the pelvis is the wrong bone: `rig.roles` in the recipe, then `rig`, `import`, `build` |
 | he slides or floats while walking | `root_scale` in the block `sheet` |
 | anything in the game itself | the table in `KNOWLEDGE.md`: what you see, why, what to change |
 

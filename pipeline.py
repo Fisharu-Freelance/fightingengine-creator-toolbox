@@ -65,7 +65,7 @@ def load(name):
         raise SystemExit("characters/%s/recipe.json, line %d: %s (often a missing comma, or a \\ that must be /)" % (name, e.lineno, e.msg))
     v = {"name": name, "Name": r.get("name", name), "game": r.get("game", ""), "py": sys.executable, "blender": blender(), "blender_py": blender_python(),
          "projects": os.path.join(FE, "Projects"), "fe": FE, "recipe": "characters/%s/recipe.json" % name,
-         "model": r.get("model", {}).get("out", ""), "import": r.get("sheet", {}).get("import", ""), "project": r.get("sheet", {}).get("project", "")}
+         "model": r.get("model", {}).get("out", ""), "pack": os.path.splitext(r.get("model", {}).get("out", ""))[0] + "_pack", "import": r.get("sheet", {}).get("import", ""), "project": r.get("sheet", {}).get("project", "")}
     v.update(r.get("vars", {}))
     steps = json.load(open(os.path.join(PIPE, r.get("steps", "_shared/steps.json")), encoding="utf-8"))["steps"]
     return steps, v

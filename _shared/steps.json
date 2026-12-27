@@ -38,32 +38,47 @@
    "id": "rig",
    "title": "Make the FightingEngine pack in Blender",
    "how": [
-    "1. Open {model} in Blender. Click the skeleton. Press N and open the FE tab.",
-    "2. Type the source game and the name. Click Connect automatically. Go through the list of body parts and compare each with the name of the bone.",
-    "3. Set Forward: the blue arrow must point where the face looks.",
-    "4. Save a T pose (arms straight out) or an A pose (arms halfway down). The rest pose of most games is one of the two.",
-    "5. Test both ways: the mannequin's motion on your character, and your character's motion on the mannequin. Arms and legs must bend the right way.",
-    "6. Click Check model and repair what it lists. Then Add all actions, then Make editor folder. Choose an empty folder in 04_blender.",
-    "More: 04_blender/CONTRACT.md. To start again, close Blender without saving."
+    "Tells FightingEngine's add-on which bone is which, tests motions both ways and writes the pack. Blender stays closed.",
+    "It prints the body parts it found. Compare each with the name of the bone. Wrong ones go into {recipe}, block \"rig\": {\"roles\": {\"pelvis\": \"right bone\"}}.",
+    "forward and pose are in the same block; see the first lines of 04_blender/tools/make_pack.py.",
+    "By hand instead: open {model} in Blender, press N, FE tab, and follow 04_blender/CONTRACT.md. Then import that folder in the editor."
    ],
    "needs": [
     "{model}"
    ],
-   "check": "the add-on's model check is clean; the test motions look right from the front and from the side."
+   "check": "look at {pack}_check.png: your fighter in the rest pose, with the mannequin's motion, and the mannequin with your motion. Arms and legs bend the right way.",
+   "makes": [
+    "{pack}/pack.json"
+   ],
+   "run": [
+    "{blender}",
+    "-b",
+    "--python",
+    "04_blender/tools/make_pack.py",
+    "--",
+    "{recipe}"
+   ]
   },
   {
    "id": "import",
-   "title": "Import the pack in the FightingEngine editor",
+   "title": "Import the pack into FightingEngine",
    "how": [
-    "1. Start Editor.exe. File > New Character Sheet. Choose the folder from the step before.",
-    "2. The editor makes a new project, for example Character-01, in {projects}.",
-    "3. Its name must be the same as \"import\" in {recipe} (now: {import}).",
-    "Keep the folder from the step before: the build reads registration.json from it."
+    "Calls the editor's own import; the editor stays closed. Makes the project {import}.",
+    "Settings in {recipe}, block \"sheet\": import, root_bone (the bone that moves the fighter over the floor), movement.idle.",
+    "By hand instead: Editor.exe, File > New Character Sheet, choose the folder {pack}. Then write the name of the new project under \"import\"."
    ],
    "makes": [
     "{projects}/{import}/import-report.json"
    ],
-   "check": "the fighter stands on the floor in the editor and has the right size and colors."
+   "check": "it says: imported.",
+   "needs": [
+    "{pack}/pack.json"
+   ],
+   "run": [
+    "{py}",
+    "04_blender/tools/import_pack.py",
+    "{recipe}"
+   ]
   },
   {
    "id": "table",
@@ -128,6 +143,37 @@
     "{game}_dummy"
    ],
    "check": "errors: 0; in the editor choose it as the opponent."
+  },
+  {
+   "id": "looks",
+   "title": "Pictures of borrowed motions on your fighter",
+   "optional": true,
+   "how": [
+    "Being hit, launched, lying, crouching and dashing come from FightMan. This shows them on your model, four moments each.",
+    "Other states: add their names to the command."
+   ],
+   "needs": [
+    "{projects}/{project}/character.fedef",
+    "{pack}/pack.json"
+   ],
+   "makes": [
+    "04_blender/renders/{project}_motions.png"
+   ],
+   "run": [
+    "{blender}",
+    "-b",
+    "--python",
+    "04_blender/tools/preview_motions.py",
+    "--",
+    "{recipe}",
+    "hit_high",
+    "upper_launch",
+    "down",
+    "slam_front",
+    "movement_set_crouch",
+    "movement_set_dash_forward"
+   ],
+   "check": "open the picture: nothing twisted, feet and back on the line that marks the floor."
   },
   {
    "id": "play",
