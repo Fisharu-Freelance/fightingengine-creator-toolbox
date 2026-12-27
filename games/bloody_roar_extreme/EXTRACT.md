@@ -78,6 +78,7 @@ explorer "$out\ali"
 | `model_...png` | whole body, arms out to the sides, face and clothes look right | holes, long spikes, wrong colors, parts in the wrong place |
 | `clips_human.png`, `clips_beast.png` | natural poses, feet on the ground when standing | twisted arms, body in pieces or lying in the floor |
 | `attacks_human.png`, `attacks_beast.png` | in the two middle pictures the arm or leg is out, or nearly out | the blow is clearly over, or has not begun |
+| `throws.png` | in the second to fourth picture the two fighters touch each other | they are far apart, or look the wrong way |
 
 3. Play a few files from the folder `voice`.
 4. Open `moves\moves.csv` in a spreadsheet program. Rows with text in the last column, `check`, need a look by hand.
@@ -103,8 +104,9 @@ To see just the model, open Blender and choose File > Import > glTF 2.0, then a 
 | `textures/` | the pictures on the model, as PNG |
 | `clips_human/`, `clips_beast/` | animations, 60 frames a second. `ali_...` are the fighter's own, `cmn_...` are shared by all fighters |
 | `voice/` | WAV sounds |
-| `moves/moves.csv` | every attack: animation, level (high, middle, low), frames in which it can hit, power |
-| `moves/inputs.csv`, `moves/strings.csv` | special inputs, and which move follows which |
+| `moves/moves.csv` | every attack: input, animation, level (high, middle, low), frames in which it can hit, power |
+| `moves/inputs.csv`, `moves/strings.csv` | special inputs, and which move follows which, with the timing |
+| `moves/throws.csv` | throws: the animation of the thrower and of the one who is thrown |
 | `raw/` | the untouched game files. The tools need them if you repeat a step |
 
 Directions use the number pad: `6` forward, `4` back, `8` up, `2` down. `P` punch, `K` kick, `B` beast, `G` guard.
@@ -142,13 +144,14 @@ Add `--help` to any tool to see how it works. Examples:
 | Topic | State |
 |---|---|
 | Hands and faces | The bones are there, but the animations do not move them. You have to pose the hands yourself. |
-| Throws | The attacker's animation is there. What the victim does is not found yet. |
+| Throws | Solved: `throws.csv`. The victim's animation lies in the thrower's file. Both start from the thrower's place; a victim that faces the thrower has to be turned around. Not known: which input leads to the few rows without one. |
 | Push and launch height | `push` and `launch_m` (height/distance in metres) in `moves.csv`, calculated from the program's formulas. Not measured in the running game. |
-| Cancels | `cancel` in `moves.csv`: `command` = into a command move when it touches, `G` = stopped with G before it can hit. |
+| Cancels | `cancel` in `moves.csv`: `command` = into a command move on the first frame after the active frames, `G` = stopped with G before it can hit. |
 | Health and damage | `power` is damage/stun, full health is 200. Attack and defence per form: `bre_stats.py raw\ali\0000.seq`. Formulas: `system_mechanics.md`. |
-| Attacks with several hits | The table lists all frames, but which hit has which power needs a look by hand. |
-| First frame | Not proven whether the game counts from 0 or 1. Active frames could be off by one. |
-| Time limits in `strings.csv` | The two window numbers are copied from the game. Their exact meaning is not proven. |
+| Attacks with several hits | Solved: one entry in `active` and in `power` for each hit. `*gauge` means that the power grows with the beast gauge. A few moves have another version, for example in the air; `check` says so. |
+| `power_beast` | Filled in when a move is stronger as a beast. |
+| First frame | Counts from 1; fits the start-up frames of the wiki. |
+| Timing in `strings.csv` | Solved, read from the program: `press_until` = last frame of the move before in which the button counts (`end` = no limit), `next_starts` = first frame in which the next move comes out. It also works when the move misses. The freeze on a hit doesn't count. Empty when several moves can start the string. |
 | Shine and reflections | Many pieces have a second or third texture layer. Only the first one is used, so metal looks duller than in the game. |
 | Glowing bits | A few fighters have small pieces without a texture, colored by their corners. They are left out; `SUMMARY.txt` names them. |
 | Helper bones, hair and cloth | The game moves some bones by rules while it runs. In our animations they keep still. |

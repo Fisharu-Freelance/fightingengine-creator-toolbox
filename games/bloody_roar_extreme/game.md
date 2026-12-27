@@ -21,8 +21,8 @@ Pictures, meshes and the full report: `01_extract/raw/bloody_roar_extreme/alice_
 | Voice | `<name>/3000.xwb` | XACT wave bank v3, 16-bit mono PCM, 32 kHz | `bre_voice.py` | works |
 | Moves: active frames, level, limb | `<name>/0000.seq` | bytecode; flag names are in `default.xbe` | `bre_moves.py` (`--show N` prints a script) | partly: check moves with several hits by hand |
 | Health, attack and defence per form | same file | list at the start of the script | `bre_stats.py` | works for all 17 |
-| Links between moves | same file | command inputs and string lists | `bre_moves.py` | all of Alice's lists read; windows L |
-| Throws (both fighters) | clips from 286 | victim's half not traced | | unknown |
+| Inputs, links between moves | same file; the basic attacks are fixed in the program | command inputs and string lists. **They count attacks from 0: add 144** | `bre_moves.py` | works for all 17: `input`, `press_until`, `next_starts` |
+| Throws (both fighters) | same `.seq` and `.mot` | action of the victim = the thrower's + 80, clip usually + 32, in the **thrower's** file | `bre_moves.py` (`throws.csv`), `throws.png` | works for all 17 |
 
 `extract_character.py` runs all steps; `bre_preview.py` draws pictures for checking; `open_in_blender.py` shows model and clips in Blender.
 Nothing in a fighter's own files is encrypted or compressed.
@@ -34,6 +34,12 @@ Nothing in a fighter's own files is encrypted or compressed.
 - `02x0.dat` (six fighters) are big-endian GameCube leftovers. The outline shell is the first mesh object of a model, dark and without texture;
   its color varies, and small black pieces elsewhere belong to the body.
 - A texture's alpha channel is transparency only if bits 20-23 of its flags are set; otherwise it is something else (probably shine).
+- Which button gives which basic attack is the same for all fighters (program, 3aae0): attack 144 + 0 for P, 16 for K, 32 for B, plus 0 neutral, 1 forward,
+  2 back, 3 down, 4 down-forward, 5 down-back, 6 dash, 7 run, 10 lying, 11 back turned, 12 back turned and crouching. 192-194: P, K, B near a downed opponent.
+- Frames in a script count from the last step, so waits before it must be added (second hit of 8K: 12+2+11 waits + 1 = frame 26; fits the wiki).
+- `2407 00 08` / `2407 01 08` leaves out the next step for a human / a beast: two `power` steps in a row are human and beast, not two hits.
+- Movement (action: clip human / beast): 1 idle 0 / 200, 2 walk forward 1 / 201, 3 walk back 2 / 202, 4 dash 3, 6 run 4 and 6, 7 back dash 7, 10-12 crouch 14, 16, 15,
+  13-14 crouch walk 17, 18, 16-18 lie down 24, 25, 23, 19 jump 48, 50, 51, 30-31 sidestep 28 and 214-216, 64-69 hit reactions `cmn` 64-82.
 - A string list whose start value has bit 0x4000 set has several start moves; the low byte is their number.
 
 ## Space and scale

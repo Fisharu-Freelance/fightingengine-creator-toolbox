@@ -75,7 +75,7 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 | Back to human | knocked down with an empty gauge, or after a Beast Drive. The gauge is empty then | [code] 3996e, [guide] |
 | Beast form | own moves on B, more cancels, chip damage, healing, higher jump, wall jump | [wiki] |
 | Air cancel (beast; Uranus also as human) | press up after the hit has landed while the opponent is in the air | [code] 3ab63, [wiki] |
-| Beast Drive | uses the whole gauge; more gauge means more damage, and as much blue health comes back at once. In Hyper it can be repeated, with less damage. Alice has two (moves 142 and 143); the file lists the motions 2626B and 2124B, short forms of the real stick motions | [guide], script |
+| Beast Drive | uses the whole gauge; more gauge means more damage, and as much blue health comes back at once. In Hyper it can be repeated, with less damage. Power x (0.7 + 0.2 for each bar), and x (0.5 + 0.1 for each bar) with a flag that is probably Hyper [code] 36c81. Alice has two (moves 282 and 287); the file lists the motions 2626B and 2124B, short forms of the real stick motions | [guide], script |
 
 ## 5. Hyper Beast
 | Rule | Numbers | Source |
@@ -92,7 +92,8 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 |---|---|
 | Sidestep: two buttons of its own, into or out of the screen. 40 frames, 1.5 m for Alice; hold the button (or G + an attack button) to keep walking sideways. G ends it; a dodge is possible during it. Forward or back bends the path | [code] 3a2d0, 3a640, actions 30, 31 |
 | **The broken sidestep:** attacks normally turn towards the opponent, 3 degrees a frame (flag AUTODIR, up to 60 degrees off). In the European version the sidestep sets ENEAUTO on itself for its 40 frames, and then no attacker turns at all. The same script holds the repaired version, used when the region number is 0: same animation, flag not set. This disc sets the region to 2. That 0 is Japan is our conclusion, it fits the wiki | [code] 51fa6, 52051, 7cad1, script test `04117000 64130000`, [wiki] |
-| Cancels, column `cancel` in `moves.csv`. `command`: a command move can come out at the moment this move touches. `G`: G stops this special move before its first active frame, then 10 frames of waiting. Some Hyper forms cancel everything (ability 0x10) or everything but specials (0x800); Alice's doesn't. Fits the wiki: Ganesha has it on almost every move | [code] 3aae0 |
+| Cancels, column `cancel` in `moves.csv`. `command`: a command move can come out on the first frame after the active frames (corrected: not when it touches; no test for a hit found). `G`: G stops this special move before its first active frame, then 10 frames of waiting. Some Hyper forms cancel everything (ability 0x10) or everything but specials (0x800); Alice's doesn't. Fits the wiki: Ganesha has it on almost every move | [code] 3aae0, 36940 |
+| Strings: the next button counts from the start of a move until `press_until`; the next move comes out at `next_starts`, always after the active frames. Both count from the end of the active frames, also on a miss, and stand still during the freeze on a hit | [code] 36df0, 36940, 3f5c0 |
 | Walk, dash (66, 44), run (hold), both can be stopped by a dash the other way; crouch walk; running jump; stop jump | [wiki] |
 | Lying down: hold 2 2. Highs and mids miss, lows hurt more; one attack per button; ends by itself | [wiki] |
 | Air recovery: any button after a launch, G with a direction chooses where. Resets the combo scaling. Then one block in the air is possible, which ends in a helpless fall. Not from spins | [wiki] |

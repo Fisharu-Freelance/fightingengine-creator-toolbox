@@ -154,8 +154,30 @@ def strip(model, clip, samples, label, size=(230, 300)):
     return out
 
 
+def throw_strips(model, folder, form):
+    """Thrower and victim together. Both clips have the thrower's place as their origin; a victim that faces the thrower has to be turned around."""
+    with open(os.path.join(folder, "moves", "throws.csv"), encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+
+    class Pair:
+        prims = model.prims * 2
+    out = []
+    for r in rows:
+        if not r["input"]:
+            continue
+        a, b = load_clip(folder, r["clip_file"], form), load_clip(folder, r["victim_clip_file"], form)
+        turn = np.array([-1, 1, -1]) if model.pose(b, 0)[1][2] < 0 else np.ones(3)
+        strip_ = []
+        for i, k in enumerate(np.linspace(0, min(a["frames"], b["frames"]) - 1, 7).astype(int)):
+            (va, ma), (vb, mb) = model.pose(a, k), model.pose(b, k)
+            mid = (ma + mb * turn) / 2
+            strip_.append(draw(Pair, va + [v * turn for v in vb], 80, (300, 260), (mid[0], mid[2]), 80, ("" if i else "%s  %s + %s\n" % (r["input"], r["clip_file"], r["victim_clip_file"])) + "frame %d" % (k + 1)))
+        out.append(strip_)
+    return out
+
+
 def standard(folder, say=print):
-    """model_*.png, clips_*.png and attacks_*.png in <folder>/preview. Returns the file names."""
+    """model_*.png, clips_*.png, attacks_*.png and throws.png in <folder>/preview. Returns the file names."""
     out, done = os.path.join(folder, "preview"), []
     os.makedirs(out, exist_ok=True)
     cache = {}
@@ -192,12 +214,19 @@ def standard(folder, say=print):
         pics = []
         for r in [r for r in rows if r["form"] == form and r["clip_file"] and r["active"] and not r["check"] and r["limb" if form == "human" else "level"]][:6]:
             c = load_clip(folder, r["clip_file"], form)
-            a, b = map(int, r["active"].split("-"))
+            a, b = map(int, r["active"].split()[0].split("-"))
             pics.append(strip(m, c, [0, max(a - 1, 0), max(b - 1, 0), c["frames"] - 1], "action %s  %s %s  active %s" % (r["action"], r["level"], r["limb"], r["active"])))
         if pics:
             grid(pics, os.path.join(out, "attacks_%s.png" % form))
             done.append("attacks_%s.png" % form)
             say("  attacks_%s.png" % form)
+    m = cache.get("human_costume1")
+    if m is not None and os.path.isfile(os.path.join(folder, "moves", "throws.csv")) and os.path.isdir(os.path.join(folder, "clips_human")):
+        pics = throw_strips(m, folder, "human")
+        if pics:
+            grid(pics, os.path.join(out, "throws.png"))
+            done.append("throws.png")
+            say("  throws.png")
     return done
 
 

@@ -104,7 +104,7 @@ def main():
         r = bre_moves.convert(os.path.join(raw, "0000.seq"), os.path.join(out, "moves"))
         print("    %d attacks, %d special inputs, %d string steps" % (r["attacks"], r["inputs"], r["strings"]))
         done.append("moves/moves.csv: %d attacks, %d of them marked in the column 'check'" % (r["attacks"], r["check"]))
-        done.append("moves/inputs.csv: %d special inputs; moves/strings.csv: %d string steps" % (r["inputs"], r["strings"]))
+        done.append("moves/inputs.csv: %d special inputs; moves/strings.csv: %d string steps; moves/throws.csv: %d throws" % (r["inputs"], r["strings"], r["throws"]))
         skipped += r["notes"] + (["%d string lists could not be read" % r["unread"]] if r["unread"] else [])
     except Exception as e:
         failed.append("moves: %s" % e)
@@ -124,9 +124,6 @@ def main():
     text += ["", "FAILED"] + (["- " + x for x in failed] or ["- nothing"])
     text += ["", "NOT SOLVED FOR ANY FIGHTER (these are not in the files above)",
              "- finger and face movement: the bones are there, the clips do not move them",
-             "- what the victim does during a throw",
-             "- how long a hit or a block stuns, how far it pushes, and full health; so 'power' is probably damage, not proven",
-             "- what the two numbers in strings.csv (window_a, window_b) mean exactly",
              "- helper bones that the game turns by rules (constraints) stay still in the clips",
              "", "Sizes assume 1 game unit = 10 cm.",
              "These files come from your own disc. Keep them on your computer: do not upload or share them."]
