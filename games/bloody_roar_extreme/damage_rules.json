@@ -1,0 +1,18 @@
+{
+ "_about": "Input for _shared/tools/damage_fairness.py. Source: the game's program, see system_mechanics.md. Hit stun is left out of the sum, so real combos scale a little harder.",
+ "name": "Bloody Roar Extreme",
+ "health": 200,
+ "curve": {
+  "kind": "minus_total",
+  "floor": 20
+ },
+ "reference_combo": [
+  20,
+  20,
+  20,
+  20,
+  20,
+  20
+ ],
+ "reference_is_measured": false
+}

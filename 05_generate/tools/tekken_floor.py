@@ -74,6 +74,42 @@ def copy_as_tech(folder, src, name):
     put_clip(folder, name, clip_block(folder, src))
 
 
+LEDGE = "tk_ledge_fall"
+
+
+def add_ledges(folder):
+    """Stages with a drop. A body knocked over a ledge falls and ends up lying: FightMan lets it land on its feet. Walking off
+    a ledge is a real fall: FightMan's state lasts one frame, then the fighter snaps to the floor below."""
+    text = G.HEADER_STATE + """[State %s]
+; Knocked over a ledge (the stage calls it by the name pit_knocked)
+frames = 120
+next = %s
+free = false
+stance = airborne
+airborne.landing = down
+airborne.vertical_on_entry = 0.01
+airborne.gravity_on_entry = -0.0045
+airborne.horizontal_on_entry = 0
+push = false
+floor_support = false
+hurtable = false
+movement_fallback = stay
+""" % (LEDGE, LEDGE)
+    put_state(folder, "states", LEDGE, text)
+    put_clip(folder, LEDGE, clip_block(folder, "pit_fall"))
+    p = os.path.join(folder, "internal", "rules", "29-stage_motions.ferules")
+    d = json.load(open(p, encoding="utf-8"))
+    d["data"]["stage_motions"]["pit_knocked"] = LEDGE
+    G.write(p, json.dumps(d, indent=2))
+    p = os.path.join(folder, "states", "movement_set_ledge_fall.festate")
+    t = open(p, encoding="utf-8").read()
+    n = re.sub(r"(?m)^frames = 1\b", "frames = 90", t)
+    if n == t:
+        raise SystemExit("movement_set_ledge_fall: expected frames = 1")
+    G.write(p, n)
+    return {LEDGE: "Knocked off a ledge"}
+
+
 def add_techs(folder):
     copy_as_tech(folder, "rise_center", "tech_back")              # "Tech back" in the menu = tech in place
     copy_as_tech(folder, "prone_to_head", "tech_prone_back")

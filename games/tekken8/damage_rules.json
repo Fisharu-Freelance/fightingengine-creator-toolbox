@@ -1,0 +1,24 @@
+{
+ "_about": "Input for _shared/tools/damage_fairness.py. Source: Wavu wiki, Combo page; health: see knowledge.md.",
+ "name": "Tekken 8",
+ "health": 190,
+ "curve": {
+  "kind": "per_hit",
+  "percent": [
+   100,
+   70,
+   50,
+   40,
+   30
+  ]
+ },
+ "reference_combo": [
+  20,
+  20,
+  20,
+  20,
+  20,
+  20
+ ],
+ "reference_is_measured": false
+}

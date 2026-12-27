@@ -185,6 +185,21 @@ WALL = {
     "d+1+2 (bound, no splat)": "n:14 d+1+2:3 n:150",
     "qcf+2 blocked": "d:2 df:2 f:2 f+2:3 n:150 | b:220",
 }
+# in the dojo (build_dojo.py): breakable walls at 4 (normal), 7 (hard, two hits), 10 (normal), railing at 12.6 with a drop
+# behind it. name: (inputs, shift). The end position shows on which side of the wall the opponent is.
+BREAK = {
+    "1+2 breaks": ("n:14 1+2:3 n:150", 2.9),
+    "f+3,2 breaks": ("n:14 f+3:3 n:15 2:3 n:120", 2.9),
+    "df+1,1,2 breaks": ("n:14 df+1:3 n:12 1:3 n:12 2:3 n:120", 2.9),
+    "qcf+2 starts Heat, then breaks": ("n:14 d:2 df:2 f:2 f+2:3 n:170 f:20 d:2 df:2 f:2 f+2:3 n:130", 2.9),
+    "1+2 blocked": ("n:14 1+2:3 n:120 | b:200", 2.9),
+    "df+2 only splats": ("n:14 df+2:3 n:150", 2.9),
+    "db+2 (tornado) doesn't": ("n:14 db+2:3 n:130", 2.9),
+    "on the wall doesn't": ("n:14 df+2:3 n:27 f:6 n:2 f:4 b+1+2:3 n:130", 2.9),
+    "hard wall once": ("n:14 1+2:3 n:150", 5.9),
+    "hard wall twice": ("n:14 1+2:3 n:170 f:30 n:5 1+2:3 n:130", 5.9),
+    "railing, follow down": ("n:14 1+2:3 n:60 f:120 n:20", 11.5),
+}
 # Paul against Paul: what he blocks in each stance (high and mid when idle or walking back, low when crouching, nothing else)
 GUARD = {"%s v %s" % (a, d): "n:14 %s:3 n:70 | %s" % (a, x) for a in ("1", "df+1", "d+4", "1+3")
          for d, x in {"idle": "n:90", "back": "b:90", "forward": "f:90", "crouch": "d:90"}.items()}
@@ -250,7 +265,7 @@ def suites():
     grounded.update({"paul bound " + k: v for k, v in BOUND.items()})
     grounded.update({"paul tailspin " + k: v for k, v in TAILSPIN.items()})
     return [({"paul " + k: v for k, v in moves.items() if v}, 0.6, "fightman"), (special, 0.6, "fightman"),
-            ({"paul wall " + k: v for k, v in WALL.items()}, 0.5, "dummy", 2.7), ({"paul carry " + k: v for k, v in CARRY.items()}, 0.5, "dummy", 1.1),
+            ({"paul wall " + k: v for k, v in WALL.items()}, 0.5, "dummy", 2.7), *[({"paul break " + k: v for k, (v, y) in BREAK.items() if y == x}, 0.6, "dummy", x, M.DOJO) for x in (2.9, 5.9, 11.5)], ({"paul carry " + k: v for k, v in CARRY.items()}, 0.5, "dummy", 1.1),
             (grounded, 0.4, "dummy"), ({"paul guard " + k: v for k, v in GUARD.items()}, 0.5, PAUL),
             ({"paul " + k: v for k, v in STEPS.items()}, 0.6, "dummy"),
             ({"paul " + k: v for k, v in DEFENCE.items()}, 0.6, "dummy"),
@@ -264,10 +279,12 @@ def report(only=""):
     todo = [({k: v for k, v in t.items() if only in k}, half, who, *cage) for t, half, who, *cage in suites()]
     todo = [x for x in todo if x[0]]
     with ThreadPoolExecutor(3) as ex:                               # three suites at once, 4 engine processes each
-        done = list(ex.map(lambda x: M.run(x[0], x[1], p2=M.opponent(x[2]), **({"stage": M.CAGE, "shift": x[3]} if x[3:] else {})), todo))
+        done = list(ex.map(lambda x: M.run(x[0], x[1], p2=M.opponent(x[2]), **({"stage": x[4] if x[4:] else M.CAGE, "shift": x[3]} if x[3:] else {})), todo))
     for cases in done:
         for name, c in cases.items():
             f = c["trace"][-1]["fighters"]
+            if " break " in name and name.split(" break ")[1] in BREAK:
+                name += " | P1 at %.1f, P2 at %.1f" % tuple(x["humanoid_points"]["pelvis"][0] for x in f)
             lines.append("%s | hp %d %d | P1 %s | P2 %s" % (name, round(f[0]["health"]), round(f[1]["health"]), M.summary(c, 0), M.summary(c, 1)))
     return lines
 

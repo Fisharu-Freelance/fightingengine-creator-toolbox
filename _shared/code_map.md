@@ -14,6 +14,8 @@ split in advance.
 | `04_blender/tools/tk8_anim_import.py`, `tk8_weights.py` | Tekken 8 | Bone names, helper bones |
 | `04_blender/tools/build_model.py` | any | Parts -> one Blender file. `"weights": "tk8"` adds Tekken's helper bone rules |
 | `04_blender/tools/build_cage.py` | any | Test stage with walls |
+| `04_blender/tools/build_dojo.py` | any | Test stage with breakable walls and a ledge; layout at the top of the file |
+| `_shared/tools/damage_fairness.py` | any | One damage factor per game, from `games/<game>/damage_rules.json` |
 | `05_generate/tools/assemble_project.py` | mostly any | `REBIND` names Tekken's movement clips |
 | `05_generate/tools/add_clips.py` | mostly any | Clip JSON -> engine poses; skeleton file given as an argument |
 | `05_generate/tools/gen_fe.py` | **mixed** | Reading a spec, writing states, lint: any. Constants near the top and the movement tables: Tekken and Paul |

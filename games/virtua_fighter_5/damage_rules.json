@@ -1,0 +1,26 @@
+{
+ "_about": "Example of a third game; no character is planned. Curve: fan article 'Le systeme de combo' (virtuafighter.forumactif.com), which names no version: air hits 75%, a further 80% per hit from the 3rd air hit. HEALTH IS NOT CONFIRMED by any page we could read.",
+ "name": "Virtua Fighter 5 (example)",
+ "health": 200,
+ "curve": {
+  "kind": "per_hit",
+  "percent": [
+   100,
+   75,
+   75,
+   60,
+   48,
+   38,
+   31
+  ]
+ },
+ "reference_combo": [
+  20,
+  20,
+  20,
+  20,
+  20,
+  20
+ ],
+ "reference_is_measured": false
+}

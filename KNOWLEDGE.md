@@ -72,7 +72,8 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
   `vars` is read by its plain name (`air_hits`, not `var.air_hits`). `on_hit` runs after the damage and still sees the counts before this hit.
 - **Counts within a combo:** `combo.hits` runs on through a bound or splat but includes grounded hits; `hit.juggles` starts again after a bound.
 - **Tracking:** `turn.phases` with mode `track`. `lose_evading = true` is what lets a sidestep beat a move; `rate`, `budget` and `cone` matter less. There is no setting per side.
-- **Breakable walls:** `wall_durability` in the stage against `wall_damage` on the move; details in `_shared/cross_game_rules.md`.
+- **Breakable walls:** `wall_durability` in the stage against `wall_damage` on the move (`wall_break` in the mechanics file); they are back every round. Details in `_shared/cross_game_rules.md`.
+- **Damage zones, ledges and the ring** (`hazards`, `motions`, `ring` in stage.json) are separate from `arena`: a test scene must pass them too, as `simulate.py` now does.
 - **Block every height for a few frames:** `reversals` with `"deflect":true` and all three levels, no `victim`.
 - **Between rounds** gauges and function variables are reset, also for an `on_round_start` hook. A gauge can't be carried over.
 - **Armour:** `hit_rules = [{"without_traits":[...],"frames":[a,b],"refuse":"state"}]` takes the damage and keeps the move going.
@@ -106,6 +107,9 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 | Editor's Tech menu: only "Tech forward" can be picked | it reads the OPEN character's lying states and wants a target with "tech" + `_back/_forward/_left/_right` and a direction-only input; FightMan's side techs use buttons | `add_techs()` - `tekken_floor.py` (`tech_back` = tech in place; Paul needs it too) |
 | Imported stage: walls are a square around the `ring` guide | the importer keeps only the ring's bounds | write `arena.outline` (corners) and `edges` ("wall" each) into `stage.json` - `04_blender/tools/build_cage.py` |
 | Opponent touches a wall but doesn't splat | the move has no `wall_impact` | `auto` in `state_text()`: knockbacks, launches and air hits splat, standing hits don't; `medium` / `strong` make every hit splat, `weak` none |
+| Wall breaks, but the opponent drops in front of it and its picture stays | a body in free flight loses its speed at the wall | `BREAK_ROUTE` in `gen_fe.py`: knockdown reaction with `near_wall` |
+| Walls never break | every move has `wall_damage = 0` | list the moves under `wall_break` in the mechanics file - `wall_wear()` in `gen_fe.py` |
+| A fighter knocked off a ledge lands on their feet; one who walks off snaps to the floor below | FightMan's `pit_fall` lands in `idle`; its `movement_set_ledge_fall` lasts 1 frame | own state `tk_ledge_fall` landing in `down`, 90 frames - `add_ledges()` in `tekken_floor.py` |
 | Body dips into the floor or hangs too high after a hit at the wall | the engine adds the juggle's leftover flight to the clip's height | splat state airborne by `body_marks` only; routes for hits on the wall with `"vertical":0,"horizontal":0` (`tekken_wall.py`) |
 | Dummy won't load: `Move ...: no gauge "bound"` (lint still says 0 errors) | its borrowed moves got Paul's combo rules | `"combo_rules": False` in `build_dummy.py`; after a change to `state_text()` rebuild the dummy and play one test against it |
 | "Outgoing wall graph must be passive" | an attack is reachable from `down`, which `wall_bounce_air` lends to the other fighter | end the wall fall in a lying state without inputs (`tk_wall_down`) - `add_wakeups()` in `tekken_floor.py` |

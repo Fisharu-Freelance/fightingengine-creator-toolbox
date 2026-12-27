@@ -1,0 +1,32 @@
+# Mechanics you can reuse
+
+What is already built, how to switch it on for another fighter, and what still ties it to the first game. Any fighter may use any row, whatever game it comes from.
+Settings are sections of the character's mechanics file (`06_mechanics/mechanics_<name>.json`). The numbers of each game are in `games/<game>/system_mechanics.md`.
+
+**Reuse:** *ready* = fill in the setting. *adapt* = the technique works, but names, clips or inputs in the code are Tekken's. All of them work in the simulator; few are confirmed by hand.
+
+| Mechanic | Setting | Code | Reuse |
+|---|---|---|---|
+| Which moves break walls, or wear by damage | `wall_break`: `moves`, `per_damage` | `wall_wear()` in `gen_fe.py` | ready |
+| Damage size for a new game | `games/<game>/damage_rules.json` | `_shared/tools/damage_fairness.py` | ready; `DAMAGE_SCALE` in `gen_fe.py` is still Tekken's number |
+| Following a sidestep, homing | `tracking` | `tracking()` in `gen_fe.py` | ready |
+| Armour while attacking | `power_crush` | `tekken_defence.py` | ready |
+| Damage scaling by number of hits, after a wall, on the floor, on counter hit | `damage_scaling` | `tekken_damage.py` | ready |
+| Damage scaling by damage so far | - | - | not built (Bloody Roar needs it) |
+| Early input after block and hit | `input_buffer` | `tekken_input.py` | ready |
+| Throws, throw breaks | `throws`, `throw_pairs`, `throw_breaks` | `gen_fe.py`, `tekken_defence.py` | adapt: buttons |
+| Low parry | `low_parry` | `tekken_defence.py` | adapt: input d/f |
+| Guard without a button | - | `neutral_guard()` in `tekken_floor.py` | ready; leave out for games with a guard button |
+| Guard button, just-timed guard | - | fields in `KNOWLEDGE.md` and `games/bloody_roar_extreme/system_mechanics.md` | tried only [sim] |
+| Wall splat, hits on the wall | - | `tekken_wall.py` | adapt: clip and heights at the top |
+| Knocked off a ledge, walking off one | - | `add_ledges()` in `tekken_floor.py` | ready |
+| Bound, one per combo | `tornado` on the move | `tekken_bound.py` | adapt: clip |
+| Spin in the air | `tailspin` | `tekken_tailspin.py` | adapt: clip |
+| Wakeup options, techs | - | `tekken_floor.py` | adapt: clips and inputs |
+| Timed power mode with gauge, recoverable health, slow motion | `heat_rules`, `gauges` | `tekken_heat.py` | adapt: state names |
+| Stage with breakable walls, damage zone, ledge | top of the file | `04_blender/tools/build_dojo.py` | ready |
+
+## When you add a mechanic
+1. Read the values from the mechanics file; no fighter's state names in the code. An unknown name in the setting must stop the build.
+2. Put the game's numbers and sources in `games/<game>/system_mechanics.md`, the engine facts in `KNOWLEDGE.md`, and a row here.
+3. Add a test to `07_test/tools/regression.py`.

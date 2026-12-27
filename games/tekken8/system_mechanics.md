@@ -30,7 +30,7 @@ Rage damage. All work in the simulator; none is confirmed by hand yet. Per item:
 pushes far away [wiki Attack]. In the game's data it is hit condition 723 (airborne) with value 20 and reaction `aDw_drill_L`; Paul has it only on DPD.1. **Built** in `tekken_tailspin.py`, with the
 spin held longer (hittable 72 frames instead of 48) so running 2 connects. Longest carry measured with it: 4.8 m; 6.1 m with three in a row, whose last one is the push. The ring edge is 8.3 m from the start.
 
-**Missing:** the powered moves of Heat; frame advantage per move not compared; wall and floor breaks.
+**Missing:** the powered moves of Heat; frame advantage per move not compared; floor breaks; frame advantage and combo scaling after a wall break.
 
 The engine has more than the manual says: combo limits, health pools, reversals, clash, wall durability. [field, binary]
 
@@ -121,9 +121,23 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Wall splat | High, normal and low versions | Built, one version | `wall_impact`, `wall_hold`, `wall_damage`; engine wall reactions in `32-surface_reactions.ferules` |
 | Wall limit | Limited per combo | Partial | `combo.limits.wall = 1` already set |
 | Wall crush, blast, bounce | Special wall reactions | Missing | `reaction_routes` with `near_wall`, `wall_contact` [manual] |
-| Wall break, balcony | 15 recoverable damage [wiki Stage break] | Possible, not built | `arena.wall_durability` and the move's `wall_damage`: `_shared/cross_game_rules.md` |
+| Wall break, balcony | 15 recoverable damage [wiki Stage break] | Built | See 2.6.1. Extra damage comes from the stage, always 8 of 100 |
 | Floor break | Spike on a breakable floor | No setting found | - |
-| Test stage with walls | - | Partial | The only stage has walls about 30 m out and ring-out water. A Blender stage can be imported [manual] |
+| Test stage with walls | - | Built | `build_cage.py` (solid walls), `build_dojo.py` (breakable walls and a ledge) |
+
+#### 2.6.1 Wall breaks: the rules, for every Tekken 8 character
+| Rule [wiki Stage break, Combo] | Here |
+|---|---|
+| Only moves with the Balcony Break tag break walls (also balconies) | `wall_break.moves` in the character's mechanics file: 100 each. Take the list from the character's Wavu page |
+| Tornado moves don't break walls | left out of the list, also when they carry the tag |
+| "CH only" tags | left out: the engine has one value per move, for every kind of hit |
+| Hard wall: the first splat damages it, the next breaks it; both players' hits count | strength 200 instead of 100 |
+| A hit on an opponent already on the wall doesn't break it | the engine does the same |
+| 15 damage to recoverable health | 8 of 100, from the stage's damage zone, once per wall and round |
+| After a break, hits do 70% (two breaks 60%, three or more 50%) | not built: a fighter can't see that a wall broke |
+| Balcony: both land below with a fixed advantage | the opponent falls and ends up lying; the attacker walks after them |
+| Heat engagers break walls too | not on the hit that starts Heat: its stagger replaces the knockback |
+| Broken walls stay broken | not possible: the engine puts them back every round |
 
 ### 2.7 Ground game and states
 
@@ -244,7 +258,7 @@ Files: `mechanics_paul.json`, `gen_fe.py`. Test in the simulator (gauges appear 
 | 4b. **Built**: `simulate.py --stage cage` | Scene `arena` from the stage | S | - |
 | 4c. **Built** (`05_generate/tools/tekken_wall.py`): splat, two more hits on the wall, then a drop | `wall_impact`, `wall_hold` | M | 4b |
 | 4d. Limits, wall scaling, special reactions | `combo.limits.wall`, `reaction_routes` | M | 4c |
-| 4e. Wall breaks | `wall_durability` + `wall_damage`, works in the simulator | L | 4c |
+| 4e. **Built** (`wall_break` in the mechanics file, `build_dojo.py`): wall breaks, hard walls, ledge | `wall_durability` + `wall_damage` | L | 4c |
 
 4b can start now: changing the scene's `half_x` was enough to run a match in a small arena. [sim]
 

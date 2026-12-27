@@ -31,6 +31,7 @@ KEYS = {"d": "down", "u": "up", "f": "right", "b": "left"}
 START = 62
 
 
+DOJO = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "stages", "Dojo", "stage.json")
 CAGE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "stages", "TestCage", "stage.json")
 
 
@@ -44,7 +45,8 @@ def scene(p1, p2, half, stage=None, shift=0.0):
          "combat_packages": [p1, p2],
          "arena": {"half_x": 30, "half_z": 30}}
     if stage:
-        s["arena"] = json.load(open(stage, encoding="utf-8"))["arena"]      # floor and walls only
+        j = json.load(open(stage, encoding="utf-8"))          # floor and walls, damage zones, ledges and the ring
+        s.update({k: j[k] for k in ("arena", "hazards", "motions", "ring") if k in j})
     blaze = os.path.join(p2d, "blaze.json")              # FightMan's second form needs its own model
     if os.path.exists(blaze):
         s["characters"].append(blaze)
@@ -156,6 +158,6 @@ if __name__ == "__main__":
     if not T:
         raise SystemExit(__doc__)
     for n, r in run(T, float(opt.get("far", 0.6)), opt.get("p2", ""), p1=opponent(opt["player"]) if "player" in opt else None, p2=opponent(opt.get("opponent", "fightman")),
-                    stage=CAGE if opt.get("stage") == "cage" else opt.get("stage"), shift=float(opt.get("shift", 0))).items():
+                    stage={"cage": CAGE, "dojo": DOJO}.get(opt.get("stage"), opt.get("stage")), shift=float(opt.get("shift", 0))).items():
         print("%s\n  hits %d, health P1 %.0f P2 %.0f\n  P1 %s\n  P2 %s" % (
             n, r["hits"][0], r["trace"][-1]["fighters"][0]["health"], r["trace"][-1]["fighters"][1]["health"], summary(r, 0), summary(r, 1)))

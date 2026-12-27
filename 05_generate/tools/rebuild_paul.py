@@ -66,6 +66,7 @@ def build():
         _load("tekken_damage", os.path.join(PIPE, "05_generate", "tools", "tekken_damage.py")).scale(OUT, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))["damage_scaling"], rage=True)
         labels.update(heat.apply(OUT, floor_files, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))["heat_rules"]))
         floor.neutral_guard(OUT)
+        labels.update(floor.add_ledges(OUT))                            # stages with a drop
         floor.add_techs(OUT)                                            # the editor's Tech menu needs them here too
         labels.update(_load("tekken_defence", os.path.join(PIPE, "05_generate", "tools", "tekken_defence.py")).apply(OUT, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))))
         _load("tekken_input", os.path.join(PIPE, "05_generate", "tools", "tekken_input.py")).apply(OUT, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))["input_buffer"])

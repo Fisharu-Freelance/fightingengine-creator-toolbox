@@ -124,7 +124,7 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 | Hyper Beast during hit stun | hit stun is lent by the attacker and takes no input (`KNOWLEDGE.md`); needs a reader like the throw break | not tried, the hardest one |
 | Kicks x1.75, stun x2 in the air | set per move while the Hyper gauge runs | not tried |
 | Clock stops in Hyper | no setting found | may have to be left out |
-| Breakable walls | `arena.walls`, `arena.wall_durability` (one number per wall) and `wall_damage` on each move: see `_shared/cross_game_rules.md` | works [sim] |
+| Breakable walls | `arena.walls`, `arena.wall_durability` (one number per wall) and `wall_damage` on each move. Setting: `"wall_break": {"per_damage": 2}` in the character's mechanics file, so every crash wears the wall and harder hits more. 2 is our choice (four hits of 12, two of 25): the original strengths are not read. The cracked look from half strength is not possible, a stage script can't see the wear | engine part works [sim], value not tried |
 | Air cancel | route to a jump, `landed` and opponent in the air, beast states only | not tried |
 | Sidestep, repaired version | Alice's attacks get `turn.phases` `{"mode":"track","until_active":true,"rate":3,"budget":180,"cone":120,"lose_evading":false}`. In 24 timings 19 attacks still hit a sidestep; with `lose_evading` true, which is what the broken version does, 9 | works [sim], tried with Paul's moves. In FightingEngine the attacker's move decides this, so Paul's attacks follow Alice by Paul's rules |
 | Sidestep input | two added buttons, as on the original pad; hold = sidewalk | not tried |

@@ -141,6 +141,7 @@ def add_basics(folder, more_clips=(), own=lambda cmd_file: []):
     F.edit_commands(folder, "movement_set_crouch", first=[F.route("low_kick16", 1, 89, one(RK, [1, 2, 3]), bt), F.route("lk_low", 1, 89, one(LK, [1, 2, 3]), bt)])
 
     labels.update(F.add_wakeups(folder, frames, LIB))
+    labels.update(F.add_ledges(folder))
     F.add_techs(folder)
     labels.update(tech_back="Tech in place", tech_prone_back="Tech in place (face down)")
 

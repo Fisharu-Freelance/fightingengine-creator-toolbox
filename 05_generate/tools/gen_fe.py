@@ -106,7 +106,7 @@ def state_text(st):
         # auto = knockbacks, launches and hits in the air splat on a wall, ordinary standing hits don't; weak = no splat (d+1+2
         # and SWA.3,2,1 bound a standing opponent, also next to a wall)
         if st.get("combo_rules", True):
-            L += ["wall_impact = " + ("weak" if st.get("reaction") == "nj_bound" else "auto"), "wall_damage = 0", "reaction_routes = " + jdump((BOUND_ROUTE if st.get("tornado") else []) + WALL_ROUTES + (TAILSPIN_ROUTE if st.get("tailspin") else []) + AFTER_BOUND)]
+            L += ["wall_impact = " + ("weak" if st.get("reaction") == "nj_bound" else "auto"), "wall_damage = %d" % st.get("wall_wear", 0), "reaction_routes = " + jdump((BREAK_ROUTE if st.get("wall_wear", 0) >= 100 and st.get("reaction") != "knockdown" else []) + (BOUND_ROUTE if st.get("tornado") else []) + WALL_ROUTES + (TAILSPIN_ROUTE if st.get("tailspin") else []) + AFTER_BOUND)]
         if st.get("wavu"):
             w = st["wavu"]
             L.append("; Wavu %s: i%s %s %s dmg, block %s, hit %s" % (w["input"], w["startup"].strip("i"), w["level"], w["damage"], w["block"], w["hit"]))
@@ -199,6 +199,9 @@ BOUND_STATES = ["borrowed:0::nj_bound", "borrowed:1::nj_bound", "nj_bound"]     
 BOUND_ROUTE = [{"slot": "bound", "posture": "air", "guarded": False, "reaction": "nj_bound", "override_air": True, "vertical": 0, "horizontal": 0,
                 "when": {"gauge": {"bound": {"max": 0}}}}]
 # Every air hit after the bound: a lower pop and less drift than a normal juggle hit (4.9 m/s up at most, 2.5 m/s away)
+# A body in free flight loses its speed when it breaks a wall and drops in front of the gap; the knockdown flies on through it.
+# So moves that break a wall in one hit use it on a standing opponent within 0.65 m of a wall (the engine's `near_wall`).
+BREAK_ROUTE = [{"slot": "wall_break", "posture": "stand", "guarded": False, "reaction": "knockdown", "near_wall": True}]
 AFTER_BOUND = [{"slot": "after_bound", "posture": "air", "guarded": False, "reaction": "air_hit", "vertical": 3.0, "horizontal": 1.2,
                 "when": {"gauge": {"bound": {"min": 1}}}}]
 # Strong Aerial Tailspin (tekken_tailspin.py): spins an airborne opponent up, separate from the bound. The attacker's "tailspin"
@@ -230,6 +233,14 @@ TRACKING = {"normal": {"mode": "track", "until_active": True, "rate": 2, "budget
 def tracking(st):
     """Group of a move: `tracking` in mechanics_paul.json, else Wavu's homing tag."""
     return st.get("tracking") or ("homing" if st.get("homing") else "normal")
+
+
+def wall_wear(st, rule):
+    """How much a crash caused by this move wears a breakable wall (`wall_break` in the mechanics file; a normal wall holds 100).
+    moves: fixed values for single moves; per_damage: every other move wears this much per point of its original damage."""
+    if st["state"] in rule.get("moves", {}):
+        return rule["moves"][st["state"]]
+    return round(rule.get("per_damage", 0) * st.get("damage", 0))
 
 
 HOMING_LIMBS = {"R_Hand": ("R_LowerArm", "R_Hand"), "L_Hand": ("L_LowerArm", "L_Hand"),
@@ -766,6 +777,11 @@ def merge_mechanics(spec, mech):
             by_state[name].update(o)
     merge_throws(spec, mech, by_state)
     merge_hit_throws(spec, mech, by_state)
+    unknown = set(mech.get("wall_break", {}).get("moves", {})) - set(by_state)
+    if unknown:
+        raise SystemExit("wall_break names moves that don't exist: %s" % ", ".join(sorted(unknown)))
+    for st in by_state.values():
+        st["wall_wear"] = wall_wear(st, mech.get("wall_break", {}))
     for name, group in mech.get("tracking", {}).items():
         if not name.startswith("_"):
             by_state[name]["tracking"] = group

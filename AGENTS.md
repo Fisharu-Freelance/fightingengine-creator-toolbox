@@ -7,6 +7,7 @@ Goal: turn a fighter from any game the user owns into a FightingEngine character
 |---|---|---|
 | New game or character | `_shared/new_character.md`, the contract of the current stage, `games/<game>/game.md` | other games and characters |
 | Fighters of different games in one match, breakable walls | `_shared/cross_game_rules.md` | character files |
+| Use a mechanic in another game or fighter | `_shared/mechanics_catalogue.md`, then only the tool it names | |
 | Fix or edit a character | `characters/<name>/edit_list.md`, `KNOWLEDGE.md`, `games/<game>/knowledge.md` | stages 0-4 |
 | Game rules (combo, meter, throws) | `games/<game>/system_mechanics.md`, `06_mechanics/CONTRACT.md` | asset and format parts |
 | Change a tool | `_shared/code_map.md`, the tool's own docstring | |
