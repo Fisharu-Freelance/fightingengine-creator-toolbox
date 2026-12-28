@@ -105,7 +105,7 @@ def on_fast(path, to):
     return new if not rel.startswith("..") and os.path.exists(new) else path
 
 
-BUTTONS = {"1": 64, "2": 32, "3": 16, "4": 128, "A": 1, "S": 2, "Z": 4}            # A S Z: added buttons (keys A S Z in the editor)
+BUTTONS = {"1": 64, "2": 32, "3": 16, "4": 128, "A": 1, "S": 2, "Z": 4, "H": 8192, "T": 16384, "Y": 32768}            # A S Z: added buttons (keys in the editor)
 KEYS = {"d": "down", "u": "up", "f": "right", "b": "left"}
 START = 62
 

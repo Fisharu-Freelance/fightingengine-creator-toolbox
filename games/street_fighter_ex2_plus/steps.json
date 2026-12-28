@@ -1,0 +1,16 @@
+{
+ "about": "Street Fighter EX2 Plus (PlayStation): stage 1, as a second source beside another game's model.",
+ "steps": [
+  {
+   "id": "extract",
+   "title": "Get sounds, motions and hit data out of the game",
+   "how": [
+    "Reads your disc image (path in {recipe}, \"vars\", \"ex2_image\"). A few seconds. By hand: games/street_fighter_ex2_plus/EXTRACT.md."
+   ],
+   "needs": ["{ex2_image}"],
+   "makes": ["01_extract/raw/street_fighter_ex2_plus/{name}/sounds/index.csv", "01_extract/raw/street_fighter_ex2_plus/{name}/moves/moves.csv"],
+   "run": ["{blender_py}", "games/street_fighter_ex2_plus/tools/ex2_extract.py", "{ex2_image}", "01_extract/raw/street_fighter_ex2_plus/{name}", "{ex2_code}"],
+   "check": "listen to the files in 01_extract/raw/street_fighter_ex2_plus/{name}/sounds and note in index.csv what each one is."
+  }
+ ]
+}

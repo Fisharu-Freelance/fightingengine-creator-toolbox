@@ -14,6 +14,7 @@ import os
 import re
 
 import gen_fe as G
+import heat_chain
 import tekken_floor as F
 from tekken_defence import fields, value
 
@@ -204,10 +205,11 @@ def apply_recover(folder, heat):
 
 
 # Bars and words on the screen (1280 x 720). Player 2's are mirrored. Side: where the fighter stands when the round starts.
-ORANGE, RED, GREY, WHITE, DARK = [1.0, 0.5, 0.1], [0.95, 0.15, 0.1], [0.55, 0.55, 0.6], [1.0, 1.0, 1.0], [0.05, 0.05, 0.08]
+ORANGE, RED, DARK = [1.0, 0.5, 0.1], [0.95, 0.15, 0.1], [0.05, 0.05, 0.08]
 HEAT_BAR = (96, 118, 300, 14)                      # x, y, width, height for player 1
 GLOW = [([1.0, 0.45, 0.05], 0.35), ([1.0, 0.7, 0.15], 0.6)]                # colour and strength, taking turns every PULSE frames
 PULSE = 12
+CHAIN, FLICKER = (68, 90), 5                       # size of the chain on the screen; frames per burning picture
 
 
 def hide_bars(folder):
@@ -220,7 +222,7 @@ def hide_bars(folder):
 
 
 def hud(folder, conf):
-    """Shows what the player has: a Heat bar with its name and state, a line when the Rage Art is ready, and Paul glows in Heat.
+    """Shows what the player has: a Heat bar with a chain wrapped into an 8 (black: ready, grey: used, red and burning: Heat runs; heat_chain.py), a line when the Rage Art is ready, and Paul glows in Heat.
     The gauges of Heat, Rage and FightMan's own power lose their nameless bars."""
     hide_bars(folder)
     p = os.path.join(folder, "internal", "rules", "13-functions.ferules")
@@ -228,13 +230,16 @@ def hud(folder, conf):
     d["data"]["functions"]["heat_input"] = {"vars": {"fwd": 0, "side": 0, "slow_at": 0, "counter_at": -9},
         # for throws that only follow a normal hit: they are decided before `hit.counter` is known, so look at the opponent just before
         "before_contacts": [{"when": {"test": "opponent.attack_frame > 0 && opponent.attack_frame <= opponent.move.first_active + 2"}, "set": {"counter_at": "match.frame"}}],
-        "per_frame": [{"set": {"fwd": "input.forward > 0 ? min(fwd + 1, 60) : 0", "side": "side > 0 ? side : (position.x <= 0 ? 1 : 2)"}}]}
+        "per_frame": [{"set": {"fwd": "input.forward > 0 ? min(fwd + 1, 60) : 0", "side": "side > 0 ? side : (position.x <= opponent.position.x ? 1 : 2)"}}]}
     G.write(p, json.dumps(d, indent=2))
     x, y, w, h = HEAT_BAR
     hot, ready = "gauge.heat_time > 0", "gauge.heat_time <= 0 && gauge.heat >= 1"
-    used, rage = "gauge.heat_time <= 0 && gauge.heat < 1", "health <= 0.25 && gauge.rage >= 1"
+    rage = "health <= 0.25 && gauge.rage >= 1"
     ops = [{"op": "event", "event": {"when": {"test": "%s && int(match.frame / %d) %% 2 == %d" % (hot, PULSE, i)},
                                      "controller": {"type": "ColorTint", "color": c, "strength": s, "duration": 1}}} for i, (c, s) in enumerate(GLOW)]
+    pw, ph, pixels = heat_chain.read()
+    n = pw // heat_chain.W
+    cell = "%s ? 2 + int(match.frame / %d) %% %d : gauge.heat >= 1 ? 0 : 1" % (hot, FLICKER, n - 2)
     for side in (1, 2):
         left = lambda a, b: a if side == 1 else 1280 - a - b                # a box of width b
         def draw(name, test, **c):
@@ -243,10 +248,9 @@ def hud(folder, conf):
         draw("heat_back", "health > 0", type="DrawRect", pos=[left(x - 2, w + 4), y - 2], size=[w + 4, h + 4], color=DARK, strength=0.75)
         draw("heat_bar", hot, type="DrawBar", pos=[left(x, w), y], size=[w, h], color=ORANGE, value="gauge.heat_time", max=conf["frames"], direction=way)
         draw("heat_bar", ready, type="DrawBar", pos=[left(x, w), y], size=[w, h], color=[0.55, 0.75, 1.0], value="1", max=1, direction=way)
-        draw("heat_text_back", "health > 0", type="DrawRect", pos=[left(x - 2, 232), y + h + 4], size=[232, 30], color=DARK, strength=0.75)
-        for test, text, colour in ((hot, "HEAT ON", ORANGE), (ready, "HEAT READY  2+3", [0.7, 0.85, 1.0]), (used, "HEAT USED", GREY)):
-            draw("heat_text", test, type="DrawText", pos=[left(x + 4, 224), y + h + 7], size=[224, 24], text=text, color=colour)
-        draw("rage_text", rage, type="DrawText", pos=[left(x + 4, 320), y + h + 40], size=[320, 26], text="RAGE ART READY  d/f+1+2", color=RED)
+        draw("heat_chain", "health > 0", type="DrawSprite", pos=[left(x, CHAIN[0]), y + h + 4], size=list(CHAIN), image="heat_chain.png", resolution=[pw, ph], pixels=pixels.hex(),
+             frames=n, value=cell)
+        draw("rage_text", rage, type="DrawText", pos=[left(x + CHAIN[0] + 12, 320), y + h + 40], size=[320, 26], text="RAGE ART READY  d/f+1+2", color=RED)
         draw("grey_text", "gauge.recover >= 1", type="DrawText", pos=[left(x + 240, 160), y + h + 7], size=[160, 22], text="REGAIN {value}%", value="gauge.recover", color=[0.85, 0.85, 0.9])
     p = os.path.join(folder, "internal", "rules", "03-actor_callbacks.ferules")
     d = json.load(open(p, encoding="utf-8"))

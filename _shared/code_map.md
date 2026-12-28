@@ -7,6 +7,7 @@ split in advance.
 |---|---|---|
 | `pipeline.py`, `pipeline.cmd` | any | Steps, their state and commands. Steps: `_shared/steps.json`, Paul `games/tekken8/steps.json`; paths: `characters/<name>/recipe.json` |
 | `games/fighter_maker/tools/` | Fighter Maker (PlayStation) | Extraction from the disc image; guide `EXTRACT.md`. Needs Pillow in Blender's Python; previews use `bre_preview.py` |
+| `games/street_fighter_ex2_plus/tools/` | Street Fighter EX2 Plus (PlayStation) | Voice, shared sounds, motions and move data of a fighter; guide `EXTRACT.md` |
 | `games/bloody_roar_extreme/tools/` | Bloody Roar Extreme (Xbox) | Extraction from the disc image; guide `EXTRACT.md` |
 | `01_extract/build_manifest.py` | any | Sorts by file type; knows Unreal/FModel types best |
 | `02_normalize/tools/uemodel.py` | Unreal games | Skeleton from FModel's `.uemodel` |
@@ -32,6 +33,8 @@ split in advance.
 | `games/bloody_roar_extreme/tools/bre_system.py`, `make_table.py`, `check_moves.py` | Bloody Roar Extreme | All rules of that game on a built character; move tables from the extraction; plays every move |
 | `05_generate/tools/fit_body.py` | any | FightMan's hit and hurt shapes on another skeleton; floor points measured on the model's skin |
 | `05_generate/tools/build_dummy.py` | Tekken 8 | Training opponent; `add_basics()` is also what `build_character.py` borrows from |
+| `05_generate/tools/heat_chain.py`, `05_generate/art/heat_chain.png` | Tekken 8 | The Heat sign; the PNG may be replaced. Reads a PNG without extra libraries, also useful for other fighters |
+| `05_generate/tools/training_drills.py` | Tekken dummy | It attacks by itself: 12 defence drills, one row each in `DRILLS` |
 | `05_generate/tools/make_dummy.py`, `make_sound_bank.py` | any | Dummy from a built project; sound list |
 | `06_mechanics/mechanics_paul.json` | Paul | Holds Tekken's shared numbers too. `heat_moves`: Heat versions of moves; `charged_copies`: held versions the game's list lacks |
 | `07_test/tools/checklist.py` | any | Shows `characters/<name>/test_checklist.html` and saves the marks in `test_results.json` |

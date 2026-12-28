@@ -114,6 +114,7 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Relaunch | Some moves launch an airborne opponent again: reaction `aDw_UP_30R` with condition 723 | Built, two per combo (ours) | `RELAUNCH_ROUTE`; Paul: df+4, CS.1, SS.1 |
 | Gravity | Falls faster as hits add up | Partial | Normal air hits: FightMan's `18-juggle_flight.ferules`; not compared with Tekken. Not built: `aDw_vertical`, the high pop of SWA.1+2 without a tornado left |
 | Air damage scaling | 70, 50, 40, then 30% [wiki Combo] | Built | `tekken_damage.py`, own `air_hits` counter |
+| Scaling after a low parry | The parry counts as the launcher: the first hit does 70%, then 50, 40, 30. No page says so; calculated: 6 of Paul's listed low parry combos [wiki Paul combos] come out to the exact point | Built | `parried` in `tekken_damage.py`; tests `combo LP ...`, `low parry ...` |
 | Wall scaling | Further 80% [wiki Combo] | Built | `combo.damage.after_wall = 80`; works in the simulator |
 | Grounded hit scaling | 80% [wiki Combo] | Built | Opponent stance `lying` |
 | Tornado | One extender per combo; does not break walls [wiki Juggle, Stage break] | Built | `tekken_bound.py`, style `tornado` (the user, 27 December 2026); travels 15% of the game's way; the old bound is the other style |

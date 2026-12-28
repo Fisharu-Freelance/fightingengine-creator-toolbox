@@ -47,7 +47,7 @@ def low_parry(folder, frames):
         F.edit_commands(folder, name, first=[re.sub(r"(?m)^end = (\d+)", lambda m: "end = %d" % min(int(m[1]), n), b)
                                              for b in G.existing_command_blocks(rd("commands/%s.fecmd" % src))])
     F.put_state(folder, "states", "tk_low_parry", G.HEADER_STATE + "; Low parry\n[State tk_low_parry]\nframes = %d\nnext = idle\nfree = false\n" % PARRY_FRAMES
-                + "push = true\nfloor_support = true\nmovement_fallback = stay\n\n[Event 1]\nframe = 1\nclock = state\ngauge_set.bound = %d\nsound = reel:guard_1\n" % G.BOUND_FRAMES)
+                + "push = true\nfloor_support = true\nmovement_fallback = stay\n\n[Event 1]\nframe = 1\nclock = state\ngauge_set.bound = %d\nset.parried = \"match.frame\"\nset.air_hits = \"0\"\nsound = reel:guard_1\n" % G.BOUND_FRAMES)
     F.put_clip(folder, "tk_low_parry", F.clip_block(folder, "guard_crouch_hit"))       # stand-in: no parry clip in the exports
     for p in glob.glob(os.path.join(folder, "commands", "*.fecmd")):
         state, new = os.path.basename(p)[:-6], []
@@ -61,6 +61,24 @@ def low_parry(folder, frames):
         if len(new) > len(old):
             F.edit_commands(folder, state, first=new, drop=lambda b: True)
     return {"tk_parry_crouch": "Crouch (low parry window)", "tk_parry_crouch2": "Crouch (low parry window 2)", "tk_low_parry": "Low parry"}
+
+
+def parry_combos(folder):
+    """A combo that starts with a low parry has spent the bound, but nothing else: its hits lift the opponent like normal juggle hits, not
+    like hits after a bound (AFTER_BOUND in gen_fe.py). `parried` is the frame of the parry; the first hit of any other combo clears it."""
+    from tekken_heat import events
+    old, new = '"when":{"gauge":{"bound":{"min":1}}}', '"when":{"gauge":{"bound":{"min":1}},"test":"parried < 0"}'
+    done = 0
+    for p in glob.glob(os.path.join(folder, "attacks", "*.festate")):
+        t = open(p, encoding="utf-8").read()
+        m = re.search(r"; New combo: bound available again\nframes = (.*)", t)
+        if m and old in t:
+            G.write(p, events(t.replace(old, new), [("New combo without a low parry", {
+                "frames": m[1], "clock": "state", "phase": "after_contact", "when": {"landed": True, "test": "combo.hits == 1 && match.frame - parried >= 100"},
+                "set.parried": '"-999"'})]))
+            done += 1
+    if not done:
+        raise SystemExit("parry_combos: no attack with the rule after_bound")
 
 
 def throw_breaks(folder, conf):
@@ -115,4 +133,5 @@ def apply(folder, conf):
     labels = throw_breaks(folder, conf["throw_breaks"])
     if conf.get("low_parry"):
         labels.update(low_parry(folder, conf["low_parry"]))
+        parry_combos(folder)
     return labels

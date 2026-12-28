@@ -35,6 +35,9 @@ its fighting rules in `system_mechanics.md`. Rows that name a single move are Pa
 | Backdash cancel (b,b,d/b,b,b) and qcf > sidestep > qcf fail | FightMan's crouch/rising states have no dash, stances no sidestep | `movement_extra()`, `add_stance_sidesteps()` — `gen_fe.py` (checked in the simulator) |
 | Win / lose pose snaps to default | *_hold states still used FightMan clips | `round_win_hold`, `round_lose_hold` in `mechanics_paul.json` (untested) |
 | Damage too high | Tekken damage on 100 health | DAMAGE_SCALE = 100/190 — `gen_fe.py`, hits and throws (checked in the simulator) |
+| Nothing connects after the first hit of a low parry combo | the parry spends the bound, so every hit counted as one after a bound: low and far | the rule `after_bound` also asks for `parried < 0` - `parry_combos()` in `tekken_defence.py` |
+| Only the first hit of a string connects as a combo ender (Paul's d+4,2,1+2) | that hit throws the opponent 2 m up | list the string's first hits under `string_lift` in the mechanics file: a small fixed lift |
+| The first hit after a low parry does full damage | the parry is no hit, so the combo count was still 0 | the parry's state notes the frame (`set.parried`), the damage rows accept it like a launcher - `tekken_damage.py` |
 | Combo damage off, or full damage again after a bound | FightMan scales grounded strings too, and `hit.juggles` restarts after a bound | own `air_hits` counter in `tekken_damage.py`; percentages under `damage_scaling` in `mechanics_paul.json` |
 | Pupils all black | iris texture baked without the eye white | `bake_eye()` - `bake_textures.py` |
 | Black frayed edge on the wrist bandage; fuzzy see-through hair | alpha blending; bandage opacity mask not baked | OPACITY - `bake_textures.py`; `fix_materials()` sets MASK - `assemble_project.py` |

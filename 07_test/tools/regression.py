@@ -275,6 +275,18 @@ STEP = {"1": ("1:3", 10), "df+1": ("df+1:3", 13), "df+2": ("df+2:3", 15), "qcf+2
         "b+3": ("b+3:3", 14), "f+3": ("f+3:3", 16), "qcf+3": ("d:2 df:2 f:2 f+3:3", 20), "1+3": ("1+3:3", 12), "db+2": ("db+2:3", 19)}
 STEPS = {"%s v step %s %d" % (m, side, n): "n:%d %s n:12 | n:%d %s:3 n:90" % (50 - i, x, 50 - n, key)
          for m, (x, i) in STEP.items() for side, key in (("left", "u"), ("right", "d")) for n in (18, 14, 10)}
+# Scaling after a low parry (tekken_damage.py): the combos "LP ..." in combos.json, and that it ends with the combo
+_LP = "n:42 df:10 "
+LOWPARRY = {"then nothing, jab when he stands": _LP + "n:190 f:12 n:4 1:3 n:60 | n:34 d+4:3 n:113 u:40 n:200", "then df+2 when he stands, qcf+1": _LP + "n:190 f:12 n:4 df+2:3 n:32 d:2 df:2 f:2 f+1:3 n:90 | n:34 d+4:3 n:113 u:40 n:300",
+            "parry a mid": _LP + "n:28 1:3 n:60 | n:34 " + "df+2:3 n:200"}
+# Defence drills of the dummy (training_drills.py): H pressed that many times, then the answer
+_H = lambda n: "H:2 n:2 " * n
+DRILL = dict({"%d" % n: _H(n) + "n:300" for n in range(1, 10)}, **{
+    "off again": _H(3) + "T:2 n:200", "one back": _H(4) + "Y:2 n:200", "3 parried": _H(3) + "n:70 df:20 n:80", "1 armour": _H(1) + "n:62 b+1+2:3 n:80",
+    "3 armour": _H(3) + "n:70 b+1+2:3 n:80", "4 long": _H(4) + "n:900", "6 broken": _H(6) + "n:92 1:3 n:200", "6 up again": _H(6) + "n:290 u:3 n:300",
+    "7 walking": _H(7) + "n:60 f:120 n:150", "8 punished": _H(8) + "n:136 df+2:3 n:120", "10 v 4": _H(10) + "n:20 4:3 n:90",
+    "11 v f+4": _H(11) + "n:20 f+4:3 n:90", "11 v f+3": _H(11) + "n:20 f+3:3 n:90", "11 v uf+2": _H(11) + "n:20 uf+2:3 n:90",
+    "12 v 1+3": _H(12) + "n:60 1+3:3 n:90", "12 off": _H(12) + "n:60 T:2 n:60"})
 CARRY = {
     "df+2, db+2": "n:14 df+2:3 n:29 f:10 db+2:3 n:150",
     "df+2, b+1,2": "n:14 df+2:3 n:29 f:10 b+1:3 n:12 2:3 n:150",
@@ -322,6 +334,8 @@ def suites():
             ({"paul " + k: v for k, v in STEPS.items()}, 0.6, "dummy"),
             ({"paul " + k: v for k, v in DEFENCE.items()}, 0.6, "dummy"),
             ({"paul heat " + k: v for k, v in HEAT.items()}, 0.5, "dummy"),
+            ({"paul low parry " + k: v for k, v in LOWPARRY.items()}, 0.4, "dummy"),
+            ({"dummy drill " + k: v for k, v in DRILL.items()}, 0.6, "dummy"),
             ({"paul buffer " + k: v for k, v in BUFFER.items()}, 0.5, "dummy"),
             (dict(paul, **dict(dummy, **guard)), 0.5, "dummy")]
 

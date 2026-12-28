@@ -2,7 +2,7 @@
     python find_combo.py ../../characters/paul/combos.json [part of a name]
 
 The file holds "p1" (project; default Paul), "moves" {short name: inputs}, "combos" {name: [moves...]} and optional "p2" {name: inputs of
-the opponent} (for counter hits), "gap" (metres, default 0.4). An input is what simulate.py takes ("df+2:3"); a move may contain waits.
+the opponent} (for counter hits), "starts" {name: [inputs, frame the user can act again]} for combos that don't start with a hit (low parry), "gap" (metres, default 0.4). An input is what simulate.py takes ("df+2:3"); a move may contain waits.
 Every step is tried at the first frame its user can act and then later ones (DELAYS). Found timings are written to combos_found.json next to
 the file: inputs ready for regression.py, hits, damage and the way the opponent travelled. About 5 s per combo and step.
 """
@@ -54,7 +54,7 @@ def look(r, start, total, opener):
 
 
 def find(conf, only=""):
-    todo = {n: {"steps": list(s), "in": "n:14", "hits": 0, "free": 14, "log": [], "opener": 0} for n, s in conf["combos"].items() if only in n}
+    todo = {n: {"steps": list(s), "in": conf.get("starts", {}).get(n, ["n:14", 14])[0], "hits": 0, "free": conf.get("starts", {}).get(n, ["n:14", 14])[1], "log": [], "opener": 0} for n, s in conf["combos"].items() if only in n}
     done, d2 = {}, M.opponent("dummy")
     p1 = {"p1": os.path.join(M.FE, "Projects", conf["p1"], "character.fedef")} if conf.get("p1") else {}
     while todo:
@@ -65,7 +65,7 @@ def find(conf, only=""):
                 if n in won:
                     continue
                 move = conf["moves"][c["steps"][0]]
-                wait = max(1, c["free"] + delay - BUFFER - before_button(move) - length(c["in"])) if c["hits"] or c["log"] else 1
+                wait = max(1, c["free"] + delay - BUFFER - before_button(move) - length(c["in"])) if c["hits"] or c["log"] or n in conf.get("starts", {}) else 1
                 first = "%s n:%d" % (c["in"], wait)
                 at[n] = (first + " " + move, length(first) + before_button(move))
                 tests[n] = "%s %s" % (at[n][0], TAIL) + (" | " + conf["p2"][n] if n in conf.get("p2", {}) else "")

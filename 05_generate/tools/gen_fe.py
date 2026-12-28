@@ -106,7 +106,7 @@ def state_text(st):
                   "guard_effect.scale = 1", "no_attack_voice = true"]
         # auto = knockbacks, launches and hits in the air splat on a wall, ordinary standing hits don't
         if st.get("combo_rules", True):
-            L += ["wall_impact = auto", "wall_damage = %d" % st.get("wall_wear", 0), "reaction_routes = " + jdump((SPLAT_FIRST if st.get("reaction") == "nj_bound" else []) + (BREAK_ROUTE if st.get("wall_wear", 0) >= 100 and st.get("reaction") != "knockdown" else []) + (BOUND_ON_WALL + SPLAT_AIR + BOUND_ROUTE if st.get("tornado") else []) + WALL_ROUTES + (TAILSPIN_ROUTE if st.get("tailspin") else []) + AFTER_BOUND + (RELAUNCH_ROUTE if st.get("relaunch") else []) + LATE_ROUTE)]
+            L += ["wall_impact = auto", "wall_damage = %d" % st.get("wall_wear", 0), "reaction_routes = " + jdump((SPLAT_FIRST if st.get("reaction") == "nj_bound" else []) + (BREAK_ROUTE if st.get("wall_wear", 0) >= 100 and st.get("reaction") != "knockdown" else []) + (BOUND_ON_WALL + SPLAT_AIR + BOUND_ROUTE if st.get("tornado") else []) + WALL_ROUTES + (TAILSPIN_ROUTE if st.get("tailspin") else []) + (STRING_ROUTE if st.get("string_lift") else []) + AFTER_BOUND + (RELAUNCH_ROUTE if st.get("relaunch") else []) + LATE_ROUTE)]
         if st.get("wavu"):
             w = st["wavu"]
             L.append("; Wavu %s: i%s %s %s dmg, block %s, hit %s" % (w["input"], w["startup"].strip("i"), w["level"], w["damage"], w["block"], w["hit"]))
@@ -243,6 +243,9 @@ AFTER_BOUND = [{"slot": "after_bound", "posture": "air", "guarded": False, "reac
 RELAUNCH_LIMIT = 2
 RELAUNCH_ROUTE = [{"slot": "relaunch", "posture": "air", "guarded": False, "reaction": "air_hit", "override_air": True,
                    "juggles": [0, RELAUNCH_LIMIT - 1], "vertical": 2.7, "horizontal": 0, "gravity": 7.2}]
+# First hits of a string that ends an air combo (`string_lift` in the mechanics file; Paul's d+4,2,1+2): a small lift, so the rest connects
+STRING_ROUTE = [{"slot": "string", "posture": "air", "guarded": False, "reaction": "air_hit", "override_air": True,
+                 "vertical": 1.5, "horizontal": 0, "gravity": 7.2}]
 # From the third air hit on, a hit adds no drift of its own: the longer launches would carry to the ring edge otherwise
 LATE_ROUTE = [{"slot": "late", "posture": "air", "guarded": False, "reaction": "air_hit", "juggles": [2, None], "horizontal": 0}]
 # Strong Aerial Tailspin (tekken_tailspin.py): spins an airborne opponent up, separate from the bound. The attacker's "tailspin"
@@ -866,6 +869,8 @@ def merge_mechanics(spec, mech):
     if mech.get("recovery"):                       # before the launches: their length counts from Paul's recovery
         import tekken_recovery
         tekken_recovery.apply(by_state.values(), keep=[k for k in mech.get("state_frames", {})] + mech["recovery"].get("keep", []))
+    for name in mech.get("string_lift", []):
+        by_state[name]["string_lift"] = True
     for name in mech.get("relaunch", []):
         by_state[name]["relaunch"] = True
     if mech.get("launch_air_time"):

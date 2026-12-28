@@ -4,6 +4,7 @@ How sure each fact is: **[code]** read in the game's own program, **[tested]** c
 **[guess]** fits the data, not proven. Nothing here was compared with the running game yet.
 
 To get a fighter out: [EXTRACT.md](EXTRACT.md). The rules of the game: [system_mechanics.md](system_mechanics.md).
+Its stock attacks as a kit for original characters: [prototyping.md](prototyping.md).
 
 ## The game
 - Fighter Maker, PlayStation, USA, SLUS-00641. A 3D one-against-one fighter with a move editor.

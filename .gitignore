@@ -14,6 +14,8 @@ Claude outputs/
 QA packages/
 # binary/media types
 *.png
+# our own drawings
+!05_generate/art/*.png
 *.wav
 *.wem
 *.anmbin

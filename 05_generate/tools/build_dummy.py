@@ -5,6 +5,7 @@
 Tekken clips come from the user's own export (02_normalize/anim_floor, anim_moves, anim_throws; never in the repo) and
 play through a motion library with Paul's skeleton, retargeted by the engine. Make the floor clips once with
 02_normalize/tools/export_named.py (names: the clip column of FLOOR / ROLLS in tekken_floor.py).
+Defence drills (H, Y, T while you play against it): training_drills.py.
 Buttons: LP 64, RP 32, LK 16, RK 128, as on Paul. FightMan's own buttons keep working.
 """
 import json
@@ -18,6 +19,7 @@ import add_clips as A          # noqa: E402
 import gen_fe as G             # noqa: E402
 import rebuild_paul as R       # noqa: E402
 import tekken_floor as F       # noqa: E402
+import training_drills         # noqa: E402
 
 NAME = "TekkenDummy"
 OUT = os.path.join(R.FE, "Projects", NAME)
@@ -167,6 +169,7 @@ def main():
     json.dump(d, open(p, "w", encoding="utf-8"), indent=2)
 
     add_basics(OUT)
+    training_drills.apply(OUT)
     for base, _, files in os.walk(OUT):                          # gen_fe's safety copies are pointless in a rebuilt folder
         for f in files:
             if f.endswith(".bak"):

@@ -94,6 +94,8 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 - **A second form** (`merge_form.py`): needs its own `floor_support_points`; the skeletons must have equally many bones (a smaller one crashes the engine with "invalid vector subscript");
   lent reactions follow the form by themselves, the fighter's own ones need a copy per form. `set.x` in events is a string, `gauge_set.x` a number or formula.
 - Slow motion for one side: `controller = {"type":"TimeScale","target":"opponent","value":0.2,"duration":40}` in an `[Event]`.
+- **A picture on the screen:** controller `DrawSprite` (manual 16). In a rules file it needs `image` (a name), `resolution` [w, h], `pixels` (all RGBA bytes as one hex string), and for a strip of cells
+  `frames` and `value` (which cell). At most 262,144 pixels. Example: the Heat chain in `hud()`, `tekken_heat.py`.
 - `health_add`, `opponent_health_add` and `set.<variable>` accept expressions, also with own variables from `functions`.
 
 ## Pictures without the editor
@@ -140,6 +142,9 @@ Loading takes up to 40 s. Set `ready_frames` and `intro_frames` in the pack's ro
 | An event in `actor_callbacks` with `sound` stays silent | sounds of events play only in states; checked with the simulator | the character's rule `33-voices` for pain and knockout (light, heavy, ko; one set, no forms), `[Sound N]` in states - `bre_system.py`, `System.voices` |
 | What does a fighter say, and when? | the engine can list it | `simulate.run(..., sounds=True)`, then `presentation_sounds` of the case: frame, side, kind, sound. Round intros don't run in the simulator |
 | Standing still doesn't block | FightMan guards by holding back; the engine's `neutral_guard` switch does nothing | `guards_by = state` + `holds_guard` per state - `neutral_guard()` in `tekken_floor.py` |
+| Practising defence alone: nobody plays the dummy | | it attacks by itself: H next drill, Y back, T off (`training_drills.py`). It reads `opponent.buttons`, counts in a `per_frame` function, and routes with all nine directions start the attack |
+| A fighter's bar or text stands on the other player's side, only on some stages | its side was read from `position.x <= 0`, but a stage may start the fight away from its middle | compare with `opponent.position.x` - `hud()` in `tekken_heat.py`, `training_drills.py` |
+| A random choice always comes out the same | a formula with `match.frame` repeats when the attacks have a fixed rhythm | step a number every frame (`(seed * 109 + 853) % 4096`) and read it only at the attack |
 | Editor: Tech / Guard Mode "Standing guard" is on, the dummy still gets hit | the setting only works on opponents without `guards_by = state`; it doesn't move them out of `idle` | build the training dummy without it: `neutral_guard(folder, idle=False)` |
 | The second hit of a blocked string connects | block stun lent by the attacker ignores `holds_guard` | guard keys left out of `reactions`, so the defender plays his own - `neutral_guard()` |
 | Throws never touch a fighter with `guards_by = state` | `level = throw` is skipped | throws get `level = unblockable` - `state_text()` |

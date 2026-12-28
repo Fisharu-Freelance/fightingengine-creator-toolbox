@@ -5,6 +5,8 @@ wall: further percent once the combo has used a wall splat (the engine's own rul
 lying: percent on an opponent lying on the floor.
 counter: percent for a counter hit that starts a combo.
 rage: percent for all hits while Rage is available (25% health or less, Rage Art not used yet); only Paul has the gauge.
+A low parry counts as the launcher: the first hit after it already does juggle[0] percent. Wavu gives no percentage, but its totals for
+Paul's low parry combos (Paul_combos) come out exactly this way. `parried` is the frame of the parry, set by the state tk_low_parry.
 Grounded strings are not scaled. Replaces FightMan's 80/70/60/50 for grounded combos and 80/50 for air hits.
 
 `air_hits` counts the hits on an airborne opponent in this combo. The engine's own counts don't fit: hit.juggles starts again after a
@@ -12,6 +14,8 @@ bound, combo.hits also counts grounded hits before the launcher. Both still have
 """
 import json
 import os
+
+PARRIED = "(combo.hits > 0 || match.frame - parried < 100)"      # the parried opponent lands again before that
 
 
 def scale(folder, conf, rage=False):
@@ -26,11 +30,11 @@ def scale(folder, conf, rage=False):
     def functions(d):
         f = d["functions"]["outgoing_air"]
         juggle, last = conf["juggle"], len(conf["juggle"]) - 1
-        f["vars"]["air_hits"] = 0
-        f["on_hit"] = [{"when": {"test": "!hit.in_air || combo.hits == 0"}, "set": {"air_hits": "0"}},
-                       {"when": {"test": "hit.in_air && combo.hits > 0"}, "set": {"air_hits": "air_hits + 1"}}]
+        f["vars"].update(air_hits=0, parried=-999)
+        f["on_hit"] = [{"when": {"test": "!hit.in_air || !%s" % PARRIED}, "set": {"air_hits": "0"}},
+                       {"when": {"test": "hit.in_air && %s" % PARRIED}, "set": {"air_hits": "air_hits + 1"}}]
         # nearest whole number, at least 1: health is 100 here, so rounding down as Tekken does (190) would cost twice as much
-        f["damage_dealt"] = [{"when": {"test": "hit.in_air && value > 0 && combo.hits > 0 && air_hits %s %d" % (">=" if i == last else "==", i)},
+        f["damage_dealt"] = [{"when": {"test": "hit.in_air && value > 0 && %s && air_hits %s %d" % (PARRIED, ">=" if i == last else "==", i)},
                               "value": "max(1, int(value * %d / 100 + 0.5))" % pct} for i, pct in enumerate(juggle)]
         f["damage_dealt"].append({"when": {"test": "hit.counter && value > 0 && combo.hits == 0"},
                                   "value": "int(value * %d / 100 + 0.5)" % conf["counter"]})
