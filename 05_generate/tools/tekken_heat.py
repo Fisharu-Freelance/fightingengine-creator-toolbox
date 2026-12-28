@@ -18,6 +18,7 @@ import tekken_floor as F
 from tekken_defence import fields, value
 
 RUSH, DASH, STAGGER, GUARD = "tk_heat_rush", "tk_heat_dash", "tk_heat_stagger", "tk_heat_guard"
+BREAK = "tk_guard_break"                           # + frames: block stun without guard
 LEAVE_RUSH, LEAVE_DASH = 8, 5                      # frames after contact when the engager turns into the dash (game data)
 RUSH_FRAMES, DASH_FRAMES = 47, 27                  # frames until Paul can act (game data: start frame of the dash's first cancels)
 # engager: reaction to its Heat Dash = state, clip, last frame it can be juggled, state after it
@@ -86,15 +87,17 @@ def states(folder, files, conf):
 
 
 READY = "gauge.heat >= 1 && gauge.heat_time <= 0"
-FORWARD = "gauge.heat_time > 0 && input.forward > 0"
+FORWARD = "gauge.heat_time > 0 && fwd >= %d"         # forward held that many frames when the move touches (`dash_hold`), counted by hud()
+CONTACT = 3                                        # frames after the first active one in which the touch decides about the Heat Dash
 
 
 def engager(text, name, conf):
+    forward = FORWARD % conf["dash_hold"]
     a0 = int(value(text, "active").split(",")[0])
     routes = json.loads(value(text, "reaction_routes"))
     base = {"override_air": True, "vertical": 0, "horizontal": 0}
-    new = [dict(base, slot="heat_dash", guarded=False, reaction="tk_heat_" + DOWN[name], when={"test": FORWARD}),
-           dict(base, slot="heat_dash_guard", guarded=True, reaction=GUARD, when={"test": FORWARD})]
+    new = [dict(base, slot="heat_dash", guarded=False, reaction="tk_heat_" + DOWN[name], when={"test": forward}),
+           dict(base, slot="heat_dash_guard", guarded=True, reaction=GUARD, when={"test": forward})]
     new += [dict(base, slot="heat_start_%s" % p, posture=p, guarded=False, reaction=STAGGER, when={"test": READY}) for p in ("stand", "crouch")]
     text = fields(text, {"reaction_routes": G.jdump(new + routes)})
     m = value(text, "throw_options")
@@ -109,7 +112,7 @@ def engager(text, name, conf):
     at = {"frames": "%d, %d" % (a0 - 1, end), "clock": "state", "phase": "after_contact"}
     ev = []
     for kind in ("landed", "guarded"):
-        ev.append(("Heat Dash", dict(at, when={kind: True, "test": FORWARD}, **{"gauge_set.heat_dash": LEAVE_DASH + 3})))
+        ev.append(("Heat Dash", dict(at, frames="%d, %d" % (a0 - 1, a0 - 1 + CONTACT), when={kind: True, "test": forward}, **{"gauge_set.heat_dash": LEAVE_DASH + 3})))
         ev.append(("Heat Dash: ends Heat", dict(at, when={kind: True, "test": "gauge.heat_dash > 0"}, **{"gauge_set.heat_time": 0})))
     ev += heal("Heat Engager", dict(at, when={"landed": True, "test": READY}), conf["engager_heal"])
     ev.append(("Heat Engager: Heat starts", dict(at, when={"landed": True, "test": READY}, **{"gauge_set.heat_time": conf["frames"], "gauge_set.heat": 0, "gauge_set.heat_rush": LEAVE_RUSH + 3})))
@@ -127,7 +130,21 @@ def heal(label, at, points):
             (label + ": recovered health is used", dict(at, when=w, **{"set.grey": '"max(0, grey - %.0f)"' % n}))]
 
 
-def attack(text, conf, heat=True):
+def guard_break(folder, text, name, block):
+    """Blocked: the opponent plays a block stun lent by Paul. Without `guard_stun`
+    he can't guard in it, which is just what a guard break is."""
+    n = int(value(text, "frames")) - int(value(text, "active").split(",")[0]) + block
+    state = "%s_%d" % (BREAK, n)
+    src = open(os.path.join(folder, "reactions", "guard_mid.festate"), encoding="utf-8").read()
+    src = re.sub(r"(?m)^guard_stun = .*\n", "", src)              # with it the engine lets him guard on; FightMan's guard_break_stun has none
+    F.put_state(folder, "reactions", state, fields(src.replace("[State guard_hit]", "[State %s]" % state), {"frames": str(n)}))
+    F.put_clip(folder, state, F.clip_block(folder, "guard_hit"))
+    F.add_reaction(folder, state)
+    row = {"slot": "guard_break", "guarded": True, "reaction": state, "override_air": True, "vertical": 0, "horizontal": 0}
+    return fields(text, {"reaction_routes": G.jdump([row] + json.loads(value(text, "reaction_routes") or "[]"))}), {state: "Guard broken, %d frames" % n}
+
+
+def attack(text, conf, heat=True, own_chip=None):
     """Healing, timer cost and chip of one attack. heat=False: only healing, for a fighter without Heat."""
     dmg = float(value(text, "damage") or 0) * HP / 100
     if dmg <= 0 or not value(text, "active"):
@@ -139,8 +156,8 @@ def attack(text, conf, heat=True):
     hot = "gauge.heat_time > 0"
     out = heal("Hit", dict(at, when={"landed": True, "test": "gauge.heat_time <= 0"}), heal_amount(dmg, conf["heal"]))
     out += heal("Hit in Heat", dict(at, when={"landed": True, "test": hot}), heal_amount(dmg, conf["heal_in_heat"]))
-    chip = max(1, round(dmg * conf["chip"] / 100)) / HP
-    out.append(("Chip damage in Heat, never the last bit of health", dict(at, when={"guarded": True, "test": hot + " && opponent.health > %.4f" % (chip + 0.001)}, opponent_health_add="%.4f" % -chip)))
+    chip = (own_chip or max(1, round(dmg * conf["chip"] / 100))) / HP
+    out.append(("Chip damage%s, never the last bit of health" % ("" if own_chip else " in Heat"), dict(at, when={"guarded": True, "test": ("" if own_chip else hot + " && ") + "opponent.health > %.4f" % (chip + 0.001)}, opponent_health_add="%.4f" % -chip)))
     out.append(("Heat lost by a hit", dict(at, when={"landed": True, "test": hot}, **{"gauge_add.heat_time": -round(dmg * conf["cost_hit"])})))
     out.append(("Heat lost by a blocked hit", dict(at, when={"guarded": True, "test": hot}, **{"gauge_add.heat_time": -max(1, round(dmg * conf["cost_block"]))})))
     return events(text, out)
@@ -149,9 +166,15 @@ def attack(text, conf, heat=True):
 def smash(text, conf):
     """Heat Smash: both fighters in strong slow motion from the moment it lands. The camera is left alone."""
     a0 = int(value(text, "active").split(",")[0])
-    at = {"frames": "%d, %d" % (a0 - 1, int(value(text, "frames")) - 1), "clock": "state", "phase": "after_contact", "when": {"landed": True}}
-    return events(text, [("Heat Smash: slow motion (%s)" % who, dict(at, controller={"type": "TimeScale", "target": who, "value": conf["speed"], "duration": conf["ticks"]}))
-                         for who in ("opponent", "self")])
+    at = {"frames": "%d, %d" % (a0 - 1, int(value(text, "frames")) - 1), "clock": "state", "phase": "after_contact"}
+    out = [("Heat Smash: the moment it lands", {**at, "when": {"landed": True}, "set.slow_at": '"match.frame"'})]
+    v, n = conf["speed"], conf["ticks"]
+    for a, b, speed in ((0, 1, 0.7), (1, 2, 0.4), (2, n - 6, v), (n - 6, n - 3, 0.45), (n - 3, n, 0.75)):       # down at once, up again quickly
+        when = {"landed": True, "test": "slow_at > 0 && match.frame - slow_at >= %d && match.frame - slow_at < %d" % (a, b)}
+        for who in ("opponent", "self"):
+            out.append(("Heat Smash: slow motion (%s)" % who, {**at, "repeat": "true", "when": when, "controller": {
+                "type": "TimeScale", "target": who, "value": speed, "duration": min(b - a, -int(-1 // speed) + 1)}}))
+    return events(text, out)
 
 
 def apply_recover(folder, heat):
@@ -180,6 +203,58 @@ def apply_recover(folder, heat):
     G.write(p, json.dumps(d, indent=2))
 
 
+# Bars and words on the screen (1280 x 720). Player 2's are mirrored. Side: where the fighter stands when the round starts.
+ORANGE, RED, GREY, WHITE, DARK = [1.0, 0.5, 0.1], [0.95, 0.15, 0.1], [0.55, 0.55, 0.6], [1.0, 1.0, 1.0], [0.05, 0.05, 0.08]
+HEAT_BAR = (96, 118, 300, 14)                      # x, y, width, height for player 1
+GLOW = [([1.0, 0.45, 0.05], 0.35), ([1.0, 0.7, 0.15], 0.6)]                # colour and strength, taking turns every PULSE frames
+PULSE = 12
+
+
+def hide_bars(folder):
+    """A gauge with a colour gets a bar without a name."""
+    p = os.path.join(folder, "internal", "rules", "14-gauges.ferules")
+    d = json.load(open(p, encoding="utf-8"))
+    for name in ("heat", "rage", "easy_power", "recover"):
+        d["data"]["gauges"].get(name, {}).pop("color", None)
+    G.write(p, json.dumps(d, indent=2))
+
+
+def hud(folder, conf):
+    """Shows what the player has: a Heat bar with its name and state, a line when the Rage Art is ready, and Paul glows in Heat.
+    The gauges of Heat, Rage and FightMan's own power lose their nameless bars."""
+    hide_bars(folder)
+    p = os.path.join(folder, "internal", "rules", "13-functions.ferules")
+    d = json.load(open(p, encoding="utf-8"))
+    d["data"]["functions"]["heat_input"] = {"vars": {"fwd": 0, "side": 0, "slow_at": 0, "counter_at": -9},
+        # for throws that only follow a normal hit: they are decided before `hit.counter` is known, so look at the opponent just before
+        "before_contacts": [{"when": {"test": "opponent.attack_frame > 0 && opponent.attack_frame <= opponent.move.first_active + 2"}, "set": {"counter_at": "match.frame"}}],
+        "per_frame": [{"set": {"fwd": "input.forward > 0 ? min(fwd + 1, 60) : 0", "side": "side > 0 ? side : (position.x <= 0 ? 1 : 2)"}}]}
+    G.write(p, json.dumps(d, indent=2))
+    x, y, w, h = HEAT_BAR
+    hot, ready = "gauge.heat_time > 0", "gauge.heat_time <= 0 && gauge.heat >= 1"
+    used, rage = "gauge.heat_time <= 0 && gauge.heat < 1", "health <= 0.25 && gauge.rage >= 1"
+    ops = [{"op": "event", "event": {"when": {"test": "%s && int(match.frame / %d) %% 2 == %d" % (hot, PULSE, i)},
+                                     "controller": {"type": "ColorTint", "color": c, "strength": s, "duration": 1}}} for i, (c, s) in enumerate(GLOW)]
+    for side in (1, 2):
+        left = lambda a, b: a if side == 1 else 1280 - a - b                # a box of width b
+        def draw(name, test, **c):
+            ops.append({"op": "event", "event": {"when": {"test": "side == %d && %s" % (side, test)}, "controller": dict(c, id=name)}})
+        way = "right" if side == 1 else "left"
+        draw("heat_back", "health > 0", type="DrawRect", pos=[left(x - 2, w + 4), y - 2], size=[w + 4, h + 4], color=DARK, strength=0.75)
+        draw("heat_bar", hot, type="DrawBar", pos=[left(x, w), y], size=[w, h], color=ORANGE, value="gauge.heat_time", max=conf["frames"], direction=way)
+        draw("heat_bar", ready, type="DrawBar", pos=[left(x, w), y], size=[w, h], color=[0.55, 0.75, 1.0], value="1", max=1, direction=way)
+        draw("heat_text_back", "health > 0", type="DrawRect", pos=[left(x - 2, 232), y + h + 4], size=[232, 30], color=DARK, strength=0.75)
+        for test, text, colour in ((hot, "HEAT ON", ORANGE), (ready, "HEAT READY  2+3", [0.7, 0.85, 1.0]), (used, "HEAT USED", GREY)):
+            draw("heat_text", test, type="DrawText", pos=[left(x + 4, 224), y + h + 7], size=[224, 24], text=text, color=colour)
+        draw("rage_text", rage, type="DrawText", pos=[left(x + 4, 320), y + h + 40], size=[320, 26], text="RAGE ART READY  d/f+1+2", color=RED)
+        draw("grey_text", "gauge.recover >= 1", type="DrawText", pos=[left(x + 240, 160), y + h + 7], size=[160, 22], text="REGAIN {value}%", value="gauge.recover", color=[0.85, 0.85, 0.9])
+    p = os.path.join(folder, "internal", "rules", "03-actor_callbacks.ferules")
+    d = json.load(open(p, encoding="utf-8"))
+    row = next(r for r in d["data"]["actor_callbacks"] if r["slot"] == 9)
+    row["sequence"][1:1] = ops
+    G.write(p, json.dumps(d, indent=2))
+
+
 def apply_dummy(folder, conf):
     """The training opponent: the same recoverable health and healing, no Heat."""
     for p in glob.glob(os.path.join(folder, "attacks", "*.festate")):
@@ -188,17 +263,23 @@ def apply_dummy(folder, conf):
         if new != text:
             G.write(p, new)
     apply_recover(folder, heat=False)
+    hide_bars(folder)
 
 
-def apply(folder, files, conf):
+def apply(folder, files, conf, hot=None):
     labels = states(folder, files, conf)
     for p in glob.glob(os.path.join(folder, "attacks", "p_*.festate")):
         name, text = os.path.basename(p)[:-8], open(p, encoding="utf-8").read()
-        text = attack(text, conf)
-        if name in DOWN:
-            text = engager(text, name, conf)
+        plain = name[:-4] if name.endswith("_hot") else name
+        text = attack(text, conf, own_chip=conf.get("chips", {}).get(name))
+        if plain != name and (hot or {}).get(plain, {}).get("guard_break"):
+            text, new = guard_break(folder, text, name, int(re.match(r"[+-]?\d+", hot[plain]["block"])[0]))
+            labels.update(new)
+        if plain in DOWN:
+            text = engager(text, plain, conf)
         if name in conf["smash"]["states"]:
             text = smash(text, conf["smash"]["states"][name])
         G.write(p, text)
     apply_recover(folder, heat=True)
+    hud(folder, conf)
     return labels

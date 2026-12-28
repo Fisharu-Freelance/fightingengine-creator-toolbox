@@ -55,4 +55,7 @@ Export into `01_extract/raw/tekken8/<name>/`, keeping FModel's folder structure:
 
 ## Frame data
 [Wavu wiki](https://wavu.wiki), e.g. [Paul's move list](https://wavu.wiki/t/Paul_movelist). A level in capitals (L, M) also hits a lying opponent. Start-up `i15` = hits on frame 15.
+**Combos, punishers, guaranteed follow-ups per character:** Applay's Tekken 8 Library, a tab for each of the characters, by a combo expert. Read it live, don't copy it into the project (the author's wish):
+`python 03_spec/tools/read_tech_sheet.py` lists the characters, `... Paul` prints a tab. Write the combos into `characters/<name>/combos.json` and run `07_test/tools/find_combo.py` on it: it finds the timing and says which step drops.
+Notation: `T!` tornado, `~B` hold back (Paul: back sway), `( )` those hits are blocked or miss, `CH` counter hit, `ws` while rising, `FC` crouching.
 A summary of a long wiki page can be wrong: check a number on the page itself before relying on it.

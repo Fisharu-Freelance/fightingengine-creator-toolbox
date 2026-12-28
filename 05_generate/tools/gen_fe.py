@@ -115,11 +115,18 @@ def state_text(st):
     # mechanics controllers become timeline events ([Event N]); .fecs-style "[State x, Label]" controller
     # blocks are script source and are rejected inside a .festate
     n_ev = 0
+    if st.get("charge"):                           # holding the button slows the wind-up, as in the game (`charge` in the mechanics file)
+        c = st["charge"]
+        n_ev += 1
+        L += ["", "[Event %d]" % n_ev, "; Charging: slower while the button is held", "frames = %d, %d" % (c["frames"][0] - 1, c["frames"][1] - 1), "clock = state",
+              "repeat = true", "when = " + jdump({"test": "bit(held_buttons, %d) > 0" % c["button"]}),
+              "controller = " + jdump({"type": "TimeScale", "target": "self", "value": c["speed"], "duration": -int(-1 // c["speed"])})]
     for c in st.get("controllers", []):
-        if c["type"] == "SlowOpponent":              # freeze the opponent `freeze` of every `every` frames
-            for f in range(c["frames"][0], c["frames"][1] - c["freeze"] + 1, c["every"]):
+        if c["type"] == "SlowOpponent":              # down to `speed` within SLOW_IN frames, up again within SLOW_OUT before the end
+            for f, n, v in slow_steps(c["frames"][0], c["frames"][1], c["speed"]):
                 n_ev += 1
-                L += ["", "[Event %d]" % n_ev, "; %s" % c["label"], "frame = %d" % f, "clock = state", "opponent_freeze = %d" % c["freeze"]]
+                L += ["", "[Event %d]" % n_ev, "; %s" % c["label"], "frame = %d" % f, "clock = state",
+                      "controller = " + jdump({"type": "TimeScale", "target": "opponent", "value": v, "duration": n})]
             continue
         n_ev += 1
         L += ["", "[Event %d]" % n_ev, "; %s" % c.get("label", "")]
@@ -161,9 +168,28 @@ def state_text(st):
         st.setdefault("sounds", []).insert(0, {"frame": 1, "sound": PERFECT_VOICE})
     for i, e in enumerate(homing_effects(st), 1):
         L += ["", "[Effect %d]" % i, "frame = %d" % e[0], "effect = %s" % e[1]]
-    for i, snd in enumerate(st.get("sounds", []), 1):
+    i = 0
+    for snd in st.get("sounds", []):
+        if isinstance(snd["sound"], list):         # one of these, picked by the moment the move starts
+            for k, one in enumerate(snd["sound"]):
+                n_ev += 1
+                L += ["", "[Event %d]" % n_ev, "; One of %d lines" % len(snd["sound"]), "frame = %d" % snd["frame"], "clock = state",
+                      "when = " + jdump({"test": "(match.frame %% %d) == %d" % (len(snd["sound"]), k)}), "sound = %s" % one]
+            continue
+        i += 1
         L += ["", "[Sound %d]" % i, "frame = %d" % snd["frame"], "sound = %s" % snd["sound"]]
     return "\n".join(L) + "\n"
+
+
+SLOW_IN, SLOW_OUT = (0.75, 0.5, 0.3, 0.18), (0.3, 0.5, 0.75)      # speeds on the way down and up, one frame each
+
+
+def slow_steps(first, last, speed):
+    """(frame, frames it lasts, speed) of a slow motion that starts and ends softly but quickly."""
+    a, b = [x for x in SLOW_IN if x > speed], [x for x in SLOW_OUT if x > speed]
+    hold = last - first + 1 - len(a) - len(b)
+    out = [(first + i, 1, v) for i, v in enumerate(a)] + [(first + len(a), hold, speed)]
+    return out + [(last - len(b) + 1 + i, 1, v) for i, v in enumerate(b)]
 
 
 PERFECT_EFFECT = "perfect"                      # blue copy of FightMan's heavy hit spark, made by perfect_effect()
@@ -293,7 +319,7 @@ def floor_reach(st, hit):
     s = hit["segments"][-1]
     return {"name": "%s_h%d_floor" % (st["state"], st["hits"].index(hit) + 1), "kind": "hit", "shape": "cylinder", "space": "world_offset",
             "bone": s["end_bone"], "end_bone": s["end_bone"], "a": [0, -FLOOR_REACH / 2, 0], "b": [0, -FLOOR_REACH / 2, 0],
-            "radius": max(0.13, s["radius"]), "half_height": FLOOR_REACH / 2}
+            "radius": max(st.get("reach_radius", 0.13), s["radius"]), "half_height": FLOOR_REACH / 2}
 
 
 def colname(st, hit, seg):
@@ -566,6 +592,7 @@ def add_grounded(cmds):
 JUMP_PREP, JUMP_AIR = 8, 31                     # Paul's jump clip: crouch, then in the air (derived_clips.py)
 AIR_STATES = {"movement_set_jump_air": "", "movement_set_jump_forward_air": "f", "movement_set_jump_back_air": "b"}
 JUMP_ATTACKS = [("jplp0", 64, "123"), ("jprp0", 32, "  3"), ("jplk0", 16, "124"), ("jprk0", 128, "124")]
+LATE_HOP = 5                                     # frames after take-off
 JUMP_STAGES = [(1, 7), (8, 15), (16, 23)]        # input windows in the air; the attack starts on the last frame
 
 
@@ -581,6 +608,10 @@ def jump_routes(name, idle_all, own):
                 elif k == " " and kinds.strip() == "3" and a == 1:      # right punch: any time, comes out on the way down
                     out.append({"target": "p_co_%s3%s" % (stem, AIR_STATES[name]), "start": 1, "end": JUMP_STAGES[-1][1],
                                 "execute": JUMP_STAGES[-1][1], "input": {"buttons": button}})
+        if name == "movement_set_jump_forward_air":            # u/f still held and 4 a moment late: still the hopping kick
+            hop = next((c for c in idle_all if c["target"] == "p_co_jprk00f" and "steps" not in c["input"]), None)
+            if hop:
+                out.insert(0, dict(hop, start=1, end=LATE_HOP, execute=1, input=dict(hop["input"], directions=[9])))
         return out
     if name in ("movement_set_jump_fall", "movement_set_ledge_fall"):
         return []
@@ -782,6 +813,8 @@ def merge_mechanics(spec, mech):
         frames = src["frames"]
         cmd = {"target": c["target"], "start": c.get("start", 1), "end": min(c.get("end", frames), frames),
                "execute": c.get("execute", c.get("start", 1)), "input": c["input"], "game_req": 0}
+        if c.get("test"):
+            cmd["test"] = c["test"]
         if c.get("first"):
             src["commands"].insert(0, cmd)
         else:
@@ -790,6 +823,10 @@ def merge_mechanics(spec, mech):
         for cmd in st["commands"]:
             if cmd["target"] in mech.get("route_tests", {}):
                 cmd["test"] = mech["route_tests"][cmd["target"]]
+    for name, c in mech.get("charged_copies", {}).items():
+        if not name.startswith("_"):
+            charged_copy(spec, by_state[name], c)
+    by_state = {st["state"]: st for st in spec["states"].values()}
     for name, nxt in mech.get("next", {}).items():
         by_state[name]["next"] = nxt
     for name, n in mech.get("state_frames", {}).items():
@@ -797,6 +834,10 @@ def merge_mechanics(spec, mech):
             by_state[name]["frames"] = n
     for name, ctl in mech.get("controllers", {}).items():
         by_state[name]["controllers"] = ctl
+    for key in ("charge", "sounds"):
+        for name, o in mech.get(key, {}).items():
+            if not name.startswith("_"):
+                by_state[name][key] = o
     for name, o in mech.get("hits_override", {}).items():
         by_state[name].update({k: v for k, v in o.items() if not k.startswith("_")})
     for name, o in mech.get("reactions", {}).items():
@@ -818,6 +859,10 @@ def merge_mechanics(spec, mech):
     for kind, names in mech.get("floor_hits", {}).items():
         for name in names if not kind.startswith("_") else []:
             by_state[name]["floor_hit"] = ("tk_floor_" + kind, "tk_floor_%s_prone" % kind)
+    for name, c in mech.get("heat_moves", {}).items():         # copies everything set above
+        if not name.startswith("_"):
+            heat_version(spec, by_state[name], c)
+    by_state = {st["state"]: st for st in spec["states"].values()}
     if mech.get("recovery"):                       # before the launches: their length counts from Paul's recovery
         import tekken_recovery
         tekken_recovery.apply(by_state.values(), keep=[k for k in mech.get("state_frames", {})] + mech["recovery"].get("keep", []))
@@ -830,6 +875,34 @@ def merge_mechanics(spec, mech):
         by_state[name]["tailspin"] = True
         bound_version(spec, by_state[name])
     return spec
+
+
+HOT = "gauge.heat_time > 0"
+
+
+def charged_copy(spec, st, c):
+    """The held version of a move whose list has none (`charged_copies` in the mechanics file)."""
+    gone = c["at"] - 1 + 1
+    new = dict(st, state=st["state"] + "_hold", label=c["label"], clip=c["clip"], frames=st["frames"] - gone, damage=c["damage"], commands=[],
+               hits=[dict(h, active=[x - gone for x in h["active"]]) for h in st["hits"]],
+               wavu=dict(st.get("wavu") or {}, input=c["input"], damage=str(c["damage"]), block=c["block"]))
+    spec["states"][new["state"]] = new
+    st["commands"] = st["commands"] + [{"target": new["state"], "start": c["at"], "end": c["at"], "execute": c["at"], "input": {"held": c["held"]},
+                                        "game_req": 0, "exact": True}]
+
+
+def heat_version(spec, st, c):
+    """A second version of a move for as long as Heat runs (`heat_moves`), chosen before the normal one wherever that can start."""
+    new = dict(st, state=st["state"] + "_hot", label=st["label"] + " (Heat)", commands=[dict(x) for x in st["commands"]],
+               wavu=dict(st.get("wavu") or {}, **{k: str(c[k]) for k in ("damage", "block", "hit") if k in c}))
+    new.update({k: c[k] for k in ("damage", "reaction", "counter_reaction", "tracking") if k in c})
+    if c.get("guard_break"):
+        new["guard_break"] = True
+    spec["states"][new["state"]] = new
+    for s in list(spec["states"].values()) + list(spec.get("movement_lists", {}).values()):
+        s["commands"] = [x for cmd in s["commands"] for x in
+                         ([dict(cmd, target=new["state"], hidden=True, test=" && ".join(t for t in (cmd.get("test") and "(%s)" % cmd["test"], HOT) if t))]
+                          if cmd["target"] == st["state"] else []) + [cmd]]
 
 
 def bound_version(spec, st):

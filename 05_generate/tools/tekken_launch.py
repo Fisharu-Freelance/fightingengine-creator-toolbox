@@ -5,6 +5,7 @@ The wiki gives the attacker's advantage on hit, for example df+2: +33a. The atta
 The body touches the floor LAND frames before that. Height and poses are FightMan's upper_launch (2 m); only the time is stretched.
 One state per length in steps of STEP frames: tk_launch_<frames in the air>.
 """
+import json
 import os
 import re
 
@@ -16,11 +17,21 @@ LAND, TUMBLE, STEP = 5, 10, 5                      # TUMBLE: frames for rolling 
 SHORT, LONG = 45, 75                               # frames in the air; longer ones (tornado moves: +59a, +71a) would only float
 
 
+NOTES = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "03_spec", "wavu_paul_notes.json")
+
+
+def on_counter(move):
+    """The wiki's advantage on counter hit, for moves whose table row in the spec doesn't have it."""
+    if not hasattr(on_counter, "moves"):
+        on_counter.moves = json.load(open(NOTES, encoding="utf-8"))["moves"]
+    return "CH " + on_counter.moves.get(move, {}).get("ch", "")
+
+
 def air_time(st, counter=False):
     """Frames in the air after this move, or None if the wiki gives no airborne advantage."""
     w = st.get("wavu") or {}
     text = w.get("hit") or ""
-    ch = re.search(r"CH \+(\d+)a", text)
+    ch = re.search(r"CH \+(\d+)a", text) or re.search(r"CH \+(\d+)a", on_counter(w.get("input")))
     m = ch if counter and ch else re.match(r"\+(\d+)a", text)
     if not m or not st.get("hits"):
         return None

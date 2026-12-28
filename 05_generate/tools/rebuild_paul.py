@@ -19,7 +19,7 @@ IMPORTED = os.path.join(FE, "Projects", os.environ.get("PAUL_IMPORT_PROJECT", "C
 OUT = os.path.join(FE, "Projects", "Paul")
 
 
-ADDED_CLIPS = ["move_1649_Pl_6rp_n.json", "move_1650_Pl_6rp_y.json", "move_1794_Pl_666rp_n.json", "move_1795_Pl_666rp_y.json",
+ADDED_CLIPS = ["move_1649_Pl_6rp_n.json", "move_1650_Pl_6rp_y.json", 
                "../anim_moves/move_1730_Pl_s_tlprp.json", "../anim_moves/move_1740_Pl_stlkrp.json"]
 
 
@@ -42,6 +42,7 @@ def build():
     floor_files = floor.clip_files(os.path.join(PIPE, "02_normalize"))
     wall = _load("tekken_wall", os.path.join(PIPE, "05_generate", "tools", "tekken_wall.py"))
     bound = _load("tekken_bound", os.path.join(PIPE, "05_generate", "tools", "tekken_bound.py"))
+    bound.use(json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))["air_extender"]["style"])
     tailspin = _load("tekken_tailspin", os.path.join(PIPE, "05_generate", "tools", "tekken_tailspin.py"))
     launch = _load("tekken_launch", os.path.join(PIPE, "05_generate", "tools", "tekken_launch.py"))
     heat = _load("tekken_heat", os.path.join(PIPE, "05_generate", "tools", "tekken_heat.py"))
@@ -58,7 +59,7 @@ def build():
         clips = os.path.join(PIPE, "02_normalize", "anim_throws")       # throws added after the last editor import
         _load("add_clips", os.path.join(PIPE, "05_generate", "tools", "add_clips.py")).add(
             OUT, os.path.join(PIPE, "02_normalize", "anim_test", "skeleton_grf_red_dogi.json"),
-            [os.path.join(clips, f) for f in ADDED_CLIPS] + derived.clips(os.path.join(PIPE, "02_normalize")) + [floor_files[c] for c in floor.wakeup_clips()] + wall.clips(floor_files) + [bound.clip(floor_files), tailspin.clip(floor_files)] + [floor_files[c] for c in heat.CLIPS] + floor.floor_clips(floor_files))
+            [os.path.join(clips, f) for f in ADDED_CLIPS] + derived.shorter_pair(*(os.path.join(PIPE, "02_normalize", "anim_throws", f) for f in ("move_1794_Pl_666rp_n.json", "move_1795_Pl_666rp_y.json")), 0.5) + derived.clips(os.path.join(PIPE, "02_normalize")) + [floor_files[c] for c in floor.wakeup_clips()] + wall.clips(floor_files) + [bound.clip(floor_files), tailspin.clip(floor_files)] + [floor_files[c] for c in heat.CLIPS] + floor.floor_clips(floor_files))
         shutil.copytree(os.path.join(PIPE, "05_generate", "audio", "paul"), os.path.join(OUT, "audio", "paul"))
         _load("extra_audio", os.path.join(PIPE, "05_generate", "tools", "extra_audio.py")).main(os.path.join(OUT, "audio", "paul"))
         gen.apply(OUT, os.path.join(PIPE, "03_spec", "character_spec.json"), ("", ""), "audio/paul",
@@ -72,7 +73,8 @@ def build():
         labels.update(tailspin.add(OUT))
         labels.update(launch.add(OUT))                                  # each launcher's own time in the air
         _load("tekken_damage", os.path.join(PIPE, "05_generate", "tools", "tekken_damage.py")).scale(OUT, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))["damage_scaling"], rage=True)
-        labels.update(heat.apply(OUT, floor_files, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))["heat_rules"]))
+        labels.update(heat.apply(OUT, floor_files, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))["heat_rules"],
+                                 json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))["heat_moves"]))
         floor.neutral_guard(OUT)
         labels.update(floor.add_ledges(OUT))                            # stages with a drop
         floor.add_techs(OUT)                                            # the editor's Tech menu needs them here too

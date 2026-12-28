@@ -2,6 +2,7 @@
 
     python regression.py            compare with 07_test/baseline.txt and print every line that changed (about ten minutes)
     python regression.py --only "dummy tech"     only the tests with that in their name
+    python regression.py --accept   store the last full run (last_run.txt) as the baseline without running it again; refused if Paul was rebuilt since
     python regression.py --save     store the current results as the new baseline, after checking the changes are intended
 
 Run it before a batch of edits (it should print "no changes"), after every rebuild, and --save once a change is right.
@@ -21,6 +22,7 @@ import simulate as M  # noqa: E402
 PIPE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PAUL = os.path.join(M.FE, "Projects", "Paul", "character.fedef")
 BASE = os.path.join(PIPE, "07_test", "baseline.txt")
+LAST = os.path.join(PIPE, "07_test", "last_run.txt")
 STANCE = {"CS": "d:2 df:2 f:2 ", "SWA": "d:2 db:2 b:3 ", "SS": "u:3 n:9 "}
 SKIP = r"[HR]\.|FC|hFC|OTG|Take|Left|Right|Back|db\+4|1\+2\+3|qcf|cd|d,db"
 
@@ -138,6 +140,9 @@ SPECIAL = {
     "demo +20, perfect": "d+4:3 n:12 2:3 n:20 1+2:3 n:90",
     "1+2 half charge": "1+2:32 n:80",
     "1+2 full charge": "1+2:75 n:80",
+    "b2,1": "b+2:3 n:8 1:3 n:90",
+    "b2,1 full charge": "b+2:3 n:8 1:60 n:90",
+    "uf held, 4 later": "uf:12 uf+4:3 n:80",
     "f+1+2": "f+1+2:3 n:80",
 }
 # after a launch, against the opponent on the floor
@@ -213,6 +218,7 @@ BREAK = {
     "hard wall once": ("n:14 1+2:3 n:150", "hard"),
     "hard wall twice": ("n:14 1+2:3 n:170 f:30 n:5 1+2:3 n:130", "hard"),
     "railing, follow down": ("n:14 1+2:3 n:60 f:120 n:20", 5.7),
+    "railing, no input": ("n:14 1+2:3 n:240", 5.7),
 }
 
 
@@ -237,6 +243,9 @@ DEFENCE.update({"armour not yet v jab": "n:37 b+1+2:3 n:80 | " + _AT("jab"), "cr
                 "throw v crouch": "n:28 1+3:3 n:80 | d:90", "crouch v low": "d:60 n:60 | " + _AT("low"),
                 "parry, combo": "n:42 df:10 n:25 f:2 n:2 f:8 n:1 d+4:3 n:12 2:3 n:19 1+2:3 n:60 | n:34 d+4:3 n:200",
                 "counter hit": "n:22 d+4:3 n:50 | n:27 4:3 n:60"})
+_WR2 = "n:14 f:2 n:2 f:2 n:2 f+2:3 "                          # running 2 on counter hit: tornado instead of the grab
+DEFENCE.update({"counter wr2, qcf+2": _WR2 + "n:42 f:6 d:2 df:2 f:2 f+2:3 n:90 | n:26 4:3 n:300", "counter wr2, dash, d+1+2": _WR2 + "n:40 f:2 n:2 f:22 d+1+2:3 n:90 | n:26 4:3 n:300",
+                "1+2 full v guard": "n:14 1+2:75 n:120 | n:60 b:200", "1+2 full v sidestep": "n:14 1+2:75 n:60 | n:62 u:3 n:300", "burst v jab": "n:14 2+3:3 n:100 | n:14 1:3 n:200"})
 DEFENCE.update({"parry %d before v %s" % (n, k): "n:%d df:40 n:60 | %s" % (40 - n, _AT(k)) for n, k in ((4, "low"), (15, "low"), (25, "low"), (4, "mid"))})
 DEFENCE.update({"break %s with %s" % (t, b): "n:20 %s n:80 | n:%d %s:3 n:90" % (x, w, b)
                 for t, x, w in (("1+3", "1+3:3", 38), ("2+4", "2+4:3", 38), ("uf+1+2", "uf+1+2:3", 38), ("b+1+4", "b+1+4:3", 37)) for b in ("1", "2", "1+2")})
@@ -245,10 +254,17 @@ DEFENCE.update({"break 1+3 too late": "n:20 1+3:3 n:80 | n:60 1:3 n:90", "break 
 BURST = "2+3:3 n:150 "
 ENGAGER = {"f+2": "f+2:3", "f+4": "f+4:3", "qcf+2": "d:2 df:2 f:2 f+2:3", "qcb+2": "d:2 db:2 b:3 2:3", "uf+2": "uf+2:3"}
 HEAT = dict({"engager " + k: v + " n:140" for k, v in ENGAGER.items()}, **{"dash " + k: BURST + v + " f:30 n:140" for k, v in ENGAGER.items()})
-HEAT.update({"dash f+4 blocked": BURST + "f+4:3 f:30 n:100 | b:400", "smash": BURST + "2+3:3 n:260", "smash blocked": BURST + "2+3:3 n:240 | db:400",
+HEAT.update({"tap, no dash f+4": BURST + "f+4:3 f:5 n:140", "dash f+4 blocked": BURST + "f+4:3 f:30 n:100 | b:400", "smash": BURST + "2+3:3 n:260", "smash blocked": BURST + "2+3:3 n:240 | db:400",
              "engager in a juggle": "f:12 df+2:3 n:36 f+4:3 n:140", "launch into Heat Dash": BURST + "f:12 df+2:3 n:36 f+4:3 f:30 n:140",
              "engager gives back health": "f:30 n:150 u:3 n:45 f:2 n:2 f:35 n:14 f+4:3 n:100 | n:14 df+2:3 n:40 df+1:3 n:280",
              "jab gives back health": "f:30 n:150 u:3 n:45 f:2 n:2 f:45 n:14 1:3 n:80 | n:14 df+2:3 n:40 df+1:3 n:280"})
+# moves with a Heat version (`heat_moves`): b+2,1 held launches; blocked it breaks the guard and b+1,2 is guaranteed
+HOT_IN = "n:14 2+3:3 n:100 f:14 n:3 "
+HEAT.update({"hot b2,1 held": HOT_IN + "b+2:3 n:10 1:60 n:80", "hot b2,1 held blocked, b1,2": HOT_IN + "b+2:3 n:10 1:60 n:32 b+1:3 n:8 2:3 n:60 | n:130 b:200",
+             "no Heat b2,1 held blocked, b1,2": "n:14 b+2:3 n:10 1:60 n:32 b+1:3 n:8 2:3 n:60 | n:14 b:200",
+             "hot d+1,2": HOT_IN + "d+1:3 n:8 2:3 n:80", "hot d+1,2 held": HOT_IN + "d+1:3 n:8 2:50 n:80", "d+1,2 held": "n:14 d+1:3 n:8 2:50 n:80",
+             "hot 1+2": HOT_IN + "1+2:3 n:80", "hot 1+2 half": HOT_IN + "1+2:40 n:80", "hot 1+2 full": HOT_IN + "1+2:75 n:80",
+             "hot f+1+2 held": HOT_IN + "n:16 f+1+2:40 n:80", "hot qcf+2": HOT_IN + "d:2 df:2 f:2 f+2:3 n:80"})
 # early input (tekken_input.py): 7 frames before the fighter can act comes out at once, 12 is too early
 BUFFER = {"%s, %s %d early" % (k, m, e): pre % (n - 3 - e) + x + ":3 n:20" + opp
           for k, (pre, n, opp) in {"after a jab": ("1:3 n:%d ", 39, ""), "block": ("n:%d ", 51, " | n:20 1:3 n:60"), "hit": ("f:32 n:%d ", 22, " | n:20 1:3 n:60")}.items()
@@ -262,6 +278,15 @@ CARRY = {
     "df+2, db+2": "n:14 df+2:3 n:29 f:10 db+2:3 n:150",
     "df+2, b+1,2": "n:14 df+2:3 n:29 f:10 b+1:3 n:12 2:3 n:150",
 }
+
+
+def combos():
+    """The combos of a guide that find_combo.py got to connect."""
+    p = os.path.join(PIPE, "characters", "paul", "combos_found.json")
+    if not os.path.exists(p):
+        return {}
+    p2 = json.load(open(os.path.join(PIPE, "characters", "paul", "combos.json"), encoding="utf-8")).get("p2", {})        # what the opponent does, for counter hits
+    return {"paul combo " + k: v["inputs"] + (" | %s n:600" % p2[k] if k in p2 else "") for k, v in json.load(open(p, encoding="utf-8")).items() if v["ok"]}
 
 
 def suites():
@@ -292,7 +317,7 @@ def suites():
     return [({"paul " + k: v for k, v in moves.items() if v}, 0.6, "fightman"), (special, 0.6, "fightman"),
             ({"paul wall " + k: v for k, v in WALL.items()}, 0.5, "dummy", 2.7), *[({"paul break " + k: v for k, (v, y) in BREAK.items() if y == x}, 0.6, "dummy", 2.9 if x == "hard" else x, hard_dojo() if x == "hard" else M.DOJO)
               for x in (2.9, "hard", 5.7)], ({"paul carry " + k: v for k, v in CARRY.items()}, 0.5, "dummy", 1.1),
-            (grounded, 0.4, "dummy"), ({"paul guard " + k: v for k, v in GUARD.items()}, 0.5, PAUL),
+            (grounded, 0.4, "dummy"), (combos(), 0.4, "dummy"), ({"paul guard " + k: v for k, v in GUARD.items()}, 0.5, PAUL),
             ({"paul " + k: v for k, v in STEPS.items()}, 0.6, "dummy"),
             ({"paul " + k: v for k, v in DEFENCE.items()}, 0.6, "dummy"),
             ({"paul heat " + k: v for k, v in HEAT.items()}, 0.5, "dummy"),
@@ -317,7 +342,16 @@ def report(only=""):
 
 if __name__ == "__main__":
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else ""
+    if "--accept" in sys.argv:
+        if not os.path.exists(LAST) or os.path.getmtime(LAST) < os.path.getmtime(os.path.join(os.path.dirname(PAUL), "character.festate")):
+            raise SystemExit("--accept: no full run since the last build")
+        text = open(LAST, encoding="utf-8").read()
+        open(BASE, "w", encoding="utf-8", newline="\n").write(text)
+        print("accepted %d results" % len(text.splitlines()))
+        raise SystemExit
     now = report(only)
+    if not only:
+        open(LAST, "w", encoding="utf-8", newline="\n").write("\n".join(now) + "\n")
     if "--save" in sys.argv:
         if only:
             raise SystemExit("--save needs the full run")

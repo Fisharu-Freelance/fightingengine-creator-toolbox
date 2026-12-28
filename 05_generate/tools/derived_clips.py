@@ -12,7 +12,7 @@ STAGE = {"1": 15, "2": 23, "3": 31, "4": 31}        # sample of the jump at whic
 
 CANCEL_AT = 20                        # f,F+2,2 turns into its cancel on this frame
 
-CHARGED = {"Pl_spfk": (11, 18, 27), "Pl_midlp": (14, 20, 29)}      # charge frame, hit frame in the clip, hit frame when charged
+CHARGED = {"Pl_spfk": (11, 18, 18), "Pl_midlp": (14, 20, 20), "pol_kawapo": (15, 29, 29)}      # charge frame, hit frame in the clip, the same again: the wait is in the slowed wind-up (`charge` in the mechanics file)
 
 
 def cut(clip, name, a, b):
@@ -78,6 +78,16 @@ def join(a, b, name):
                 y = [[q[0], q[1], q[2] + x[-1][2]] for q in y]
             out["tracks"][bone][k] = x + y
     return out
+
+
+def shorter_pair(attacker, victim, share):
+    """Both halves of a throw, the attacker travelling only `share` of the way. The same distance comes off both in every frame, so the
+    grip stays exact (they face each other: forward is +z for one and -z for the other)."""
+    a, v = json.load(open(attacker)), json.load(open(victim))
+    way = [p[2] * (1 - share) for p in a["tracks"]["Top"]["p"]]
+    a["tracks"]["Top"]["p"] = [[x, y, z - w] for (x, y, z), w in zip(a["tracks"]["Top"]["p"], way)]
+    v["tracks"]["Top"]["p"] = [[x, y, z + w] for (x, y, z), w in zip(v["tracks"]["Top"]["p"], way)]
+    return [a, v]
 
 
 def clips(normalize):

@@ -36,9 +36,20 @@ __pycache__/
 *.seq
 *.xwb
 *.jcv
+*.bin
+*.cue
+*.tmd
+*.tim
+*.aoz
+*.mem
+*.vb
+*.vh
+*.str
+*.da
 *.iso
 *.blend
 *.blend1
 # a tester's own marks
 test_results.json
 .claude/
+07_test/last_run.txt

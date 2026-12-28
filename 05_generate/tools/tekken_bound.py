@@ -1,21 +1,33 @@
-"""The bound: a hit slams an airborne opponent onto the shoulders, legs up, long enough for a dash and one more string.
+"""The one big extender of a combo, in two styles (`air_extender` in the mechanics file):
 
-A custom mix, not one game's rules: Tekken 8's animation (aDw_tatakiB), Tekken 6's follow-up (dash into d+4,2,1+2 connects),
-one per combo. This replaces FightMan's nj_bound state under the same name, so routes and gauge rules in gen_fe.py apply.
+tornado   Tekken 8: the hit spins an airborne opponent head down (dw_AIR_twist); they land on the shoulders, bounce and can be picked
+          up with a dash. The game throws them 2 m away; ours goes TRAVEL of that, so that a combo doesn't carry to the ring edge.
+bound     older Tekken: a slam onto the shoulders, legs up, on the spot (aDw_tatakiB, held longer than in the game).
+
+Either way one per combo. This replaces FightMan's nj_bound state under the same name, so routes and gauge rules in gen_fe.py apply
+("bound" in the code means this extender, whichever style is on).
 Hits after the bound pop lower and drift less (AFTER_BOUND in gen_fe.py): that keeps a combo from carrying to the ring edge.
-The clip comes from the user's own export: 02_normalize/tools/export_named.py ... 02_normalize/anim_floor ... aDw_tatakiB.
+The clip comes from the user's own export: 02_normalize/tools/export_named.py ... 02_normalize/anim_floor ... dw_AIR_twist aDw_tatakiB.
 """
 import json
 
 import gen_fe as G
 import tekken_floor as F
 
-SOURCE = "aDw_tatakiB"
+STYLES = {"tornado": ("dw_AIR_twist", [(0, 0), (98, 98)], 78, (40, 78), "Tornado"),
+          "bound": ("aDw_tatakiB", [(0, 0), (16, 16), (62, 27), (86, 54)], 84, (3, 72), "Bound")}      # clip, timing, HITTABLE, floor sounds, label
+STYLE = "tornado"
+TRAVEL = 0.15                                      # share of the way the tornado clip covers (2 m)
+SOURCE = STYLES[STYLE][0]
 NAME = "tk_bound"                                  # clip name; the state stays nj_bound
-# (frame of the state, frame of the game's clip): slam and rebound at the game's speed, the shoulder stand held longer,
-# because Paul's bound moves recover 45-49 frames after they hit (db+2, b+1,2) and he still has to dash
-TIMING = [(0, 0), (16, 16), (62, 27), (86, 54)]
-HITTABLE = 84                                      # last frame a normal hit picks the opponent up
+# timing: (frame of the state, frame of the game's clip). The old bound's shoulder stand is held longer than in the game
+# HITTABLE: last frame a normal hit picks the opponent up
+
+
+def use(style):
+    """Choose the style before clip() and add()."""
+    global STYLE, SOURCE
+    STYLE, SOURCE = style, STYLES[style][0]
 
 
 def _source(i, timing):
@@ -25,8 +37,10 @@ def _source(i, timing):
     return timing[-1][1]
 
 
-def clip(files, source=SOURCE, name=NAME, timing=TIMING):
+def clip(files, source=None, name=NAME, timing=None):
     """The game's clip played with another timing."""
+    way = TRAVEL if source is None and STYLE == "tornado" else 1
+    source, timing = source or SOURCE, timing or STYLES[STYLE][1]
     src = json.load(open(files[source]))
     n = timing[-1][0] + 1
     out = dict(src, name=name, frames=n - 1, tracks={})
@@ -48,16 +62,19 @@ def clip(files, source=SOURCE, name=NAME, timing=TIMING):
                     m = sum(x * x for x in c) ** 0.5
                     c = [x / m for x in c]
                 new[k].append(c)
+    if way != 1:
+        out["tracks"]["Top"]["p"] = [[x, y, z * way] for x, y, z in out["tracks"]["Top"]["p"]]
     return out
 
 
 def add(folder):
-    n = TIMING[-1][0]
+    _, timing, last, thuds, label = STYLES[STYLE]
+    n = timing[-1][0]
     # Airborne by body mark only, as in tekken_wall.py: with stance = airborne the rest of the juggle's flight is added
-    text = G.HEADER_STATE + '; Reaction keys: "nj_bound"\n[State nj_bound]\n; Bound (Tekken 8: %s)\nframes = %d\nnext = down\nfree = false\n' % (SOURCE, n)
-    text += 'body_marks = [{"frames":[1,%d],"airborne":true}]\npush = true\nfloor_support = true\nhurtable = true\nmovement_fallback = stay\n' % HITTABLE
-    for i, f in enumerate((3, 72), 1):
+    text = G.HEADER_STATE + '; Reaction keys: "nj_bound"\n[State nj_bound]\n; %s (Tekken 8: %s)\nframes = %d\nnext = down\nfree = false\n' % (label, SOURCE, n)
+    text += 'body_marks = [{"frames":[1,%d],"airborne":true}]\npush = true\nfloor_support = true\nhurtable = true\nmovement_fallback = stay\n' % last
+    for i, f in enumerate(thuds, 1):
         text += "\n[Event %d]\nframe = %d\nclock = state\nsound = ground:fall\n" % (i, f)
     F.put_state(folder, "reactions", "nj_bound", text)
     F.put_clip(folder, "nj_bound", 'clip = "%s"\nblend_frames = 4' % NAME)
-    return {"nj_bound": "Bound"}
+    return {"nj_bound": label}

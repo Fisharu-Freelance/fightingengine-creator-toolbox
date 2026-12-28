@@ -75,6 +75,10 @@ def copy_as_tech(folder, src, name):
 
 
 LEDGE = "tk_ledge_fall"
+FOLLOW = "movement_set_dash_forward"                  # a movement state: only those fall off a ledge by themselves
+FOLLOW_FROM = ["idle", "guard_ready"] + ["movement_set_" + s for s in (
+    "walk_forward_start", "walk_forward", "walk_forward_stop", "walk_back_start", "walk_back", "walk_back_stop", "crouch_start", "crouch", "crouch_end",
+    "run_stop", "run_stop_l", "sidestep_left", "sidestep_right")]
 
 
 def add_ledges(folder):
@@ -107,6 +111,13 @@ movement_fallback = stay
     if n == t:
         raise SystemExit("movement_set_ledge_fall: expected frames = 1")
     G.write(p, n)
+    # the opponent fell to a lower floor and lies there: whoever stands above runs after them and drops down too
+    always = {"directions": list(range(1, 10))}
+    when = {"test": "opponent.ground.height < position.y - 0.6 && opponent.ground.height > position.y - 2.5 && opponent.position.y < position.y - 0.6"}
+    for state in FOLLOW_FROM:
+        n = G.state_frames(folder, state)
+        if n:
+            edit_commands(folder, state, first=[route(FOLLOW, 1, n, always, when)])
     return {LEDGE: "Knocked off a ledge"}
 
 

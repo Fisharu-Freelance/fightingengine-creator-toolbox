@@ -206,7 +206,7 @@ PERFECT_DAMAGE = {"Pl_hadoh03n": 20}
 # sways reached by a cancel follow the normal Sway from this frame on
 SWAY_FROM = {"Bodyswy": 14, "Pl_lkrpSwy": 16, "Pl_s_tlprp_sway": 14, "Pl_lrp_4": 14}
 # button still held on this frame -> charged version, hitting on the third number
-CHARGED = {"Pl_spfk": (11, 32, "Pl_spfk_hold", 27), "Pl_midlp": (14, 96, "Pl_midlp_hold", 29)}
+CHARGED = {"Pl_spfk": (11, 32, "Pl_spfk_hold", 18), "Pl_midlp": (14, 96, "Pl_midlp_hold", 20)}
 WAVU_OF = {"Pl_lrp1": "1+2", "Pl_lrp2": "1+2*", "Pl_lrp": "1+2**", "Pl_4rplp": "b+2,1*", "Pl_midlp_hold": "f+1+2*"}
 HITS_DOWN_TOO = {"Pl_senoulk"}                    # ends like DPD.df+2,3, which Wavu lists as M
 # cancel lists of states that have no clip in the spec but whose follow-ups FightMan's movement states need

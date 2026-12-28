@@ -4,7 +4,7 @@ What holds for **any** source game. Search it for the symptom (an error text, or
 What holds for one game only is in `games/<game>/knowledge.md`; one fighter's status is in `characters/<name>/`.
 The examples come from the first character, Paul from Tekken 8, so file and state names in them are his.
 Which tool is general and which belongs to a game: `_shared/code_map.md`.
-Engine reference: the official manual, https://fightingengine.com/docs/index.html (0.1.0; reactions, flight, gauges, events, attacks, combos, known issues each have a page), also
+Engine reference, look here before trying things out: the official manual, on this computer in `%LOCALAPPDATA%\Programs\FightingEngine\0.1.0\SDK\Documentation\en\guide` (13 controllers, 14 gauges and bars, 16 drawing and time, 20 stage falls), online https://fightingengine.com/docs/index.html (0.1.0; reactions, flight, gauges, events, attacks, combos, known issues each have a page), also
 in FightingEngine's folder (local copy `Reference Material/FightingEngine_0.1.0_ref`); every valid field name is in `Runtime/engine/data/combat-fields.json`.
 
 ## Editor loop
@@ -96,6 +96,13 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 - Slow motion for one side: `controller = {"type":"TimeScale","target":"opponent","value":0.2,"duration":40}` in an `[Event]`.
 - `health_add`, `opponent_health_add` and `set.<variable>` accept expressions, also with own variables from `functions`.
 
+## Pictures without the editor
+The match player photographs itself; its window stays hidden while it does (`fightingengine_sokol.exe --assets PACK --roster PACK/roster.json --gpu-skin
+--screenpack PACK/Screenpacks/Default --render-size 960x540 --capture-frame out.bmp` plus one of these):
+- `--capture-after-frame N`: a menu picture. `--ui-key confirm --ui-steps 1` first presses keys in the menu.
+- `--capture-match-frame N`: frame N of the fight. A fight has to be started first: send the keys to the program's own (hidden) window.
+Loading takes up to 40 s. Set `ready_frames` and `intro_frames` in the pack's roster.json to 1, or the first seconds are the intro.
+
 ## Symptom → fix log
 | Symptom | Cause | Fix (where) |
 |---|---|---|
@@ -151,6 +158,17 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 | A gauge or variable loses a little every frame | health is a fraction and was cut off, not rounded | `int(health * N + 0.5)` - `tekken_heat.py` |
 | An event's `test` doesn't see a gauge set at the same contact | tests on routes run after the events, tests on events before | let the later one look at the gauge, not at the condition again |
 | A transformed fighter turns back after every hit | hit reactions end in `idle`, which belongs to the first form | gauge plus an event with `goto` on frame 0 of `idle` - `_shared/new_character.md` |
+| Slow motion starts and ends with a jerk | one `TimeScale` for the whole time | several short ones in a row (0.7, 0.4, 0.1 ... 0.45, 0.75); `value` must be a plain number, `duration` counts real ticks - `slow_steps()` in `gen_fe.py`, `heat_smash()` in `tekken_heat.py` |
+| Charging a move changes nothing you can see, or the levels come too close together | the game slows the wind-up while the button is held | `charge` in the mechanics file: speed per frame range while `bit(held_buttons, N)` - `gen_fe.py` |
+| Bars on the screen without a name | a gauge with a `color` gets a plain bar | leave `color` out and draw it: `DrawBar`, `DrawText`, `DrawRect` in an event of `actor_callbacks` slot 9 - `hud()` in `tekken_heat.py` |
+| "Hold forward" triggers by accident | the test only looks whether forward is down at the contact | count the frames it is held in a `per_frame` variable (`dash_hold`) - `tekken_heat.py` |
+| Damage of a throw comes before or after the slam | `damage_frame` | the frame in which the head reaches the floor in the simulator's trace (`humanoid_points`) |
+| The opponent falls to a lower floor, the other fighter stays above | stages only know falls as ring-outs | an always-true route with a `test` on `opponent.ground.height` into a running state - `add_ledges()` in `tekken_floor.py` |
+| A throw after a hit must not come on a counter hit | throws are decided before `hit.counter` and `on_hit` are known | in the function hook `before_contacts` note whether the opponent is attacking (`opponent.attack_frame`), test that variable - `counter_at` in `tekken_heat.py` |
+| Frame numbers in a simulator trace are 60 too high | the round starts 60 frames before the first input | lead = length of the trace minus length of the inputs - `find_combo.py` |
+| A throw carries the opponent too far | the pair's own travel | take the same distance off both clips - `shorter_pair()` in `derived_clips.py` |
+| A guard break still lets the opponent block | the stun was copied from a block stun with `guard_stun = true` | leave that field out - `guard_break()` in `tekken_heat.py` |
+| A move needs other numbers while a mode runs (Heat, a form, a power-up) | | a second state for it, its route placed first with `test` on the mode's gauge - `heat_version()` in `gen_fe.py` |
 
 ## Linter (gen_fe.lint) checks
 State numbering/duplicates, active ranges, hitboxes registered, route targets exist, start ≤ end, single-direction arrays,

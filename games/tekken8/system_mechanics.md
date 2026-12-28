@@ -30,7 +30,7 @@ Rage damage. All work in the simulator; none is confirmed by hand yet. Per item:
 pushes far away [wiki Attack]. In the game's data it is hit condition 723 (airborne) with value 20 and reaction `aDw_drill_L`; Paul has it only on DPD.1. **Built** in `tekken_tailspin.py`, with the
 spin held longer (hittable 72 frames instead of 48) so running 2 connects. Longest carry measured with it: 4.8 m; 6.1 m with three in a row, whose last one is the push. The ring edge is 8.3 m from the start.
 
-**Missing:** the powered moves of Heat; floor breaks; frame advantage and combo scaling after a wall break.
+**Missing:** floor breaks; frame advantage and combo scaling after a wall break.
 
 The engine has more than the manual says: combo limits, health pools, reversals, clash, wall durability. [field, binary]
 
@@ -94,10 +94,12 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 |---|---|---|---|
 | Heat timer | 900 frames; burst spends 300 [wiki Heat] | Done | Engager 900, Burst 600 |
 | Once per round | Yes | Done | `heat` gauge, max 1 |
-| Heat Burst | Works also as a combo extender | Partial | Slow motion built. Extender not built |
+| Heat Burst | Armour 7 to 62, works also as a combo extender | Partial | Slow motion, armour and voice built. Extender not built |
 | Engagers | Start Heat on hit, +9 | Done | `tekken_heat.py`; five moves |
 | Heat Dash | Forward held with an engager in Heat; spends the rest; +5 on block | Done | The game's `_STD` reactions belong to it. Its extra healing is missing |
 | Heat Smash | Spends the rest | Done | By request slow motion instead of a cut scene |
+| Moves that change in Heat | Any move can: more damage, better on block, a launch, a guard break [wiki, entries `H.`] | Done | `heat_moves` in the mechanics file: a second state `<name>_hot`, taken when the move starts in Heat. All ten of Paul's |
+| Guard break | Blocked, but the opponent can't guard again at once | Done | `guard_break` in `heat_moves`: no guard during the block stun, so +12 guarantees a 12-frame move. The game also keeps *neutral* guard off until back is pressed again; ours ends with the stun |
 | Timer loss | 2 frames per point of damage on hit, 0.5 on block [wiki Heat] | Done | Taken when Paul's moves connect |
 | Heat chip and healing | See 2.2 | Done | `recoverable` function, gauge `recover` |
 | Rage threshold | 45 of 190 health, about 24% [wiki Rage] | Done | 25% in `route_tests` |
@@ -114,7 +116,7 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Air damage scaling | 70, 50, 40, then 30% [wiki Combo] | Built | `tekken_damage.py`, own `air_hits` counter |
 | Wall scaling | Further 80% [wiki Combo] | Built | `combo.damage.after_wall = 80`; works in the simulator |
 | Grounded hit scaling | 80% [wiki Combo] | Built | Opponent stance `lying` |
-| Tornado | One extender per combo; does not break walls [wiki Juggle, Stage break] | Replaced | Old bound used instead, as the user asked |
+| Tornado | One extender per combo; does not break walls [wiki Juggle, Stage break] | Built | `tekken_bound.py`, style `tornado` (the user, 27 December 2026); travels 15% of the game's way; the old bound is the other style |
 | Combo end | Not needed in Tekken | - | `combo.end` exists [binary] if a safety limit is wanted |
 
 ### 2.6 Walls and stages
