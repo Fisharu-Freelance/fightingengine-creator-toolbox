@@ -1,6 +1,6 @@
 # Get a fighter out of KOF: Maximum Impact
 
-For people who do not program. You copy a few commands, wait about two minutes, and look at some pictures.
+For people who do not program. You copy a few commands, wait about five minutes, and look at some pictures.
 An AI assistant can run the same commands.
 
 Use a disc image of **your own disc**. The tools only read it. Keep the results on your computer: do not upload or share them.
@@ -8,15 +8,16 @@ Use a disc image of **your own disc**. The tools only read it. Keep the results 
 ## What you need
 - Windows, **FightingEngine** (it brings Python with numpy and Pillow) and this project's folder.
 - A disc image (`.iso`) of the **USA PlayStation 2** version. Other versions are not tested.
-- About 50 MB of free space for each fighter.
+- About 80 MB of free space for each fighter.
 
 ## Step 1: open PowerShell and set the names
-Press the Windows key, type `powershell`, press Enter. Copy these lines one at a time. Change the text between the quotes in lines 2 to 4 to your own places.
+Press the Windows key, type `powershell`, press Enter. Copy these lines one at a time. Change the text between the quotes in lines 2 to 5 to your own places.
 ```powershell
 $py = (Get-ChildItem "$env:LOCALAPPDATA\Programs\FightingEngine\*\Runtime\python\python.exe" | Select-Object -Last 1).FullName
 $tools = "C:\path\to\this project\games\kof_maximum_impact\tools"
 $iso = "D:\path\to\your game.iso"
 $out = "C:\path\to\this project\01_extract\raw\kof_maximum_impact\terry"
+$rules = "C:\path\to\this project\characters\terry\pieces.json"
 Test-Path $py, $tools, $iso
 ```
 **You should see** `True` three times.
@@ -29,17 +30,20 @@ Test-Path $py, $tools, $iso
 
 ## Step 3: extract
 ```powershell
-& $py "$tools\kofmi_extract.py" $iso $out te
+& $py "$tools\kofmi_extract.py" $iso $out te --pieces $rules
 ```
-**You should see** `done` after each step. Tested with Terry only.
+**You should see** `done` after each step. Tested with Terry only. Other fighters: if the `kofmi_pieces.py` steps fail, leave out `--pieces $rules`.
 
 | Folder or file | Contains |
 |---|---|
-| `costume1_full.glb`, `costume2_full.glb` | complete models with cap or hair |
+| `costume1_moving.glb`, `costume2_moving.glb` | **complete models; hair and jacket have their own bones** |
+| `costume1_full.glb`, `costume2_full.glb` | complete models; hair and jacket cannot move |
 | `costume1_colour1.glb` and so on | fight models; cap, hair and the lower jacket are missing |
-| `clips/` | animations, one file each: `te_195.json` is animation 195 |
+| `clips_moving/` | animations with moving hair and jacket, one file each: `te_195.json` is animation 195 |
+| `clips/` | the same without hair and jacket |
 | `moves/` | tables, open them with a spreadsheet program |
-| `voice/`, `voice_japanese/` | sounds |
+| `voice_japanese/` | **Japanese** voice and move sounds |
+| `voice/` | **English** voice and move sounds |
 | `preview/` | pictures for checking |
 
 ## Step 4: check by eye
@@ -47,11 +51,37 @@ Test-Path $py, $tools, $iso
 |---|---|
 | `preview/models.png` | every costume from four sides, no holes, no floating hands |
 | `preview/clips.png` | natural poses, feet on the floor |
-| `voice/` | play two or three sounds |
+| `voice_japanese/` | play two or three sounds |
 
 A closer look at single moves (Rising Tackle and Power Dunk). The picture goes to `preview/`:
 ```powershell
 & $py "$tools\kofmi_preview.py" $out --clip te_287 te_282
+```
+
+## Step 5: hair, cap and jacket
+The game calculates their motion while you play. The tool does the same calculation and writes it into the animations. Look at the result:
+```powershell
+& $py "$tools\kofmi_preview.py" $out --model costume1_moving --clip te_000 te_007 te_287 te_162
+```
+**You should see** idle, walk, Rising Tackle and a fall, with a ponytail that swings.
+
+To change the motion, open `pieces.json` with a text editor, change a number, save, and run:
+```powershell
+& $py "$tools\kofmi_pieces.py" clips $out $rules
+```
+| Number | Effect |
+|---|---|
+| `spring` | higher = hair returns more slowly to its shape |
+| `fall` | weight of the jacket |
+| `keep_speed` | higher = swings longer (0 to 1) |
+| `max_turn` | **ours**, not from the game: most degrees a joint turns in one frame, so hair does not snap. 0 = off |
+| `pitch`, `yaw` | how far a joint may bend, up/down and sideways |
+| `body`, `radius` | size of the body that hair and jacket cannot enter |
+| `loops` | clips that repeat, and the speed of the fighter during them (forward, side) |
+
+To get the game's own numbers back, delete `pieces.json` and run:
+```powershell
+& $py "$tools\kofmi_pieces.py" rules $iso te $rules
 ```
 
 ## The tables
@@ -69,6 +99,11 @@ A closer look at single moves (Rising Tackle and Power Dunk). The picture goes t
 | `cancel`, `chains` | when it can be cancelled, and into which chain animations |
 
 `chains.csv`: from, input, time window, next animation. `inputs.csv`: motions. `states.csv`: movement and reactions.
+
+Which voice file belongs to which animation (the columns are explained at the top of the tool):
+```powershell
+& $py "$tools\kofmi_voices.py" $iso te "$out\moves\voices.csv"
+```
 
 All 20 fighters' tables, with the anti-air list:
 ```powershell

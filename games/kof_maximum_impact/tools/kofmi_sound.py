@@ -1,7 +1,7 @@
 """Voice and move sounds of a fighter as .wav.
 
-  python kofmi_sound.py GAME.iso OUTPUT_FOLDER te             the USA version's voices (English where the game has them)
-  python kofmi_sound.py GAME.iso OUTPUT_FOLDER te --japanese  the other sound file of the disc
+  python kofmi_sound.py GAME.iso OUTPUT_FOLDER te             the voices the USA version plays: English
+  python kofmi_sound.py GAME.iso OUTPUT_FOLDER te --japanese  the other sound file of the disc: Japanese
 
 The number in the file name is the sample's place in the sound bank.
 """

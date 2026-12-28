@@ -49,6 +49,9 @@ def low_parry(folder, frames):
     F.put_state(folder, "states", "tk_low_parry", G.HEADER_STATE + "; Low parry\n[State tk_low_parry]\nframes = %d\nnext = idle\nfree = false\n" % PARRY_FRAMES
                 + "push = true\nfloor_support = true\nmovement_fallback = stay\n\n[Event 1]\nframe = 1\nclock = state\ngauge_set.bound = %d\nset.parried = \"match.frame\"\nset.air_hits = \"0\"\nsound = reel:guard_1\n" % G.BOUND_FRAMES)
     F.put_clip(folder, "tk_low_parry", F.clip_block(folder, "guard_crouch_hit"))       # stand-in: no parry clip in the exports
+    # from a crouch d/f parries for 10 frames only: the second of the two states
+    F.edit_commands(folder, "movement_set_crouch", first=[F.route("tk_parry_crouch2", 1, G.state_frames(folder, "movement_set_crouch"),
+                                                                 {"step": {"directions": [3], "direction_edge": True}}, {"back_turned": False})])
     for p in glob.glob(os.path.join(folder, "commands", "*.fecmd")):
         state, new = os.path.basename(p)[:-6], []
         if state.startswith("tk_parry"):
@@ -90,6 +93,25 @@ def break_buttons(folder, one=F.LP, two=F.RP):
     G.write(p, json.dumps(d, indent=1))
 
 
+def throw_notes(folder):
+    """What the opponent did when the throw connected. That is only visible just before the contact, so two variables keep the frame:
+    ch_at = the opponent's attack had not come out yet (counter hit), hard_at = the opponent was in a power crush move, which publishes it as the gauge `armour`."""
+    p = os.path.join(folder, "internal", "rules", "13-functions.ferules")
+    d = json.load(open(p, encoding="utf-8"))
+    d["data"]["functions"]["throw_notes"] = {"vars": {"ch_at": -99, "hard_at": -99, "lock_at": -99}, "before_contacts": [
+        # > 2: the state of being thrown counts from 0 as well and has no active frames
+        {"when": {"test": "opponent.move.first_active > 2 && opponent.attack_frame > 0 && opponent.attack_frame <= opponent.move.first_active + 2"}, "set": {"ch_at": "match.frame"}},
+        {"when": {"test": "opponent.gauge.armour > 0"}, "set": {"hard_at": "match.frame"}}]}
+    G.write(p, json.dumps(d, indent=2))
+
+
+def armour_gauge(folder):
+    p = os.path.join(folder, "internal", "rules", "14-gauges.ferules")
+    d = json.load(open(p, encoding="utf-8"))
+    d["data"].setdefault("gauges", {})["armour"] = {"max": 2, "start": 0, "per_frame": -1}
+    G.write(p, json.dumps(d, indent=1))
+
+
 def throw_breaks(folder, conf):
     """The opponent's button in the first `frames` frames ends the throw without damage.
 
@@ -100,14 +122,33 @@ def throw_breaks(folder, conf):
     one, two = ("bit(opponent.buttons, %s)" % m for m in mask)
     h1, h2 = ("bit(opponent.held_buttons, %s)" % m for m in mask)
     rule = {"1": "(%s && !%s)" % (one, h2), "2": "(%s && !%s)" % (two, h1), "1+2": "((%s || %s) && %s && %s)" % (one, two, h1, h2)}
+    # any other button in the window loses the chance; for 1+2 the first of the two is not wrong yet
+    pressed = " + ".join("bit(opponent.buttons, %d)" % b for b in (F.LP, F.RP, F.LK, F.RK))
+    wrong = {"1": "%s - %s > 0" % (pressed, one), "2": "%s - %s > 0" % (pressed, two)}
+    both = "%s - %s - %s > 0" % (pressed, one, two)
+    counter, since = conf.get("counter_frames", conf["frames"]), "match.frame - %s <= state_time + 3"
+    if conf.get("lock_out") or "counter_frames" in conf:
+        throw_notes(folder)
+    from tekken_heat import events
     done = 0
     for state, how in conf["buttons"].items():             # "1", "2", "1+2", several with " or "; {"break": "1+2", "frames": 14} = own time
         how = how if isinstance(how, dict) else {"break": how}
         test = " || ".join(rule[x.strip()] for x in how["break"].split(" or "))
         if not glob.glob(os.path.join(folder, "*", state + ".festate")):
             continue                                        # the dummy has only the throws of 1+3 and 2+4
+        n = how.get("frames", conf["frames"])
+        if "counter_frames" in conf:
+            test = "(%s) && !(%s)" % (test, since % "hard_at")
+            if counter < n:
+                test += " && (state_time < %d || !(%s))" % (counter, since % "ch_at")
+        if conf.get("lock_out"):
+            test = "(%s) && match.frame - lock_at > state_time" % test
+            p = glob.glob(os.path.join(folder, "*", state + ".festate"))[0]
+            text = open(p, encoding="utf-8").read()
+            G.write(p, events(text, [("Wrong button: this throw can't be broken any more", {"frames": "1, %d" % n, "clock": "state", "repeat": "true",
+                                      "when": {"test": wrong.get(how["break"], both)}, "set.lock_at": '"match.frame"'})]))
         F.edit_commands(folder, state, first=['[Command 0]\ntarget = tk_throw_broken\nstart = 1\nend = %d\nexecute = 1\npartner_reaction = hit_mid\n'
-                                              'when = {"test":"%s"}\n\n[Input]\ndirections = 1, 2, 3, 4, 5, 6, 7, 8, 9' % (how.get("frames", conf["frames"]), test)])
+                                              'when = {"test":"%s"}\n\n[Input]\ndirections = 1, 2, 3, 4, 5, 6, 7, 8, 9' % (n, test)])
         done += 1
     if not done:
         return {}
@@ -118,6 +159,8 @@ def throw_breaks(folder, conf):
 
 
 def apply(folder, conf):
+    from tekken_heat import events
+    armour_gauge(folder)
     armour = {k: v for k, v in conf.get("power_crush", {}).items() if not k.startswith("_")}
     for p in glob.glob(os.path.join(folder, "*", "*.festate")):
         name = os.path.basename(p)[:-8]
@@ -137,6 +180,10 @@ def apply(folder, conf):
                                           separators=(",", ":"))
         if new:
             t = fields(t, new)
+        if "hit_rules" in new:
+            span = json.loads(new["hit_rules"])[0]["frames"]
+            t = events(t, [("Armour: a throw that catches this can't be broken", {"frames": "%d, %d" % tuple(span), "clock": "state", "repeat": "true",
+                                                                             "gauge_set.armour": 2})])
         if t != old:
             open(p, "w", encoding="utf-8", newline="\n").write(t)
     if armour:

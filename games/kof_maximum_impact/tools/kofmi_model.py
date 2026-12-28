@@ -5,7 +5,7 @@
   python kofmi_model.py GAME.iso OUTPUT_FOLDER te --low           also the low-detail model
 
 "full" is the game's display model: cap, long hair and whole jacket are part of the mesh. In the other models the game
-hangs these on as separate moving pieces, so they are missing there. Use "full" for a port.
+hangs these on as separate moving pieces, so they are missing there; kofmi_pieces.py makes the model with moving pieces.
 te is the fighter's two-letter code (see game.md). A .glb opens in Blender: File > Import > glTF 2.0.
 """
 import argparse

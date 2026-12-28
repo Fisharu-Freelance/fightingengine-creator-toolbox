@@ -3,6 +3,7 @@
   python kofmi_preview.py CHARACTER_FOLDER                     models from four sides, and the main moves
   python kofmi_preview.py CHARACTER_FOLDER --clip te_195       one clip as a row of six moments
   python kofmi_preview.py CHARACTER_FOLDER --clip te_195 --frames 1 5 9 --model costume2_full
+A model whose name ends in _moving is shown with the clips of clips_moving.
 """
 import argparse
 import glob
@@ -140,8 +141,8 @@ def grid(rows, path):
 MAIN = [0, 7, 5, 9, 28, 195, 200, 245, 211, 272, 277, 282, 287, 288, 314]
 
 
-def strip(model, folder, name, frames=None, angle=0, size=(230, 260)):
-    with open(os.path.join(folder, "clips", name + ".json"), encoding="utf-8") as f:
+def strip(model, folder, name, frames=None, angle=0, size=(230, 260), clips="clips"):
+    with open(os.path.join(folder, clips, name + ".json"), encoding="utf-8") as f:
         c = json.load(f)
     row = []
     for f in frames or np.linspace(1, c["frames"], 6).round().astype(int):
@@ -162,8 +163,9 @@ def main():
     os.makedirs(out, exist_ok=True)
     main_model = Model(os.path.join(a.folder, a.model + ".glb"))
     if a.clip:
-        p = os.path.join(out, "clip_%s.png" % "_".join(a.clip))
-        grid([strip(main_model, a.folder, c, a.frames, a.angle) for c in a.clip], p)
+        p = os.path.join(out, "clip_%s%s.png" % ("" if a.model == "costume1_full" else a.model + "_", "_".join(a.clip)))
+        clips = "clips_moving" if a.model.endswith("_moving") else "clips"
+        grid([strip(main_model, a.folder, c, a.frames, a.angle, clips=clips) for c in a.clip], p)
         print(p)
         return
     rows = []

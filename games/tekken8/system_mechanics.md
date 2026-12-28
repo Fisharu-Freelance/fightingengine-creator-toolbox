@@ -9,7 +9,7 @@ Rules and numbers with their sources, and how far each is built for Paul. "Built
 Compared with the list "Mechanics" on Wavu's main page (28 December 2026); every page of it has a row in section 2. The order of work is in `characters/paul/edit_list.md`, "Before the next hands-on round".
 
 1. **Back turned:** built (`tekken_back_turned.py`). Not built: u/f+2 as its own move, leaving the crouching turn with f or b.
-2. **Throws:** 14 frames to break on a counter hit; unbreakable against armour and parries. Low parry from crouch (10 frames).
+2. **Throws:** built, except breaks inside chain throws and the tackle, and throws on a parrying opponent, which can still be broken.
 3. **Special mids** (d+1, d+2, db+1): should be blocked standing and crouching. **Crouch:** one level instead of half (6 frames) and full (11); no crouching after a blocked low.
 4. **Running** moves that need 3 steps (32 frames): tackle, shoulder, stomp, slide. **Jump tween**, kip-up, wall jump attack.
 5. **Heat and Rage:** Heat Burst as an extender, longer knockdowns, Heat Dash healing, Rage Art's 25% less damage taken.
@@ -65,10 +65,10 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Counter hit reactions | Some moves change on counter | Done | `counter_reaction`, from the Wavu notes |
 | Counter hit damage | 120% [wiki Attack] | Built | `hit.counter` in `tekken_damage.py` |
 | Punish counter | No reliable rule found | Unconfirmed | Decide after a source is found |
-| Low parry | d/f; 20 frames standing, 10 from crouch; leads to tornado [wiki Low parry, Parry] | Built | `reversals`; Paul only; stand-in animation; no 10-frame version from crouch |
+| Low parry | d/f; 20 frames standing, 10 from crouch; leads to tornado [wiki Low parry, Parry] | Built | `reversals`; Paul only; stand-in animation |
 | Power crush | Absorbs high and mid; loses to lows and throws; armor by about frame 7 [wiki Power crush] | Built | `hit_rules`; b+1+2, db+1+2, Rage Art, Heat Burst (frames 7 to 62) |
 | Throws | Fast highs, side and back versions | Done | `merge_throws()` |
-| Throw breaks | 1, 2 or 1+2; 20 frames, 14 on counter; back throws unbreakable [wiki Throw] | Built | `partner_reaction` on the thrower's state; no shorter window on counter hit; throws on armoured or parrying opponents can still be broken (in the game not) [wiki Throw] |
+| Throw breaks | 1, 2 or 1+2; 20 frames, 14 on counter; back throws unbreakable [wiki Throw] | Built | `partner_reaction` on the thrower's state; 14 frames on counter hit, a wrong button loses the break, armoured opponents can't break (`counter_frames`, `lock_out`). Missing: a parrying opponent can still break; chain and tackle breaks |
 | Clash | Two attacks cancel | Unconfirmed | Rule not covered in the sources. Engine has `clash` (`priority`, `reaction`) and `on_clash` |
 | Perfect-input moves | Stronger version on exact timing | Built | `PERFECT`, `EXACT` in `build_spec.py`; a missed window gives the ordinary version |
 

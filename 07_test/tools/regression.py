@@ -278,6 +278,13 @@ DEFENCE.update({"parry %d before v %s" % (n, k): "n:%d df:40 n:60 | %s" % (40 - 
 DEFENCE.update({"break %s with %s" % (t, b): "n:20 %s n:80 | n:%d %s:3 n:90" % (x, w, b)
                 for t, x, w in (("1+3", "1+3:3", 38), ("2+4", "2+4:3", 38), ("uf+1+2", "uf+1+2:3", 38), ("b+1+4", "b+1+4:3", 37)) for b in ("1", "2", "1+2")})
 DEFENCE.update({"break 1+3 too late": "n:20 1+3:3 n:80 | n:60 1:3 n:90", "break the dummy's 1+3": "n:38 1:3 n:90 | n:20 1+3:3 n:90"})
+# tekken_defence.py: 14 frames to break on a counter hit, a wrong button loses the break, armour can't break, d/f from a crouch parries 10 frames. Paul v Paul
+THROWS = {k: "n:20 1+3:3 n:60 | " + v for k, v in {
+    "break at 19": "n:51 1:3 n:60", "break at 22": "n:54 1:3 n:60", "3 then 1": "n:38 3:2 n:4 1:3 n:60",
+    "counter, break at 13": "n:24 df+2:2 n:19 1:3 n:60", "counter, break at 16": "n:24 df+2:2 n:22 1:3 n:60",
+    "armour b+1+2": "n:14 b+1+2:2 n:22 1:3 n:60", "armour db+1+2": "n:17 db+1+2:2 n:19 1:3 n:60"}.items()}
+THROWS.update({"1+2 a frame apart": "n:20 uf+1+2:3 n:60 | n:38 1:1 1+2:3 n:60", "1+2, 3 first": "n:20 uf+1+2:3 n:60 | n:38 3:2 n:4 1+2:3 n:60",
+               "crouch parry 4 before": "n:10 d:35 df:30 n:60 | n:34 d+4:3 n:80", "crouch parry 12 before": "n:10 d:26 df:30 n:60 | n:34 d+4:3 n:80"})
 # throws against another game's fighter, who breaks them with its own buttons (`throw_break` in its recipe): Alice's P (1), K (3), P+K. Only if she is built
 ALICE = os.path.join(M.FE, "Projects", "Alice", "character.fedef")
 BREAKS = {"%s v Alice %s" % (t, n): "n:20 %s:3 n:80 | n:%d %s:3 n:90" % (t, w, b) for t, w in (("1+3", 38), ("2+4", 38), ("uf+1+2", 38), ("b+1+4", 37))
@@ -373,6 +380,7 @@ def suites():
             ({"paul heat " + k: v for k, v in HEAT.items()}, 0.5, "dummy"),
             ({"paul low parry " + k: v for k, v in LOWPARRY.items()}, 0.4, "dummy"),
             ({"dummy drill " + k: v for k, v in DRILL.items()}, 0.6, "dummy"),
+            ({"paul throw rule " + k: v for k, v in THROWS.items()}, 0.6, PAUL),
             *([({"paul throw " + k: v for k, v in BREAKS.items()}, 0.4, ALICE)] if os.path.exists(ALICE) else []),
             ({"paul turned " + k: v for k, v in TURNED.items()}, 0.6, "dummy"),
             ({"paul buffer " + k: v for k, v in BUFFER.items()}, 0.5, "dummy"),

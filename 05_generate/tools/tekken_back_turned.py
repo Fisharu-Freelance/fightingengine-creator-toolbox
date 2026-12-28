@@ -33,12 +33,14 @@ ATTACKS = {
     "tk_bt_3": ("Back turned 3", "Co_R_lk00L_", None, 10, "high", 18, F.LF, "hit_high", -8, 8, F.LK, None, []),
     "tk_bt_4": ("Back turned 4", "Co_R_rk00R_", None, 10, "high", 18, F.RF, "hit_high", -8, 8, F.RK, None, []),
 }
-THROWS = [("p_thrmvlb2_00", F.LP | F.LK), ("p_thrmvrb2_00", F.RP | F.RK)]           # the generic throws turn around as well
+# the generic throws turning around: state, normal throw it copies, the game's clip for it (same frames), buttons
+THROWS = [("tk_bt_throw1", "p_thrmvlb2_00", "ThrmvBB2_L0", F.LP | F.LK), ("tk_bt_throw2", "p_thrmvrb2_00", "ThrmvBB2_R0", F.RP | F.RK)]
 TURNED = ["idle", "movement_set_turn_idle", "movement_set_turn_crouch", "movement_set_turn_crouch_end"]
 OLD = ("movement_set_unturn", "movement_set_unturn_crouch", "movement_set_turn_crouch_left_start", "movement_set_turn_crouch_right_start",
        "movement_set_turn_crouch_left", "movement_set_turn_crouch_right")
 BT = {"back_turned": True}
-CLIPS = sorted({x for v in ATTACKS.values() for x in v[1:3] if x})
+CLIPS = sorted({x for v in ATTACKS.values() for x in v[1:3] if x} | {t[2] for t in THROWS})
+NAMES = list(ATTACKS) + [t[0] for t in THROWS]
 
 
 def clips(files):
@@ -50,7 +52,7 @@ def clips(files):
         if v[2]:
             clip = D.join(D.cut(json.load(open(files[v[2]], encoding="utf-8")), name, 0, JUMP_START), clip, name)
         out.append(dict(clip, name=name))
-    return out
+    return out + [dict(json.load(open(files[c], encoding="utf-8")), name=n) for n, _, c, _ in THROWS]
 
 
 def turn(folder, name, src, frames, nxt, fields, first, last, flip):
@@ -67,7 +69,12 @@ def turn(folder, name, src, frames, nxt, fields, first, last, flip):
 def add(folder, files):
     """Call after the wakeup options and before the damage and guard rules. Returns {state: label}."""
     labels, states = {}, []
-    routes = [(t, {"pressed_any": b, "held": b}, None) for t, b in THROWS]
+    routes = [(t, {"pressed_any": b, "held": b}, None) for t, _, _, b in THROWS]
+    for name, src, _, b in THROWS:
+        text = open(os.path.join(folder, "attacks", src + ".festate"), encoding="utf-8").read()
+        F.put_state(folder, "attacks", name, text.replace("[State %s]" % src, "[State %s]" % name))
+        F.put_clip(folder, name, 'clip = "%s"\nblend_frames = 3' % name)
+        labels[name] = "Back turned " + ("1+3" if b == F.LP | F.LK else "2+4")
     for name, (label, clip, start, hit, level, dmg, limbs, reaction, block, adv, button, dirs, body) in ATTACKS.items():
         total = json.load(open(files[clip], encoding="utf-8"))["frames"] + 1 + (JUMP_START if start else 0)
         rest = total - hit - R.USUAL
