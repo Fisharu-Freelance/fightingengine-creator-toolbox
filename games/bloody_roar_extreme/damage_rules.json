@@ -1,13 +1,44 @@
 {
- "_about": "Input for _shared/fairness/fairness.py. Source: the game's program, see system_mechanics.md. Hit stun is left out of the sum, so real combos scale a little harder. Real combos: waiting for an Alice player's list.",
+ "_about": "Input for _shared/fairness/fairness.py. Rules from the game's program, see system_mechanics.md. Combos: totals from an Alice player (27 December 2026), out of 200 health. reference_combos = the three strongest per form; Hyper Beast is left out, it is a one-time state like Heat. human totals are 0.84 x the sums in moves.csv, so both agree.",
  "name": "Bloody Roar Extreme",
  "health": 200,
  "curve": {
   "kind": "minus_total",
   "floor": 20
  },
- "reference_is_measured": false,
- "reference_combos": [],
+ "reference_is_measured": true,
+ "reference_combos": [
+  {
+   "name": "Blitz River Throw (P,K,P,2K)",
+   "form": "human",
+   "total": 47
+  },
+  {
+   "name": "Rabbit Blast (3K,K,1B)",
+   "form": "human",
+   "total": 47
+  },
+  {
+   "name": "Triple Somersault Kick (214K,K,4B)",
+   "form": "human",
+   "total": 39
+  },
+  {
+   "name": "Triple Somersault Kick (214K,K,4B)",
+   "form": "beast",
+   "total": 75
+  },
+  {
+   "name": "Rabbit Blast (3K,K,1B)",
+   "form": "beast",
+   "total": 65
+  },
+  {
+   "name": "Rabbit Flip Chain (3K,K,4K)",
+   "form": "beast",
+   "total": 56
+  }
+ ],
  "strength": {
   "_about": "bre_stats.py, average of all 17 fighters (256 in the file = 1)",
   "": {
@@ -22,5 +53,68 @@
    "attack": 0.994,
    "takes": 1.043
   }
+ },
+ "player_combos": {
+  "_about": "All of the player's list: input, damage as human, beast, Hyper Beast. No third value in the list = the beast value (user).",
+  "Blitz River Throw": [
+   "P,K,P,2K",
+   47,
+   52,
+   74
+  ],
+  "Sway Kick Combination": [
+   "4P,K",
+   18,
+   25,
+   32
+  ],
+  "Through Punch Upper": [
+   "6P,P",
+   23,
+   33,
+   33
+  ],
+  "Rabbit Step": [
+   "3P,P,P,2K",
+   35,
+   51,
+   62
+  ],
+  "Leg Beat Combination": [
+   "3K,K,K",
+   26,
+   36,
+   63
+  ],
+  "Squat Combination": [
+   "2P,2K,2K",
+   26,
+   37,
+   59
+  ],
+  "Rabbit Flip Chain": [
+   "3K,K,4K",
+   37,
+   56,
+   90
+  ],
+  "Triple Somersault": [
+   "214K,4K,4B",
+   24,
+   53,
+   53
+  ],
+  "Triple Somersault Kick": [
+   "214K,K,4B",
+   39,
+   75,
+   75
+  ],
+  "Rabbit Blast": [
+   "3K,K,1B",
+   47,
+   65,
+   65
+  ]
  }
 }

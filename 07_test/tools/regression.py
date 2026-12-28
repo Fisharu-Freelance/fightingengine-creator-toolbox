@@ -1,6 +1,6 @@
 """Did an edit change anything it shouldn't have? Plays Paul's moves, both fighters' floor options and guards in the engine.
 
-    python regression.py            compare with 07_test/baseline.txt and print every line that changed (about four minutes)
+    python regression.py            compare with 07_test/baseline.txt and print every line that changed (about ten minutes)
     python regression.py --only "dummy tech"     only the tests with that in their name
     python regression.py --save     store the current results as the new baseline, after checking the changes are intended
 
@@ -171,6 +171,8 @@ TAILSPIN = {
     "b+1,2, DPD.1": "f:12 df+2:3 n:40 b+1:3 n:12 2:3 n:78 " + _DPD1 + "n:80",
     "bound, DPD.1 x3": _TB + "n:54 " + _DPD1 + "n:54 " + _DPD1 + "n:100",
     "new combo has it again": _TB + "n:54 " + _DPD1 + "n:54 " + _DPD1 + "n:180 f:40 n:3 df+2:3 n:40 db+2:3 n:72 " + _DPD1 + "n:80 | n:400 u:40 n:400",
+    "advanced combo (user)": "n:14 df+2:3 n:34 d:2 df:2 f:2 f+1:3 n:62 df+4:3 n:52 3:3 n:13 2:3 b:34 1+2:3 n:60 " + _DPD1 + "n:54 f:2 n:2 f:2 n:2 f+2:3 n:90",
+    "relaunch x3": "n:14 df+2:3 n:34 " + "d:2 df:2 f:2 f+1:3 n:57 " * 3 + "n:60",
     "DPD.1 v crouch": _DPD1 + "n:60 | d:90",
     "DPD.1 v standing": "n:10 " + _DPD1 + "n:60",
 }
@@ -248,7 +250,7 @@ def suites():
         dummy["dummy floor " + k] = "%s | n:96 %s n:150" % (launch, v)
     for k, v in TECH.items():
         paul["paul tech " + k] = "f:15 n:70 %s n:150 | %s" % (v, launch)
-        dummy["dummy tech " + k] = "%s | n:85 %s n:150" % (launch, v)
+        dummy["dummy tech " + k] = "%s | n:87 %s n:150" % (launch, v)
     face_down = "f:2 n:2 f:2 n:2 f+2:3 n:380"                        # running 2 leaves the dummy face down
     for k, v in {"3": "n:204 3:3", "4": "n:204 4:3", "u": "n:204 u:3", "tech u": "n:187 u:5", "tech f": "n:187 f:5"}.items():
         dummy["dummy face down " + k] = "%s | %s n:180" % (face_down, v)

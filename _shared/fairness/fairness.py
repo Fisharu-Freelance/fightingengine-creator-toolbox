@@ -8,7 +8,8 @@ Builds call fighter(game, name). FightingEngine damage = original damage x "poin
             {"kind": "minus_total", "floor": n}: every hit does 100% minus the damage so far, at least n%
   strength  optional, for games whose fighters have attack and defence values: the average fighter's "attack" and "takes" per form
             ("" = over all forms). An opponent from another game is treated as such an average fighter
-  reference_combos   [{"name", "hits": original damage of each hit, "form": optional}], real standard combos of the game
+  reference_combos   [{"name", "hits": original damage of each hit, "form": optional}], real standard combos of the game; instead of
+            "hits" also "total": the damage the original shows for the whole combo
   reference_is_measured   true once they are real. The factor uses them only when both games have real ones; until then it compares
             the bare rules with six equal hits of 20, and the build is stamped "provisional"
 """
@@ -18,7 +19,7 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-NAME, VERSION = "Fisharu Fairness System", "1.0"
+NAME, VERSION = "Fisharu Fairness System", "1.1"
 YARDSTICK = "tekken8"
 EQUAL = [{"hits": [20] * 6}]
 STAMP = "fairness.json"                                    # in every built project
@@ -64,8 +65,8 @@ def strength(rule, form=""):
 
 def share(rule, combos):
     """Average share of a full health bar that these combos take from an average opponent in the original, 0 to 1."""
-    one = [combo_damage(rule, c["hits"]) * strength(rule, c.get("form", ""))["attack"] for c in combos]
-    return sum(one) / len(one) * strength(rule)["takes"] / rule["health"]
+    one = [c["total"] if "total" in c else combo_damage(rule, c["hits"]) * strength(rule, c.get("form", ""))["attack"] * strength(rule)["takes"] for c in combos]
+    return sum(one) / len(one) / rule["health"]
 
 
 def measured(game, g):

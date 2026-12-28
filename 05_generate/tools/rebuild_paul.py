@@ -43,6 +43,7 @@ def build():
     wall = _load("tekken_wall", os.path.join(PIPE, "05_generate", "tools", "tekken_wall.py"))
     bound = _load("tekken_bound", os.path.join(PIPE, "05_generate", "tools", "tekken_bound.py"))
     tailspin = _load("tekken_tailspin", os.path.join(PIPE, "05_generate", "tools", "tekken_tailspin.py"))
+    launch = _load("tekken_launch", os.path.join(PIPE, "05_generate", "tools", "tekken_launch.py"))
     heat = _load("tekken_heat", os.path.join(PIPE, "05_generate", "tools", "tekken_heat.py"))
     missing = [c for c in floor.wakeup_clips() + heat.CLIPS + [wall.SOURCE, bound.SOURCE, tailspin.SOURCE] if c not in floor_files]
     if missing:                                                         # before the old build is deleted
@@ -66,6 +67,7 @@ def build():
         labels.update(wall.add(OUT))                                    # wall splats
         labels.update(bound.add(OUT))
         labels.update(tailspin.add(OUT))
+        labels.update(launch.add(OUT))                                  # each launcher's own time in the air
         _load("tekken_damage", os.path.join(PIPE, "05_generate", "tools", "tekken_damage.py")).scale(OUT, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))["damage_scaling"], rage=True)
         labels.update(heat.apply(OUT, floor_files, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))["heat_rules"]))
         floor.neutral_guard(OUT)

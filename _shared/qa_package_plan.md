@@ -1,6 +1,6 @@
 # Plan: QA package 1
 
-State on 27 December 2026: part 1 is built (factor provisional), the checklist program too, and a trial export worked. The rest is a plan. Two parts: the fairness rules become a named, versioned system, and a tester on
+State on 27 December 2026: part 1 is built, the checklist program too, and a trial export worked. The rest is a plan. Two parts: the fairness rules become a named, versioned system, and a tester on
 another computer gets Paul, Alice and the stages.
 
 ## Decided

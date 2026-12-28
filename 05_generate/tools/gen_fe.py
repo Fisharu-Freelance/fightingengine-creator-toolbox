@@ -106,7 +106,7 @@ def state_text(st):
         # auto = knockbacks, launches and hits in the air splat on a wall, ordinary standing hits don't; weak = no splat (d+1+2
         # and SWA.3,2,1 bound a standing opponent, also next to a wall)
         if st.get("combo_rules", True):
-            L += ["wall_impact = " + ("weak" if st.get("reaction") == "nj_bound" else "auto"), "wall_damage = %d" % st.get("wall_wear", 0), "reaction_routes = " + jdump((BREAK_ROUTE if st.get("wall_wear", 0) >= 100 and st.get("reaction") != "knockdown" else []) + (BOUND_ROUTE if st.get("tornado") else []) + WALL_ROUTES + (TAILSPIN_ROUTE if st.get("tailspin") else []) + AFTER_BOUND)]
+            L += ["wall_impact = " + ("weak" if st.get("reaction") == "nj_bound" else "auto"), "wall_damage = %d" % st.get("wall_wear", 0), "reaction_routes = " + jdump((BREAK_ROUTE if st.get("wall_wear", 0) >= 100 and st.get("reaction") != "knockdown" else []) + (BOUND_ROUTE if st.get("tornado") else []) + WALL_ROUTES + (TAILSPIN_ROUTE if st.get("tailspin") else []) + AFTER_BOUND + (RELAUNCH_ROUTE if st.get("relaunch") else []) + LATE_ROUTE)]
         if st.get("wavu"):
             w = st["wavu"]
             L.append("; Wavu %s: i%s %s %s dmg, block %s, hit %s" % (w["input"], w["startup"].strip("i"), w["level"], w["damage"], w["block"], w["hit"]))
@@ -204,6 +204,13 @@ BOUND_ROUTE = [{"slot": "bound", "posture": "air", "guarded": False, "reaction":
 BREAK_ROUTE = [{"slot": "wall_break", "posture": "stand", "guarded": False, "reaction": "knockdown", "near_wall": True}]
 AFTER_BOUND = [{"slot": "after_bound", "posture": "air", "guarded": False, "reaction": "air_hit", "vertical": 3.0, "horizontal": 1.2,
                 "when": {"gauge": {"bound": {"min": 1}}}}]
+# Moves that launch an airborne opponent again (`relaunch` in the mechanics file: Tekken gives them the reaction aDw_UP_30R in the air).
+# Up to 2.3 m, about 70 frames until the floor and hardly any drift; two per combo, then they are normal air hits
+RELAUNCH_LIMIT = 2
+RELAUNCH_ROUTE = [{"slot": "relaunch", "posture": "air", "guarded": False, "reaction": "air_hit", "override_air": True,
+                   "juggles": [0, RELAUNCH_LIMIT - 1], "vertical": 4.0, "horizontal": 0.3, "gravity": 7.2}]
+# From the third air hit on, a hit drifts only as much as after a bound: the longer launches would carry to the ring edge otherwise
+LATE_ROUTE = [{"slot": "late", "posture": "air", "guarded": False, "reaction": "air_hit", "juggles": [2, None], "horizontal": 1.2}]
 # Strong Aerial Tailspin (tekken_tailspin.py): spins an airborne opponent up, separate from the bound. The attacker's "tailspin"
 # gauge counts them; past the limit the hit pushes far away instead. 5.9 m/s is close to the engine's cap (0.1 m per frame)
 TAILSPIN_LIMIT = 2
@@ -788,6 +795,11 @@ def merge_mechanics(spec, mech):
     for name, fields in mech.get("state_fields", {}).items():
         by_state[name].setdefault("extra_fields", {}).update(fields)
         by_state[name].update({k: v for k, v in fields.items() if k.endswith("reaction")})
+    for name in mech.get("relaunch", []):
+        by_state[name]["relaunch"] = True
+    if mech.get("launch_air_time"):
+        import tekken_launch
+        tekken_launch.assign(by_state.values())
     for name in mech.get("tailspin", []):          # last: the second version copies everything set above
         by_state[name]["tailspin"] = True
         bound_version(spec, by_state[name])

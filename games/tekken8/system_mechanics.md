@@ -107,7 +107,9 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 
 | Mechanic | Rule in short | Status | Evidence and engine support |
 |---|---|---|---|
-| Gravity | Falls faster as hits add up | Partial | FightMan's `18-juggle_flight.ferules`; not compared with Tekken |
+| Launch air time | Wiki's "+33a": move length - active frame + 33 frames until the opponent can act | Built | `tekken_launch.py` |
+| Relaunch | Some moves launch an airborne opponent again: reaction `aDw_UP_30R` with condition 723 | Built, two per combo (ours) | `RELAUNCH_ROUTE`; Paul: df+4, CS.1, SS.1 |
+| Gravity | Falls faster as hits add up | Partial | Normal air hits: FightMan's `18-juggle_flight.ferules`; not compared with Tekken. Not built: `aDw_vertical`, the high pop of SWA.1+2 without a tornado left |
 | Air damage scaling | 70, 50, 40, then 30% [wiki Combo] | Built | `tekken_damage.py`, own `air_hits` counter |
 | Wall scaling | Further 80% [wiki Combo] | Built | `combo.damage.after_wall = 80`; works in the simulator |
 | Grounded hit scaling | 80% [wiki Combo] | Built | Opponent stance `lying` |

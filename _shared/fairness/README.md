@@ -1,4 +1,4 @@
-# Fisharu Fairness System 1.0
+# Fisharu Fairness System 1.1
 
 Lets fighters from different games meet on equal terms. Every fighter keeps its own game's combo rules; the system only sets how big the damage is.
 Factors for new fighters are calculated when they are built. You can change every number and rebuild.
@@ -39,16 +39,20 @@ game's factor doesn't rest on real combos yet. The check says when a project was
 - `.\pipeline fairness check <a> <b>`: plays the combos in `characters/<name>/fairness_combos.json` on each other in the simulator, under a minute. Compares average normal combo, best combo with and
   without gauge, and carry. A combo that drops is reported and not counted.
 
-## Real combos wanted
+## Real combos
 | Game | State |
 |---|---|
 | Tekken 8 | three combos of Paul (`games/tekken8/damage_rules.json`) |
-| Bloody Roar Extreme | **waiting for combos from an Alice player.** Until then the factor compares only the two scaling rules with six equal hits: 0.887 |
+| Bloody Roar Extreme | ten strings with damage from an Alice player (`games/bloody_roar_extreme/damage_rules.json`) |
 
-When they arrive: inputs and number of hits into `characters/alice/fairness_combos.json` (`provisional` to false), original damage of each hit into `reference_combos` of
-`games/bloody_roar_extreme/damage_rules.json` with `"form": "human"` or `"beast"`, `reference_is_measured` to true, rebuild, check.
+A list with the total damage of each combo is enough (`"total"`). The factor compares **the strongest three**, because Paul's three are strong ones too: short pokes against full combos would say nothing.
+Bloody Roar fighters change form in every match, so it is three as a human and three as a beast: 28% of the bar on average, Paul 27%. **Factor 0.997.** Without the human string that ends by transforming
+it would be 1.04. Hyper Beast (up to 45%) is left out, as Heat is for Paul.
 
-First measurement, not to be tuned by yet: Paul's combo does 29 to Alice, Alice's best human combo so far 11 to Paul, as the rabbit 20. Her combos were found by trying.
+**The check still fails, and the factor is not the reason:** Paul's combos do 29 to Alice, hers 9 to 13 to Paul as a human and 23 as the rabbit. Of the player's strings only 4P,K connects fully in the simulator.
+In the others the opponent is free for 1 to 12 frames between two hits and can block. That follows from the original's own stun (stun + 6 frames, checked against the wiki), and the player's totals show no
+combo scaling (always 0.84 x the plain sum), which fits strings that can be blocked. Open question to the player: is the rest of P,K,P,2K or 3P,P,P,2K blocked if the opponent holds guard after the first hit?
+If not, our stun or the start of the follow-ups is a few frames off. Don't raise the damage before that is answered.
 
 ## A new game
 Copy a `games/<game>/damage_rules.json` and fill it in; the fields are explained at the top of `fairness.py`. Virtua Fighter 5 is an example.
@@ -67,4 +71,5 @@ Six hits of 20 points each, in the original's own rules:
 ## Versions
 | Version | Date | Change |
 |---|---|---|
+| 1.1 | 27 December 2026 | Bloody Roar factor from real combos: 0.887 -> 0.997. Combos can be given as a total |
 | 1.0 | 27 December 2026 | Named and versioned. Factors calculated at build time, settings file, stamp in each project, check. New: rule 3. Before: only the factor, typed into Alice's recipe (0.914) |

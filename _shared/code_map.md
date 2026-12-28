@@ -23,7 +23,7 @@ split in advance.
 | `05_generate/tools/add_clips.py` | mostly any | Clip JSON -> engine poses; skeleton file given as an argument |
 | `05_generate/tools/gen_fe.py` | **mixed** | Reading a spec, writing states, lint: any. Constants near the top and the movement tables: Tekken and Paul |
 | `05_generate/tools/tekken_damage.py`, `tekken_defence.py` | 3D fighters | Method is general, numbers come from the mechanics file. The parry assumes d/f |
-| `05_generate/tools/tekken_wall.py`, `tekken_bound.py`, `tekken_tailspin.py`, `tekken_floor.py` | Tekken 8 | Clips, inputs and timing; the engine technique can be reused |
+| `05_generate/tools/tekken_wall.py`, `tekken_bound.py`, `tekken_tailspin.py`, `tekken_launch.py`, `tekken_floor.py` | Tekken 8 | Clips, inputs and timing; the engine technique can be reused |
 | `05_generate/tools/derived_clips.py`, `extra_audio.py`, `rebuild_paul.py` | Paul | |
 | `05_generate/tools/tekken_heat.py`, `tekken_input.py` | Tekken 8 | Heat rules, recoverable health; early input after block and hit |
 | `05_generate/tools/build_character.py` | any | First version from a move table; borrows the rest |

@@ -21,6 +21,7 @@ Settings are sections of the character's mechanics file (`06_mechanics/mechanics
 | Wall splat, hits on the wall | - | `tekken_wall.py` | adapt: clip and heights at the top |
 | Knocked off a ledge, walking off one | - | `add_ledges()` in `tekken_floor.py` | ready |
 | Bound, one per combo | `tornado` on the move | `tekken_bound.py` | adapt: clip |
+| Air time per launcher, relaunches | `launch_air_time`, `relaunch` | `tekken_launch.py`, `RELAUNCH_ROUTE` in `gen_fe.py` | ready where the advantage on hit is known |
 | Spin in the air | `tailspin` | `tekken_tailspin.py` | adapt: clip |
 | Wakeup options, techs | - | `tekken_floor.py` | adapt: clips and inputs |
 | Timed power mode with gauge, recoverable health, slow motion | `heat_rules`, `gauges` | `tekken_heat.py` | adapt: state names |
