@@ -65,6 +65,7 @@ class Rig:
             world[b["name"]] = r if b["parent"] < 0 else world[skeleton[b["parent"]]["name"]] @ r
         # model = C . game . offset ; the common C cancels between a bone and its parent
         up = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)       # Blender Z up -> model Y up
+        self.up = up
         self.offset = {n: world[n].T @ up.T @ _unit(bind[n][:3, :3]) for n in bind if n in world}
 
     def bake(self, clip):
@@ -77,7 +78,7 @@ class Rig:
             q = np.array(t["q"], float)
             q = q[np.minimum(np.arange(fr), len(q) - 1)]
             p = self.parent[i]
-            a = self.offset[self.names[p]].T if p >= 0 else np.eye(3)
+            a = self.offset[self.names[p]].T if p >= 0 else self.up                 # a bone without a parent: nothing cancels C
             scale = np.linalg.norm(self.rest[i][:3, :3], axis=0)
             local[:, i, :3, :3] = (a @ _rot(q) @ self.offset[n]) * scale
             if "p" in t:

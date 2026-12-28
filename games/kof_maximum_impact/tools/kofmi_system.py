@@ -2,7 +2,7 @@
 
 First version: ground attacks, chains, cancels into specials and supers, hit and guard stun, launch or air reset, power stocks,
 walk, run, backstep, four jumps with their attacks, sidesteps, rolls.
-NOT BUILT, NOT RUN IN THE ENGINE YET. Rules and sources: ../system_mechanics.md. Still missing: sidewalk,
+Built and played in the simulator on 28 December 2026: ground attacks, one chain, Burn Knuckle, walk, jump; the rest not yet. Rules and sources: ../system_mechanics.md. Still missing: sidewalk,
 throws, guard gauge, guard cancels, projectiles, wall reactions, supers' own effects.
 
 Reads from the character's folder what kofmi_table.py writes: attacks.csv, chains.csv, reactions.csv; and from the recipe the block "kof":
@@ -35,6 +35,22 @@ GRAVITY, BACKWARD = 0.0105, 0.75
 TAP = 4                                            # up released within so many frames = the low jump
 AIR = {"stance": "airborne", "airborne.landing": "movement_set_jump_land", "push": "false", "floor_support": "false"}
 RADIUS = 0.13                                      # metres round the limb (ours, as for the other fighters)
+
+
+BONES = {"LowerArm": "Forearm", "Shin": "Calf"}           # the table's names -> the model's ("L_LowerArm" -> "L Forearm")
+
+
+def segments(row):
+    """'L_Hand<L_LowerArm' -> (from bone, to bone, radius) of the model"""
+    bone = lambda x: "%s %s" % (x[0], BONES.get(x[2:], x[2:]))
+    return [tuple(bone(x) for x in s.split("<")[::-1]) + (RADIUS,) for s in row["limbs"].split()]
+
+
+def route(target, inp, start=1, end=1, execute=1, when=None):
+    """A motion needs the writer with steps, a single direction or button the plain one."""
+    if "steps" in inp:
+        return B.press(target, inp, start, end, execute, dict({"back_turned": False}, **(when or {})))
+    return B.raw(target, inp, start, end, execute, when)
 
 
 def pad(text):
@@ -84,7 +100,7 @@ class System(B.System):
                 n = B.num(r[place + "_frames"]) or self.frames(self.anim(a))
                 if self.lifts(number, place) or place == "air":
                     safe = B.num(r["air_invincible"].split("-")[0]) if place == "air" else 0          # air reset: untouchable from here on
-                    more = {"body_marks": [{"frames": [safe, n], "hurtable": False}]} if safe else {}
+                    more = {"body_marks": [{"frames": [safe, n], "invincible": True}]} if safe else {}
                     self.lent(state, self.anim(a), None, "down_after_air", dict({"stance": "airborne", "airborne.landing": "down_after_air", "floor_support": "false"}, **more), blend=2)
                 else:
                     end = FLOORED.get(number, "movement_set_crouch" if place == "crouch" else "idle")
@@ -114,8 +130,8 @@ class System(B.System):
                 f["crouch_guard"] = "true"                     # level `any`: blocked standing and crouching
             safe = re.match(r"(\d+)-(\d+) all", r["invincible"])
             if safe:
-                f["body_marks"] = [{"frames": [int(safe[1]), int(safe[2])], "hurtable": False, "throwable": False}]
-            segs = lambda x: [tuple(s.split("<")[::-1]) + (RADIUS,) for s in x["limbs"].split()] or [("Spine2", "Spine2", 0.3)]
+                f["body_marks"] = [{"frames": [int(safe[1]), int(safe[2])], "invincible": True, "throwable": False}]
+            segs = lambda x: segments(x) or [("Spine2", "Spine2", 0.3)]
             boxes = [(int(x["start"]), int(x["end"]), max(1, round(int(x["damage"]) * self.damage)), segs(x), {}) for x in hits]
             stocks = self.conf.get("supers", {}).get(str(a), 0)
             at = {"frames": "%d, %d" % (int(r["start"]) - 1, total - 1), "clock": "state", "phase": "after_contact"}
@@ -134,7 +150,7 @@ class System(B.System):
             if not m:
                 continue
             r, number = hits[0], int(hits[0]["reaction"])
-            segs = [tuple(x.split("<")[::-1]) + (RADIUS,) for x in r["limbs"].split()]
+            segs = segments(r)
             f = dict(AIR, **{"active": "%s, 40" % r["start"], "level": "mid", "targets": ["standing", "crouching", "airborne"], "hitstop": 4,      # overhead: no crouch_guard
                              "reaction": self.reaction(number, "stand", "hit_mid"), "counter_reaction": self.reaction(number, "stand", "hit_mid"),
                              "crouch_reaction": self.reaction(number, "crouch", "hit_low"), "air_reaction": self.reaction(number, "air", "air_hit"), "guard_reaction": "guard_mid",
@@ -160,9 +176,9 @@ class System(B.System):
         self.state("k_roll_b", c["roll_b"], 33, fields=safe(19), label="Roll back")
         special = [a for a, h in self.ground.items() if len(h[0]["input"].split()) > 1 and str(a) not in self.conf.get("supers", {})]
         for s in ("sidestep_left", "sidestep_right"):              # into a special in the first 5 frames
-            self.add(s, [B.raw(self.name(a), pad(self.ground[a][0]["input"]), 1, 5) for a in special])
-        steps = lambda e: [B.raw("k_roll_f", {"directions": [6], "buttons": 80}, 1, e), B.raw("k_roll_b", {"directions": [4], "buttons": 80}, 1, e),
-                           B.raw("sidestep_right", {"directions": [1, 2, 3], "buttons": 80}, 1, e), B.raw("sidestep_left", {"buttons": 80}, 1, e)]
+            self.add(s, [route(self.name(a), pad(self.ground[a][0]["input"]), 1, 5) for a in special])
+        steps = lambda e: [route("k_roll_f", {"directions": [6], "buttons": 80}, 1, e), route("k_roll_b", {"directions": [4], "buttons": 80}, 1, e),
+                           route("sidestep_right", {"directions": [1, 2, 3], "buttons": 80}, 1, e), route("sidestep_left", {"buttons": 80}, 1, e)]
         for s in B.STAND:
             if n(s) > 1:
                 self.first[s] = steps(n(s)) + self.first.get(s, [])      # two buttons before one
@@ -183,17 +199,17 @@ class System(B.System):
         self.state("movement_set_jump_land", c["land"], None)
         air = lambda kind, end: "k_" + kind + end if kind != "jump" else "movement_set_jump%s_air" % {"": "", "_f": "_forward", "_b": "_back"}[end]
         for s, high, low in (("movement_set_jump", "jump", "hop"), ("k_run_jump", "super", "long")):
-            r = [B.raw(air(high, e), {"directions": [d]}, start, start, start) for d, e in ((9, "_f"), (7, "_b"), (8, ""))]
-            r += [B.raw(air(low, e), {"window": start + 4, "steps": [{"directions": [d]}, {"directions": [2, 4, 5, 6]}]}, start, start, start) for d, e in ((9, "_f"), (7, "_b"))]
+            r = [route(air(high, e), {"directions": [d]}, start, start, start) for d, e in ((9, "_f"), (7, "_b"), (8, ""))]
+            r += [route(air(low, e), {"window": start + 4, "steps": [{"directions": [d]}, {"directions": [2, 4, 5, 6]}]}, start, start, start) for d, e in ((9, "_f"), (7, "_b"))]
             self.add(s, r)
-        self.add("movement_set_run", self.standing(n("movement_set_run")) + [B.raw("k_run_jump", up, 1, n("movement_set_run")),
-                 B.raw("movement_set_run_stop", {"directions": [1, 2, 3, 4, 5]}, 1, n("movement_set_run"))])
+        self.add("movement_set_run", self.standing(n("movement_set_run")) + [route("k_run_jump", up, 1, n("movement_set_run")),
+                 route("movement_set_run_stop", {"directions": [1, 2, 3, 4, 5]}, 1, n("movement_set_run"))])
 
     def standing(self, end):
         """Every attack that is possible standing, for a state of `end` frames."""
         need = lambda a: {"test": "gauge.power >= %d" % (100 * self.conf["supers"][str(a)])} if str(a) in self.conf.get("supers", {}) else None
         rank = lambda a: (-len(self.ground[a][0]["input"].split()), "HP+HK" not in self.ground[a][0]["input"], "+" not in self.ground[a][0]["input"])
-        return [B.raw(self.name(a), pad(self.ground[a][0]["input"]), 1, end, 1, need(a)) for a in sorted((a for a, r in self.ground.items() if r[0]["input"]), key=rank)]
+        return [route(self.name(a), pad(self.ground[a][0]["input"]), 1, end, 1, need(a)) for a in sorted((a for a, r in self.ground.items() if r[0]["input"]), key=rank)]
 
     def routes(self):
         need = lambda a: {"test": "gauge.power >= %d" % (100 * self.conf["supers"][str(a)])} if str(a) in self.conf.get("supers", {}) else None
@@ -206,14 +222,14 @@ class System(B.System):
         for a, hits in self.ground.items():
             hit, out = int(hits[0]["start"]), []
             for first, last, how in re.findall(r"(\d+)-(\d+)( after contact)?: supers", hits[0]["cancel"]):
-                when = {"test": "landed || guarded"} if how else None
+                when = {"test": "contact.landed || contact.blocked"} if how else None
                 for b in special:
                     test = " && ".join("(%s)" % x["test"] for x in (when, need(b)) if x)
-                    out.append(B.raw(self.name(b), pad(self.ground[b][0]["input"]), int(first), int(last), int(first), {"test": test} if test else None))
+                    out.append(route(self.name(b), pad(self.ground[b][0]["input"]), int(first), int(last), int(first), {"test": test} if test else None))
             for c in self.chains:                              # the button counts from `first`, the next attack comes at once after the contact
                 if int(c["anim"]) == a and int(c["to"]) in self.ground:
-                    out.append(B.raw(self.name(int(c["to"])), pad(c["then"]), int(c["first"]), int(c["last"]), max(int(c["first"]), min(hit + 1, int(c["last"]))),
-                                     {"test": "landed || guarded"} if c["after_contact"] == "1" else None))
+                    out.append(route(self.name(int(c["to"])), pad(c["then"]), int(c["first"]), int(c["last"]), max(int(c["first"]), min(hit + 1, int(c["last"]))),
+                                     {"test": "contact.landed || contact.blocked"} if c["after_contact"] == "1" else None))
             if out:
                 self.add(self.name(a), sorted(out, key=lambda b: ("[Step 2]" not in b, "directions" not in b)))
 

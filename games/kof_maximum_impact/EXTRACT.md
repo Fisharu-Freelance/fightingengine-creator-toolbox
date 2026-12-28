@@ -39,7 +39,7 @@ Test-Path $py, $tools, $iso
 | `costume1_moving.glb`, `costume2_moving.glb` | **complete models; hair and jacket have their own bones** |
 | `costume1_full.glb`, `costume2_full.glb` | complete models; hair and jacket cannot move |
 | `costume1_colour1.glb` and so on | fight models; cap, hair and the lower jacket are missing |
-| `clips_moving/` | animations with moving hair and jacket, one file each: `te_195.json` is animation 195 |
+| `clips_moving/` | animations with moving hair and jacket, one file each: `te_195.json` is animation 195. They look along X; after making them run `python games/kof_maximum_impact/tools/kofmi_turn.py <the folder clips_moving>` once, or every punch goes to the side |
 | `clips/` | the same without hair and jacket |
 | `moves/` | tables, open them with a spreadsheet program |
 | `voice_japanese/` | **Japanese** voice and move sounds |
