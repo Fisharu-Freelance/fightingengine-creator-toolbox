@@ -45,4 +45,7 @@ Proof: with this order a planted foot stays within 1 cm in over half of all step
 For another fighter first sort the extra parts (from number 19 on: hands, faces, coat) into `EXTRA` and `SPARE` at the top of the tool.
 Ours, not the game's: Zaki's coat flaps follow the leading thigh, because the game moves them by code.
 
-**Not done:** voices and sounds (ADX), hand and face changes during a move (in the events), sizes of the hits, a comparison with the running game.
+**Clips every fighter has:** own_1001 standing, own_1002 crouching (both loop), common_0101 / 0102 walk forward / back, 0103 / 0104 dash, 0105 run. Forward is +y of the root.
+**Into the engine:** `python games/project_justice/tools/pj_table.py zaki` writes the first move table; then the usual steps of `_shared/new_character.md`.
+
+**Not done:** full health and the damage curve, voices and sounds (ADX), hand and face changes during a move (in the events), sizes of the hits, a comparison with the running game.

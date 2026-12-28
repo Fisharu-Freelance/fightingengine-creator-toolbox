@@ -32,6 +32,7 @@ split in advance.
 | `games/project_justice/tools/pj_read.py` | Project Justice | Reads the disc: files, move names, picture of a fighter; see `games/project_justice/format.md` |
 | `games/project_justice/tools/pj_moves.py` | Project Justice | A fighter's commands, cancels, hits, throws and chain attacks, as a table or JSON |
 | `games/project_justice/tools/pj_extract.py` | Project Justice | One fighter into models (6 colours), skeleton, clips, textures, `moves.json`. Extra parts of a new fighter must be sorted first (`EXTRA`) |
+| `games/project_justice/tools/pj_table.py` | Project Justice | First move table from `moves.json`: normals and cancels, the striking limb measured from the motion, the game's blend baked into the clips |
 | `05_generate/tools/rules_2d.py` | every game | Columns `rules`, `level`, `freeze` or setting `rules_2d`: ground, line, air, super freeze; see [2d_style_moves.md](2d_style_moves.md) |
 | `05_generate/tools/anti_air.py` | every game | Settings `anti_air` and `jumps_2d`; see [anti_air.md](anti_air.md) |
 | `05_generate/tools/tekken_damage.py`, `tekken_defence.py` | 3D fighters | Method is general, numbers come from the mechanics file. The parry assumes d/f |
