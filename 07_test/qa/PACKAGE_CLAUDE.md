@@ -15,7 +15,12 @@ Start by asking one question: **"Do you want to test the fighters, work on Skull
 2. Start `Open checklists.cmd` for them; marks are saved in `Checklists\characters\<fighter>\test_results.json`. If they would rather talk, go through the checklist with them and write down their answers in their own words in `Checklists\notes_<fighter>.md`.
 3. For each problem write: fighter and opponent, what they pressed, what happened, what they expected, how often, editor or match pack. For a crash also what came just before, and the graphics card.
 4. Compare with "Already known" in `START HERE.html` before calling something new.
-5. At the end collect results and notes in one folder `Results` in this package and show it to them. **Don't send or publish anything without their yes.**
+5. At the end offer to send the results as a pull request. Do all of it except the sign-in:
+   - Git and `gh` installed? Otherwise offer `winget install Git.Git GitHub.cli` and wait for a yes. `gh auth status` fails? They run `gh auth login` themselves.
+   - Ask which name others may see; it needn't be their real one.
+   - Show the list: `& "$env:LOCALAPPDATA\Programs\FightingEngine\0.1.0\Runtime\python\python.exe" -I "Checklists\program\tools\submit.py" results . <name>`. It takes the marks, `Checklists\notes_*.md` and text files in `Results`.
+   - Say: **everybody can read this, also after the pull request is closed.** Read them the notes. Only after a clear yes run the same with `--send`, then give them the link.
+   - Something is refused? Correct the notes, never work around the check. No account, or no wish for one? They send the folder `Results` with copies of marks and notes to the owner themselves.
 
 ## Working on Skullomania or the themes
 Do this yourself, asking only where a yes is needed:
@@ -25,6 +30,9 @@ Do this yourself, asking only where a yes is needed:
 4. In the clone run `.\pipeline`, then `.\pipeline system`, and fix what they report.
 5. Read `AGENTS.md`, `_shared/handoff/ONBOARDING.md` and the brief (`_shared/handoff/skullomania.md` or `ui_themes.md`) **in the clone**: it is newer than the copy in `Claude work`.
 6. Tell the person to open the clone's folder in Claude Code from now on. Say where this package is; the briefs need its `MatchPack`.
+
+## Sending changes from the clone
+`.\pipeline submit changes "<title>"` shows the list, `--send` makes the pull request. Same rule: show, ask, then send. Guide: `CONTRIBUTING.md` in the clone.
 
 ## Rules
 - Never change `MatchPack`, `Projects`, `Stages` in this package; tests must stay comparable.

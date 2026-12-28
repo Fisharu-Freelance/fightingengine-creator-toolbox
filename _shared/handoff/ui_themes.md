@@ -50,7 +50,7 @@ The finished theme (`ui/<theme>` without `build/`) and the art for portraits.
 - **Don't change:** `KNOWLEDGE.md`, `07_test/`, `05_generate/tools/` apart from the files named under "Yours", and other fighters' folders. Needed there? Write it into the hand-back note.
 
 ## Hand back
-1. Commit small steps on the branch and push it (the GitHub account there needs write access to the repository, or works in a fork). Don't merge into `main`.
+1. Commit small steps on the branch. Send finished pieces with `.\pipeline submit changes "<title>"` (first the list, with `--send` the pull request). Never push past that check.
 2. Write `HANDBACK.md` in the folder named under "Yours": what is done, what was tested and how, what is open, what should change in the shared files, new symptoms and their fixes for `KNOWLEDGE.md`.
 3. Copy back the private files listed under "Copy back".
 On the main computer the branch is merged, everything is rebuilt and the full regression runs there.

@@ -84,6 +84,9 @@ def main(number, pack=None, to=None):
     write(out / "START HERE.html", guide.replace("@@VERSION@@", line))
     write(out / "Open checklists.cmd", CMD + '"%PY%" -I "%~dp0Checklists\\program\\tools\\checklist.py" --open\npause\n', "\r\n")
     write(out / "Check files.cmd", CMD + '"%PY%" -I "%~dp0Checklists\\program\\tools\\check_files.py"\npause\n', "\r\n")
+    for t in ("submit.py", "check_submission.py"):
+        shutil.copy2(P.PIPE / "07_test/tools" / t, lists / "program" / "tools")
+    write(out / "Send results.cmd", CMD + '"%PY%" -I "%~dp0Checklists\\program\\tools\\submit.py" results "%~dp0." %*\npause\n', "\r\n")
     write(lists / "program" / "tools" / "check_files.py", CHECK)
     files = sorted(f for f in out.rglob("*") if f.is_file())
     write(lists / "program" / "checksums.txt", "".join("%s  %s\n" % (sha(f), f.relative_to(out).as_posix()) for f in files))

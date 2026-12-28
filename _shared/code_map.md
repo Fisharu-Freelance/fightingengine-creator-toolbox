@@ -25,6 +25,7 @@ split in advance.
 | `05_generate/tools/assemble_project.py` | mostly any | `REBIND` names Tekken's movement clips |
 | `05_generate/tools/add_clips.py` | mostly any | Clip JSON -> engine poses; skeleton file given as an argument |
 | `05_generate/tools/gen_fe.py` | **mixed** | Reading a spec, writing states, lint: any. Constants near the top and the movement tables: Tekken and Paul |
+| `07_test/tools/submit.py`, `check_submission.py` | every game | Pull requests from testers; refuses game files and personal data ([owner's page](handoff/tester_pull_requests.md)) |
 | `07_test/tools/pairings.py` | every game | Every fighter against every other: jab, mid, low, throw. Before each QA package |
 | `05_generate/tools/ui_theme.py` | every game | Themes: title, logo, fonts, bars (`pipeline ui`); see [ui_customisation.md](ui_customisation.md) |
 | `05_generate/tools/anti_air.py` | every game | Settings `anti_air` and `jumps_2d`; see [anti_air.md](anti_air.md) |

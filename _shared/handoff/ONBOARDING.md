@@ -24,7 +24,7 @@ Skip what is done already. Say in one line what you did; ask only where it says 
 3. Copy the **contents** of the package's `Claude work\Copy into the repository` into the clone. `git status` must stay clean afterwards: these files are private.
 4. Skullomania: copy the package's `Projects\TekkenDummy` to `%LOCALAPPDATA%\Programs\FightingEngine\0.1.0\Projects`. One there already? Ask.
 5. Run `.\pipeline` (programs) and `.\pipeline system` (how many engine tests at once), solve what they report.
-6. Make the branch: `skullomania-3d` or `ui-themes`. Before the first push let the person run `gh auth login`. No write access to the repository? Then `gh repo fork --remote` and push there.
+6. Make the branch: `skullomania-3d` or `ui-themes`. Commit there as you like. To send work: `.\pipeline submit changes "<title>"` shows the list and refuses private files, `--send` makes the pull request, also without write access ([CONTRIBUTING.md](../../CONTRIBUTING.md)). The person runs `gh auth login` once and says yes before each `--send`.
 7. Read `AGENTS.md`, then the brief, and begin with its first open step.
 
 ## For Claude: the project in one minute
@@ -53,4 +53,4 @@ Finished so far: Paul (Tekken 8), Alice (Bloody Roar Extreme), Terry (KOF: Maxim
 - Never build a project, use Blender or start other engine tests while a long test series runs. The results change.
 
 ## When you stop
-Commit, push your branch, and write the hand-back note that the brief describes. The next reader has only that note, not your conversation.
+Write the hand-back note that the brief describes, then send everything with `pipeline submit`. The next reader has only that note, not your conversation.

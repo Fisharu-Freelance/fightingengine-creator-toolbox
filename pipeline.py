@@ -8,6 +8,7 @@
     pipeline fairness                 damage factor of each game (settings: _shared/fairness/settings.json)
     pipeline fairness check <a> <b>   plays two built fighters against each other and compares their damage
     pipeline qa <number>              makes the package for testers (match pack, projects, stages, checklists) in "QA packages"
+    pipeline submit changes "<title>"  shows what a pull request with your changes would hold and refuses game files; --send sends it
     pipeline ui new <theme>           your own logo, title picture, fonts, colours and fight bars; then ui check, build, preview, install, remove
     pipeline system                   looks at this PC and says how to test on it (--measure, --apply, --engines N)
     pipeline checklist                opens the test checklists; every mark is saved in characters/<name>/test_results.json
@@ -204,6 +205,8 @@ def main(a):
         return subprocess.run([sys.executable] + tool).returncode
     if a[0] == "qa" and len(a) >= 2:
         return subprocess.run([sys.executable, os.path.join(PIPE, "07_test", "tools", "qa_package.py")] + a[1:]).returncode
+    if a[0] == "submit":
+        return subprocess.run([sys.executable, os.path.join(PIPE, "07_test", "tools", "submit.py")] + a[1:]).returncode
     if a[0] == "ui":
         return subprocess.run([sys.executable, os.path.join(PIPE, "05_generate", "tools", "ui_theme.py")] + a[1:]).returncode
     if a[0] == "system":
