@@ -14,7 +14,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_match_pack as P  # noqa: E402
 
-CHECKLISTS = ["paul", "alice"]
+CHECKLISTS = ["paul", "alice", "terry"]
 CMD = """@echo off
 setlocal
 set "FE=%FE_DIR%"

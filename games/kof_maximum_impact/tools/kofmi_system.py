@@ -2,12 +2,14 @@
 
 First version: ground attacks, chains, cancels into specials and supers, hit and guard stun, launch or air reset, power stocks,
 walk, run, backstep, four jumps with their attacks, sidesteps, rolls, two throws.
-Built and played in the simulator on 28 December 2026: ground attacks, one chain, Burn Knuckle, walk, jump; the rest not yet. Rules and sources: ../system_mechanics.md. Still missing: sidewalk,
-guard gauge, guard cancels, projectiles, wall reactions, supers' own effects.
+Built and played in the simulator on 28 December 2026: ground attacks, one chain, Burn Knuckle, walk, jump; the rest not yet. Rules and sources: ../system_mechanics.md. Still missing: sidewalk, wall reactions.
 
 Reads from the character's folder what kofmi_table.py writes: attacks.csv, chains.csv, reactions.csv; and from the recipe the block "kof":
   prefix     first letters of the clips ("te_")          supers    {animation: stocks it costs}
-  skip       animations that are left out (projectiles until they are built, unused ones)
+  guard_cancel  animation of the counterattack out of guard stun
+  same_motion   {"264": 211}: the script of 264 has no motion on the disc and is played with the one of 211 (same length, hit frames and limb)
+  skip       animations that are left out (unused ones)
+  shots      waves and geysers, see shoot()         follow    {animation: the one it goes into after a hit}      effects   folder written by kofmi_effects.py
   throws     see throws()
 """
 import json
@@ -21,18 +23,20 @@ import bre_system as B      # noqa: E402  the helpers for writing states and com
 import gen_fe as G          # noqa: E402
 import tekken_floor as F    # noqa: E402
 import tekken_heat as H     # noqa: E402
+import tekken_defence as D  # noqa: E402
+import kofmi_effects as E   # noqa: E402
 
 BUTTON = {"LP": 64, "HP": 32, "LK": 16, "HK": 128}
 PAD = {"d": 2, "u": 8, "f": 6, "b": 4, "df": 3, "db": 1, "uf": 9, "ub": 7}
 CURVE = [100, 90, 80, 70, 50]                      # percent for the 1st, 2nd ... different attack of a combo
 GUARD_STUN = {"stand": (15, 19, 23, 31), "crouch": (17, 21, 25, 33)}      # stun and lowering the guard; whether lowering can be cancelled is unknown
-FALLS = (24, 25, 26, 27, 28, 31, 32, 35, 36)       # reactions that lift the victim: can be juggled
+FALLS = (24, 25, 26, 27, 28, 31, 32, 34, 35, 36)       # reactions that lift the victim: can be juggled
 # How a hit victim flies, by animation: gravity, forward and upward speed in cm per frame, drag (player_dmg_<name>_work -> player_air_work; the animation picks
 # the function in player_damage). Height after t frames = up x t - 1.5 x gravity x t^2; speed over the floor = forward - drag x gravity x t
-_BLOW, _SPIN, _KNOCK, _ATURN, _GTURN = (0.25, 12, 13, 0.75), (0.25, 22, 12, 1.1), (1.0, 10, 0, 0), (0.35, 5, 20, 0), (0.13, 35, 4, 7)
-FLIGHT = {162: _BLOW, 164: _BLOW, 166: _SPIN, 168: _SPIN, 172: _KNOCK, 348: _KNOCK, 176: _ATURN, 350: _ATURN, 178: _GTURN, 136: (0.35, 10, 12, 0.5), 137: (0.35, 13, 12, 0.8)}
+_BLOW, _SPIN, _KNOCK, _ATURN, _GTURN, _HTURN = (0.25, 12, 13, 0.75), (0.25, 22, 12, 1.1), (1.0, 10, 0, 0), (0.35, 5, 20, 0), (0.13, 35, 4, 7), (0.4, 5, 25, 0)
+FLIGHT = {162: _BLOW, 164: _BLOW, 166: _SPIN, 168: _SPIN, 172: _KNOCK, 348: _KNOCK, 176: _ATURN, 350: _ATURN, 178: _GTURN, 182: _HTURN, 136: (0.35, 10, 12, 0.5), 137: (0.35, 13, 12, 0.8)}
 LYING = (("kf_155", 155, "down_after_air"), ("kf_156", 156, "down_prone"))      # a light to heavy hit on someone lying face up, face down: 29 frames, the body jumps up
-LIFTS = (24, 25, 26, 27, 28, 31, 32)                 # launches a lying victim too
+LIFTS = (24, 25, 26, 27, 28, 31, 32, 34)                 # launches a lying victim too
 HELD = 43                                          # player_dmg_attachA_work: the victim rises 5 cm a frame with the attacker, until the last hit
 FLOORED = {18: "down_after_air", 19: "down_after_air"}      # trip and sweep; straight into `down` the body stands for 3 frames
 # animations of the movement, from the program's lists (walkf_chain_anim, jump_start_chain_anim ...); the same numbers for every fighter
@@ -99,20 +103,30 @@ def pair(thrower, victim):
 class System(B.System):
     def __init__(self, out, sheet, folder, clips, damage):
         self.out, self.sheet, self.folder, self.clips, self.damage = out, sheet, folder, clips, damage
-        self.conf, self.voice, self.calls, self.beast = sheet["kof"], None, {}, False
+        self.conf, self.voice, self.calls, self.beast = sheet["kof"], sheet.get("voice"), {}, False
         self.rows = {}
         for r in B.table(folder, "attacks.csv"):
             self.rows.setdefault(int(r["anim"]), []).append(r)
         self.chains = B.table(folder, "chains.csv")
         self.react = {int(r["reaction"]): r for r in B.table(folder, "reactions.csv")}
         self.first, self.last, self.labels, self.put, self.used, self.reactions = {}, {}, {}, [], set(), []
+        self.looks, self.both = {}, []
         skip = set(self.conf.get("skip", []))
         self.ground = {a: r for a, r in self.rows.items() if a not in skip and not re.match("jump|air", r[0]["input"])
-                       and (r[0]["input"] or any(int(c["to"]) == a for c in self.chains))}
+                       and (r[0]["input"] or a == self.conf.get("guard_cancel") or any(int(c["to"]) == a for c in self.chains))}
         self.places = []
+        # attacks that hit through something else than the body: one entry in the recipe, its numbers from shots.csv
+        self.shots = {}
+        for spec, row in zip(self.conf.get("shots", []), B.table(folder, "shots.csv") if self.conf.get("shots") else []):
+            a = int(row["anim"])
+            self.shots.setdefault(a, []).append((spec, row))
+            self.ground.setdefault(a, [dict(row, start=str(spec["frame"]), cancel="", invincible="")])
+        for v in B.table(folder, "voices.csv") if self.voice else []:          # his own shouts; pain comes from the engine's voice rules (voices())
+            if v["chance"] == "100" and v["ko"] == "0" and v["action"].isdigit():
+                self.calls.setdefault(int(v["action"]), []).append((max(1, int(v["frame"])), self.sound(int(v["voice"]))))
 
     def anim(self, n):
-        return "%s%03d" % (self.conf["prefix"], n)
+        return "%s%03d" % (self.conf["prefix"], self.conf.get("same_motion", {}).get(str(n), n))
 
     def name(self, n):
         return "k_%03d" % n
@@ -177,6 +191,9 @@ class System(B.System):
 
     def attacks(self):
         for a, hits in self.ground.items():
+            if a in self.shots:
+                self.shoot(a)
+                continue
             r, last = hits[0], hits[-1]
             total, number = int(r["total"]), int(last["reaction"])
             strength = 0 if number in (0, 3) else 1 if number in (6, 9) else 2 if number in (12, 15) else 3
@@ -188,7 +205,7 @@ class System(B.System):
                  "hit_sound": ["reel:strike_1", "reel:strike_2", "reel:strike_3"], "guard_sound": ["reel:guard_1", "reel:guard_2"], "counter_sound": "reel:accent",
                  "hit_pushback.speed": "%.3g" % (int(last["push"]) / 100 * 0.12), "hit_pushback.decay": 0.88, "turn.entry": "face", "turn.turns": "all"}
             if not low and not over:
-                f["crouch_guard"] = "true"                     # level `any`: blocked standing and crouching
+                self.both.append(self.name(a))                 # level `any`: blocked standing and crouching
             f["reaction_routes"] = self.flights(number)
             first = int(r["reaction"])                          # moves whose first hits do something else than the last (Rising Tackle HP, Power Dunk)
             if first != number:
@@ -203,14 +220,82 @@ class System(B.System):
             f["lying_reaction"], f["lying_face_down_reaction"] = (f["reaction"],) * 2 if lift else (LYING[0][0], LYING[1][0])
             segs = lambda x: segments(x) or [("Spine2", "Spine2", 0.3)]
             boxes = [(int(x["start"]), int(x["end"]), max(1, round(int(x["damage"]) * self.damage)), segs(x), {}) for x in hits]
-            stocks = self.conf.get("supers", {}).get(str(a), 0)
+            stocks = self.stocks(a)
             at = {"frames": "%d, %d" % (int(r["start"]) - 1, total - 1), "clock": "state", "phase": "after_contact"}
             ev = [("Power for a hit", dict(at, when={"landed": True}, **{"gauge_add.power": int(r["meter"])}))] if int(r["meter"]) and not stocks else []
-            if stocks:
-                ev.append(("Costs %d stock(s)" % stocks, {"frame": 0, "clock": "state", "gauge_add.power": -100 * stocks}))
+            ev += self.price(stocks)
             label = r["input"] or "chain %d" % a
-            self.state(self.name(a), self.anim(a), total, "idle", f, sub="attacks", label=label, events=ev, hits=boxes)
+            self.state(self.name(a), self.anim(a), total, "idle", f, sub="attacks", label=label, events=ev, hits=boxes, says=a)
             self.places.append(self.name(a))
+
+    def need(self, a):
+        """What must hold for an attack: its stocks; `single` in the recipe: only while no own wave of this kind is out (<name>_run_chk_<move> -> player_efct_chk)."""
+        tests = ["gauge.power >= %d" % (100 * self.stocks(a))] if self.stocks(a) else []
+        tests += ["projectile.count.k_%d == 0" % a] if a in self.conf.get("single", []) else []
+        return {"test": " && ".join(tests)} if tests else None
+
+    def stocks(self, a):
+        return self.conf.get("supers", {}).get(str(a), 0)
+
+    @staticmethod
+    def price(stocks):
+        return [("Costs %d stock(s)" % stocks, {"frame": 0, "clock": "state", "gauge_add.power": -100 * stocks})] if stocks else []
+
+    def shoot(self, a):
+        """A state that sends off waves or geysers. In the recipe (kof.shots): frame, at [forward, up] in metres, radius or box [half sizes], speed in metres a frame,
+        frames it lasts, look (model from kofmi_effects.look) and look_at. What stands still gets a second shot that only carries the picture: the hitting one is gone after a hit."""
+        rows = self.shots[a]
+        total, first = int(rows[0][1]["total"]), rows[0][1]
+        out = []
+        for spec, r in rows:
+            number, low = int(r["reaction"]), r["level"] == "low"
+            hit = {"level": "low" if low else "mid", "damage": max(1, round(int(r["damage"]) * self.damage)), "hitstop": 4, "hits_down": True,
+                   "reaction": self.reaction(number, "stand", "hit_mid"), "counter_reaction": self.reaction(number, "stand", "hit_mid"),
+                   "crouch_reaction": self.reaction(number, "crouch", "hit_low"), "air_reaction": self.reaction(number, "air", "air_hit"),
+                   "guard_reaction": "guard_low" if low else "guard_mid", "combat_rules": {"block_stun": GUARD_STUN["stand"][1 if number == 6 else 3]},
+                   "reaction_routes": self.flights(number), "hit_sound": ["reel:strike_1", "reel:strike_2", "reel:strike_3"], "guard_sound": ["reel:guard_1", "reel:guard_2"]}
+            push = {"speed": round(int(r["push"]) / 100 * 0.12, 4), "decay": 0.88}
+            hit["guard_pushback"] = push
+            if B.num(self.react[number]["stand_anim"]) not in FLIGHT:
+                hit["hit_pushback"] = push
+            up = number in LIFTS
+            hit["lying_reaction"], hit["lying_face_down_reaction"] = (hit["reaction"],) * 2 if up else (LYING[0][0], LYING[1][0])
+            shot = {"frame": spec["frame"] - 1, "bone": self.sheet["root_bone"], "offset": spec["at"], "speed": spec.get("speed", 0), "frames": spec["frames"], "count_group": "k_%d" % a}
+            shot.update({"box_half_extents": spec["box"]} if "box" in spec else {"radius": spec["radius"]})
+            if not spec.get("speed"):
+                shot["phase_sequence.phases"] = [{"moving": False}]
+            show = spec.get("look")
+            if show:
+                self.looks[show] = self.looks.get(show) or E.look(show, os.path.join(self.out, "effects", "shots", show), os.path.join(B.ROOT, self.conf["effects"]))
+                picture = {"visual_character": show, "visual_clip": 0}
+                if "look_at" in spec:
+                    out.append(({"frame": spec["frame"] - 1, "bone": self.sheet["root_bone"], "offset": spec["look_at"], "speed": 0, "radius": 0.01, "frames": self.looks[show],
+                                 "phase_sequence.phases": [{"moving": False, "contact_only": True}], **picture}, {"level": "unblockable", "damage": 0}))
+                else:
+                    shot.update(picture)
+            if low:
+                out.append((shot, hit))
+            else:                                              # level `any`, blocked standing and crouching: one level per shot, so two that share the postures;
+                lying = {"opponent": {"stance": ["lying"]}}    # `targets` knows no lying victim: at someone on the floor goes a shot without that list
+                out.append((dict(shot, when={"not": lying}), dict(hit, targets=["standing", "airborne"])))
+                out.append((dict({k: v for k, v in shot.items() if not k.startswith("visual")}, when={"not": lying}), dict(hit, level="low", guard_reaction="guard_low", targets=["crouching"])))
+                out.append((dict(shot, when=lying), hit))
+        stocks = self.stocks(a)
+        ev = self.price(stocks)
+        if not stocks and int(first["meter"]):                 # 5 at the throw (spmeter), the rest when it hits
+            ev.append(("Power for a special", {"frame": rows[0][0]["frame"] - 1, "clock": "state", "gauge_add.power": 5}))
+        f = {"turn.entry": "face", "turn.turns": "all"}
+        self.state(self.name(a), self.anim(a), total, "idle", f, sub="attacks", label=first["input"] or "chain %d" % a, events=ev, says=a)
+        p = os.path.join(self.out, "attacks", self.name(a) + ".festate")
+        line = lambda kv: "%s = %s" % (kv[0], ", ".join("%g" % x for x in kv[1]) if kv[0] in ("offset", "box_half_extents") else kv[1] if isinstance(kv[1], str) else json.dumps(kv[1]))
+        with open(p, "a", encoding="utf-8", newline="\n") as h:
+            for i, (shot, hit) in enumerate(out, 1):
+                h.write("\n[Projectile %d]\n%s\n\n[ProjectileAttack]\n%s\n" % (i, "\n".join(map(line, shot.items())), "\n".join(map(line, hit.items()))))
+        self.places.append(self.name(a))
+
+    def register_looks(self):
+        if self.looks:
+            self.rules("07-effects.ferules", lambda d: d.setdefault("models", {}).update({k: "effects/shots/%s/fighter.json" % k for k in self.looks}))
 
     def air_attacks(self):
         """Jump attacks keep the flight of the jump and hit until the landing (the game's scripts end while they still hit)."""
@@ -227,14 +312,15 @@ class System(B.System):
                              "combat_rules": {"block_stun": GUARD_STUN["stand"][0 if number == 3 else 1]}, "hit_sound": ["reel:strike_1", "reel:strike_2", "reel:strike_3"],
                              "guard_sound": ["reel:guard_1", "reel:guard_2"], "hit_pushback.speed": "%.3g" % (int(r["push"]) / 100 * 0.12), "hit_pushback.decay": 0.88})
             f["reaction_routes"] = self.flights(number)
-            self.state(self.name(a), self.anim(a), 40, "movement_set_jump_fall", f, sub="attacks", label=hits[0]["input"],
+            self.state(self.name(a), self.anim(a), 40, "movement_set_jump_fall", f, sub="attacks", label=hits[0]["input"], says=a,
                        hits=[(int(r["start"]), 40, max(1, round(int(r["damage"]) * self.damage)), segs, {})])
             self.places.append(self.name(a))
             self.air.setdefault(m[1], []).append((BUTTON[m[2]], self.name(a)))
 
     def throws(self):
-        """Close to the opponent: forward or back + HP or HK. `throws` in the recipe: button, thrower, victim, miss (animations), reach in metres,
-        break = [button, frames]: the victim presses the same button as the thrower."""
+        """Close to the opponent: forward or back + HP or HK. `throws` in the recipe: button, thrower, victim (animations), reach in metres,
+        break = [button, frames]: the victim presses the same button as the thrower. The game asks for the distance first (player_throw_chk), so nothing can miss:
+        out of reach the same buttons give the normal attack."""
         self.throw_way = []
         self.rules("05-colliders.ferules", lambda d: any(c["name"] == "kof_grab" for c in d) or d.append(
             {"name": "kof_grab", "kind": "hit", "bone": "Spine2", "end_bone": "Spine2", "a": [0, 0, 0], "b": [0, 0, 0], "radius": 0.7}), "colliders")
@@ -244,7 +330,7 @@ class System(B.System):
             r = self.rows[t["thrower"]][0]
             hold, held, miss = "k_throw_%d" % t["thrower"], "k_thrown_%d" % t["thrower"], "k_grab_%d" % t["thrower"]
             damage = max(1, round(int(r["damage"]) * self.damage))
-            n = self.state(hold, a["name"], fields={"push": "false"}, label="Throw f/b+" + t["button"])
+            n = self.state(hold, a["name"], fields={"push": "false"}, label="Throw f/b+" + t["button"], says=t["thrower"])
             self.lent(held, v["name"], nxt=t["ends"], fields={"push": "false", "floor_support": "false", "hurtable": "false"}, blend=2)
             if t["ends"] == "k_thrown_fall":                    # the last blow sends the victim flying
                 self.lent("k_thrown_fall", self.anim(B.num(self.react[int(r["reaction"])]["stand_anim"])), None, "down_after_air",
@@ -256,7 +342,7 @@ class System(B.System):
                  "traits.throw_hit": 1, "turn.entry": "face", "turn.turns": "all",
                  "throw": {"attacker": hold, "victim": held, "anchor": "attacker", "distance": round(dist, 3), "maximum_distance": t["reach"], "damage": damage,
                            "damage_frame": min(int(r["start"]), n - 1), "directions": B.ANY}}
-            self.state(miss, self.anim(t["miss"]), fields=f, label="Grab f/b+" + t["button"])
+            self.state(miss, a["name"], 4, fields=f, label="Grab f/b+" + t["button"])
             self.throw_way.append((miss, BUTTON[t["button"]], t["reach"]))
         self.state("k_throw_broken", self.anim(MOVE["backstep"]), 27, label="Throw broken")
 
@@ -305,17 +391,19 @@ class System(B.System):
             r = [route(air(high, e), {"directions": [d]}, start, start, start) for d, e in ((9, "_f"), (7, "_b"), (8, ""))]
             r += [route(air(low, e), {"window": start + 4, "steps": [{"directions": [d]}, {"directions": [2, 4, 5, 6]}]}, start, start, start) for d, e in ((9, "_f"), (7, "_b"))]
             self.add(s, r)
-        self.add("movement_set_run", self.standing(n("movement_set_run")) + [route("k_run_jump", up, 1, n("movement_set_run")),
-                 route("movement_set_run_stop", {"directions": [1, 2, 3, 4, 5]}, 1, n("movement_set_run"))])
+        # the game runs from the first frame, stops when the stick is let go, and takes every standing attack out of the run (player_button_act_tbl)
+        self.state("movement_set_dash_forward", c["run"], None, "movement_set_dash_forward", {"loop": "true", "cycle": "true"}, label="Run")
+        for s in ("movement_set_run", "movement_set_dash_forward"):
+            self.add(s, steps(n(s)) + self.throw_routes(n(s)) + self.standing(n(s)) + [route("k_run_jump", up, 1, n(s)), route("movement_set_run_stop", {"directions": [1, 2, 3, 4, 5]}, 1, n(s))])
 
     def standing(self, end):
         """Every attack that is possible standing, for a state of `end` frames."""
-        need = lambda a: {"test": "gauge.power >= %d" % (100 * self.conf["supers"][str(a)])} if str(a) in self.conf.get("supers", {}) else None
+        need = self.need
         rank = lambda a: (-len(self.ground[a][0]["input"].split()), "HP+HK" not in self.ground[a][0]["input"], "+" not in self.ground[a][0]["input"])
         return [route(self.name(a), pad(self.ground[a][0]["input"]), 1, end, 1, need(a)) for a in sorted((a for a, r in self.ground.items() if r[0]["input"]), key=rank)]
 
     def routes(self):
-        need = lambda a: {"test": "gauge.power >= %d" % (100 * self.conf["supers"][str(a)])} if str(a) in self.conf.get("supers", {}) else None
+        need = self.need
         start = sorted((a for a, r in self.ground.items() if r[0]["input"]), key=lambda a: -len(self.ground[a][0]["input"].split()))
         for s in B.STAND:
             n = G.state_frames(self.out, s)
@@ -328,7 +416,12 @@ class System(B.System):
                 when = {"test": "contact.landed || contact.blocked"} if how else None
                 for b in special:
                     test = " && ".join("(%s)" % x["test"] for x in (when, need(b)) if x)
-                    out.append(route(self.name(b), pad(self.ground[b][0]["input"]), int(first), int(last), int(first), {"test": test} if test else None))
+                    # a press between the contact and the window is kept until the window opens (the engine's freeze eats those frames)
+                    begin = min(int(first), hit) if how else int(first)
+                    out.append(route(self.name(b), pad(self.ground[b][0]["input"]), begin, int(last), int(first), {"test": test} if test else None))
+            if str(a) in self.conf.get("follow", {}):          # goes on by itself after a hit that was not blocked (Buster Wolf's explosion)
+                out.append("[Command 0]\ntarget = %s\nstart = %d\nend = %d\nexecute = %d\nwhen = %s\n\n[Input]\ndirections = 1, 2, 3, 4, 5, 6, 7, 8, 9" % (
+                    self.name(self.conf["follow"][str(a)]), hit + 1, int(hits[0]["total"]) - 1, hit + 1, json.dumps({"test": "contact.landed"})))
             for c in self.chains:                              # the button counts from `first`, the next attack comes at once after the contact
                 if int(c["anim"]) == a and int(c["to"]) in self.ground:
                     inp, ex = pad(c["then"]), max(int(c["first"]), min(hit + 1, int(c["last"])))
@@ -343,19 +436,45 @@ class System(B.System):
                 self.add(self.name(a), sorted(out, key=lambda b: ("[Step 2]" not in b, "directions" not in b)) + [b for _, b in sorted(early, key=lambda x: x[0])])
 
     def numbers(self):
-        """Power: three stocks. The victim gets half of the damage as power, the first hit of a round is worth a stock (not built)."""
-        self.rules("14-gauges.ferules", lambda d: d.update(power={"max": 300, "start": 0, "color": [0.3, 0.6, 1.0]}), "gauges")
+        """Power: three stocks; guard gauge; guard cancels (player_gimpact_button_act: during guard stun, one stock)."""
+        self.rules("14-gauges.ferules", lambda d: (d.pop("easy_power", None), d.update(power={"max": 300, "start": 0, "color": [0.3, 0.6, 1.0]},
+                   opening={"max": 1, "start": 1},
+                   guard={"max": 15, "start": 15, "on_guarded": -1, "color": [0.9, 0.9, 0.3]})), "gauges")
+
+        # guard gauge of the defender: empty = guard break (player_gbreak, animation 360), full again 300 frames after the last blocked attack (ours: "after the last";
+        # the game counts 300 frames, from when was not read)
+        self.state("k_guard_break", self.anim(360), 33, fields={"push": "false"}, label="Guard broken")
+
+        def callback(rows):
+            rows = next(x for x in rows if x["slot"] == 9)["sequence"]
+            both = lambda a, b: "bit(held_buttons, {0}) && bit(held_buttons, {1}) && (bit(buttons, {0}) || bit(buttons, {1}))".format(BUTTON[a], BUTTON[b])
+            out = lambda buttons, to, way="": {"when": {"guarding": True, "test": "gauge.power >= 100 && %s%s" % (both(*buttons), way)}, "gauge_add": {"power": -100}, "goto": to}
+            cancels = [out(("HP", "HK"), self.name(self.conf["guard_cancel"]))] if "guard_cancel" in self.conf else []
+            cancels += [out(("LP", "LK"), "k_roll_f", " && input.forward > 0"), out(("LP", "LK"), "k_roll_b", " && input.back > 0")]
+            for event in (*cancels,
+                          # the victim gets half of the damage as power; the side of a round's first hit gets a stock
+                          {"when": {"test": "comfort > 0"}, "gauge_add": {"power": "comfort"}},
+                          {"when": {"test": "gauge.opening > 0 && health >= 1 && opponent.health < 1"}, "gauge_add": {"power": 100}, "gauge_set": {"opening": 0}},
+                          {"when": {"test": "gauge.opening > 0 && health < 1"}, "gauge_set": {"opening": 0}},
+                          {"when": {"test": "gauge.guard <= 0"}, "gauge_set": {"guard": 15}, "goto": "k_guard_break"},
+                          {"when": {"test": "guard_rest == 1"}, "gauge_set": {"guard": 15}}):
+                rows.insert(0, {"op": "event", "event": event})
+        self.rules("03-actor_callbacks.ferules", callback, "actor_callbacks")
 
         def scaling(d):
             f = d["functions"].setdefault("outgoing_air", {"vars": {}})
             f["damage_dealt"] = [{"when": {"test": "value > 0 && combo.hits %s %d" % (">=" if i == len(CURVE) - 1 else "==", i)}, "value": "max(1, int(value * %d / 100 + 0.5))" % p}
                                  for i, p in enumerate(CURVE)]
             # the last attack button pressed during this move: at which frame, which one, with which direction (for chains, see routes())
-            d["functions"]["kof"] = {"vars": {"early_at": 0, "early_button": 0, "early_way": 5}, "per_frame": [
-                {"when": {"test": "state.entered"}, "set": {"early_at": "0", "early_button": "0"}},
+            d["functions"]["kof"] = {"on_guarded": [{"set": {"guard_rest": "300"}}], "vars": {"guard_rest": 0, "hp_last": 1, "comfort": 0, "early_at": 0, "early_button": 0, "early_way": 5}, "per_frame": [
+                {"set": {"comfort": "max(0, hp_last - health) * %.5g" % (100 / self.damage / 2)}}, {"set": {"hp_last": "health"}},
+                {"when": {"test": "guard_rest > 0"}, "set": {"guard_rest": "guard_rest - 1"}},
+                {"when": {"test": "state.entered && frame < 2"}, "set": {"early_at": "0", "early_button": "0"}},
                 {"when": {"test": "frame > 0 && (%s)" % " || ".join("bit(buttons, %d)" % b for b in BUTTON.values())},
                  "set": {"early_at": "frame", "early_button": "buttons", "early_way": "input.down ? 2 : input.forward ? 6 : input.back ? 4 : input.up ? 8 : 5"}}]}
         self.rules("13-functions.ferules", scaling)
+        if self.voice:
+            self.voices()
 
 
 def build(out, sheet, folder, clips, damage, beast=False, human=None):
@@ -367,6 +486,8 @@ def build(out, sheet, folder, clips, damage, beast=False, human=None):
     s.throws()
     s.routes()
     s.movement()
+    s.register_looks()
     s.finish()
     B.movelist(s)
+    F.set_labels(out, D.both_heights(out, s.both))
     return s

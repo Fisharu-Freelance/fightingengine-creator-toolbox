@@ -54,7 +54,11 @@ Names in `code font` are the functions or tables: `kofmi_read.py GAME.iso NAME` 
 | In the air | no guard found |
 | Cross-up | the game looks at the posture, not at the side. **Whoever is guarding already keeps blocking an attack that passes over them** |
 
-**Guard gauge:** 15 points. A blocked attack takes 1 (all of Terry's except Buster Wolf: 0). At 0 the guard breaks: 33 frames, thrown back 60. The gauge is full again after 300 frames.
+**Guard gauge:** 15 points. A blocked attack takes 1 (all of Terry's except Buster Wolf: 0). At 0 the guard breaks: 33 frames (animation 360), thrown back 60. The gauge is full again after 300 frames. It belongs to the defender.
+
+**Waves and geysers** (`Effect03te....`, numbers from the scripts and `shapes.csv`): Power Wave starts 110 cm ahead, 16 cm a frame for 50 frames, a ball of 30 cm at 50 cm height; only one at a time (`terry_run_chk_sp00L`; `_run_chk_` = "may it be done"). Round Wave: a dome 110 cm ahead, 12 frames, low. Geyser: a column that grows to 2.85 m in 12 frames; the Triple Geyser's stand 1.1, 2.6 and 4.1 m ahead. Buster Wolf: if it hits and is not blocked, the explosion follows by itself (animation 315, 60 damage).
+
+**Out of a run** every standing attack, throw and special is possible (`player_button_act_tbl`); letting the stick go stops at once.
 
 **Guard cancels:** during guard stun only, 1 stock each.
 | Input | Does |
@@ -67,6 +71,7 @@ Names in `code font` are the functions or tables: `kofmi_read.py GAME.iso NAME` 
 |---|---|
 | Input | forward or back + HP (reach 80) or + HK (reach 70) |
 | Damage | 20 (Terry) |
+| Out of reach | no miss animation: the distance is asked first, the buttons give the normal attack |
 | Does not work on | opponents who guard, are in stun, in the air or lying |
 | Protection | 5 frames after recovery or guard, 16 after certain moves |
 | Break | **press the same button as the thrower.** Window for Terry's: 16 frames (HP throw), 10 frames (HK throw) |
@@ -155,31 +160,26 @@ All windows: `<fighter>_moves.csv` and `antiair.csv` from `kofmi_moves.py GAME.i
 - **No rule for cross-ups:** the rising move aims once at its start and goes up almost straight. The jumper wins if they are behind by then.
 - The price is the recovery: a missed rising special leaves the fighter open for 40 frames and more.
 
-## 8. How to build each in FightingEngine
-Judged from the project's documents. **Nothing of this game was run in the engine yet.**
+## 8. How it is built in FightingEngine
+Built = in `tools/kofmi_system.py` and played in the simulator with Terry.
 | Mechanic | Way | State |
 |---|---|---|
-| Health, damage, chip, stun, pushback | table values, like the other fighters | known to work |
-| Back to guard, light and heavy stun, levels | FightMan's guard; `any` level = blocked both ways | known; `any` = the special-low twin built for Paul (`special_lows()` in `tekken_defence.py`) |
-| Guard only while the opponent attacks | walk back unless the opponent attacks near | not tried |
-| Guard already held stays valid on a cross-up | unknown | not tried |
-| Guard gauge and break | counter variable, guard break reaction | parts work for Alice; the gauge not tried |
-| Guard cancels | exits from guard stun that need meter | not tried |
-| Throws with same-button break | sheet setting `throw_break` | works for Alice |
-| Three stocks | one meter of 300 | not tried; Alice's gauge shows that meters work |
-| Chains after contact only | string rows (`after`, `cancel`) with a contact condition | strings work; the condition needs a test |
-| Special and super cancels | window plus contact condition | not tried |
-| Sidestep, sidewalk, rolls | own clips; `NotHitBy` for the invincible frames | not tried with this game's numbers |
-| Invincible body parts, guard points | `NotHitBy` works by level, not by part; body regions | not tried; whole body first |
-| Hop, jump, super jump | four jump states with own speeds, chosen by how long up is held | same work as Skullomania's jumps |
-| Air reset or juggle | two air reactions, one with `NotHitBy` | not tried |
-| Quick recovery, side rolls on the ground | FightMan's get-up options | known |
-| Wall stagger and bounce | wall routes | works for Paul, with other values |
-| Counter hit only in windows | condition on the victim's state and frame | not tried |
-| Slow motion after a hit | not searched | open |
+| Damage, chip, stun, pushback, launches | table values; flight speeds on the attack's `reaction_routes` | built |
+| Level `any` (blocked standing and crouching) | low twin of the attack against a crouching opponent: `both_heights()` in `tekken_defence.py`; waves: two shots that share the postures | built |
+| Guard | FightMan's; the dummy and Terry hold back | built |
+| Guard gauge and break | gauge `guard`, own event with `goto` | built |
+| Guard cancels | own event, condition `guarding`, one stock | built |
+| Throws with same-button break | recipe, `throws` | built |
+| Three stocks, power for damage taken, first hit of a round | gauge `power` 300, gauge `opening` | built |
+| Chains and cancels after contact | routes with `contact.` conditions; early buttons are remembered | built |
+| Waves, geysers | `[Projectile]` blocks from the recipe's `shots` | built |
+| Sidestep, rolls, run, hop, jump, super jump | own clips and speeds | built |
+| Air reset or juggle, quick recovery | own reactions, FightMan's get-up | built |
+| Invincible parts | whole body only; single parts not | partly |
+| Sidewalk, wall stagger and bounce | - | open |
+| Guard already held stays valid on a cross-up; guard only while the opponent attacks | - | not tried |
+| Counter hit only in windows, slow motion after a hit | - | open |
 
 ## 9. Order of work and open points
-Order: guard and stun, movement, jumps, chains, cancels, power stocks, guard cancels, guard gauge, wall.
-Moves that hit through an effect: their damage is in the fighter's attack table, in rows that no animation uses (Terry's: `characters/terry/edit_list.md`, item 9).
 
 Open: the options for time and rounds; juggle limit; everything marked [?].

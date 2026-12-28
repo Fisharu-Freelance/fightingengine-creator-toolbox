@@ -105,6 +105,7 @@ The match player photographs itself; its window stays hidden while it does (`fig
 --screenpack PACK/Screenpacks/Default --render-size 960x540 --capture-frame out.bmp` plus one of these):
 - `--capture-after-frame N`: a menu picture. `--ui-key confirm --ui-steps 1` first presses keys in the menu.
 - `--capture-match-frame N`: frame N of the fight. A fight has to be started first: send the keys to the program's own (hidden) window.
+- Easiest for one move: in a copy of the exported pack add an event `when match.frame == 30`, `goto` the move, to `Characters/Player/internal/rules/03-actor_callbacks.ferules` (slot 9). Attack keys sent to the window did not arrive.
 Loading takes up to 40 s. Set `ready_frames` and `intro_frames` in the pack's roster.json to 1, or the first seconds are the intro.
 
 ## Symptom → fix log
@@ -185,7 +186,18 @@ Loading takes up to 40 s. Set `ready_frames` and `intro_frames` in the pack's ro
 | Damage of a throw comes before or after the slam | `damage_frame` | the frame in which the head reaches the floor in the simulator's trace (`humanoid_points`) |
 | The opponent falls to a lower floor, the other fighter stays above | stages only know falls as ring-outs | an always-true route with a `test` on `opponent.ground.height` into a running state - `add_ledges()` in `tekken_floor.py` |
 | A throw after a hit must not come on a counter hit | throws are decided before `hit.counter` and `on_hit` are known | in the function hook `before_contacts` note whether the opponent is attacking (`opponent.attack_frame`), test that variable - `counter_at` in `tekken_heat.py`. Require `opponent.move.first_active > 2` as well when the variable is still read during the throw: being thrown counts from 0 too and passes as an attack (`throw_notes()`) |
-| A move must be blocked standing and crouching | one `level` per move; `guard_high`, `guard_low`, `stand_guard`, `crouch_guard`, `dual_direction_guard` and a `hits` list in the .festate do nothing | make it a mid and switch to a low twin on the frame before it hits unless the opponent stands: `special_lows()` in `tekken_defence.py` |
+| A move must be blocked standing and crouching | one `level` per move; `guard_high`, `guard_low`, `stand_guard`, `crouch_guard`, `dual_direction_guard` and a `hits` list in the .festate do nothing | make it a mid and switch to a low twin on the frame before it hits unless the opponent stands: `special_lows()` in `tekken_defence.py`; only against a crouching opponent: `both_heights()`. A shot: two shots, `targets` standing/airborne and crouching, and a third without `targets` with `when` opponent lying |
+| A fighter has no voice, and no error says so | a `sound` that is not in the bank is ignored by lint and engine | the names in the bank are the file names; the build now stops (`voices()` in `bre_system.py`). Other names: `pattern` in the recipe's `voice` |
+| `key 'texture' not found` when a shot has its own model | the model's `fighter.json` needs a top-level `texture`, also with only one material | `save()` in `kofmi_effects.py` |
+| The picture of a standing shot vanishes when it hits | a shot is removed by its hit, with its model | a second shot only for the picture: `moving` false, `contact_only` true, `unblockable`, 0 damage - `shoot()` in `kofmi_system.py` |
+| A cancel pressed right at the hit is lost | the freeze of the hit eats frames before the cancel window opens | start the route at the hit, `execute` at the window - `routes()` in `kofmi_system.py` |
+| The defender should react by himself (guard break, guard cancel) against every opponent | his guard reaction is the attacker's state | event in `03-actor_callbacks` slot 9 with `goto`; `guarding` = in guard stun |
+| A build stops with `no clip te_264` although the game has the move | the move has a script but no motion of its own on the disc | find an animation with the same length, hit frames and limb; `same_motion` in the recipe |
+| A fighter hit high in the air turns into "lying" before he lands | the attack's `hit_stun` ends the falling reaction | leave `hit_stun` out for that hit and use a reaction that lasts until the floor (`reaction` in `anti_air`) |
+| `Unknown authored attack field` in a [Hit] or [Segment] | a field was written behind the shapes of an attack | write it in front of `active`: `put()` in `anti_air.py` |
+| Own flame models look like white blocks | tiny pictures are shown without smoothing, and the stage lights are added | enlarge the picture, darken `base_color` (`TINT` in `kofmi_effects.py`); turn crossed cards so that one faces the side camera |
+| A bar on the HUD belongs to nothing | FightMan's gauge `easy_power` | remove it from `14-gauges`; the bars' own picture is blue, so a yellow `color` shows green |
+| Attacks do nothing in the first half second of a run | FightMan runs through `dash_forward` and `run_start` first; both are other states | make the dash the run itself, or give both the commands |
 | A button pressed just before a move ends is lost when the move's `next` isn't idle | the engine's input buffer only knows idle's commands | copy the next state's commands into the move with `start = end - 8`, `execute` = last frame: `pressed_early()` in `tekken_defence.py` |
 | Frame numbers in a simulator trace are 60 too high | the round starts 60 frames before the first input | lead = length of the trace minus length of the inputs - `find_combo.py` |
 | A throw carries the opponent too far | the pair's own travel | take the same distance off both clips - `shorter_pair()` in `derived_clips.py` |

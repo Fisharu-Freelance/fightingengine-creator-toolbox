@@ -20,7 +20,7 @@ Marks: **P** proven from the bytes, **L** likely, **?** unknown.
 | Cap, hair, lower jacket of the fight models | `ITM.AFS`, `<fighter>i_<body part><number>.pak`; which ones a fighter wears: table `DefItmAdrTbl` (5a29a0) | DFF with its own bones | `kofmi_pieces.py` | works for Terry. Other fighters: some kinds of pieces (skirts, aprons, tails) are not supported |
 | Motion of the pieces | program, see "Loose pieces" | calculated by the game, no stored animation | `kofmi_pieces.py` | works; not compared with the running game |
 | Which move says what | command `snd` in the move scripts, sound list in `se_p..` | sequence and note numbers | `kofmi_voices.py` | works |
-| Moves, chains, inputs, body flags | program and scripts | 16-byte attack records, script commands | `kofmi_moves.py` | works; hits through effects are missing |
+| Moves, chains, inputs, body flags | program and scripts | 16-byte attack records, script commands | `kofmi_moves.py`; hits through effects: `kofmi_effects.py` | works |
 | What the victim plays per reaction | table `gPlayerDmgAnmArray` (595880): 5 animations per reaction number: standing, crouching, two fixed ones, in the air (P) | 16-bit numbers | `kofmi_table.py` | works |
 | Throws | program | see `system_mechanics.md` | - | rules read; the victim's clips not matched |
 | Sound | `se_p03te.pak` Japanese, `se_p03te_u.pak` English | 22,050 Hz | `kofmi_sound.py` | works (Japanese confirmed by the user by ear for Terry) |

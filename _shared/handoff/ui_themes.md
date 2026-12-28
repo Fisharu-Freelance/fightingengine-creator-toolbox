@@ -1,0 +1,62 @@
+# Hand-off: themes for menus, title screen and fight bars
+
+For a second computer or another account that knows nothing about this project. Written 28 December 2026.
+**Goal:** an artist can turn their own pictures, fonts and sounds into a FightingEngine theme without programming, and one finished theme shows it.
+The tool exists: `05_generate/tools/ui_theme.py` (`.\pipeline ui`). It makes, checks and builds themes; the engine's checker accepts them.
+
+## Set up the computer
+1. Windows, FightingEngine **0.1.0** from its own site (don't copy the installer around), Git.
+2. Get the code and start the branch:
+```powershell
+git clone https://github.com/fisharu/fightingengine-character-pipeline-v1.git
+```
+```powershell
+git switch -c ui-themes
+```
+   (the second command inside the new folder)
+3. Copy the private files below to the same places inside that folder.
+4. `.\pipeline` checks the programs, `.\pipeline system` says how many engine tests this computer can run at once.
+
+## Copy to the second computer
+| What | Size | Needed |
+|---|---|---|
+| `QA packages/UI-preview-pack/` (an exported match pack with Terry and the training dummy; he starts with full power, for tests only) | 93 MB | yes, for the pictures. Any other exported pack works too |
+| Your logo, pictures, fonts and sounds | - | no, placeholders do |
+
+Nothing else: the original theme is part of FightingEngine on every computer. No disc images, no Blender.
+
+## Read
+`_shared/ui_customisation.md` (what can be changed, what is still a guess, tests to do), the text at the top of `ui_theme.py`.
+
+## Yours
+`05_generate/tools/ui_theme.py`, `_shared/ui_customisation.md`, `ui/` (stays private, git ignores it). The hand-back note goes to `_shared/handoff/ui_HANDBACK.md`.
+
+## Work, in this order
+| # | Step | Done when |
+|---|---|---|
+| 1 | Look at the pictures of `ui preview` with own menus, cursors and bars (logo, background, font: seen working on 28 December 2026) | title, character select and a fight look right; logo and menu don't overlap |
+| 2 | Add a fight picture to `ui preview` | bars, clock and names are visible in it. How the player photographs itself: `KNOWLEDGE.md`, "Pictures without the editor" |
+| 3 | The five tests at the end of `ui_customisation.md` | each guess marked [?] is confirmed or corrected |
+| 4 | Export a pack with a theme in the editor and play it | the theme shows on another computer too |
+| 5 | Music, if test 4 finds the right key | heard on the title screen |
+| 6 | One finished theme from the user's art | the user likes it |
+| 7 | Someone who doesn't program follows the guide alone | write down where they get stuck, correct the guide |
+
+Portraits: only collect the art (253 x 253 and 253 x 144 pixels, or larger with the same shape). The build step for them belongs to the main computer.
+Leave the big ROUND / FIGHT / K.O. signs in `Runtime/round-calls` alone: they change the whole installed engine. Ask the user first.
+
+## Copy back
+The finished theme (`ui/<theme>` without `build/`) and the art for portraits.
+
+## Rules
+- The public repository never gets game files, FightingEngine files, `.blend` files or personal data. Copy those between your own computers.
+- Read `AGENTS.md` first, then the files under "Read". Look things up in the engine's manual (`SDK/Documentation/en/guide` in the FightingEngine folder) before guessing.
+- Copy the original game's logic; behavior matters more than exact animation. Every step must also be possible by hand.
+- Never edit a built project by hand; change the source and build again.
+- **Don't change:** `KNOWLEDGE.md`, `07_test/`, `05_generate/tools/` apart from the files named under "Yours", and other fighters' folders. Needed there? Write it into the hand-back note.
+
+## Hand back
+1. Commit small steps on the branch and push it (the GitHub account there needs write access to the repository, or works in a fork). Don't merge into `main`.
+2. Write `HANDBACK.md` in the folder named under "Yours": what is done, what was tested and how, what is open, what should change in the shared files, new symptoms and their fixes for `KNOWLEDGE.md`.
+3. Copy back the private files listed under "Copy back".
+On the main computer the branch is merged, everything is rebuilt and the full regression runs there.

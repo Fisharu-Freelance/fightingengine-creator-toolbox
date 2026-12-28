@@ -343,7 +343,12 @@ _LOW = "f:46 f+3:3 n:9 d+3:3 n:13 d+4:3 "
 KOF = {"guide combo": _LOW + "n:60 d+3:3 n:22 f+3:3 n:9 d+3:3 n:13 d+4:3 n:34 d:3 u+2:3 n:110", "low chain": _LOW + "n:60", "chain, early button": "n:60 f+3:3 n:3 2:3 n:60",
        "Rising Tackle HP": "f:46 d:3 u+2:3 n:90", "Rising Tackle LP": "f:46 d:3 u+1:3 n:90", "Burn Knuckle": "n:20 d:3 db:3 b:3 b+1:3 n:100", "Power Dunk": "n:20 f:2 d:2 df+4:3 n:130",
        "hit lying": "f:46 d+4:3 n:60 f:12 d+3:3 n:50", "throw HP": "f:46 f+2:3 n:150", "throw HK": "f:46 b+4:3 n:150", "throw HP broken": "f:46 f+2:3 n:150 | n:52 2:3 n:120",
-       "throw HK broken": "f:46 f+4:3 n:150 | n:50 4:3 n:120", "throw HK, wrong button": "f:46 f+4:3 n:170 | n:50 2:2 n:120"}
+       "throw HK broken": "f:46 f+4:3 n:150 | n:50 4:3 n:120", "throw HK, wrong button": "f:46 f+4:3 n:170 | n:50 2:2 n:120",
+       # blocked at both heights, waves (one at a time), cancels, the run
+       "LP blocked low": "f:46 1:3 n:60 | db:200", "Power Wave": "n:20 d:2 df:2 f+1:3 n:110", "Power Wave blocked low": "n:20 d:2 df:2 f+1:3 n:110 | db:200",
+       "Round Wave blocked high": "f:40 d:2 df:2 f+2:3 n:110 | b:200", "Round Wave blocked low": "f:40 d:2 df:2 f+2:3 n:110 | db:200", "Power Wave, lying": "f:46 d+4:3 n:40 d:2 df:2 f+1:3 n:110",
+       "Power Geyser without power": "f:40 d:2 db:2 b:2 db:2 f+1:3 n:100", "d+HP into Power Wave": "f:46 d+2:3 n:6 d:2 df:2 f+1:3 n:90",
+       "run": "n:5 f:2 n:2 f:40 n:40", "run, HP": "n:5 f:2 n:2 f:14 2:3 n:60", "run, roll": "n:5 f:2 n:2 f:12 f+1+3:3 n:60"}
 # Paul passes a sidestepping opponent and stands with his back to them (tekken_back_turned.py)
 _BT = "n:31 d:2 df:2 f:2 f+2:3 n:%d %s | n:36 u:3 n:90"
 TURNED = {k: _BT % (85, k + ":3 n:80") for k in ("1", "2", "3", "4", "d+1", "d+2", "d+3", "d+4", "uf+1", "uf+3", "uf+4", "1+3", "2+4", "f", "b", "df", "db")}
@@ -399,6 +404,13 @@ def combos():
     return {"paul combo " + k: v["inputs"] + (" | %s n:600" % p2[k] if k in p2 else "") for k, v in json.load(open(p, encoding="utf-8")).items() if v["ok"]}
 
 
+# anti-airs against a real 2D jumper (anti_air.py): he jumps in with HP; answered in time, too late, an empty jump, a jump over to the other side
+def anti_air(move):
+    hit, empty = "n:46 uf:20 uf+2:3 n:90", "n:46 uf:20 n:90"
+    return {"in time": "n:64 %s:3 n:120 | %s" % (move, hit), "late": "n:76 %s:3 n:120 | %s" % (move, hit), "empty jump": "n:64 %s:3 n:120 | %s" % (move, empty),
+            "no answer": "n:160 | " + hit}
+
+
 def suites():
     """(tests, half distance, opponent[, in the cage: shift towards the wall]). Launch = df+2; the launched fighter lands 84 frames after the first input."""
     launch = "df+2:3 n:250"
@@ -448,7 +460,9 @@ def suites():
             ({"paul reversal " + k: v for k, v in REVERSAL.items()}, 0.6, PAUL), ({"paul kick-up " + k: v for k, v in KICK_UP.items()}, 0.45, PAUL),
             *([({"alice escape " + k: v for k, v in ESCAPE.items()}, 0.6, (ALICE, ALICE))] if os.path.exists(ALICE) else []),
             (dict(paul, **dict(dummy, **guard)), 0.5, "dummy"),
-            *([({"terry " + k: v for k, v in KOF.items()}, 0.5, (TERRY, "dummy"))] if os.path.exists(TERRY) else [])]
+            *([({"terry " + k: v for k, v in KOF.items()}, 0.5, (TERRY, "dummy"))] if os.path.exists(TERRY) else []),
+            *([({"paul anti-air " + k: v for k, v in anti_air("df+2").items()}, 1.35, TERRY)] if os.path.exists(TERRY) else []),
+            *([({"alice anti-air " + k: v for k, v in anti_air("df+1").items()}, 1.35, (ALICE, TERRY))] if os.path.exists(TERRY) and os.path.exists(ALICE) else [])]
 
 
 def report(only=""):

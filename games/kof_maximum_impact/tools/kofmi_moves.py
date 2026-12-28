@@ -1,6 +1,6 @@
 """Move data as tables: frames, damage, levels, invincible parts, cancels, chains and inputs.
 
-  python kofmi_moves.py GAME.iso OUTPUT_FOLDER te      one fighter: moves.csv, inputs.csv, chains.csv, states.csv
+  python kofmi_moves.py GAME.iso OUTPUT_FOLDER te      one fighter: moves.csv, inputs.csv, chains.csv, states.csv, effects.csv, attack_rows.csv
   python kofmi_moves.py GAME.iso OUTPUT_FOLDER all     moves.csv for every fighter (<code>_moves.csv) and antiair.csv
 
 Frames count from 1. The columns are explained in EXTRACT.md. Animation numbers are the same as in the clips.
@@ -165,6 +165,17 @@ class Fighter:
                 yield dict(anim=i, input=self.inputs.get(i, ""), then=(DIR.get(keys & 0xF0, "?") + "".join("+" + BUTTON[x] for x in BUTTON if keys & x)).strip("+"),
                            first=s, last=e, to=nxt, only_after_contact=int(bool(flags & 1)), needs_hit=int(bool(flags & 2)), needs="0x%x" % flags)
 
+    def effects(self):
+        """Commands that start an effect with a place or a number: waves, geysers. One of the numbers is the row of the attack table (attack_rows.csv)."""
+        for i, c in sorted(self.scripts.items()):
+            for f, n, m, p in c:
+                if n == "efct" and m == 1:
+                    v = [round(x, 3) for x in struct.unpack_from("<%df" % ((len(p) - 4) // 4), p, 4)]
+                    if any(v[4:]):                             # v[0:4]: to the side or front, up; from v[4] the effect's own numbers
+                        yield dict(anim=i, input=self.inputs.get(i, ""), frame=f, group=p[0], effect=p[1], total=self.last.get(i, 0), numbers=" ".join("%g" % x for x in v),
+                                   cancel="; ".join("%d-%d%s: %s" % (a, b, " after contact" if struct.unpack_from("<H", q)[0] & 0x100 else "", self._who(struct.unpack_from("<H", q)[0]))
+                                                    for a, b, q in spans(c, "cancel", self.last.get(i, 0))))
+
     def states(self):
         """Every other animation with a protected or cancellable phase: steps, rolls, hit reactions"""
         for i, c in sorted(self.scripts.items()):
@@ -204,8 +215,9 @@ def main():
     if a.code != "all":
         f = Fighter(ar, prog, a.code)
         n = [save(os.path.join(a.outdir, "moves.csv"), f.rows()), save(os.path.join(a.outdir, "chains.csv"), f.chains()), save(os.path.join(a.outdir, "states.csv"), f.states()),
+             save(os.path.join(a.outdir, "effects.csv"), f.effects()), save(os.path.join(a.outdir, "attack_rows.csv"), (dict(row=i, **f.attack(i)) for i in range(len(f.atk) // 16))),
              save(os.path.join(a.outdir, "inputs.csv"), (dict(input=t, action=k, function=fn, anim="" if an is None else an, priority=p) for t, k, fn, an, p in f.commands))]
-        print("%d attack windows, %d chain steps, %d other animations, %d inputs written to %s" % (*n, a.outdir))
+        print("%d attack windows, %d chain steps, %d other animations, %d effects, %d attack rows, %d inputs written to %s" % (*n, a.outdir))
         return
     anti = []
     for c, name in FIGHTERS.items():

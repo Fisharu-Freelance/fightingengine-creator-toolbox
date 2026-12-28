@@ -2,7 +2,7 @@
 
 Rules 8 and 9 of the [Fisharu Fairness System](fairness/README.md). The generic anti-air is called **Rising Counter**.
 
-**Nothing here has run in the engine yet.** For matches between 3D fighters and 2D-style jumpers ([2D moves](2d_style_moves.md)).
+For matches between 3D fighters and 2D-style jumpers ([2D moves](2d_style_moves.md)).
 
 ## The problem
 A 2D jump passes over lows and pokes and ends in an attack that beats crouching guard. 2D fighters answer with a rising uppercut. Most 3D fighters have no such answer,
@@ -76,25 +76,36 @@ Suggesting candidates: look for high crush in the fighter's body frames and armo
 Check: 4 + 36 = 40 frames. Seeing the jump (about 18) + a 15-frame move = 33, so about 7 frames are left for the player. A shorter arc removes that room.
 
 ## In FightingEngine
-- Protection: `NotHitBy`, level mid and high, one frame long and repeated, with the condition that the opponent is in an `air` state. It ends by itself when they land.
-- Condition: `"opponent": {"from": [...]}` with the list of `air` states, as the wall routes do. Better, if it works across fighters: a tag on the jump (`StateTag`).
-- Reach: a second hit with `targets = ["airborne"]`.
-- Reward: the low parry's damage rows.
-- One switch per fighter in the mechanics file: `anti_air`: move, generic or designated, against cross-ups or not, first protected frame, extra reach, on or off. It can also be set by hand.
-
-## Tests
-| # | Test | Expected |
+`05_generate/tools/anti_air.py`, called at the end of every build. Only settings, no code per fighter:
+| Setting | Where | Does |
 |---|---|---|
-| A1 | jump attack against the move pressed 18 frames after take-off | jumper is hit, defender is not |
-| A2 | pressed 3 frames before contact | defender is hit |
-| A3 | empty jump, defender guesses | jumper can punish |
-| A4 | jump to the other side, against the generic one | hits only while the jumper is in front or above, otherwise misses |
-| A8 | the same against a designated cross-up anti-air | hits |
-| A9 | each candidate against a front jump and a cross-up, started 18 frames after take-off (the somersault: also from inside Deep Dive); measure the limb's path | shows whether it is in time and reaches behind him; the best one is proposed to the user |
-| A10 | combo after an anti-air qcb+1+2 or db+2 | short combo, no tornado extension; his normal tornado combos stay unchanged |
-| A11 | jab and upward punch against the same jumps, pressed 12, 18 and 24 frames after take-off and 3 before contact | the jab wins later presses, but its combo is worth clearly less |
-| A12 | jab pressed over and over while the opponent jumps in | must not stop every jump; if it does, less reach |
-| A13 | normal jab strings and juggles | no change |
-| A5 | Paul against Alice, whole regression | no line changes |
-| A6 | opponent's hopkick | no protection |
-| A7 | juggled opponent (airborne, but not jumping) | no protection, no extra reach. **Needs care:** `airborne` alone is true here too |
+| `anti_air` | Paul: `06_mechanics/mechanics_paul.json`; others: `sheet` in the recipe | the move, `on`, `cross_up`, `protect_from`, `reach`, `launch`, `follow_ups`, `gauges`; each is explained at the top of the tool |
+| `"jumps_2d": true` | recipe of a fighter with 2D-style jumps | marks his jumps |
+
+How it works:
+- The jumper has a gauge `jumper` that is up only while he is in a jump of his own. Hit out of the air, he is in a reaction and the gauge is down, so juggled opponents don't count. 3D hopkicks don't have it.
+- From `protect_from` on, his attacks pass through the defender (`NotHitBy` high and mid, renewed every frame), if he is in front.
+- On the frame before the hit the move goes on as `<move>_aa`: bigger shape, only airborne targets, own launch. The normal move is untouched.
+- Paul's reward uses the low parry's rules (bound spent, 70 / 50 / 40 / 30%). Others get the row `follow_ups`.
+
+## Results
+Simulator, 28 December 2026, against Terry's forward jump + HP from 2.7 m (jump: 4 frames on the ground, about 34 in the air). "Frame" = when the button is pressed, counted from the start of the jump.
+| # | Test | Result |
+|---|---|---|
+| A1 | in time | Paul's d/f+2 wins when pressed on frame 8 to 22, Alice's 3P on 18 to 26 |
+| A2 | too late (frame 30) | the jumper hits him first |
+| A3 | empty jump | hit as well if the answer is in time. Pressed on frame 26, Paul misses |
+| A4 | the jumper comes down on the other side (from 2 m) | Paul's d/f+2 misses from frame 18 on, no protection from behind |
+| A7 | second d/f+2 on a juggled opponent | normal move, no anti-air |
+| A10 | reward | Paul: 7, then for example 2, d/b+2: 16 of 100. Alice: 4, then P,P: 13 of 100 |
+| A5, A13 | normal strings and juggles | full regression |
+| A6 | hopkicks | they have no `jumper` gauge |
+| A9 | cross-up candidates, unchanged moves | none of the three stops a cross-up. From the front db+2 beats a jump when pressed on frame 6 or 12; qcb+1+2 and the somersault miss |
+
+Permanent cases: `regression.py --only anti-air`.
+
+## Open
+- A9: a candidate for cross-ups needs `cross_up: true` and a hit area over the head. db+2 is the best start: it already reaches a jumper in front.
+- A11, A12: the jab as anti-air. To try: a second entry in `anti_air` with the jab, `protect_from: null`, a smaller `reach`. The heavier scaling (40 / 30 / 20 / 20%) needs one list per move in the tool first.
+- A8: designated cross-up anti-airs: none chosen yet.
+- Terry has none on purpose: a 2D fighter keeps his own (Rising Tackle, d+HP).

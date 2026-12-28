@@ -258,6 +258,20 @@ def special_lows(folder, states):
     return labels
 
 
+def both_heights(folder, states):
+    """Attacks that are blocked standing and crouching, for games that have such a level ("any"). As special_lows(), but only a crouching opponent gets the low version."""
+    labels = {}
+    for state in states:
+        text = open(os.path.join(folder, "attacks", state + ".festate"), encoding="utf-8").read()
+        commands = os.path.join(folder, "commands", state + ".fecmd")
+        if not os.path.exists(commands):
+            G.write(commands, G.commands_text(state, [], []))
+        twin(folder, state, state + "_low", {"opponent": {"stance": ["crouching"]}},
+             re.sub(r"(?m)^guard_reaction = .*", "guard_reaction = guard_low", re.sub(r"(?m)^level = .*", "level = low", text)))
+        labels[state + "_low"] = "Same attack against a crouching opponent"
+    return labels
+
+
 def counter_breaks(folder, states):
     """Moves that break a wall on counter hit only. The setting is per move and read before the hit, so a twin takes over while the opponent attacks."""
     labels = {}

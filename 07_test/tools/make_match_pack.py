@@ -13,7 +13,7 @@ from pathlib import Path
 
 FE = Path(os.environ.get("FE_DIR") or os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "FightingEngine", "0.1.0"))
 PIPE = Path(__file__).resolve().parents[2]
-FIGHTERS = [("Paul", "Paul"), ("Alice", "Alice"), ("Alice-2", "Alice 2"), ("TekkenDummy", "Tekken Dummy")]     # project, name shown; first two = first match
+FIGHTERS = [("Paul", "Paul"), ("Alice", "Alice"), ("Alice-2", "Alice 2"), ("Terry", "Terry"), ("Terry-2", "Terry 2"), ("TekkenDummy", "Tekken Dummy")]     # project, name shown; first two = first match
 STAGES = [(PIPE / "07_test/stages/Dojo", "Dojo"), (PIPE / "07_test/stages/TestCage", "Test Cage"), (FE / "Stages/TrappedUnderIce", "Trapped Under Ice")]
 
 

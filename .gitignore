@@ -12,6 +12,8 @@
 Reference Material/
 Claude outputs/
 QA packages/
+# themes made with pipeline ui
+ui/
 # binary/media types
 *.png
 # our own drawings

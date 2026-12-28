@@ -164,11 +164,12 @@ class System:
         self.body = {r["id"]: r for r in table(folder, "body_frames.csv")} if os.path.exists(os.path.join(folder, "body_frames.csv")) else {}
         self.throws = table(folder, "throws.csv")
         self.first, self.last, self.labels, self.put, self.used, self.reactions = {}, {}, {}, [], set(), []
+        self.both = []
         self.voice = sheet.get("voice")                    # {folder: extracted .wav files, hurt/heavy/ko: lists of file numbers}
         self.calls = {}
         for r in table(folder, "voices.csv") if self.voice else []:
             if r["form"] in ("any", "beast" if beast else "human"):
-                self.calls.setdefault(int(r["action"]), []).append((int(r["frame"]), "own:voice_%02d" % int(r["voice"])))
+                self.calls.setdefault(int(r["action"]), []).append((int(r["frame"]), self.sound(int(r["voice"]))))
 
     # -------------------------------------------------------------------------------------------- small helpers
     def frames(self, clip):
@@ -304,7 +305,7 @@ class System:
                   "traits.power": hits[0][2],                                       # below: how much a crash wears a breakable wall (100 = a normal one)
                   "wall_impact": "auto", "wall_damage": round(self.conf.get("wall_per_damage", 5) * sum(h[2] for h in hits) * self.damage * float(form))})
         if lvl == "any":
-            f["crouch_guard"] = "true"
+            self.both.append(name)                                    # blocked standing and crouching: build() makes the low version
         for trait, on in (("low_hit", lvl == "low"), ("guard_break", "break" in flags), ("no_guard", lvl == "unblockable")):      # what a guard attack loses to
             if on:
                 f["traits." + trait] = 1
@@ -832,6 +833,10 @@ class System:
         change(d["data"][key] if key else d["data"])
         G.write(p, json.dumps(d, indent=1))
 
+    def sound(self, number):
+        """Name of a voice file in the bank; `pattern` in the recipe's voice block, if the files are not called voice_00.wav."""
+        return "own:" + self.voice.get("pattern", "voice_%02d") % number
+
     def voices(self):
         """Her sounds as the bank `own`. The scripts say when she shouts; pain and knockout are chosen by the original's program: ours, by length and position."""
         import make_sound_bank
@@ -844,7 +849,12 @@ class System:
         make_sound_bank.main(to)
         self.rules("04-audio.ferules", lambda d: d["banks"].update(own="audio/own/bank.json"), "audio")
 
-        pick = lambda k: ["own:voice_%02d" % i for i in self.voice[k]]
+        pick = lambda k: [self.sound(i) for i in self.voice[k]]
+        there = json.load(open(os.path.join(to, "bank.json"), encoding="utf-8"))["sounds"]       # the engine says nothing about a missing sound
+        asked = {x for c in self.calls.values() for _, x in c} | {x for k in ("hurt", "heavy", "ko") for x in pick(k)}
+        gone = sorted(x for x in asked if x[4:] not in there)
+        if gone:
+            raise SystemExit("These voices are not in %s: %s" % (src, " ".join(gone)))
 
         def change(d):                                          # one set for all forms: the engine's rule knows none, and events of the callbacks make no sound
             d.pop("attack", None)
@@ -925,6 +935,7 @@ def build(out, sheet, folder, clips, damage, beast=False, human=None):
     s.guard()
     s.finish()
     movelist(s)
+    F.set_labels(out, T.both_heights(out, s.both))
     return s
 
 

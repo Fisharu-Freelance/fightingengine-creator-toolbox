@@ -89,6 +89,7 @@ def build():
         floor.add_techs(OUT, kip_up=True)                                            # the editor's Tech menu needs them here too
         labels.update(_load("tekken_defence", os.path.join(PIPE, "05_generate", "tools", "tekken_defence.py")).apply(OUT, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))))
         _load("tekken_input", os.path.join(PIPE, "05_generate", "tools", "tekken_input.py")).apply(OUT, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))["input_buffer"])
+        labels.update(_load("anti_air", os.path.join(PIPE, "05_generate", "tools", "anti_air.py")).apply(OUT, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8")).get("anti_air")))
         fair.apply(OUT, rules)
         gen.jump_crush(OUT)
         floor.set_labels(OUT, dict(labels, tech_back="Tech in place", tech_prone_back="Tech in place (face down)"))

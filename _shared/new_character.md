@@ -45,7 +45,7 @@ Build the slice with `05_generate/tools/build_character.py` and a move table of 
 Moves the character doesn't have, or you don't have yet, are borrowed: `"fill": "paul"` in the recipe takes them from Paul (retargeted, needs his exported
 files), `"fightman"` from the engine's own fighter. `characters/<name>/borrowed.md` lists them after each build. Ask the user which one they want.
 
-**Anti-air:** no move of their own against jump-ins? Then the generic one applies until the creator designates a move ([anti_air.md](anti_air.md)).
+**Anti-air:** no move of their own against jump-ins? Then the generic one applies until the creator designates a move: `anti_air` in the recipe. Jumps in 2D style (fixed arc, jump attacks)? `"jumps_2d": true`. Both: [anti_air.md](anti_air.md).
 
 ### Optional, once per game: a training dummy
 Bring in the game's default player 1 character with a small table first, then `05_generate/tools/make_dummy.py`. Ask the user if they want it; without one, test

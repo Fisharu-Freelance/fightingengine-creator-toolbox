@@ -105,6 +105,12 @@ Which voice file belongs to which animation (the columns are explained at the to
 & $py "$tools\kofmi_voices.py" $iso te "$out\moves\voices.csv"
 ```
 
+Waves, geysers and other attacks that hit through an effect: `moves\effects.csv` lists when they start and their numbers (one of them is the row in `moves\attack_rows.csv` with damage and reaction). Pictures and hit sizes:
+```powershell
+& $py "$tools\kofmi_effects.py" $iso "$out\effects" te
+```
+**You should see** `4 hit shapes and the textures written`. `shapes.csv`: centimetres, first and last frame, size at the start and at the end. The recipe's list `kof.shots` puts them together; its fields are explained in `kofmi_system.py`, `shoot()`.
+
 All 20 fighters' tables, with the anti-air list:
 ```powershell
 & $py "$tools\kofmi_moves.py" $iso "$out\..\all_moves" all

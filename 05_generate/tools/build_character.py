@@ -329,6 +329,8 @@ def main(path, check=False, costume=None, project=None):
             for f in files:
                 if f.endswith(".bak"):
                     os.remove(os.path.join(b, f))
+        import anti_air
+        F.set_labels(out, anti_air.apply(out, sheet.get("anti_air"), sheet.get("jumps_2d")))
         G.jump_crush(out)
         publish_breaks(out, sheet)
         n = len(G.lint(out))
@@ -394,6 +396,8 @@ def main(path, check=False, costume=None, project=None):
         for f in files:
             if f.endswith(".bak"):
                 os.remove(os.path.join(b, f))
+    import anti_air
+    F.set_labels(out, anti_air.apply(out, sheet.get("anti_air"), sheet.get("jumps_2d")))
     G.jump_crush(out)
     publish_breaks(out, sheet)
     n = len(G.lint(out))
