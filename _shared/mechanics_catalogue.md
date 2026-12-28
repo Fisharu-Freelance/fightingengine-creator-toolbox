@@ -22,6 +22,9 @@ Settings are sections of the character's mechanics file (`06_mechanics/mechanics
 | Knocked off a ledge, walking off one | - | `add_ledges()` in `tekken_floor.py` | ready |
 | Bound, one per combo | `tornado` on the move | `tekken_bound.py` | adapt: clip |
 | Air time per launcher, relaunches | `launch_air_time`, `relaunch` | `tekken_launch.py`, `RELAUNCH_ROUTE` in `gen_fe.py` | ready where the advantage on hit is known |
+| Recovery and stun per move, stance blending in | `recovery` | `tekken_recovery.py`, `03_spec/wavu_paul_recovery.json` | ready where recovery and advantage are known |
+| Turned, flipped or rolled by hits on the floor | `floor_hits` | `add_floor_hits()` in `tekken_floor.py` | adapt: clips |
+| Wall splat before bound | `tornado` on the move | `SPLAT_FIRST`, `SPLAT_AIR` in `gen_fe.py` | ready |
 | Spin in the air | `tailspin` | `tekken_tailspin.py` | adapt: clip |
 | Wakeup options, techs | - | `tekken_floor.py` | adapt: clips and inputs |
 | Timed power mode with gauge, recoverable health, slow motion | `heat_rules`, `gauges` | `tekken_heat.py` | adapt: state names |

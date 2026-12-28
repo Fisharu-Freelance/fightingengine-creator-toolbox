@@ -82,6 +82,8 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 
 - Camera: per move `camera_keys` (position, target, zoom), `camera_track`, `camera_on_hit`, `cinematic_hit`; the timeline has a camera row. Also controllers `CameraSet`,
   `EnvShake`, `ScreenFade`. `SuperPause` stops time. Read from the docs and schema, not used in a build yet.
+- **Photo of a stage without starting a match:** `Runtime/Player/render_stage.exe view.json new.ppm` with {"stage","eye","target","fov_degrees","width","height"}; `fight_depth` (distance from
+  the camera to the fighters) shows what `camera_occlusion` hides.
 - Forms: `form` is a field of moves, links and conditions. Gauges carry over a change of form. A state without `form` belongs to the first model.
 - The engine's `guard_button` and `neutral_guard` fields did nothing in our tests; `guards_by = state` with `holds_guard` (`stand`, `crouch`, `none`) works, also with a button.
 - **Formulas instead of numbers:** `combat_rules` of a move takes strings for `damage`, `guard_damage`, `hit_stun`, `block_stun`. A `damage` formula skips the defender's `damage_taken`
@@ -137,6 +139,12 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 | Homing moves miss a sidestep, or a linear move follows one | attacks had no `turn.phases` | TRACKING in `gen_fe.py` (normal, good, homing); per move under `tracking` in `mechanics_paul.json`. `lose_evading` decides more than the turn rate |
 | An attack must reach further only against one opponent state | Hitboxes have no condition, and `collider_patch` only changes boxes | A copy of the state with an extra volume, and a route before the normal one with `when.opponent.from` (`bound_version()` in `gen_fe.py`) |
 | Early input ignored after one move, fine after others | `input_buffer` skips a target the move already leads to with the same input | give the move's own route a `when` of its own - `string_timing()` in `gen_fe.py` |
+| The character feels slow after every move, early presses are lost | the state lasts as long as the clip; games give control back earlier | length = first active frame + the game's recovery, `idle` blends over the rest; stuns with `combat_rules` - `tekken_recovery.py` |
+| `hit_stun` or `block_stun` on a move is refused | they are not plain fields | `combat_rules = {"block_stun":20,"hit_stun":27}`; formulas such as `"hit.counter ? 0 : 27"` work |
+| A body hit on the floor lands the wrong way round | the engine turns the body until its pose fits the first frame of the reaction | the first frame must lie as the body lies: one frame of the lying pose in front of the clip - `floor_clips()` in `tekken_floor.py` |
+| Walls don't turn see-through | the stage has no `camera_occlusion`; it is off by default | `camera_occlusion` in stage.json: everything nearer to the camera than the fighters by `margin` fades within `fade_distance`, except below `ground_height` - `build_dojo.py` |
+| A sidestep can't be cut short by another one | the step states had no routes for up and down | `step_commands()` in `gen_fe.py`; the window starts after the tap that began the step |
+| A juggled body drops to the floor in the middle of its flight | `hit_stun` also ends air reactions | `"hit.in_air ? 0 : 27"` (0 = the reaction's own length) - `tekken_recovery.py` |
 | No early input after blocking | block stun passed through `guard_ready`, one frame without commands | block reactions lead to `idle` - `tekken_input.py` |
 | No early input after being hit | hit stun is the attacker's copy of the state and doesn't listen | `idle` looks back over the last frames on its first frame - `look_back()` in `tekken_input.py` |
 | Sidestep by itself after a crouch | `after_reactions` replays the released down | leave `movement_set_crouch_end` out under `moves` of `input_buffer` |

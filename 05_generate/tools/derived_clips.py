@@ -10,6 +10,8 @@ PREP, GROUND = 8, 39                  # jump clip: samples 0-7 crouch, 8-38 in t
 FORWARD, BACK = 144, -125             # travel of a forward / back jump in clip units (1.04 cm), about 1.5 m and 1.3 m
 STAGE = {"1": 15, "2": 23, "3": 31, "4": 31}        # sample of the jump at which each falling attack takes over
 
+CANCEL_AT = 20                        # f,F+2,2 turns into its cancel on this frame
+
 CHARGED = {"Pl_spfk": (11, 18, 27), "Pl_midlp": (14, 20, 29)}      # charge frame, hit frame in the clip, hit frame when charged
 
 
@@ -94,6 +96,8 @@ def clips(normalize):
     for name, (at, first, hit) in CHARGED.items():
         src = json.load(open(glob.glob(os.path.join(normalize, "anim_moves", "move_*_%s.json" % name))[0]))
         out.append(charged(src, name + "_charged", at, first, hit))
+    cancel = load("tekki_cl")                     # starts with the same 20 frames as f,F+2,2, which Paul has just played
+    out.append(cut(cancel, "tekki_cl_end", CANCEL_AT, cancel["frames"] + 1))
     out.append(join(load("sRUN__02F"), load("sRUN__03F"), "sRUN__loop"))
     return out
 

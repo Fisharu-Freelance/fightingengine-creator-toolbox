@@ -65,4 +65,10 @@ its fighting rules in `system_mechanics.md`. Rows that name a single move are Pa
 | 1+2 comes out in 15 frames | release acted at once | `execute` on `extra_commands` - `mechanics_paul.json` |
 | Deep Dive 1 passes over a bounded opponent, or only pops them like a jab | It is a high, and the bound body lies low; Tekken's tailspin reaction was not built | `tekken_tailspin.py`, `TAILSPIN_ROUTE` and `bound_version()` in `gen_fe.py`; moves in `tailspin` in the mechanics file |
 | Juggles drop although they work in Tekken | FightMan's launch lasts 48 frames for every move, and relaunching moves were plain air hits | air time from the wiki's advantage (`tekken_launch.py`), `relaunch` list in the mechanics file |
+| u/f+4 gives the somersault or a jump kick unless both are pressed in the same frame | the take-off state's own routes name no direction and win | `jump_routes()` in `gen_fe.py`: they need up released |
+| A cancel plays the same wind-up twice (f,F+2,2 then b) | the cancel's clip starts with the first 20 frames of the move it leaves | `CANCEL_AT` in `derived_clips.py`: the clip starts where the move was left |
+| Deep Dive then b gives a backsway | rolling from d/f over d to b reads as qcb | `dive` gauge and `route_tests` in `mechanics_paul.json`, back route from frame 20 |
+| Pressing too late gives nothing instead of the ordinary version | the game's list ends with the perfect window | a late window under `extra_commands` |
+| Floor hits all look the same | one bounce for every move | `floor_hits` in the mechanics file, clips from the game's `downed` reactions - `add_floor_hits()` in `tekken_floor.py` |
+| A bound move next to a wall bounds instead of splatting | the bound route came first, and it had `wall_impact = weak` | `SPLAT_FIRST`, `SPLAT_AIR` in `gen_fe.py`; the bound isn't used up |
 | Which reaction does a move cause in the air? | The game stores it: move -> hit conditions (0x18 each) -> reaction list (0x70 each, moves from +0x50). Requirement 723 = airborne | Read it there before guessing from the wiki. Paul's Tornado moves also have a row with requirement 724 and `dw_AIR_twist`; `aDw_drill_L` is DPD.1's tailspin |

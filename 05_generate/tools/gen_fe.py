@@ -99,14 +99,14 @@ def state_text(st):
               "movement_fallback = stay", "turn.entry = face", "turn.turns = all", *(["turn.phases = " + jdump([TRACKING[tracking(st)]])] if tracking(st) != "none" else [])]
         if st.get("ground"):                         # Wavu level in capitals (L, M): also hits an opponent on the floor
             L = [x for x in L if not x.startswith("targets = ")]                     # a target list would leave them out
-            L += ["hits_down = true", "lying_reaction = down_hit", "lying_face_down_reaction = down_prone_hit"]
+            up, prone = st.get("floor_hit") or ("down_hit", "down_prone_hit")
+            L += ["hits_down = true", "lying_reaction = " + up, "lying_face_down_reaction = " + prone]
         if st.get("perfect"):
             L += ["hit_effect.variant = " + PERFECT_EFFECT, "hit_effect.scale = 1.25", "guard_effect.variant = " + PERFECT_EFFECT,
                   "guard_effect.scale = 1", "no_attack_voice = true"]
-        # auto = knockbacks, launches and hits in the air splat on a wall, ordinary standing hits don't; weak = no splat (d+1+2
-        # and SWA.3,2,1 bound a standing opponent, also next to a wall)
+        # auto = knockbacks, launches and hits in the air splat on a wall, ordinary standing hits don't
         if st.get("combo_rules", True):
-            L += ["wall_impact = " + ("weak" if st.get("reaction") == "nj_bound" else "auto"), "wall_damage = %d" % st.get("wall_wear", 0), "reaction_routes = " + jdump((BREAK_ROUTE if st.get("wall_wear", 0) >= 100 and st.get("reaction") != "knockdown" else []) + (BOUND_ROUTE if st.get("tornado") else []) + WALL_ROUTES + (TAILSPIN_ROUTE if st.get("tailspin") else []) + AFTER_BOUND + (RELAUNCH_ROUTE if st.get("relaunch") else []) + LATE_ROUTE)]
+            L += ["wall_impact = auto", "wall_damage = %d" % st.get("wall_wear", 0), "reaction_routes = " + jdump((SPLAT_FIRST if st.get("reaction") == "nj_bound" else []) + (BREAK_ROUTE if st.get("wall_wear", 0) >= 100 and st.get("reaction") != "knockdown" else []) + (BOUND_ON_WALL + SPLAT_AIR + BOUND_ROUTE if st.get("tornado") else []) + WALL_ROUTES + (TAILSPIN_ROUTE if st.get("tailspin") else []) + AFTER_BOUND + (RELAUNCH_ROUTE if st.get("relaunch") else []) + LATE_ROUTE)]
         if st.get("wavu"):
             w = st["wavu"]
             L.append("; Wavu %s: i%s %s %s dmg, block %s, hit %s" % (w["input"], w["startup"].strip("i"), w["level"], w["damage"], w["block"], w["hit"]))
@@ -149,7 +149,10 @@ def state_text(st):
             L += ["", "[Event %d]" % n_ev, "; " + label, frames, "clock = state", "phase = after_contact", "when = " + jdump(when),
                   "gauge_add.tailspin = 1" if value is None else "gauge_set.bound = %d" % value]
             if value == 0:
-                L.append("gauge_set.tailspin = 0")
+                L += ["gauge_set.tailspin = 0", "gauge_set.splat = 0"]
+        n_ev += 1
+        L += ["", "[Event %d]" % n_ev, "; Wall splat used", "frame = 0", "clock = state", "when = " + jdump({"opponent": {"from": WALL_STATES}}),
+              "gauge_set.splat = %d" % BOUND_FRAMES]
     if st.get("perfect") and st.get("hits"):       # twinkle on contact (once per event)
         for how in ("landed", "guarded"):
             n_ev += 1
@@ -202,15 +205,20 @@ BOUND_ROUTE = [{"slot": "bound", "posture": "air", "guarded": False, "reaction":
 # A body in free flight loses its speed when it breaks a wall and drops in front of the gap; the knockdown flies on through it.
 # So moves that break a wall in one hit use it on a standing opponent within 0.65 m of a wall (the engine's `near_wall`).
 BREAK_ROUTE = [{"slot": "wall_break", "posture": "stand", "guarded": False, "reaction": "knockdown", "near_wall": True}]
+# A bounding move next to a wall: the wall splat goes first and the combo keeps its bound (user, 2026-12-27). Standing: thrown at the wall.
+# In the air only while the combo has no splat yet; the engine allows one, afterwards the move bounds as usual.
+SPLAT_FIRST = [{"slot": "splat_first", "posture": "stand", "guarded": False, "reaction": "knockdown", "near_wall": True}]
+SPLAT_AIR = [{"slot": "splat_air", "posture": "air", "guarded": False, "reaction": "air_hit", "override_air": True, "vertical": 2.0, "horizontal": 4.5,
+              "near_wall": True, "when": {"gauge": {"splat": {"max": 0}}}}]
 AFTER_BOUND = [{"slot": "after_bound", "posture": "air", "guarded": False, "reaction": "air_hit", "vertical": 3.0, "horizontal": 1.2,
                 "when": {"gauge": {"bound": {"min": 1}}}}]
 # Moves that launch an airborne opponent again (`relaunch` in the mechanics file: Tekken gives them the reaction aDw_UP_30R in the air).
-# Up to 2.3 m, about 70 frames until the floor and hardly any drift; two per combo, then they are normal air hits
+# Up to 2 m, about 60 frames until the floor, made for Paul's real recovery (d/f+4 right after qcf+1); two per combo, then they are normal air hits
 RELAUNCH_LIMIT = 2
 RELAUNCH_ROUTE = [{"slot": "relaunch", "posture": "air", "guarded": False, "reaction": "air_hit", "override_air": True,
-                   "juggles": [0, RELAUNCH_LIMIT - 1], "vertical": 4.0, "horizontal": 0.3, "gravity": 7.2}]
+                   "juggles": [0, RELAUNCH_LIMIT - 1], "vertical": 2.7, "horizontal": 0, "gravity": 7.2}]
 # From the third air hit on, a hit drifts only as much as after a bound: the longer launches would carry to the ring edge otherwise
-LATE_ROUTE = [{"slot": "late", "posture": "air", "guarded": False, "reaction": "air_hit", "juggles": [2, None], "horizontal": 1.2}]
+LATE_ROUTE = [{"slot": "late", "posture": "air", "guarded": False, "reaction": "air_hit", "juggles": [2, None], "horizontal": 0}]
 # Strong Aerial Tailspin (tekken_tailspin.py): spins an airborne opponent up, separate from the bound. The attacker's "tailspin"
 # gauge counts them; past the limit the hit pushes far away instead. 5.9 m/s is close to the engine's cap (0.1 m per frame)
 TAILSPIN_LIMIT = 2
@@ -220,7 +228,11 @@ TAILSPIN_ROUTE = [{"slot": "tailspin", "posture": "air", "guarded": False, "reac
                   {"slot": "tailspin_out", "posture": "air", "guarded": False, "reaction": "air_hit", "vertical": 2.5, "horizontal": 5.9,
                    "when": {"gauge": {"tailspin": {"min": TAILSPIN_LIMIT}}}}]
 # Hits on an opponent already splatted on a wall (states in tekken_wall.py): two more stay on the wall, the third drops them.
-# The bound comes first: a tornado move at the wall still bounds, if the combo has one left.
+# On a splatted body the bound comes first: a tornado move still bounds it, if the combo has one left.
+WALL_STATES = [p + s for s in ("tk_wall_splat", "tk_wall_hit", "tk_wall_hit2", "tk_wall_drop") for p in ("borrowed:0::", "borrowed:1::", "")]
+BOUND_ON_WALL = [dict(BOUND_ROUTE[0], slot="bound_wall", when=dict(BOUND_ROUTE[0].get("when", {}), opponent={"from": WALL_STATES}))]
+
+
 def _wall_route(slot, states, reaction):
     return {"slot": slot, "posture": "air", "guarded": False, "reaction": reaction, "override_air": True, "vertical": 0, "horizontal": 0,
             "when": {"opponent": {"from": [p + s for s in states for p in ("borrowed:0::", "borrowed:1::", "")]}}}
@@ -452,6 +464,7 @@ JUMP = {"target": "movement_set_jump", "input": {"steps": [{"directions": [7, 8,
 CROUCH = {"target": "movement_set_crouch_start", "input": {"directions": [1, 2, 3]}}
 DASH_FROM = ("crouch", "sidewalk", "sidestep", "run", "walk", "dash_forward")      # not dash_back: cancel it through d/b
 # sidestep out of a stance: tap up or down. Frame = the game's start frame for it (sSTEP / sSIDE entries)
+STEP_AGAIN = 15                                  # a sidestep can go into another one, either way, from here on (sSIDEL01Rv: sSTEP_01L / _01R)
 STANCE_SIDESTEP = {"p_pl_hadoh00": 1, "p_pl_hadoh02": 1, "p_pl_sway00b": 1, "p_pl_4wk": 15, "p_pl_3wk": 20, "p_pl_hadoh_3": 10}
 
 
@@ -507,15 +520,18 @@ def add_motion_attacks(by_state):
     idle[0:0] = stance
 
 
+def step_commands(frames, first, start=1):
+    """Tap up or down = sidestep, from frame `first` on."""
+    return [{"target": target, "start": start, "end": frames, "execute": max(first, start), "shared": True, "when": {"screen_side": side},
+             "input": {"window": 13 if d == 8 else 7, "contiguous": True, "steps": [{"directions": [d], "direction_edge": True}, {"directions": [5]}]}}
+            for side, d, target in (("left", 8, "sidestep_left"), ("right", 8, "sidestep_right"),
+                                    ("left", 2, "sidestep_right"), ("right", 2, "sidestep_left"))]
+
+
 def add_stance_sidesteps(by_state):
     for name, first in STANCE_SIDESTEP.items():
         st = by_state[name]
-        for side, d, target in (("left", 8, "sidestep_left"), ("right", 8, "sidestep_right"),
-                                ("left", 2, "sidestep_right"), ("right", 2, "sidestep_left")):
-            st["commands"].append({"target": target, "start": 1, "end": st["frames"], "execute": first, "shared": True,
-                                   "when": {"screen_side": side},
-                                   "input": {"window": 13 if d == 8 else 7, "contiguous": True,
-                                             "steps": [{"directions": [d]}, {"directions": [5]}]}})
+        st["commands"] += step_commands(st["frames"], first)
 
 
 def add_fallthrough(by_state):
@@ -568,8 +584,10 @@ def jump_routes(name, idle_all, own):
         return out
     if name in ("movement_set_jump_fall", "movement_set_ledge_fall"):
         return []
-    if name == "movement_set_jump":                # up is let go early in a jump attack, so every direction counts
-        return [dict(c, end=JUMP_PREP, execute=1) for c in own if c["start"] == 1 and c["end"] <= 8 and "steps" not in c["input"]] + idle_all
+    if name == "movement_set_jump":                # u/f+4 = u/f and 4 a few frames apart; u/f, let go, 4 = the game's take-off moves
+        return [dict(c, end=JUMP_PREP, execute=1, input=dict(c["input"], directions=[x for x in c["input"].get("directions") or range(1, 10) if x < 7]))
+                for c in own if c["start"] == 1 and c["end"] <= 8 and "steps" not in c["input"]
+                and any(x < 7 for x in c["input"].get("directions") or range(1, 10))] + idle_all
     return None
 
 
@@ -639,6 +657,8 @@ def movement_routes(folder, spec):
         for c in jump if jump is not None else [c for c in idle_all if "steps" in c["input"]] + own + [c for c in idle_all if "steps" not in c["input"]]:
             if not unreachable(c, cmds):
                 cmds.append(c)
+        if name in ("sidestep_left", "sidestep_right"):      # the same way again only once the tap that began this step is out of reach
+            cmds = [dict(c, start=14 if c["target"] == name else 1) for c in step_commands(frames, STEP_AGAIN)] + cmds
         cmds = add_grounded(cmds)
         routes[name] = cmds
         write(path, commands_text(name, cmds, keep))
@@ -795,6 +815,12 @@ def merge_mechanics(spec, mech):
     for name, fields in mech.get("state_fields", {}).items():
         by_state[name].setdefault("extra_fields", {}).update(fields)
         by_state[name].update({k: v for k, v in fields.items() if k.endswith("reaction")})
+    for kind, names in mech.get("floor_hits", {}).items():
+        for name in names if not kind.startswith("_") else []:
+            by_state[name]["floor_hit"] = ("tk_floor_" + kind, "tk_floor_%s_prone" % kind)
+    if mech.get("recovery"):                       # before the launches: their length counts from Paul's recovery
+        import tekken_recovery
+        tekken_recovery.apply(by_state.values(), keep=[k for k in mech.get("state_frames", {})] + mech["recovery"].get("keep", []))
     for name in mech.get("relaunch", []):
         by_state[name]["relaunch"] = True
     if mech.get("launch_air_time"):

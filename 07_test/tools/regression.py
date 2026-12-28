@@ -12,6 +12,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -121,6 +122,13 @@ SPECIAL = {
     "ub2 held": "ub+2:40 n:80",
     "f12 held": "f+1+2:40 n:80",
     "heat smash": "2+3:3 n:100 2+3:3 n:150",
+    "uf held, then 4": "uf:5 uf+4:3 n:80",
+    "u, then d": "u:3 n:6 d:3 n:60",
+    "d, then u": "d:3 n:10 u:3 n:60",
+    "step d,1": "d:3 n:9 1:3 n:60",
+    "ff21 late": "f:2 n:2 f+2:3 n:20 1:3 n:80",
+    "dive, b": "df+3+4:3 df:20 b:40 n:20",
+    "dive, rolled to b": "df+3+4:3 df:20 d:2 db:2 b:40 n:20",
     "uf tap then 4": "uf:3 n:2 4:3 n:80",
     "1+2 tap": "1+2:3 n:80",
     "1+2 held, f": "1+2:17 f+1+2:15 f:5 n:50",
@@ -134,6 +142,9 @@ SPECIAL = {
 }
 # after a launch, against the opponent on the floor
 GROUNDED = {
+    "DPD.4": "df+3+4:3 df:18 df+4:3",
+    "FC.df+4": "df:25 df+4:3",
+    "f,F+2,2": "f:2 n:2 f+2:3 n:12 2:3",
     "b+4": "b+4:3",
     "d+4": "d+4:3",
     "f,F+4 far": "b:60 n:2 f:2 n:2 f+4:3",
@@ -168,11 +179,11 @@ _DPD1 = "df+3+4:3 df:2 df+1:3 "
 _TB = "f:12 df+2:3 n:40 db+2:3 n:72 " + _DPD1
 TAILSPIN = {
     "bound, DPD.1, wr2": _TB + "n:54 f:2 n:2 f:2 n:2 f+2:3 n:80",
-    "b+1,2, DPD.1": "f:12 df+2:3 n:40 b+1:3 n:12 2:3 n:78 " + _DPD1 + "n:80",
+    "b+1,2, DPD.1": "f:12 df+2:3 n:32 b+1:3 n:12 2:3 n:62 " + _DPD1 + "n:80",
     "bound, DPD.1 x3": _TB + "n:54 " + _DPD1 + "n:54 " + _DPD1 + "n:100",
     "new combo has it again": _TB + "n:54 " + _DPD1 + "n:54 " + _DPD1 + "n:180 f:40 n:3 df+2:3 n:40 db+2:3 n:72 " + _DPD1 + "n:80 | n:400 u:40 n:400",
-    "advanced combo (user)": "n:14 df+2:3 n:34 d:2 df:2 f:2 f+1:3 n:62 df+4:3 n:52 3:3 n:13 2:3 b:34 1+2:3 n:60 " + _DPD1 + "n:54 f:2 n:2 f:2 n:2 f+2:3 n:90",
-    "relaunch x3": "n:14 df+2:3 n:34 " + "d:2 df:2 f:2 f+1:3 n:57 " * 3 + "n:60",
+    "advanced combo (user)": "n:14 df+2:3 n:32 d:2 df:2 f:2 f+1:3 n:44 df+4:3 n:42 3:3 n:13 2:3 b:34 1+2:3 n:56 " + _DPD1 + "n:50 f:2 n:2 f:2 n:2 f+2:3 n:90",
+    "relaunch x3": "n:14 df+2:3 n:32 " + "d:2 df:2 f:2 f+1:3 n:44 " * 3 + "n:60",
     "DPD.1 v crouch": _DPD1 + "n:60 | d:90",
     "DPD.1 v standing": "n:10 " + _DPD1 + "n:60",
 }
@@ -184,11 +195,12 @@ WALL = {
     "df+2, df+1, df+1, df+1": "n:14 df+2:3 n:27 f:6 n:2 f:4 df+1:3 n:40 f:4 df+1:3 n:38 f:4 df+1:3 n:120",
     "1,2 (no splat)": "n:14 1:3 n:8 2:3 n:120",
     "df+2, db+2, DPD.1": "n:14 df+2:3 n:40 db+2:3 n:72 df+3+4:3 df:2 df+1:3 n:120",
-    "d+1+2 (bound, no splat)": "n:14 d+1+2:3 n:150",
+    "d+1+2 splats": "n:14 d+1+2:3 n:150",
+    "d+1+2 splats, the bound is still there": "n:14 d+1+2:3 n:46 db+2:3 n:120",
     "qcf+2 blocked": "d:2 df:2 f:2 f+2:3 n:150 | b:220",
 }
-# in the dojo (build_dojo.py): breakable walls at 4 (normal), 7 (hard, two hits), 10 (normal), railing at 12.6 with a drop
-# behind it. name: (inputs, shift). The end position shows on which side of the wall the opponent is.
+# in the dojo (build_dojo.py): a breakable wall at 4, a railing at 6.8 with a drop behind it. "hard": the same stage with a hard
+# wall (two hits), see hard_dojo(). name: (inputs, shift). The end position shows on which side of the wall the opponent is.
 BREAK = {
     "1+2 breaks": ("n:14 1+2:3 n:150", 2.9),
     "f+3,2 breaks": ("n:14 f+3:3 n:15 2:3 n:120", 2.9),
@@ -198,10 +210,21 @@ BREAK = {
     "df+2 only splats": ("n:14 df+2:3 n:150", 2.9),
     "db+2 (tornado) doesn't": ("n:14 db+2:3 n:130", 2.9),
     "on the wall doesn't": ("n:14 df+2:3 n:27 f:6 n:2 f:4 b+1+2:3 n:130", 2.9),
-    "hard wall once": ("n:14 1+2:3 n:150", 5.9),
-    "hard wall twice": ("n:14 1+2:3 n:170 f:30 n:5 1+2:3 n:130", 5.9),
-    "railing, follow down": ("n:14 1+2:3 n:60 f:120 n:20", 11.5),
+    "hard wall once": ("n:14 1+2:3 n:150", "hard"),
+    "hard wall twice": ("n:14 1+2:3 n:170 f:30 n:5 1+2:3 n:130", "hard"),
+    "railing, follow down": ("n:14 1+2:3 n:60 f:120 n:20", 5.7),
 }
+
+
+def hard_dojo():
+    """The dojo with a wall that takes two hits, as a temporary stage file. Only rules are read from it, no pictures."""
+    j = json.load(open(M.DOJO, encoding="utf-8"))
+    j["arena"]["wall_durability"][0] = 200
+    p = os.path.join(tempfile.mkdtemp(prefix="fe_hard_dojo_"), "stage.json")
+    json.dump(j, open(p, "w", encoding="utf-8"))
+    return p
+
+
 # Paul against Paul: what he blocks in each stance (high and mid when idle or walking back, low when crouching, nothing else)
 GUARD = {"%s v %s" % (a, d): "n:14 %s:3 n:70 | %s" % (a, x) for a in ("1", "df+1", "d+4", "1+3")
          for d, x in {"idle": "n:90", "back": "b:90", "forward": "f:90", "crouch": "d:90"}.items()}
@@ -223,7 +246,7 @@ BURST = "2+3:3 n:150 "
 ENGAGER = {"f+2": "f+2:3", "f+4": "f+4:3", "qcf+2": "d:2 df:2 f:2 f+2:3", "qcb+2": "d:2 db:2 b:3 2:3", "uf+2": "uf+2:3"}
 HEAT = dict({"engager " + k: v + " n:140" for k, v in ENGAGER.items()}, **{"dash " + k: BURST + v + " f:30 n:140" for k, v in ENGAGER.items()})
 HEAT.update({"dash f+4 blocked": BURST + "f+4:3 f:30 n:100 | b:400", "smash": BURST + "2+3:3 n:260", "smash blocked": BURST + "2+3:3 n:240 | db:400",
-             "engager in a juggle": "f:12 df+2:3 n:48 f+4:3 n:140", "launch into Heat Dash": BURST + "f:12 df+2:3 n:48 f+4:3 f:30 n:140",
+             "engager in a juggle": "f:12 df+2:3 n:36 f+4:3 n:140", "launch into Heat Dash": BURST + "f:12 df+2:3 n:36 f+4:3 f:30 n:140",
              "engager gives back health": "f:30 n:150 u:3 n:45 f:2 n:2 f:35 n:14 f+4:3 n:100 | n:14 df+2:3 n:40 df+1:3 n:280",
              "jab gives back health": "f:30 n:150 u:3 n:45 f:2 n:2 f:45 n:14 1:3 n:80 | n:14 df+2:3 n:40 df+1:3 n:280"})
 # early input (tekken_input.py): 7 frames before the fighter can act comes out at once, 12 is too early
@@ -267,7 +290,8 @@ def suites():
     grounded.update({"paul bound " + k: v for k, v in BOUND.items()})
     grounded.update({"paul tailspin " + k: v for k, v in TAILSPIN.items()})
     return [({"paul " + k: v for k, v in moves.items() if v}, 0.6, "fightman"), (special, 0.6, "fightman"),
-            ({"paul wall " + k: v for k, v in WALL.items()}, 0.5, "dummy", 2.7), *[({"paul break " + k: v for k, (v, y) in BREAK.items() if y == x}, 0.6, "dummy", x, M.DOJO) for x in (2.9, 5.9, 11.5)], ({"paul carry " + k: v for k, v in CARRY.items()}, 0.5, "dummy", 1.1),
+            ({"paul wall " + k: v for k, v in WALL.items()}, 0.5, "dummy", 2.7), *[({"paul break " + k: v for k, (v, y) in BREAK.items() if y == x}, 0.6, "dummy", 2.9 if x == "hard" else x, hard_dojo() if x == "hard" else M.DOJO)
+              for x in (2.9, "hard", 5.7)], ({"paul carry " + k: v for k, v in CARRY.items()}, 0.5, "dummy", 1.1),
             (grounded, 0.4, "dummy"), ({"paul guard " + k: v for k, v in GUARD.items()}, 0.5, PAUL),
             ({"paul " + k: v for k, v in STEPS.items()}, 0.6, "dummy"),
             ({"paul " + k: v for k, v in DEFENCE.items()}, 0.6, "dummy"),

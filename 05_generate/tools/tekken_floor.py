@@ -110,6 +110,49 @@ movement_fallback = stay
     return {LEDGE: "Knocked off a ledge"}
 
 
+# What single moves do to an opponent on the floor (`floor_hits` in the mechanics file): the game's `downed` reactions.
+# state: (label, clip, state after it, metres away from the attacker). The clips end exactly in those poses: down = face up, head away;
+# down_head = face up, head towards the attacker; down_prone = face down, head towards; down_prone_feet = face down, head away.
+FLOOR_HITS = {"tk_floor_spin": ("Spun around on the floor", "dDw_AO_kaitenR", "down_prone", 0),
+              "tk_floor_spin_prone": ("Spun around on the floor (face down)", "dDwr_UTU_kaitenR", "down", 0),
+              "tk_floor_turn": ("Half turn on the floor", "dDw_AO_hantenR", "down_prone_feet", 0),
+              "tk_floor_turn_prone": ("Half turn on the floor (face down)", "dDw_UTU_hantenR", "down_head", 0),
+              "tk_floor_flip": ("Flipped over", "dw_He_shoryuZ", "down_prone", 0.95),
+              "tk_floor_flip_prone": ("Flipped over (face down)", "dw_He_shoryuZ", "down_prone", 0.95),
+              "tk_floor_roll": ("Rolled away", "dDw_AO_tatekaiten", "down", 0),
+              "tk_floor_roll_prone": ("Rolled away (face down)", "dDwr_UTU_tatekaiten", "down_prone", 0)}
+LYING_POSE = {False: "dwDWN_00U", True: "dwDWN_00D"}
+UNIT = 0.0104                                      # metres per clip unit
+FLIGHT = 30                                        # frames the distance takes
+
+
+def floor_clips(files):
+    """The game's clips with one frame of lying still in front. The engine turns a hit body until its pose fits the first frame of the
+    reaction, and the flip begins upright: without that frame it landed the wrong way round."""
+    out = []
+    for name, (_, clip, _, away) in FLOOR_HITS.items():
+        src, lie = json.load(open(files[clip])), json.load(open(files[LYING_POSE[name.endswith("_prone")]]))["tracks"]
+        new = dict(src, name=name, frames=src["frames"] + 1, tracks={})
+        for bone, t in src["tracks"].items():
+            new["tracks"][bone] = {k: ([lie.get(bone, {}).get(k, v)[0]] + v if isinstance(v, list) else v) for k, v in t.items()}
+        if away:                                   # part of the clip: [Travel] has no effect on a reaction that is also pushed
+            new["tracks"]["Top"]["p"] = [[0, 0, -away / UNIT * min(1, i / FLIGHT)] for i in range(new["frames"] + 1)]
+        out.append(new)
+    return out
+
+
+def add_floor_hits(folder, files):
+    for name, (label, clip, after, _) in FLOOR_HITS.items():
+        n = json.load(open(files[clip]))["frames"] + 1
+        text = G.HEADER_STATE + '; Reaction keys: "%s"\n[State %s]\n; %s (Tekken 8: %s)\nframes = %d\nnext = %s\n' % (name, name, label, clip, n, after)
+        text += "free = false\nstance = lying\npush = true\nfloor_support = true\nhurtable = false\nmovement_fallback = stay\n"
+        text += "\n[Event 1]\nframe = %d\nclock = state\nsound = ground:fall\n" % (n - 12)
+        put_state(folder, "reactions", name, text)
+        put_clip(folder, name, 'clip = "%s"\nblend_frames = 3' % name)
+        add_reaction(folder, name)
+    return {n: v[0] for n, v in FLOOR_HITS.items()}
+
+
 def add_techs(folder):
     copy_as_tech(folder, "rise_center", "tech_back")              # "Tech back" in the menu = tech in place
     copy_as_tech(folder, "prone_to_head", "tech_prone_back")

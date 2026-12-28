@@ -1,9 +1,9 @@
-"""Stage "Dojo": a hall with three breakable walls in a row, then a breakable railing and a drop to a garden.
+"""Stage "Dojo": a hall with a breakable wall, a veranda, then a breakable railing and a drop to a garden.
 
     <FightingEngine python> build_dojo.py        textures -> Blender scene -> FightingEngine stage, under a minute
     Output: 07_test/stages/dojo.blend and 07_test/stages/Dojo/stage.json (open that in the editor's Stage window)
 
-The layout follows Howard Estate from Tekken 7 (three walls, then a ledge to a garden); every model and picture is our own.
+The layout follows Howard Estate from Tekken 7 (walls, then a ledge to a garden); every model and picture is our own.
 Numbers to change are at the top. How breakable walls work: _shared/cross_game_rules.md, "Walls that break".
 """
 import json
@@ -22,10 +22,11 @@ FE = os.environ.get("FE_DIR") or os.path.join(os.environ.get("LOCALAPPDATA", "")
 STAGE = "Dojo"
 # metres; the fight starts at x = 0 and the breakable side is +x
 LEFT, HALF = -4.0, 3.6                             # solid back wall, half the hall's depth
-BREAKS = [("break_1", 4.0, 100), ("break_2", 7.0, 200), ("break_3", 10.0, 100), ("rail", 12.6, 100)]    # name, x, strength
-END, GARDEN_HALF, DROP = 20.5, 5.0, 1.2            # garden: far end, half its depth, how much lower it lies
+# name, x, strength (100 = one hit, 200 = a hard wall: two hits). Any number of walls; the last one is the railing
+BREAKS = [("break_1", 4.0, 100), ("rail", 6.8, 100)]
+END, GARDEN_HALF, DROP = 14.7, 5.0, 1.2            # garden: far end, half its depth, how much lower it lies
 HEIGHT, RAIL = 3.0, 0.9
-BREAK_DAMAGE = 8                                   # health lost by going through (Tekken 8: 15 of 190), once per wall and round
+BREAK_DAMAGE = 4                                   # health lost by going through, once per wall and round (Tekken 8 has 8 of 100: too much, user)
 START = 0.75
 
 
@@ -205,19 +206,19 @@ def scene(folder, blend):
     wall = HALF + 0.3                                 # pictures stand a little behind the invisible stops
     mesh("tatami", floor(LEFT - 0.3, first, wall, 0, 2.0), "tatami")
     mesh("boards", floor(first, rail + 0.15, wall, 0, 2.0), "wood")
-    mesh("walls", [side(LEFT - 0.3, BREAKS[2][1], s * wall, 0, HEIGHT, 3.0, (0, -s, 0)) for s in (-1, 1)]
-         + [across(LEFT - 0.3, -wall, wall, 0, HEIGHT, 3.0, (1, 0, 0))], "panel")
-    frames = []                                       # posts and beams that stay when a wall is gone
-    for _, x, _ in BREAKS[:3]:
-        for s in (-1, 1):
-            frames += box(x - 0.09, x + 0.09, min(s * wall, s * (wall - 0.18)), max(s * wall, s * (wall - 0.18)), 0, HEIGHT)
-        frames += box(x - 0.09, x + 0.09, -wall, wall, HEIGHT, HEIGHT + 0.2)
-    for s in (-1, 1):                                 # veranda: side rails
-        frames += [side(BREAKS[2][1], rail, s * wall, RAIL - 0.1, RAIL, 1.5, (0, -s, 0))]      # from inside only: the camera is behind one
-        frames += box(rail - 0.09, rail + 0.09, min(s * wall, s * (wall - 0.18)), max(s * wall, s * (wall - 0.18)), 0, HEIGHT)
-    frames += [across(rail + 0.15, -wall, wall, -DROP, 0, 1.5, (1, 0, 0))]
-    mesh("frames", frames, "wood")
-    for name, x, strength in BREAKS[:3]:
+    # One object per piece and side: each fades by itself when the camera goes behind it (FADES)
+    inner = BREAKS[-2][1]
+    for s, name in ((-1, "a"), (1, "b")):
+        mesh("side_" + name, [side(LEFT - 0.3, inner, s * wall, 0, HEIGHT, 3.0, (0, -s, 0))], "panel")
+        posts = [side(inner, rail, s * wall, RAIL - 0.1, RAIL, 1.5, (0, -s, 0))]                 # veranda: side rail
+        for _, x, _ in BREAKS:                        # posts stay when a wall is gone
+            posts += box(x - 0.09, x + 0.09, min(s * wall, s * (wall - 0.18)), max(s * wall, s * (wall - 0.18)), 0, HEIGHT)
+        mesh("posts_" + name, posts, "wood")
+    mesh("back", [across(LEFT - 0.3, -wall, wall, 0, HEIGHT, 3.0, (1, 0, 0))], "panel")
+    for name, x, _ in BREAKS[:-1]:
+        mesh("beam_" + name, box(x - 0.09, x + 0.09, -wall, wall, HEIGHT, HEIGHT + 0.2), "wood")
+    mesh("step", [across(rail + 0.15, -wall, wall, -DROP, 0, 1.5, (1, 0, 0))], "wood")
+    for name, x, strength in BREAKS[:-1]:
         mesh(name, [across(x - 0.03, -wall + 0.18, wall - 0.18, 0, HEIGHT, 3.0, (-1, 0, 0)), across(x + 0.03, -wall + 0.18, wall - 0.18, 0, HEIGHT, 3.0, (1, 0, 0))],
              "shoji_hard" if strength > 100 else "shoji")
     bars = box(rail - 0.05, rail + 0.05, -wall + 0.18, wall - 0.18, RAIL - 0.1, RAIL)
@@ -229,7 +230,7 @@ def scene(folder, blend):
     fence = [side(rail + 0.15, END + 0.3, s * (GARDEN_HALF + 0.3), -DROP, -DROP + 1.4, 3.0, (0, -s, 0)) for s in (-1, 1)]
     mesh("garden_wall", fence + [across(END + 0.3, -GARDEN_HALF - 0.3, GARDEN_HALF + 0.3, -DROP, -DROP + 1.4, 3.0, (-1, 0, 0))], "wood")
     trees = []
-    for x, y in ((14.5, 6.6), (17.5, 7.4), (20.0, 6.4), (22.4, 2.6), (22.8, -2.8), (20.0, -6.4), (17.5, -7.4), (14.5, -6.6)):
+    for x, y in ((END - 20.5 + a, b) for a, b in ((14.5, 6.6), (17.5, 7.4), (20.0, 6.4), (22.4, 2.6), (22.8, -2.8), (20.0, -6.4), (17.5, -7.4), (14.5, -6.6))):
         z0, uv = -DROP, [(0, 0), (1, 0), (1, 1), (0, 1)]
         dx, dy = (1.9, 0) if abs(y) > 5 else (0, 1.9)
         q = [(x - dx, y - dy, z0), (x + dx, y + dy, z0), (x + dx, y + dy, z0 + 4.2), (x - dx, y - dy, z0 + 4.2)]
@@ -298,6 +299,8 @@ def main():
     j["environment"]["background"] = [0.05, 0.04, 0.09]
     j["environment"]["light"]["ambient"] = [0.62, 0.58, 0.58]
     j["environment"]["light"]["directional"] = [{"direction": [0.25, 0.93, 0.35], "color": [1.6, 1.45, 1.3]}]
+    # What stands between the camera and the fighters fades out: walls, posts and beams, each piece by itself
+    j["camera_occlusion"] = {"enabled": True, "margin": 0.3, "ground_height": 0.05, "fade_distance": 0.3}
     j["environment"]["shadows"] = {"enabled": True, "direction": [0.25, 0.93, 0.35], "strength": 0.55, "extent": 12, "depth": 18, "resolution": 2048}
     for p in j["model"]["parts"]:
         p.update(filter="anisotropic", cast_shadow=False, receive_shadow=p["name"].split(".")[0] in ("tatami", "boards", "garden"))
