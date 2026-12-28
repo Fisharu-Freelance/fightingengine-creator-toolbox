@@ -8,7 +8,7 @@ Numbers: motbin (clip, frames) and https://wavu.wiki/t/Generic_movelist, section
 The engine's run begins with a state of 32 frames (movement_set_run_start), so whoever is in movement_set_run has run long enough.
 
 Jump tween (https://wavu.wiki/t/Jump): an up move pressed in the first 8 frames of a jump comes out as if it had begun together with the jump.
-Not built: the running tackle (a throw with several exits; its clips aren't exported).
+Tekken 8 has no running tackle; the takedown is the crouching 1+2 (tekken_tackle.py).
 """
 import json
 import os

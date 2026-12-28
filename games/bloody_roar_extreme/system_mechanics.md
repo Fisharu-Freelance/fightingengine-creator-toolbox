@@ -141,9 +141,11 @@ All in `tools/bre_system.py`, which works for other fighters of this game too; c
 | Movement, moves, strings, throws, reactions, launches, damage, stun, scaling, counter hits, hits from behind | built |
 | Light and heavy guard, guard breaks, dodge, Just Defend | built |
 | Beast form, gauge, blue health, healing, chip, both Beast Drives, air change, Hyper Beast | built |
-| Hyper Burst | out of block stun and lying; not while being hit |
+| Hyper Burst | out of block stun, lying, flights, spins and hits on the ground |
 | Walls | `wall_impact = auto`, wear = 5 x power x factors: the fourth crash of K,K,6K breaks a dojo wall |
-| Air recovery, burst while hit | `escapes()` in `bre_system.py`: the flight is a `custom_state` that reads the buttons and hands over to a role, `goto = self:recover` (24-receiver). Works out of flights, between two Bloody Roar fighters only: the attacker's gauge `rival` says so, because a fighter without the role would stand up in mid-air [sim] |
+| Air recovery, burst while hit | `escapes()` in `bre_system.py`: the flight or hit is a `custom_state` that reads the buttons and hands over to a role, `goto = self:recover` (24-receiver). Between two Bloody Roar fighters only: the attacker's gauge `rival` says so, because a fighter without the role would stand up in mid-air [sim] |
+| One block in the air after it | G or back: `a_air_guard` catches with `reversals` (`deflect`), then a helpless fall, faster than normal [sim] |
+| Spins | no air recovery out of 183, 272 and 279 (`SPINS`), only the Hyper Burst [sim] |
 | Gauge into round 2, clock stop | not possible |
 | Voices, intro, win line | built: calls from the script (`voices.csv`), intro = action 44, win = 42; pain and knockout sounds by length and position, not by listening |
 | Guard attack 214P, 8B as a hit grab, stun x2 in the air during Hyper, wall jump as a beast (input and way are ours) | built |
@@ -152,7 +154,6 @@ All in `tools/bre_system.py`, which works for other fighters of this game too; c
 | Cracks in walls | not possible: a stage can't see the wear |
 | High crush, low crush, airborne frames | built from the wiki's notes (`characters/alice/body_frames.csv`): the script of the game doesn't name them |
 | 214K,K and K,K,4K break guard only as a beast | built: the script keeps two sets of flags, human and beast |
-| 8B is a hit grab on a standing opponent: both change sides, on block too [wiki] | not built: it slams, as it should only against an opponent in the air |
 
 ### Compared with a full frame data page (28 December 2026)
 `tools/compare_wiki.py` compares `moves.csv` with a saved page: 47 of the moves agree in power, start-up, active frames, recovery and hit stun. It found two errors of ours: 5B and j.6B
@@ -169,7 +170,7 @@ Folder `Bloody_Roar_Extreme_Markdown_Reference` (local only). It holds no damage
 | dodge window about 9 frames | attack within 10 frames, a press counts for 13 | [code] |
 | throw escape with an attack button | G works too | [code] |
 | Beast Drives 236236B, 214214B | 2 6 2 6 B and 2 1 2 4 B, also P+K+B | the game's command list; the longer motions contain the short ones |
-| no air recovery out of spins, heavy blowbacks and ground bounces | noted | Mizuumi allows it after a knockback; matters only once air recovery can be built |
+| no air recovery out of spins, heavy blowbacks and ground bounces | spins only | Mizuumi allows it after a knockback |
 | special moves out of the start of a jump (from the guide) | built already | `movement_set_jump` takes all motions |
 
 Alice's command moves, dash and run attacks in it are all in our table. Her 236G, 64P and air throw are missing there.

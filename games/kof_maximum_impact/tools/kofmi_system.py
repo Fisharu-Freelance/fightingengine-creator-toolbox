@@ -1,14 +1,16 @@
 """KOF: Maximum Impact's rules for a fighter built by 05_generate/tools/build_character.py ("system" in the recipe's sheet).
 
 First version: ground attacks, chains, cancels into specials and supers, hit and guard stun, launch or air reset, power stocks,
-walk, run, backstep, four jumps with their attacks, sidesteps, rolls.
+walk, run, backstep, four jumps with their attacks, sidesteps, rolls, two throws.
 Built and played in the simulator on 28 December 2026: ground attacks, one chain, Burn Knuckle, walk, jump; the rest not yet. Rules and sources: ../system_mechanics.md. Still missing: sidewalk,
-throws, guard gauge, guard cancels, projectiles, wall reactions, supers' own effects.
+guard gauge, guard cancels, projectiles, wall reactions, supers' own effects.
 
 Reads from the character's folder what kofmi_table.py writes: attacks.csv, chains.csv, reactions.csv; and from the recipe the block "kof":
   prefix     first letters of the clips ("te_")          supers    {animation: stocks it costs}
   skip       animations that are left out (projectiles until they are built, unused ones)
+  throws     see throws()
 """
+import json
 import os
 import re
 import sys
@@ -66,6 +68,20 @@ def pad(text):
         steps[-1]["buttons"] = b
         return {"window": 10 * len(steps), "steps": steps}
     return dict({"directions": [PAD[parts[0]]]} if parts else {}, buttons=b)
+
+
+def pair(thrower, victim):
+    """The two clips of a throw. The game keeps both in one frame of reference; here each starts on his own spot and the victim faces the thrower.
+    Returns (thrower's clip, victim's clip, metres between them)."""
+    from kofmi_turn import turned
+    a, v = (json.loads(json.dumps(c)) for c in (thrower, victim))
+    pa, pv = a["tracks"]["Root"]["p"], v["tracks"]["Root"]["p"]
+    a0, v0 = pa[0][1], pv[0][1]
+    a["tracks"]["Root"]["p"] = [[x, round(y - a0, 3), z] for x, y, z in pa]
+    v["tracks"]["Root"]["p"] = [[-x, round(v0 - y, 3), z] for x, y, z in pv]
+    v["tracks"]["Root"]["q"] = [turned(q, (1.0, 0.0)) for q in v["tracks"]["Root"]["q"]]
+    a["name"], v["name"] = a["name"] + "_thrower", v["name"] + "_thrown"
+    return a, v, (v0 - a0) / 100
 
 
 class System(B.System):
@@ -161,6 +177,34 @@ class System(B.System):
             self.places.append(self.name(a))
             self.air.setdefault(m[1], []).append((BUTTON[m[2]], self.name(a)))
 
+    def throws(self):
+        """Close to the opponent: forward or back + HP or HK. `throws` in the recipe: button, thrower, victim, miss (animations), reach in metres,
+        break = [button, frames]: the victim presses the same button as the thrower."""
+        self.throw_way = []
+        self.rules("05-colliders.ferules", lambda d: any(c["name"] == "kof_grab" for c in d) or d.append(
+            {"name": "kof_grab", "kind": "hit", "bone": "Spine2", "end_bone": "Spine2", "a": [0, 0, 0], "b": [0, 0, 0], "radius": 0.7}), "colliders")
+        for t in self.conf.get("throws", []):
+            a, v, dist = pair(self.clips[self.anim(t["thrower"])], self.clips[self.anim(t["victim"])])
+            self.clips[a["name"]], self.clips[v["name"]] = a, v
+            r = self.rows[t["thrower"]][0]
+            hold, held, miss = "k_throw_%d" % t["thrower"], "k_thrown_%d" % t["thrower"], "k_grab_%d" % t["thrower"]
+            damage = max(1, round(int(r["damage"]) * self.damage))
+            n = self.state(hold, a["name"], fields={"push": "false"}, label="Throw f/b+" + t["button"])
+            self.lent(held, v["name"], nxt=t["ends"], fields={"push": "false", "floor_support": "false", "hurtable": "false"}, blend=2)
+            button, frames = t["break"]
+            self.add(hold, ["[Command 0]\ntarget = k_throw_broken\nstart = 1\nend = %d\nexecute = 1\npartner_reaction = hit_mid\nwhen = {\"test\":\"bit(opponent.buttons, %d)\"}\n\n[Input]\n"
+                            "directions = 1, 2, 3, 4, 5, 6, 7, 8, 9" % (frames, BUTTON[button])])
+            f = {"active": "1, 3", "level": "unblockable", "targets": ["standing"], "hitstop": 0, "reaction": "hit_mid", "damage": 0, "throw_needs_hit": "false", "hitboxes": ["kof_grab"],
+                 "traits.throw_hit": 1, "turn.entry": "face", "turn.turns": "all",
+                 "throw": {"attacker": hold, "victim": held, "anchor": "attacker", "distance": round(dist, 3), "maximum_distance": t["reach"], "damage": damage,
+                           "damage_frame": min(int(r["start"]), n - 1), "directions": B.ANY}}
+            self.state(miss, self.anim(t["miss"]), fields=f, label="Grab f/b+" + t["button"])
+            self.throw_way.append((miss, BUTTON[t["button"]], t["reach"]))
+        self.state("k_throw_broken", self.anim(MOVE["backstep"]), 27, label="Throw broken")
+
+    def throw_routes(self, end):
+        return [route(s, {"directions": [d], "buttons": b}, 1, end, 1, {"maximum_distance": reach, "opponent_stance": ["standing"]}) for s, b, reach in self.throw_way for d in (6, 4)]
+
     def movement(self):
         c = {k: self.anim(v) for k, v in MOVE.items()}
         n = lambda s: G.state_frames(self.out, s) or 1
@@ -181,11 +225,12 @@ class System(B.System):
                            route("sidestep_right", {"directions": [1, 2, 3], "buttons": 80}, 1, e), route("sidestep_left", {"buttons": 80}, 1, e)]
         for s in B.STAND:
             if n(s) > 1:
-                self.first[s] = steps(n(s)) + self.first.get(s, [])      # two buttons before one
+                self.first[s] = steps(n(s)) + (self.throw_routes(n(s)) if "crouch" not in s else []) + self.first.get(s, [])      # two buttons before one
         # jumps: up let go before the feet leave the ground = the low one. Out of a run: the far ones
         self.state("movement_set_jump", c["jump"], TAP, "k_hop", label="Jump")
         self.state("k_run_jump", c["jump"], TAP, "k_long", label="Jump out of a run")
         start = n("movement_set_jump")
+        self.add("movement_set_jump", [route(self.name(x), pad(self.ground[x][0]["input"]), 1, start) for x in special if self.ground[x][0]["input"].split("+")[0].endswith("u")])   # d u: the up starts a jump
         ways = (("", "", 0), ("_f", "_f", 1), ("_b", "_b", -BACKWARD))
         for kind, (fwd, rise) in JUMPS.items():
             for end, clip, sign in ways:
@@ -250,6 +295,7 @@ def build(out, sheet, folder, clips, damage, beast=False, human=None):
     s.reactions_()
     s.attacks()
     s.air_attacks()
+    s.throws()
     s.routes()
     s.movement()
     s.finish()

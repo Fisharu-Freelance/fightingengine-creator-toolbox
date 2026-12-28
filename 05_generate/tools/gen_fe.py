@@ -97,6 +97,32 @@ def jump_crush(folder):
     return n
 
 
+PUSH_USUAL = (0.05, 0.8)          # speed in m per frame, share of it left after each frame: 0.25 m in all
+PUSH_FASTEST = 0.1                # what the engine moves a fighter per frame at most
+STANDING_HITS = ("hit_high", "hit_mid", "hit_low")
+
+
+def pushback(st):
+    """How far a hit pushes, from the game (`push` in the spec: 03_spec/tools/add_push.py). A launch or a knockdown flies by its reaction,
+    an opponent in the air or on the floor keeps the usual push."""
+    def curve(total, frames):
+        speed = max(-PUSH_FASTEST, min(PUSH_FASTEST, total * (1 - PUSH_USUAL[1])))
+        return round(speed, 4), round(1 - speed / total, 4) if total else 0
+
+    push, usual = st.get("push"), PUSH_USUAL
+    rows = {"hit": usual, "guard": usual}
+    if push:
+        rows["guard"] = curve(*push["block"])
+        if st.get("reaction") in STANDING_HITS:
+            rows["hit"] = curve(*push["hit"])
+        if st.get("counter_reaction", st.get("reaction")) in STANDING_HITS:
+            rows["counter"] = curve(*push["counter"])
+        elif rows["hit"] != usual:
+            rows["counter"] = usual
+        rows["air"] = rows["lying"] = usual
+    return ["%s_pushback.%s = %s" % (k, n, v) for k, r in rows.items() for n, v in zip(("speed", "decay"), r)]
+
+
 def state_text(st):
     if st.get("kind") == "reaction":
         return reaction_text(st)
@@ -106,7 +132,7 @@ def state_text(st):
         a0 = min(h["active"][0] for h in st["hits"])
         a1 = min(st["frames"], max(h["active"][1] for h in st["hits"]) + (0 if st.get("level") == "throw" else ACTIVE_EXTRA))
         names = [colname(st, h, s) for h in st["hits"] for s in h["segments"]]
-        if (st.get("ground") or st.get("reach_down")):
+        if (st.get("ground") or st.get("reach_down") or st.get("reach_up")):
             names += [floor_reach(st, h)["name"] for h in st["hits"]]
         L += ["", "; Attack", "active = %d, %d" % (a0, max(a0, a1)), "damage = %d" % scaled(st.get("damage", 0)),
               # `level = throw` never touches a defender with guards_by = state (neutral_guard() in tekken_floor.py)
@@ -118,8 +144,7 @@ def state_text(st):
             if st.get(k):
                 L.append("%s = %s" % (k, st[k]))
         L += ['hit_sound = ["reel:strike_1","reel:strike_2","reel:strike_3"]', 'guard_sound = ["reel:guard_1","reel:guard_2"]',
-              "counter_sound = reel:accent", "hit_pushback.speed = 0.05", "hit_pushback.decay = 0.8",
-              "guard_pushback.speed = 0.05", "guard_pushback.decay = 0.8", "juggle_landing_height = 0.44",
+              "counter_sound = reel:accent", *pushback(st), "juggle_landing_height = 0.44",
               "movement_fallback = stay", "turn.entry = face", "turn.turns = all", *(["turn.phases = " + jdump([TRACKING[tracking(st)]])] if tracking(st) != "none" else [])]
         if st.get("ground"):                         # Wavu level in capitals (L, M): also hits an opponent on the floor
             L = [x for x in L if not x.startswith("targets = ")]                     # a target list would leave them out
@@ -130,7 +155,7 @@ def state_text(st):
                   "guard_effect.scale = 1", "no_attack_voice = true"]
         # auto = knockbacks, launches and hits in the air splat on a wall, ordinary standing hits don't
         if st.get("combo_rules", True):
-            L += ["wall_impact = auto", "wall_damage = %d" % st.get("wall_wear", 0), "reaction_routes = " + jdump((SPLAT_FIRST if st.get("reaction") == "nj_bound" else []) + (BREAK_ROUTE if st.get("wall_wear", 0) >= 100 and st.get("reaction") != "knockdown" else []) + (BOUND_ON_WALL + SPLAT_AIR + BOUND_ROUTE if st.get("tornado") else []) + (RESPLAT_ROUTE if st.get("resplat") else []) + WALL_ROUTES + ((TAILSPIN_LOW if st.get("reach_down") else TAILSPIN_ROUTE) if st.get("tailspin") else []) + (STRING_ROUTE + (TRIP_ROUTE if st.get("reaction") == "knockdown" else []) if st.get("string_lift") else []) + AFTER_BOUND + (RELAUNCH_ROUTE if st.get("relaunch") else []) + LATE_ROUTE)]
+            L += ["wall_impact = auto", "wall_damage = %d" % st.get("wall_wear", 0), "reaction_routes = " + jdump(([dict(AIR_ROUTE, **st["air_route"])] if st.get("air_route") else []) + (SPLAT_FIRST if st.get("reaction") == "nj_bound" else []) + (BREAK_ROUTE if st.get("wall_wear", 0) >= 100 and st.get("reaction") != "knockdown" else []) + (BOUND_ON_WALL + SPLAT_AIR + BOUND_ROUTE if st.get("tornado") else []) + (RESPLAT_ROUTE if st.get("resplat") else []) + WALL_ROUTES + ((TAILSPIN_LOW if st.get("reach_down") else TAILSPIN_ROUTE) if st.get("tailspin") else []) + (STRING_ROUTE + (TRIP_ROUTE if st.get("reaction") == "knockdown" else []) if st.get("string_lift") else []) + AFTER_BOUND + (RELAUNCH_ROUTE if st.get("relaunch") else []) + LATE_ROUTE)]
         if st.get("wavu"):
             w = st["wavu"]
             L.append("; Wavu %s: i%s %s %s dmg, block %s, hit %s" % (w["input"], w["startup"].strip("i"), w["level"], w["damage"], w["block"], w["hit"]))
@@ -283,6 +308,8 @@ AFTER_BOUND = [{"slot": "after_bound", "posture": "air", "guarded": False, "reac
 RELAUNCH_LIMIT = 2
 RELAUNCH_ROUTE = [{"slot": "relaunch", "posture": "air", "guarded": False, "reaction": "air_hit", "override_air": True,
                    "juggles": [0, RELAUNCH_LIMIT - 1], "vertical": 2.7, "horizontal": 0, "gravity": 7.2}]
+# A move with its own flight on an airborne opponent (`air_route` in the mechanics file: m/s up, m/s away, gravity)
+AIR_ROUTE = {"slot": "own_flight", "posture": "air", "guarded": False, "reaction": "air_hit", "override_air": True}
 # First hits of a string that ends an air combo (`string_lift` in the mechanics file; Paul's d+4,2,1+2): a small lift, so the rest connects
 STRING_ROUTE = [{"slot": "string", "posture": "air", "guarded": False, "reaction": "air_hit", "override_air": True,
                  "vertical": 1.5, "horizontal": 0, "gravity": 7.2}]
@@ -372,6 +399,10 @@ def floor_reach(st, hit):
     """Upright cylinder under the striking hand or foot, for moves that also hit an opponent on the floor, and for
     bound_version() moves."""
     s = hit["segments"][-1]
+    up = st.get("reach_up")                       # metres above the hand, for a move that catches juggled opponents (their clip floats up to 2.4 m high)
+    if up:
+        return {"name": "%s_h%d_floor" % (st["state"], st["hits"].index(hit) + 1), "kind": "hit", "shape": "cylinder", "space": "world_offset",
+                "bone": s["end_bone"], "end_bone": s["end_bone"], "a": [0, up / 2, 0], "b": [0, up / 2, 0], "radius": 0.25, "half_height": up / 2}
     return {"name": "%s_h%d_floor" % (st["state"], st["hits"].index(hit) + 1), "kind": "hit", "shape": "cylinder", "space": "world_offset",
             "bone": s["end_bone"], "end_bone": s["end_bone"], "a": [0, -FLOOR_REACH / 2, 0], "b": [0, -FLOOR_REACH / 2, 0],
             "radius": max(st.get("reach_radius", 0.13), s["radius"]), "half_height": FLOOR_REACH / 2}
@@ -839,6 +870,10 @@ def merge_throws(spec, mech, by_state):
     for stem, P in pairs.items():
         spec["reaction_keys"][P["victim_key"]] = P["victim_state"]
     ALL_DIRS = list(range(1, 10))
+    if mech.get("takedown"):                                     # its states are written by tekken_tackle.py
+        import tekken_tackle as K
+        pairs = dict(pairs, **K.grab())
+        mech = dict(mech, throws=dict(mech.get("throws", {}), **{K.GRAB: {"default": {"pair": "_tackle", "damage": 0}}}))
     for name, t in mech.get("throws", {}).items():
         st = by_state[name]
         d = t["default"]
@@ -946,6 +981,9 @@ def merge_mechanics(spec, mech):
         by_state[name]["string_lift"] = True
     for name in mech.get("relaunch", []):
         by_state[name]["relaunch"] = True
+    for name, r in mech.get("air_route", {}).items():
+        if not name.startswith("_"):
+            by_state[name]["air_route"] = r
     if mech.get("launch_air_time"):
         import tekken_launch
         tekken_launch.assign(by_state.values())
@@ -1066,7 +1104,7 @@ def apply(folder, spec_path, library=("paul", "motion/paul/source.femotion"), au
     cols = [c for c in cdata["data"]["colliders"] if not c["name"].startswith("p_")]
     for st in states.values():
         for h in st.get("hits", []):
-            if (st.get("ground") or st.get("reach_down")):
+            if (st.get("ground") or st.get("reach_down") or st.get("reach_up")):
                 cols.append(floor_reach(st, h))
             for s in h["segments"]:
                 cols.append({"name": colname(st, h, s), "kind": "hit", "bone": s["bone"], "end_bone": s["end_bone"],

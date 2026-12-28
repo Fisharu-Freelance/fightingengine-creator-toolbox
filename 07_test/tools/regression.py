@@ -316,6 +316,27 @@ RAGE = {"art v jab": "f:640 n:10 df+1+2:3 n:200 | " + _HURT * 4 + "n:58 1:3 n:20
 ALICE = os.path.join(M.FE, "Projects", "Alice", "character.fedef")
 BREAKS = {"%s v Alice %s" % (t, n): "n:20 %s:3 n:80 | n:%d %s:3 n:90" % (t, w, b) for t, w in (("1+3", 38), ("2+4", 38), ("uf+1+2", 38), ("b+1+4", 37))
           for n, b in (("P", "1"), ("K", "3"), ("P+K", "1+3"))}
+# back takedown of the crouching 1+2: punches, arm lock and the dummy's way out of each stage
+_TD = "d:30 d+1+2:3 n:45 "
+_OUT = lambda n, b: " | n:%d %s:3 n:200" % (n, b)
+TAKEDOWN = {"nothing": "d:30 d+1+2:3 n:200", "1": _TD + "1:3 n:150", "2,2": _TD + "2:3 n:40 2:3 n:140", "1,1,1,1": _TD + "1:3 n:40 1:3 n:16 1:3 n:14 1:3 n:120",
+            "1,2,1,2": _TD + "1:3 n:40 2:3 n:16 1:3 n:14 2:3 n:120", "arm lock": _TD + "1+2:3 n:220",
+            "escape": "d:30 d+1+2:3 n:240" + _OUT(62, "1+2"), "escape too late": "d:30 d+1+2:3 n:240" + _OUT(75, "1+2"), "escape, wrong button": "d:30 d+1+2:3 n:240" + _OUT(62, "1"),
+            "1 escaped": _TD + "1:3 n:200" + _OUT(92, "2"), "1, wrong button": _TD + "1:3 n:200" + _OUT(92, "1"), "2 escaped": _TD + "2:3 n:200" + _OUT(92, "1"),
+            "last punch escaped": _TD + "1:3 n:40 1:3 n:16 1:3 n:14 1:3 n:120" + _OUT(168, "2"), "arm lock escaped": _TD + "1+2:3 n:220" + _OUT(110, "1+2")}
+# attack reversal, throws against a parry, kick-up
+REVERSAL = {"b+1+3 v jab": "n:20 1:3 n:200 | n:22 b+1+3:3 n:60", "b+2+4 v df+1": "n:20 df+1:3 n:200 | n:22 b+2+4:3 n:60", "v d+4": "n:20 d+4:3 n:200 | n:20 b+1+3:3 n:60",
+            "too early": "n:20 4:3 n:200 | n:2 b+1+3:3 n:60", "v throw, 1 pressed": "n:20 1+3:3 n:200 | n:24 b+1+3:3 n:8 " + "1:2 n:2 " * 8}
+KICK_UP = {k + ", " + how: v + p2 for k, v in (("throw", "n:20 1+3:3 n:200 | "), ("df+2", "n:20 df+2:3 n:200 | ")) for how, p2 in (("f held", "f:220"), ("nothing", "f:36 n:184"), ("f tapped", "f:36 " + "n:3 f:3 " * 30))}
+_UB = "n:20 df+2:3 n:35 "
+AIR_BURST = {"df+2": _UB + "2+3:3 n:260", "df+2, then df+4": _UB + "2+3:3 n:100 df+4:3 n:160", "df+2,4, then df+4": _UB + "4:3 n:33 2+3:3 n:106 df+4:3 n:160"}
+# Alice against Alice: getting out of flights and hits
+_L = "n:20 b+3:3 n:%d %s n:120 | f:42 n:24 1:3 n:4 %s n:40"
+_SPIN = "n:20 d:2 df:2 f+1:3 n:140 | f:42 n:24 "
+ESCAPE = {"flight, 1": "n:20 b+3:3 n:140 | f:42 n:24 1:3 n:60", "flight, 1 too early": "n:20 b+3:3 n:140 | f:42 n:8 1:3 n:76", "flight, G back": "n:20 b+3:3 n:140 | f:42 n:24 b+4:3 n:60",
+          "flight, burst": "n:20 b+3:3 n:140 | f:42 n:8 1+2+3+4:3 n:90", "air guard G": _L % (46, "u+1:3", "4:60"), "air guard back": _L % (54, "3:3", "b:60"), "no air guard": _L % (54, "3:3", "n:60"),
+          "spin, 1": _SPIN + "1:3 n:12 1:3 n:60", "spin, burst": _SPIN + "1+2+3+4:3 n:60", "low hit, burst": "n:20 d+3:3 n:140 | n:36 1+2+3+4:3 n:90",
+          "low hit": "n:20 d+3:3 n:140 | n:130"}
 # Paul passes a sidestepping opponent and stands with his back to them (tekken_back_turned.py)
 _BT = "n:31 d:2 df:2 f:2 f+2:3 n:%d %s | n:36 u:3 n:90"
 TURNED = {k: _BT % (85, k + ":3 n:80") for k in ("1", "2", "3", "4", "d+1", "d+2", "d+3", "d+4", "uf+1", "uf+3", "uf+4", "1+3", "2+4", "f", "b", "df", "db")}
@@ -416,6 +437,9 @@ def suites():
             *([({"paul throw " + k: v for k, v in BREAKS.items()}, 0.4, ALICE)] if os.path.exists(ALICE) else []),
             ({"paul turned " + k: v for k, v in TURNED.items()}, 0.6, "dummy"),
             ({"paul buffer " + k: v for k, v in BUFFER.items()}, 0.5, "dummy"),
+            ({"paul takedown " + k: v for k, v in TAKEDOWN.items()}, 0.5, "dummy"), ({"paul air burst " + k: v for k, v in AIR_BURST.items()}, 0.5, "dummy"),
+            ({"paul reversal " + k: v for k, v in REVERSAL.items()}, 0.6, PAUL), ({"paul kick-up " + k: v for k, v in KICK_UP.items()}, 0.45, PAUL),
+            *([({"alice escape " + k: v for k, v in ESCAPE.items()}, 0.6, (ALICE, ALICE))] if os.path.exists(ALICE) else []),
             (dict(paul, **dict(dummy, **guard)), 0.5, "dummy")]
 
 
@@ -424,7 +448,7 @@ def report(only=""):
     todo = [({k: v for k, v in t.items() if only in k}, half, who, *cage) for t, half, who, *cage in suites()]
     todo = [x for x in todo if x[0]]
     with ThreadPoolExecutor(3) as ex:                               # three suites at once; simulate.py limits the engine processes to what fits in memory
-        done = list(ex.map(lambda x: M.run(x[0], x[1], p2=M.opponent(x[2]), **({"stage": x[4] if x[4:] else M.CAGE, "shift": x[3]} if x[3:] else {})), todo))
+        done = list(ex.map(lambda x: M.run(x[0], x[1], p2=M.opponent(x[2][1] if isinstance(x[2], tuple) else x[2]), **({"p1": x[2][0]} if isinstance(x[2], tuple) else {}), **({"stage": x[4] if x[4:] else M.CAGE, "shift": x[3]} if x[3:] else {})), todo))
     for cases in done:
         for name, c in cases.items():
             f = c["trace"][-1]["fighters"]

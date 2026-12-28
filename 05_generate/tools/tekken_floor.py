@@ -81,6 +81,30 @@ FOLLOW_FROM = ["idle", "guard_ready"] + ["movement_set_" + s for s in (
     "run_stop", "run_stop_l", "sidestep_left", "sidestep_right")]
 
 
+KIP_UP = "tk_kip_up"
+KIP_CLIP, KIP_CUT, KIP_FRAMES, KIP_HIT = "Co_newUkCD", 5, 45, (28, 31)      # the game counts five frames of lying first; https://wavu.wiki/t/Wake-up: i28-31, 45 in all
+
+
+def kip_clip(files):
+    import derived_clips as D
+    src = json.load(open(files[KIP_CLIP], encoding="utf-8"))
+    return D.cut(src, KIP_UP, KIP_CUT, src["frames"] + 1)
+
+
+def add_kip_up(folder):
+    """Quick recovery: forward held while falling, face up with the feet to the opponent. A weak mid on the way up."""
+    rest = KIP_FRAMES - KIP_HIT[0]
+    st = {"state": KIP_UP, "label": "Quick recovery (hold forward while falling)", "game_move": KIP_CLIP, "clip": KIP_UP, "frames": KIP_FRAMES, "next": "idle", "level": "mid",
+          "damage": 4, "reaction": "hit_mid", "counter_reaction": "hit_mid", "guard_reaction": "guard_mid", "air_reaction": "air_hit",
+          "body": [{"is": "crouching", "frames": [1, 26]}, {"is": "jumping", "frames": [27, 33]}],
+          "hits": [{"active": list(KIP_HIT), "segments": [{"name": "seg%d" % (i + 1), "bone": a, "end_bone": b, "radius": 0.13} for i, (a, b) in enumerate(LF + RF)]}],
+          "extra_fields": {"combat_rules": json.dumps({"block_stun": rest - 2, "hit_stun": "hit.in_air ? 0 : %d" % (rest + 3)}, separators=(",", ":"))}}
+    put_state(folder, "attacks", KIP_UP, G.state_text(st))
+    put_clip(folder, KIP_UP, 'clip = "%s"\nblend_frames = 4' % KIP_UP)
+    add_colliders(folder, [st])
+    return {KIP_UP: st["label"]}
+
+
 def add_ledges(folder):
     """Stages with a drop. A body knocked over a ledge falls and ends up lying: FightMan lets it land on its feet. Walking off
     a ledge is a real fall: FightMan's state lasts one frame, then the fighter snaps to the floor below."""
@@ -164,13 +188,16 @@ def add_floor_hits(folder, files):
     return {n: v[0] for n, v in FLOOR_HITS.items()}
 
 
-def add_techs(folder):
+def add_techs(folder, kip_up=False):
     copy_as_tech(folder, "rise_center", "tech_back")              # "Tech back" in the menu = tech in place
     copy_as_tech(folder, "prone_to_head", "tech_prone_back")
     w = TECH_WINDOW
     for s in FACE_UP:
         edit_commands(folder, s, first=[route("tech_back", 1, w, {"directions": [8]})],
                       last=[route("tech_left", 1, w, {"directions": [4]}), route("tech_right", 1, w, {"directions": [4]})])
+    if kip_up:                                                    # forward held since the fall; pressed later it is the forward tech
+        for s in ("air_land", "down", "down_after_air"):
+            edit_commands(folder, s, first=[route(KIP_UP, 1, 2, {"step": {"directions": [3, 6, 9], "hold_frames": 8}})])
     for s in FACE_DOWN:                                           # [4] rows only exist for the menu where roll_back is first
         edit_commands(folder, s, first=[route("tech_prone_back", 1, w, {"directions": [8]}), route("tech_forward", 1, w, {"directions": [3, 6, 9]}),
                                         route("tech_left", 1, w, {"directions": [7]}), route("tech_right", 1, w, {"directions": [1]})])

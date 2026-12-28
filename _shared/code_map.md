@@ -13,7 +13,7 @@ split in advance.
 | `01_extract/build_manifest.py` | any | Sorts by file type; knows Unreal/FModel types best |
 | `02_normalize/tools/uemodel.py` | Unreal games | Skeleton from FModel's `.uemodel` |
 | `02_normalize/tools/` `tk8*`, `export_*`, `stance_follow`, `bake_textures`, `wavu_compare`, `build_movelist` | Tekken 8 | Formats, materials and wiki of that game |
-| `03_spec/tools/` (all) | Tekken 8 | `tk8*` are the same files as in stage 2 (identical copies; `stance_follow` differs). After `build_spec.py` always `add_cancel_timing.py` and `add_crush.py` (crouch and jump frames of each move) |
+| `03_spec/tools/` (all) | Tekken 8 | `tk8*` are the same files as in stage 2 (identical copies; `stance_follow` differs). After `build_spec.py` always `add_cancel_timing.py`, `add_crush.py` and `add_push.py` (crouch and jump frames of each move) |
 | `04_blender/tools/tk8_anim_import.py`, `tk8_weights.py` | Tekken 8 | Bone names, helper bones |
 | `04_blender/tools/build_model.py` | any | Parts -> one Blender file. `"weights": "tk8"` adds Tekken's helper bone rules |
 | `04_blender/tools/make_pack.py`, `import_pack.py` | any | The add-on's FE tab and the editor's New Character Sheet as commands |

@@ -47,9 +47,12 @@ def build():
     launch = _load("tekken_launch", os.path.join(PIPE, "05_generate", "tools", "tekken_launch.py"))
     turned = _load("tekken_back_turned", os.path.join(PIPE, "05_generate", "tools", "tekken_back_turned.py"))
     run = _load("tekken_run", os.path.join(PIPE, "05_generate", "tools", "tekken_run.py"))
+    tackle = _load("tekken_tackle", os.path.join(PIPE, "05_generate", "tools", "tekken_tackle.py"))
+    defence = _load("tekken_defence", os.path.join(PIPE, "05_generate", "tools", "tekken_defence.py"))
+    reversal = defence.reversal_clips(json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8")).get("attack_reversal"))
     heat = _load("tekken_heat", os.path.join(PIPE, "05_generate", "tools", "tekken_heat.py"))
     floor_clips = sorted({v[1] for v in floor.FLOOR_HITS.values()} | set(floor.LYING_POSE.values()))
-    missing = [c for c in floor.wakeup_clips() + heat.CLIPS + turned.CLIPS + run.CLIPS + floor_clips + [wall.SOURCE, bound.SOURCE, tailspin.SOURCE] if c not in floor_files]
+    missing = [c for c in floor.wakeup_clips() + heat.CLIPS + turned.CLIPS + run.CLIPS + tackle.CLIPS + floor_clips + [wall.SOURCE, bound.SOURCE, tailspin.SOURCE] if c not in floor_files]
     if missing:                                                         # before the old build is deleted
         raise SystemExit("wakeup clips not exported (02_normalize/tools/export_named.py): " + ", ".join(missing))
     derived = _load("derived_clips", os.path.join(PIPE, "05_generate", "tools", "derived_clips.py"))
@@ -61,7 +64,7 @@ def build():
         clips = os.path.join(PIPE, "02_normalize", "anim_throws")       # throws added after the last editor import
         _load("add_clips", os.path.join(PIPE, "05_generate", "tools", "add_clips.py")).add(
             OUT, os.path.join(PIPE, "02_normalize", "anim_test", "skeleton_grf_red_dogi.json"),
-            [os.path.join(clips, f) for f in ADDED_CLIPS] + derived.shorter_pair(*(os.path.join(PIPE, "02_normalize", "anim_throws", f) for f in ("move_1794_Pl_666rp_n.json", "move_1795_Pl_666rp_y.json")), 0.5) + derived.clips(os.path.join(PIPE, "02_normalize")) + [floor_files[c] for c in floor.wakeup_clips()] + wall.clips(floor_files) + [bound.clip(floor_files), tailspin.clip(floor_files)] + [floor_files[c] for c in heat.CLIPS] + floor.floor_clips(floor_files) + turned.clips(floor_files) + run.clips(floor_files))
+            [os.path.join(clips, f) for f in ADDED_CLIPS] + derived.shorter_pair(*(os.path.join(PIPE, "02_normalize", "anim_throws", f) for f in ("move_1794_Pl_666rp_n.json", "move_1795_Pl_666rp_y.json")), 0.5) + derived.clips(os.path.join(PIPE, "02_normalize")) + [floor_files[c] for c in floor.wakeup_clips()] + wall.clips(floor_files) + [bound.clip(floor_files), tailspin.clip(floor_files)] + [floor_files[c] for c in heat.CLIPS] + floor.floor_clips(floor_files) + turned.clips(floor_files) + run.clips(floor_files) + tackle.clips(floor_files) + [floor.kip_clip(floor_files)] + [floor_files[c] for c in reversal])
         shutil.copytree(os.path.join(PIPE, "05_generate", "audio", "paul"), os.path.join(OUT, "audio", "paul"))
         _load("extra_audio", os.path.join(PIPE, "05_generate", "tools", "extra_audio.py")).main(os.path.join(OUT, "audio", "paul"))
         gen.apply(OUT, os.path.join(PIPE, "03_spec", "character_spec.json"), ("", ""), "audio/paul",
@@ -70,8 +73,10 @@ def build():
         frames = {c: json.load(open(floor_files[c]))["frames"] for c in floor.wakeup_clips()}
         labels = floor.add_wakeups(OUT, frames)
         labels.update(floor.add_floor_hits(OUT, floor_files))
+        labels.update(floor.add_kip_up(OUT))
         labels.update(turned.add(OUT, floor_files))                     # attacks and turning around with the back to the opponent
         labels.update(run.add(OUT, floor_files))                        # attacks out of a run, off the wall, jump tween
+        labels.update(tackle.add(OUT, floor_files))                     # what follows the takedown (full crouch 1+2)
         labels.update(wall.add(OUT))                                    # wall splats
         labels.update(bound.add(OUT))
         labels.update(tailspin.add(OUT))
@@ -81,13 +86,13 @@ def build():
                                  json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))["heat_moves"]))
         floor.neutral_guard(OUT)
         labels.update(floor.add_ledges(OUT))                            # stages with a drop
-        floor.add_techs(OUT)                                            # the editor's Tech menu needs them here too
+        floor.add_techs(OUT, kip_up=True)                                            # the editor's Tech menu needs them here too
         labels.update(_load("tekken_defence", os.path.join(PIPE, "05_generate", "tools", "tekken_defence.py")).apply(OUT, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))))
         _load("tekken_input", os.path.join(PIPE, "05_generate", "tools", "tekken_input.py")).apply(OUT, json.load(open(os.path.join(PIPE, "06_mechanics", "mechanics_paul.json"), encoding="utf-8"))["input_buffer"])
         fair.apply(OUT, rules)
         gen.jump_crush(OUT)
         floor.set_labels(OUT, dict(labels, tech_back="Tech in place", tech_prone_back="Tech in place (face down)"))
-        errs = gen.lint(OUT, json.load(open(os.path.join(PIPE, "03_spec", "clips.json"))) + list(wall.STATES) + [bound.NAME, tailspin.NAME] + heat.CLIPS + list(floor.FLOOR_HITS) + turned.NAMES + run.NAMES)
+        errs = gen.lint(OUT, json.load(open(os.path.join(PIPE, "03_spec", "clips.json"))) + list(wall.STATES) + [bound.NAME, tailspin.NAME] + heat.CLIPS + list(floor.FLOOR_HITS) + turned.NAMES + run.NAMES + [tackle.own(c) for c in tackle.CLIPS] + [floor.KIP_UP] + reversal)
     return buf.getvalue(), len(errs)
 
 

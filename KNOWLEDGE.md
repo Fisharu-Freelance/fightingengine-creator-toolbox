@@ -191,6 +191,12 @@ Loading takes up to 40 s. Set `ready_frames` and `intro_frames` in the pack's ro
 | A throw carries the opponent too far | the pair's own travel | take the same distance off both clips - `shorter_pair()` in `derived_clips.py` |
 | A guard break still lets the opponent block | the stun was copied from a block stun with `guard_stun = true` | leave that field out - `guard_break()` in `tekken_heat.py` |
 | A move needs other numbers while a mode runs (Heat, a form, a power-up) | | a second state for it, its route placed first with `test` on the mode's gauge - `heat_version()` in `gen_fe.py` |
+| An attacker's route can't start a pair of own clips (`partner_reaction` refused) | the key is looked up in the opponent's own table | event `controller = {"type":"TargetState","value":"<own custom_state>"}` on frame 0 of the next state - `tekken_tackle.py` |
+| `opponent_health_add` knocks out at once | it is a fraction of full health, not points | divide by 100; damage scaling doesn't touch it |
+| Damage of a move that chains early is lost | an event on the frame of a route's `execute` doesn't fire | put it at least 2 frames earlier |
+| A new clip shows the old motion | `add_clips` skips names that are already in the import | give derived clips their own name |
+| A move passes under a juggled opponent | launch clips float up to 2.4 m high, hands don't | `reach_up` in `hits_override`, `floor_reach()` in `gen_fe.py` |
+| One block in the air is needed, the engine has none | | an airborne state with `reversals` and `deflect` - `a_air_guard` in `bre_system.py` |
 | The whole PC stalls while tests run | too many engines at once: up to 4 GB each, then Windows moves memory to the disk | `simulate.py` limits them by free memory; `pipeline system --engines N` for fewer |
 
 ## Linter (gen_fe.lint) checks

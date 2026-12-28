@@ -1,5 +1,5 @@
 """Defence rules on the built files, for Paul and the dummy: power crush armour, throws that miss a crouching opponent,
-throw breaks and Paul's low parry.
+throw breaks, Paul's low parry and his attack reversal.
 
 Runs over every state file, because the attacker's moves have to carry marks for the defender's rules: `traits.low_hit` on lows and
 `traits.throw_hit` on throws. Moves of other fighters (the original FightMan) have no marks, so armour also absorbs their lows.
@@ -14,6 +14,11 @@ import tekken_floor as F
 
 PARRY_FRAMES = 30                                  # recovery after a low parry; the bound can be hit until frame 84
 STANDING = {"stance": ["standing"]}
+
+
+def events(text, new):
+    import tekken_heat                             # here: that module imports this one
+    return tekken_heat.events(text, new)
 
 
 def fields(text, new):
@@ -43,6 +48,8 @@ def low_parry(folder, frames):
         t = re.sub(r"(?m)^holds_guard = .*\n", "", rd("states/%s.festate" % src)).replace("[State %s]" % src, "[State %s]" % name)
         F.put_state(folder, "states", name, fields(t, {"frames": str(n), "next": nxt, "loop": "false", "reversals": G.jdump(
             [{"start": 1, "end": n, "target": "tk_low_parry", "victim": "nj_bound", "levels": ["low"]}])}))
+        p = os.path.join(folder, "states", name + ".festate")
+        G.write(p, events(open(p, encoding="utf-8").read(), [(PARRYING, dict(NO_BREAK, frames="0, %d" % (n - 1)))]))
         F.put_clip(folder, name, F.clip_block(folder, src))
         F.edit_commands(folder, name, first=[re.sub(r"(?m)^end = (\d+)", lambda m: "end = %d" % min(int(m[1]), n), b)
                                              for b in G.existing_command_blocks(rd("commands/%s.fecmd" % src))])
@@ -66,10 +73,49 @@ def low_parry(folder, frames):
     return {"tk_parry_crouch": "Crouch (low parry window)", "tk_parry_crouch2": "Crouch (low parry window 2)", "tk_low_parry": "Low parry"}
 
 
+REVERSALS = {"seoi2": 1.081, "hizina": 1.099, "sabaki": 1.342, "zanse": 1.463}      # pairs of clips (export_throws.py) and metres between the two on the first frame
+
+
+def reversal_clips(conf):
+    return [c + half for c in sorted({conf[k] for k in ("high", "mid") if k in conf}) for half in ("_n", "_y")] if conf else []
+
+
+def attack_reversal(folder, conf):
+    """A stance that catches a high or a mid and answers with a throw (`attack_reversal` in the mechanics file). Tekken 8 has no break for it, and the
+    damage can be won back. The game picks one of four throws by the limb it caught; the engine only tells high from mid. It also catches
+    knees, elbows and heads, which the game lets through: a move doesn't say what it hits with."""
+    rel = glob.glob(os.path.join(folder, "*", conf["state"] + ".festate"))[0]
+    rows, labels, (a, b) = [], {}, conf["frames"]
+    for level in ("high", "mid"):
+        stem = conf.get(level)
+        if not stem:
+            continue
+        name, held = "tk_reversal_" + level, "tk_reversal_%s_y" % level
+        rows.append({"start": a, "end": b, "target": name, "victim": held, "levels": [level]})
+        n = conf["length"][stem]
+        text = G.HEADER_STATE + "[State %s]\n; Attack reversal against a %s (Tekken 8: %s)\nframes = %d\nnext = idle\nfree = false\npush = false\nfloor_support = true\nmovement_fallback = stay\n" % (
+            name, level, stem, n[0])
+        text = events(text, [("The caught fighter stands where the throw needs them", {"frame": 0, "clock": "state", "controller": {"type": "TargetBind", "x": REVERSALS[stem], "duration": 1}}),
+                             ("Caught", {"frame": 1, "clock": "state", "sound": "reel:guard_1"}),
+                             ("Damage: can be won back", {"frame": conf["hit"][stem], "clock": "state", "opponent_health_add": -G.scaled(conf["damage"]) / 100, "sound": "reel:strike_3"})])
+        F.put_state(folder, "states", name, text)
+        F.put_clip(folder, name, 'clip = "%s_n"\nblend_frames = 4' % stem)
+        F.put_state(folder, "reactions", held, G.reaction_text({"state": held, "reaction_key": held, "label": "Caught by an attack reversal", "game_move": stem + "_y", "frames": n[1], "next": "down"}))
+        F.put_clip(folder, held, 'clip = "%s_y"\nblend_frames = 4' % stem)
+        F.add_reaction(folder, held)
+        labels.update({name: "Attack reversal (%s)" % level, held: "Caught by an attack reversal"})
+    t = fields(open(rel, encoding="utf-8").read(), {"reversals": G.jdump(rows)})
+    G.write(rel, events(t, [(PARRYING, dict(NO_BREAK, frames="0, %d" % b))]))
+    return labels
+
+
+PARRYING = "A throw that catches a parry can't be broken"
+NO_BREAK = {"clock": "state", "repeat": "true", "gauge_set.armour": 2}
+
+
 def parry_combos(folder):
     """A combo that starts with a low parry has spent the bound, but nothing else: its hits lift the opponent like normal juggle hits, not
     like hits after a bound (AFTER_BOUND in gen_fe.py). `parried` is the frame of the parry; the first hit of any other combo clears it."""
-    from tekken_heat import events
     old, new = '"when":{"gauge":{"bound":{"min":1}}}', '"when":{"gauge":{"bound":{"min":1}},"test":"parried < 0"}'
     done = 0
     for p in glob.glob(os.path.join(folder, "attacks", "*.festate")):
@@ -129,9 +175,8 @@ def throw_breaks(folder, conf):
     counter, since = conf.get("counter_frames", conf["frames"]), "match.frame - %s <= state_time + 3"
     if conf.get("lock_out") or "counter_frames" in conf:
         throw_notes(folder)
-    from tekken_heat import events
     done = 0
-    for state, how in conf["buttons"].items():             # "1", "2", "1+2", several with " or "; {"break": "1+2", "frames": 14} = own time
+    for state, how in conf["buttons"].items():             # "1", "2", "1+2", several with " or "; {"break": "1+2", "frames": 14} = own time; "to": own state after it, which moves the opponent itself
         how = how if isinstance(how, dict) else {"break": how}
         test = " || ".join(rule[x.strip()] for x in how["break"].split(" or "))
         if not glob.glob(os.path.join(folder, "*", state + ".festate")):
@@ -147,8 +192,8 @@ def throw_breaks(folder, conf):
             text = open(p, encoding="utf-8").read()
             G.write(p, events(text, [("Wrong button: this throw can't be broken any more", {"frames": "1, %d" % n, "clock": "state", "repeat": "true",
                                       "when": {"test": wrong.get(how["break"], both)}, "set.lock_at": '"match.frame"'})]))
-        F.edit_commands(folder, state, first=['[Command 0]\ntarget = tk_throw_broken\nstart = 1\nend = %d\nexecute = 1\npartner_reaction = hit_mid\n'
-                                              'when = {"test":"%s"}\n\n[Input]\ndirections = 1, 2, 3, 4, 5, 6, 7, 8, 9' % (n, test)])
+        F.edit_commands(folder, state, first=['[Command 0]\ntarget = %s\nstart = %d\nend = %d\nexecute = %d\n%s'
+                                              'when = {"test":"%s"}\n\n[Input]\ndirections = 1, 2, 3, 4, 5, 6, 7, 8, 9' % (how.get("to", "tk_throw_broken"), how.get("start", 1), n, how.get("start", 1), "" if "to" in how else "partner_reaction = hit_mid\n", test)])
         done += 1
     if not done:
         return {}
@@ -245,7 +290,6 @@ def clean_hits(folder, conf, dash_hold=12):
     The move as written is the clean one; from farther away its twin `<state>_far` hits. Per move: `within` (metres), `damage`, and as needed
     `hit` / `counter` (advantage; "clean" = a counter hit does what the clean hit does) with `reaction`; `no_combo`; `test` (one more condition for a clean hit); `heat_dash` (a Heat Dash switches it off);
     `only_clean` (follow-ups that need the clean hit); `fields` (any other field of the state, for instance another launch or no wall splat)."""
-    from tekken_heat import events
     labels = {}
     for state, how in conf.items():
         if state.startswith("_"):
@@ -285,7 +329,6 @@ def clean_hits(folder, conf, dash_hold=12):
 
 
 def apply(folder, conf):
-    from tekken_heat import events
     armour_gauge(folder)
     armour = {k: v for k, v in conf.get("power_crush", {}).items() if not k.startswith("_")}
     for p in glob.glob(os.path.join(folder, "*", "*.festate")):
@@ -315,10 +358,16 @@ def apply(folder, conf):
             open(p, "w", encoding="utf-8", newline="\n").write(t)
     if armour:
         raise ValueError("power_crush: no such state " + ", ".join(armour))
-    labels = throw_breaks(folder, conf["throw_breaks"])
+    breaks = conf["throw_breaks"]
+    if conf.get("takedown"):
+        import tekken_tackle as K
+        breaks = dict(breaks, buttons=dict(breaks["buttons"], **K.breaks()))
+    labels = throw_breaks(folder, breaks)
     if conf.get("low_parry"):
         labels.update(low_parry(folder, conf["low_parry"]))
         parry_combos(folder)
+    if conf.get("attack_reversal"):
+        labels.update(attack_reversal(folder, conf["attack_reversal"]))
     labels.update(counter_breaks(folder, conf.get("wall_break", {}).get("on_counter", [])))
     labels.update(clean_hits(folder, conf.get("clean_hits", {}), conf.get("heat_rules", {}).get("dash_hold", 12)))
     recover_crouching(folder, conf.get("recover_crouching", {}).get("moves", []), conf.get("input_buffer", 8))

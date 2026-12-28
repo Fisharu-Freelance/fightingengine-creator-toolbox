@@ -290,6 +290,12 @@
      "{py}",
      "03_spec/tools/add_crush.py",
      "{tk8}"
+    ],
+    [
+     "{py}",
+     "03_spec/tools/add_push.py",
+     "{tk8}/moveset.motbin",
+     "03_spec/character_spec.json"
     ]
    ]
   },

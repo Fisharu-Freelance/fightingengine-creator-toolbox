@@ -340,7 +340,8 @@ class System:
                 v += BODY / t                                              # see from_body()
             routes.append(dict({"slot": slot, "guarded": False, "reaction": reaction, "override_air": True, "vertical": round(v, 3),
                                 "horizontal": round(back / t, 3), "gravity": round(GRAVITY, 3)}, **when))
-        way = {"launch": lambda s, w: fly(s, "br_relaunch" if w.get("posture") == "air" else "br_launch", *[float(x) for x in (r["launch"] or "0.78/0.80").split("/")], **w),
+        turn = "spin" if num(r["id"]) in self.SPINS else "launch"
+        way = {"launch": lambda s, w: fly(s, "br_re" + turn if w.get("posture") == "air" else "br_" + turn, *[float(x) for x in (r["launch"] or "0.78/0.80").split("/")], **w),
                "blow": lambda s, w: fly(s, "br_reblow" if w.get("posture") == "air" else "br_blow", 0.35, 2.4, **w)}              # ours: distance of a blow (BUTT) is not read
         if counter in way:
             way[counter]("counter", {"counter": True, "posture": "stand"})
@@ -395,6 +396,7 @@ class System:
 
     SPIN = (4, 25)                                                    # quick recovery: once around, not before this frame
     GUARD_ATTACK = {275: (1, 25)}                                    # move: frames with the light guard (wiki); one move per fighter, Alice's is 214P
+    SPINS = (183, 272, 279)                                         # launches without air recovery (wiki "Spinfall": running B, 236P, the third 214K kick)
     HIT_GRABS = {226: 394}                                           # move: throw that follows a hit on an opponent on the ground (8B; found by its clips, 35 and 50 frames)
 
     HIT_GRABS_BLOCKED = {226: 489}                                   # clip the script plays when it is blocked
@@ -548,7 +550,7 @@ class System:
         self.add("movement_set_jump", self.motions(9) + [press(s, pad(r["input"]), 1, 6) for r, s in c.get("jump", [])] +
                  [raw("movement_set_jump_forward_air", {"directions": [9, 6]}, 1, 9, 9), raw("movement_set_jump_back_air", {"directions": [7, 4]}, 1, 9, 9)])
         air = sorted(((pad(i), s) for r, s in c.get("air", []) for i in r["input"].split(" | ")), key=lambda x: "directions" not in x[0])
-        for s in ("movement_set_jump_air", "movement_set_jump_forward_air", "movement_set_jump_back_air", "movement_set_jump_fall"):
+        for s in ("movement_set_jump_air", "movement_set_jump_forward_air", "movement_set_jump_back_air", "movement_set_jump_fall", "a_recover_fall"):
             e = n(s)
             self.add(s, self.air_first(e) + [press(t, i, 1, e) for i, t in air])
         if self.beast:                                               # wall jump: touching a wall in the air, push away from it (or up). Input and way: ours
@@ -556,7 +558,7 @@ class System:
                        "airborne.horizontal_on_entry": "%.5g" % 0.05625, "airborne.landing": "movement_set_jump_land", "push": "false", "floor_support": "false"}, label="Wall jump")
             self.state("a_wall_jump_back", self.mv(50), 23, "movement_set_jump_fall", {"stance": "airborne", "airborne.vertical_on_entry": up, "airborne.gravity_on_entry": -fall,
                        "airborne.horizontal_on_entry": "%.5g" % -0.05625, "airborne.landing": "movement_set_jump_land", "push": "false", "floor_support": "false"}, label="Wall jump, backwards")
-            for s in ("movement_set_jump_air", "movement_set_jump_forward_air", "movement_set_jump_back_air", "movement_set_jump_fall"):
+            for s in ("movement_set_jump_air", "movement_set_jump_forward_air", "movement_set_jump_back_air", "movement_set_jump_fall", "a_recover_fall"):
                 e = n(s)
                 self.add(s, [press("a_wall_jump", {"directions": [9, 6]}, 1, e, 1, {"test": "wall.contact && wall.behind"}),
                              press("a_wall_jump_back", {"directions": [7, 4]}, 1, e, 1, {"test": "wall.contact && !wall.behind"})])
@@ -585,9 +587,11 @@ class System:
         c = self.clips
         c["br_fly"], c["br_away"] = from_body(c["cmn_0088"], "br_fly"), from_body(c["cmn_0086"], "br_away")
         c["br_tripped"] = no_side(c["cmn_0132"], "br_tripped")
-        for name, clip in (("br_launch", "br_fly"), ("br_relaunch", "cmn_0088"), ("br_float", "cmn_0084"), ("br_blow", "br_away"), ("br_reblow", "cmn_0086")):
+        for name, clip in (("br_launch", "br_fly"), ("br_relaunch", "cmn_0088"), ("br_float", "cmn_0084"), ("br_blow", "br_away"), ("br_reblow", "cmn_0086"),
+                           ("br_spin", "br_fly"), ("br_respin", "cmn_0088")):
             self.lent(name, clip, None, "down_after_air", fall, blend=2)
-        self.escapes(("br_launch", "br_relaunch", "br_float", "br_blow", "br_reblow"))
+        self.escapes(("br_launch", "br_relaunch", "br_float", "br_blow", "br_reblow"), ("br_spin", "br_respin"),
+                     ["br_%s_%d" % (k, i) for k, v in SIZE.items() for i in range(1, len(v) + 1)])
         self.lent("br_trip", "br_tripped", 43, "down", blend=2)
         self.lent("br_slam", "cmn_0142", 33, "down", blend=2)
 
@@ -607,29 +611,39 @@ class System:
 
     ESCAPE = 20                                                       # first frame of a flight that can be left; ours, the wiki gives no number
 
-    def escapes(self, flights):
+    def escapes(self, flights, spins=(), hits=()):
         """Air recovery and Hyper Burst out of a flight (wiki: any button; G with a direction chooses where; not from a spin). The flight is the
-        attacker's state but reads the buttons of the fighter in it, and hands over to a role that only Bloody Roar fighters have (24-receiver)."""
-        roles = {"recover": "a_recover", "recover_forward": "a_recover_forward", "recover_back": "a_recover_back", "burst": "a_burst_in"}
+        attacker's state but reads the buttons of the fighter in it, and hands over to a role that only Bloody Roar fighters have (24-receiver).
+        Out of `spins` and out of `hits` on the ground only the burst works."""
+        roles = {"recover": "a_recover", "recover_forward": "a_recover_forward", "recover_back": "a_recover_back", "burst": "a_burst_in", "crouching": "movement_set_crouch"}
         self.rules("24-receiver.ferules", lambda d: d.update(roles), "receiver")
         for name, way in (("a_recover", 0), ("a_recover_forward", -0.0375), ("a_recover_back", 0.0375)):      # out of a flight, + is the way he was thrown
-            self.state(name, self.mv(51), 16, "movement_set_jump_fall", {"stance": "airborne", "airborne.vertical_on_entry": 0.04, "airborne.gravity_on_entry": -0.00547,
+            self.state(name, self.mv(51), 16, "a_recover_fall", {"stance": "airborne", "airborne.vertical_on_entry": 0.04, "airborne.gravity_on_entry": -0.00547,
                        "airborne.horizontal_on_entry": way, "airborne.landing": "movement_set_jump_land", "push": "false", "floor_support": "false"}, label="Air recovery")
+        # one block in the air after it (G or back): every height, then a fall without attack or defence, faster than a normal one
+        fall = {"stance": "airborne", "airborne.landing": "movement_set_jump_land", "push": "false", "floor_support": "false"}
+        self.state("a_recover_fall", self.mv(51), 40, "a_recover_fall", dict(fall, loop="true"), label="After an air recovery")
+        self.state("a_air_guard", "cmn_0032", 20, "a_recover_fall", dict(fall, reversals=[{"start": 1, "end": 20, "target": "a_air_crush", "deflect": True, "levels": ["high", "mid", "low"]}]), label="Air guard")
+        self.state("a_air_crush", "cmn_0033", 60, "a_air_crush", dict(fall, **{"loop": "true", "airborne.vertical_on_entry": 0, "airborne.gravity_on_entry": -0.011}), label="Air guard, blocked: helpless fall")
+        for name, first in (("a_recover", 4), ("a_recover_forward", 4), ("a_recover_back", 4), ("a_recover_fall", 1)):
+            self.add(name, [raw("a_air_guard", {"step": {"directions": ANY, "held": BG, "exact_buttons": False}}, first, 40 if first == 1 else 16, first),
+                            raw("a_air_guard", {"directions": [4]}, first, 40 if first == 1 else 16, first)])
         # a Hyper Beast can't burst again: he stays helpless instead, so that the buttons are no free way out
         self.state("a_burst_in", self.mv(51), 2, "a_burst", label="Hyper Burst out of a hit",
                    events=[("Already a Hyper Beast", {"frame": 0, "clock": "state", "when": {"test": "hyper > 0"}, "goto": "down"})])
         OURS = "opponent.gauge.rival > 0 && "           # the attacker knows whether he fights one of his own game. One without the role would stand up in mid-air
         span = {"frames": "%d, 190" % self.ESCAPE, "clock": "state", "repeat": "true"}
-        for s in flights:
+        for s in tuple(flights) + tuple(spins) + tuple(hits):
             p = os.path.join(self.out, "reactions", s + ".festate")
             t = T.fields(open(p, encoding="utf-8").read(), {"custom_state": "{}"})
             t = re.sub(r"(?m)^movement_fallback = .*\n", "", t)
             t = re.sub(r"(?m)^(next|airborne\.landing) = down_after_air$", r"\1 = self:knockdown", t)
+            t = re.sub(r"(?m)^next = idle$", "next = self:idle", re.sub(r"(?m)^next = movement_set_crouch$", "next = self:crouching", t))
             G.write(p, H.events(t, [
-                ("Hyper Burst", dict(span, frames="2, 190", when={"test": OURS + "held_buttons >= %d" % (P | B | K | BG)}, goto="self:burst")),
+                ("Hyper Burst", dict(span, frames="2, %d" % (int(T.value(t, "frames")) - 1 if s in hits else 190), when={"test": OURS + "held_buttons >= %d" % (P | B | K | BG)}, goto="self:burst"))] + ([] if s not in flights else [
                 ("Air recovery, forward", dict(span, when={"test": OURS + "buttons == %d && input.forward > 0" % BG}, goto="self:recover_forward")),
                 ("Air recovery, back", dict(span, when={"test": OURS + "buttons == %d && input.back > 0" % BG}, goto="self:recover_back")),
-                ("Air recovery", dict(span, when={"test": OURS + "buttons >= %d && held_buttons < %d" % (min(P, B, K, BG), P | B | K | BG)}, goto="self:recover"))]))
+                ("Air recovery", dict(span, when={"test": OURS + "buttons >= %d && held_buttons < %d" % (min(P, B, K, BG), P | B | K | BG)}, goto="self:recover"))])))
 
     # -------------------------------------------------------------------------------------------- guard
     def guard(self):
@@ -922,8 +936,8 @@ def beast_stun(out, lent):
         kind = "guard" if s in ("b_guard_high_hit", "b_guard_hit", "b_guard_crouch_hit") else "hit" if s[2:] in lent and re.search(r"br_(high|mid|low|crouch)_", s) else ""
         if not kind:
             continue
-        n, to = int(re.search(r"(?m)^frames = (\d+)", t)[1]), re.search(r"(?m)^next = (\w+)", t)[1]
-        t = re.sub(r"(?m)^frames = \d+", "frames = 70", t)
+        n, to = int(re.search(r"(?m)^frames = (\d+)", t)[1]), re.search(r"(?m)^next = ([\w:]+)", t)[1]
+        t = re.sub(r"(?m)^frames = 2, \d+$", "frames = 2, 69", re.sub(r"(?m)^frames = \d+$", "frames = 70", t, count=1))
         F.put_state(out, sub, s, G.HEADER_STATE.rstrip("\n") + "\n" + H.events(t, [("End of the stun", {"frames": "5, 69", "clock": "state", "repeat": "true",
                     "when": {"test": "frame >= (opponent.gauge.given > 0 ? opponent.gauge.given : %d) - %d" % (n, 2 if kind == "guard" else 1)}, "goto": to})]))
 

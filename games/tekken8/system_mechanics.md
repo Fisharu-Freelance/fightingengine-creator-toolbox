@@ -8,13 +8,14 @@ Rules and numbers with their sources, and how far each is built for Paul. "Built
 ## 1. What is missing
 Compared with the list "Mechanics" on Wavu's main page (28 December 2026); every page of it has a row in section 2. The order of work is in `characters/paul/edit_list.md`, "Before the next hands-on round".
 
-1. **Back turned:** built (`tekken_back_turned.py`). Not built: u/f+2 as its own move, leaving the crouching turn with f or b.
-2. **Throws:** built, except breaks inside chain throws and the tackle, and throws on a parrying opponent, which can still be broken.
-3. **Clean hits:** built (`clean_hits()`). DPD.df+4 is left out (20 damage beyond range 1, 17 inside).
-4. **Running tackle** (a throw; its clips aren't exported) and **kip-up**. Slide, dive, stomp, shoulder, wall jump attack and jump tween are built (`tekken_run.py`).
-5. **Heat and Rage:** Heat Burst as an extender, longer knockdowns.
-6. **Walls:** wall crush and blast, floor breaks. Lower damage after a break is not possible (2.6.1).
-7. **Pushback** per move; clash, trip and punish counter have no rule we could find yet.
+Everything the sources give a rule for is built for Paul, except:
+1. **Back turned:** u/f+2 as its own move, leaving the crouching turn with f or b.
+2. **Takedown (crouching 1+2):** the just-frame reversal and the arm lock out of the third punch. Tekken 8 has no running tackle: every way into `tac02xk` is the crouching 1+2.
+3. **Clean hits:** DPD.df+4 is left out (20 damage beyond range 1, 17 inside).
+4. **f+1+3, f+2+4:** [wiki Throw] calls them homing, longer and 3 frames slower. Paul's file has seven throw moves and no command for these, so they give the normal throw here.
+5. **Heat:** some knockdowns push further or last longer in Heat (reactions `_EX_heat`, `_EX_short`); ours keep the normal one.
+6. **Walls:** floor breaks. Wall crush, blast and bounce: no rule on [wiki Wall]. Lower damage after a break is not possible (2.6.1).
+7. **Clash, trip and punish counter:** no rule found.
 
 Left out on purpose: Special Style (automatic combos), Ranked, Training mode.
 
@@ -67,9 +68,11 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Counter hit damage | 120% [wiki Attack] | Built | `hit.counter` in `tekken_damage.py` |
 | Punish counter | No reliable rule found | Unconfirmed | Decide after a source is found |
 | Low parry | d/f; 20 frames standing, 10 from crouch; leads to tornado [wiki Low parry, Parry] | Built | `reversals`; Paul only; stand-in animation |
+| Attack reversal | b+1+3 or b+2+4 parries frames 5-12, 25 damage; can't be broken in Tekken 8 [wiki Parry] | Built | `attack_reversal()` in `tekken_defence.py`. The game picks one of four throws by the limb; here one for highs, one for mids. Also catches knees and elbows, which the game doesn't |
+| Pushback | Per move, for hit, block and counter hit | Built | `03_spec/tools/add_push.py` reads metres and frames from the game; `pushback()` in `gen_fe.py`; within 5 cm of the game on 10 moves |
 | Power crush | Absorbs high and mid; loses to lows and throws; armor by about frame 7 [wiki Power crush] | Built | `hit_rules`; b+1+2, db+1+2, Rage Art, Heat Burst (frames 7 to 62) |
 | Throws | Fast highs, side and back versions | Done | `merge_throws()` |
-| Throw breaks | 1, 2 or 1+2; 20 frames, 14 on counter; back throws unbreakable [wiki Throw] | Built | `partner_reaction` on the thrower's state; 14 frames on counter hit, a wrong button loses the break, armoured opponents can't break (`counter_frames`, `lock_out`). Missing: a parrying opponent can still break; chain and tackle breaks |
+| Throw breaks | 1, 2 or 1+2; 20 frames, 14 on counter; back throws unbreakable [wiki Throw] | Built | `partner_reaction` on the thrower's state; 14 frames on counter hit, a wrong button loses the break, armoured opponents can't break (`counter_frames`, `lock_out`). A parrying opponent can't break either (gauge `armour` during the parry) [wiki Parry] |
 | Clash | Two attacks cancel | Unconfirmed | Rule not covered in the sources. Engine has `clash` (`priority`, `reaction`) and `on_clash` |
 | Perfect-input moves | Stronger version on exact timing | Built | `PERFECT`, `EXACT` in `build_spec.py`; a missed window gives the ordinary version |
 
@@ -79,7 +82,7 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 |---|---|---|---|
 | Heat timer | 900 frames; burst spends 300 [wiki Heat] | Done | Engager 900, Burst 600 |
 | Once per round | Yes | Done | `heat` gauge, max 1 |
-| Heat Burst | Armour 7 to 62, works also as a combo extender | Partial | Slow motion, armour and voice built. Extender not built |
+| Heat Burst | Armour 7 to 62, works also as a combo extender | Done | Slow motion, armour, voice. On an airborne opponent `air_route` gives it the game's own flight (reaction `aDw_ZB_AO`: 67 frames to the floor, 0.69 m); `reach_up` makes it reach juggled bodies |
 | Engagers | Start Heat on hit, +9 | Done | `tekken_heat.py`; five moves |
 | Heat Dash | Forward held with an engager in Heat; spends the rest; +5 on block | Done | The game's `_STD` reactions belong to it. It heals too (`tekken_heat.py`) |
 | Heat Smash | Spends the rest | Done | By request slow motion instead of a cut scene |
@@ -112,7 +115,7 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 |---|---|---|---|
 | Wall splat | High, normal and low versions | Built, one version | `wall_impact`, `wall_hold`, `wall_damage`; engine wall reactions in `32-surface_reactions.ferules` |
 | Wall limit | Limited per combo | Built | Two splats, the second only with moves under `resplat` (`wall_splats` in the Fairness System) |
-| Wall crush, blast, bounce | Special wall reactions | Missing | `reaction_routes` with `near_wall`, `wall_contact` [manual] |
+| Wall crush, blast, bounce | No rule on [wiki Wall] | Left out | - |
 | Wall break, balcony | 15 recoverable damage [wiki Stage break] | Built | See 2.6.1. Extra damage comes from the stage, 4 of 100 |
 | Floor break | Spike on a breakable floor | No setting found | - |
 | Test stage with walls | - | Built | `build_cage.py` (solid walls), `build_dojo.py` (breakable walls and a ledge) |
@@ -137,7 +140,8 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 |---|---|---|---|
 | Techs | Window about 10 frames; safe for 19 [wiki Tech recovery] | Done | `add_techs()`: 8 frames, safe for 18 |
 | Wakeup kicks, rolls, toe and spring kick | Shared by everyone | Done | `add_wakeups()` |
-| Kip-up (hold forward while falling) | [wiki Wake-up] | Missing | New landing route |
+| Kip-up (hold forward while falling) | A kick, i28-31, 4 damage, 45 frames; a tap gives the normal tech [wiki Wake-up] | Built | `add_kip_up()` in `tekken_floor.py` |
+| Takedown | Crouching 1+2: punches 5, 5, 5, 15 or arm lock 25; 1+2 within 9 frames escapes, later 1 or 2 against the punch, 1+2 against the arm lock | Built | `tekken_tackle.py`, `takedown` in the mechanics file |
 | Hits on grounded opponents | Set per move (L, M on the wiki) | Built | `ground` in the spec, `hits_down`, `floor_reach()`; spins and flips: `floor_hits` |
 | Stagger, crumple | Special stuns | Partial | Only the reactions `pick_reaction()` maps to |
 | Trip | Falls from being hit while running or stepping | Unconfirmed | No source read |
