@@ -1,7 +1,6 @@
 # 2D-style moves in FightingEngine: fireballs, travelling spins, rising uppercuts
 
-From the engine's manual (0.1.0, chapters 06-08, 11-13, 16) and its field list `combat-fields.json`. **Nothing here has run in the engine yet**: the tests are at the end.
-FightMan ships no projectile and no motion input like 236; the manual's elbow examples show the projectile fields.
+From the engine's manual (0.1.0, chapters 06-08, 11-13, 16) and its field list `combat-fields.json`. **Played in the simulator on 28 December 2026 with Terry**, who has all of these moves: results at the end. Working example to copy from: `games/kof_maximum_impact/tools/kofmi_system.py`, `kofmi_effects.py`.
 
 **Short answer**
 | Move | Possible? | Missing |
@@ -33,7 +32,7 @@ damage = 7
 | Several hits | `phase_sequence`, phase with `repeat.count` and `repeat.interval` |
 | Stops at walls | lifetime `frames`, or `arena_exit_margin`; touching the floor removes it |
 | Chip | `guard_damage` in the attack |
-| Clash of two fireballs | **no field found.** Way round: give both a hit limit and accept that they pass each other, or test T2 |
+| Clash of two fireballs | **no field found.** They pass each other and both hit (played) |
 | Moves that ignore fireballs | `NotHitBy`, `level = projectile` |
 | Reflect or absorb | absorb: `NotHitBy`; reflect: not found. A copy fired back by `on_hurt` is an idea, not tried |
 
@@ -83,16 +82,21 @@ duration = 8
 
 **Conflict to know:** in this project down and up also mean crouch, sidestep and jump. 236 begins with down, so the crouch start must have the special's routes too.
 
-## Engine tests to run
-Copy FightMan as `Test2D`, put the move on `elbow` or a new state, then start with `python 07_test/tools/simulate.py --player "<...>\Test2D\character.fedef" "..."`
-(its buttons 1-4 are B7, B6, B5, B8: bind the command to `B7` for button 1).
-| # | Files and input | Expected |
+## Results (simulator, Terry against Paul and Terry)
+H = number in Skullomania's `hybrid_plan.md`, T = the older list. Not seen by a person yet.
+| # | Question | Result |
 |---|---|---|
-| T1 | the fireball above, command `D, DF, F + B7`; `"n:60 d:3 df:3 f+1:3 n:120"`, `--far 1.5` | state starts, opponent hit about 1.5 m / 0.07 = 21 frames after frame 14 |
-| T2 | T1 on both sides, same input after `\|` | shows whether projectiles pass each other (expected: yes, both hit) |
-| T3 | T1, opponent `u:3` (sidestep) when the ball leaves the hand | no hit |
-| T4 | uppercut with `NotHitBy` 1-8; opponent's jab timed to frames 1-8, then 9-12 | no hit, then hit |
-| T5 | jump attack landing behind the opponent, who holds back | tells which side has to block |
-| T6 | 623 above 236, input `f d df f+1` | uppercut, not the fireball |
-| T7 | T1 with `projectile.count.ball == 0`, input twice within 40 frames | one ball |
-| T8 | T1 fired 1 m from a wall (`--stage cage`) | ball ends at the wall or its lifetime, no error |
+| H1 | Does a sidestep beat a rush? | **Yes, in time.** Started 9 frames before the rush: missed on both sides. Started with it: one side missed, the other was hit. 6 frames or more later: hit, or guarded |
+| H2 | Special blocked standing **and** crouching | **Works:** `both_heights()` in `tekken_defence.py` for hits, two shots with split postures for fireballs. Low beats standing guard, overhead beats crouching guard |
+| H3, T5 | Jump-over: which way to block | **Away from where the attacker is now**, as in 2D games: after he has crossed, the direction switches. Holding the old one, or nothing: hit |
+| H4, T6 | 236, 623, both sides of the screen, next to tap = sidestep | **Works** from standing, while walking and as player 2. A down of 3 frames starts a crouch first, no sidestep. 623 with a wrong diagonal gives a normal. 236236 not in this round |
+| H5 | Normal into special | **Works** on hit and on guard. On a miss the special waits until the normal is over. If a chain and a special share the button, the order of the routes decides |
+| H6, T4 | Rising move, safe in frames 1-4 | **Works exactly:** jabs that arrive in frames 1-4 miss, from frame 5 they hit |
+| H7, T1-T3, T7 | Fireball | **Works.** Flies along the thrower's own direction. From 3 m a sidestep started as he begins beat it in 7 of 8 tries; at 2 m a ball of 30 cm radius always hit. Early steps lose: he aims when the move starts. Two at once: refused by the entry condition |
+
+**For `line` moves:** `turn.entry = face` and **no** `turn.phases` is the whole recipe: he aims at the first frame and never turns again (measured: `yaw` stays the same through the move).
+**For Skullomania's Ball:** a radius of 20 cm or less, or a late launch, if a sidestep should also beat it at 2 m.
+
+Open: super freeze (`SuperPause`), fireball at a wall (T8), rush and fireball against sidesteps of other fighters than Paul.
+
+**Reading a trace:** `yaw` is the body's direction. `facing_offset_degrees` is only the angle left to the opponent, so the sum of both always points at him: that is not tracking. And no damage may be a guard: read the state.
