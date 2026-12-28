@@ -6,6 +6,7 @@ Goal: anyone with a game's files can turn one of its fighters into a FightingEng
 | Task | Load | Leave out |
 |---|---|---|
 | New game or character | `_shared/new_character.md`, the contract of the current stage, `games/<game>/game.md` | other games and characters |
+| New stage | `_shared/stages.md` | characters and games |
 | Damage between games, fairness settings | `_shared/fairness/README.md` | character files |
 | Fireballs, tatsus, dragon punches, supers, command inputs | `_shared/2d_style_moves.md` | |
 | Jump-ins against fighters without an anti-air | `_shared/anti_air.md` | character files |

@@ -162,6 +162,8 @@ Loading takes up to 40 s. Set `ready_frames` and `intro_frames` in the pack's ro
 | `hit_stun` or `block_stun` on a move is refused | they are not plain fields | `combat_rules = {"block_stun":20,"hit_stun":27}`; formulas such as `"hit.counter ? 0 : 27"` work |
 | A body hit on the floor lands the wrong way round | the engine turns the body until its pose fits the first frame of the reaction | the first frame must lie as the body lies: one frame of the lying pose in front of the clip - `floor_clips()` in `tekken_floor.py` |
 | Walls don't turn see-through | the stage has no `camera_occlusion`; it is off by default | `camera_occlusion` in stage.json: everything nearer to the camera than the fighters by `margin` fades within `fade_distance`, except below `ground_height` - `build_dojo.py` |
+| The sky of a stage shows stripes | the stage's lamps light each face of the ring differently | base colour black, picture only as emission - `own_light` in `build_stage.py` |
+| An imported model with bones comes in as a white ball | Blender adds a helper ball for bones and it was taken for the model | leave out `custom_shape` of the bones - `model()` in `build_stage.py` |
 | A sidestep can't be cut short by another one | the step states had no routes for up and down | `step_commands()` in `gen_fe.py`; the window starts after the tap that began the step |
 | A juggled body drops to the floor in the middle of its flight | `hit_stun` also ends air reactions | `"hit.in_air ? 0 : 27"` (0 = the reaction's own length) - `tekken_recovery.py` |
 | No early input after blocking | block stun passed through `guard_ready`, one frame without commands | block reactions lead to `idle` - `tekken_input.py` |
