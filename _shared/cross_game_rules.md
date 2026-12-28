@@ -1,6 +1,6 @@
 # When fighters from different games meet
 
-How the rules of two games share one match, so that it stays fair. Written 27 December 2026 for Paul (Tekken 8) and Alice (Bloody Roar Extreme).
+How the rules of two games share one match, so that it stays fair. Examples: Paul (Tekken 8) and Alice (Bloody Roar Extreme).
 **[sim]** = tried in FightingEngine's simulator. **Proposal** = not tried yet.
 
 ## Who wins
@@ -22,6 +22,18 @@ That is the **Fisharu Fairness System**: `_shared/fairness/README.md`.
 | Wall wear | the attacker's move (`wall_damage`), against the strength in the stage [sim] |
 | Rounds, time, ring | the match and the stage |
 
+## Breaking throws
+Every fighter breaks a throw with the buttons of its own game (user, 28 December 2026; will be iterated on). Three settings, no code:
+
+| To change | Edit | Rebuild |
+|---|---|---|
+| Which button of a character counts as Tekken's 1 or 2 (both = 1+2) | `throw_break` under `sheet` in `characters/<name>/recipe.json`: `{"1": "P", "2": "K"}`. Without it: the buttons 1 and 2 | that character |
+| Which break a throw needs | `throw_breaks.buttons` in `06_mechanics/mechanics_paul.json`: `"1"`, `"2"`, `"1+2"`, `"1 or 2"` | Paul, dummy |
+| How long there is time | `throw_breaks.frames` for all, or `{"break": "1+2", "frames": 14}` on one throw | Paul, dummy |
+
+Bloody Roar: P = 1, K = 2, P+K = 1+2, either for the generic throws. How it works: a character publishes its two buttons as the gauges `break_one` and `break_two`
+(`break_buttons()` in `tekken_defence.py`); the thrower reads those, because it can read the opponent's gauges and buttons but not its variables. FightMan has no such gauges and uses 1 and 2.
+
 ## Walls that break
 FightingEngine has them, though its manual doesn't say so [sim]:
 - `arena.walls` = `[[x1, z1, x2, z2], ...]`, `arena.wall_durability` = one number per wall (0 = never breaks), `arena.min_wall_break_damage` = least wear per crash.
@@ -34,7 +46,7 @@ character's mechanics file, in one of two ways (or both, single moves win):
 | | Original | Setting |
 |---|---|---|
 | Tekken 8 (built, Paul) | certain moves break a wall, the others splat; hard walls need two such hits | `"moves": {"<state>": 100, ...}`, everything else 0 |
-| Bloody Roar (proposal) | every crash wears the segment down, harder hits more | `"per_damage": 2`: a hit of 25 points takes half a normal wall |
+| Bloody Roar (built, Alice) | every crash wears the segment down, harder hits more | `wall_per_damage` in `bre_system.py`: 5 x power x factors |
 
 What happens around a break [sim]:
 - **Next round:** the engine puts every wall back. We found no setting for that, so Tekken's "stays broken" can't be copied.
@@ -42,7 +54,7 @@ What happens around a break [sim]:
 - **Free flight stops at the wall:** the wall breaks, but the body drops in front of the gap. The knockdown reaction does fly through, so moves that break a wall in one hit use it on a
   standing opponent within 0.65 m of a wall: `"near_wall": true` on a reaction route (`BREAK_ROUTE` in `gen_fe.py`). In the air there is no such route: a juggled body still stops there.
 - **Extra damage:** `wall_damage` never costs health. A damage zone just behind the wall does: `hazards` in stage.json with `only_when_hit` and `uses` 1 (once per round). It belongs to
-  the stage, so it is the same for both fighters: 8 of 100, Tekken 8's 15 of 190.
+  the stage, so it is the same for both fighters: now 4 of 100 (Tekken 8's own 15 of 190 would be 8; the user found that too much).
 - **The picture** of a wall is an ordinary part of the stage's model and stays. A stage script (`.fes`) hides it: `part.<n>.hidden = 1` once a fighter is behind the wall. Accepted by
   the stage checker, not seen in the editor yet.
 - **A drop behind the wall:** floor triangles at a lower height. With a `motions` row (`area`, `knocked`, no `ring_out`) a body knocked over the edge plays `pit_knocked` and the fight goes on below.

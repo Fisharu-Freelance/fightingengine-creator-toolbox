@@ -1,6 +1,7 @@
-# Fisharu Fairness System 1.1
+# Fisharu Fairness System 1.2
 
-Lets fighters from different games meet on equal terms. Every fighter keeps its own game's combo rules; the system only sets how big the damage is.
+Lets fighters from different games meet on equal terms. Every fighter keeps its own game's combo rules; the system sets how big the damage is and a few
+defaults for what the games leave open.
 Factors for new fighters are calculated when they are built. You can change every number and rebuild.
 
 ## The rules
@@ -14,6 +15,23 @@ Factors for new fighters are calculated when they are built. You can change ever
 4. **Time is the same.** All games so far run at 60 frames a second; frame data is copied.
 5. **Own system, own cost.** Heat, Rage, Beast and Hyper stay as in their game. Nobody starts a round with something the original has to earn.
 6. **The ends of a match are neutral.** Rounds, time, ring and wall strength come from the stage or the match.
+7. **Two wall splats per combo** (the user's choice, 28 December 2026). A combo may throw the opponent against a wall twice, so "resplat" routes work. This is a default: a game with
+   a rule of its own keeps it, and so does a game this would hamper. Then `games/<game>/damage_rules.json` gets
+   `"wall_splats": {"per_combo": 1, "why": "..."}`. Tekken 8 and Bloody Roar Extreme use the default; Bloody Roar's data shows no limit of its own.
+8. **Nobody is without an anti-air** (the user's choice, 28 December 2026; not built yet). A fighter whose game gives them none gets the **generic anti-air**, until the character's
+   creator designates a move of their own. It defends against jump-ins from the front. It does not always hit cross-ups, where the jumper lands behind the defender.
+9. **Anti-airs that also stop cross-ups are special** (the user's choice, 28 December 2026; not built yet). They are given out one by one, as balance or character variety asks for it, never by
+   default. Suggested: a move that swings in an arc over the defender's own head, ideally one that already has high crush or armor in its original game.
+
+10. **Cost and difficulty are rewarded** (the user's choice, 28 December 2026; the check doesn't measure it yet). A combo or sequence that spends a resource (Heat, Rage, beast gauge,
+   Hyper, meter, own health) or is technically demanding (tight timing, just frames, hard motions, long routes) is expected to give more than a plain one: more damage, more carry
+   distance, or a better setup against the opponent getting up (oki). One of the three is enough. So:
+   - compare like with like: plain combos with plain ones, costly or hard ones with each other;
+   - a hard or costly combo that beats a plain one is no reason to lower a factor. One that gives nothing extra is worth a look;
+   - the original's own reward comes first. Add one only where the original has none or it got lost in the port;
+   - the upper limits under `check` still hold: best plain combo 50% of the health, best with gauge about 75% (user, 28 December 2026), both without wall combos, which may do more; carry 6 metres: combos must not easily end in a ring-out from the start position.
+
+How rules 8 and 9 work in detail: [_shared/anti_air.md](../anti_air.md).
 
 If a comparison is far off: first check the combos, then the game's factor, then the fighter's. Never the frame data.
 
@@ -29,6 +47,7 @@ If a comparison is far off: first check the combos, then the game's factor, then
 | `fighter_factor` | extra factor for one fighter: 1.1 = 10% more damage |
 | `balance_strength` | `false` switches rule 3 off |
 | `factor_limits` | the smallest and largest factor `"auto"` may choose |
+| `wall_splats` | wall splats per combo for every game without its own rule, 0 to 5 |
 | `check` | the limits of the check below |
 
 To go back, set `"auto"`, 1.0 and `true`. Every built project holds a `fairness.json` with version, factor and two marks: **custom** = built with your numbers, **provisional** = the
@@ -71,5 +90,7 @@ Six hits of 20 points each, in the original's own rules:
 ## Versions
 | Version | Date | Change |
 |---|---|---|
+| 1.3 (rules agreed, not built) | 28 December 2026 | New: rules 8 and 9, a generic anti-air for every fighter without one, and cross-up anti-airs given out one by one. Rule 10: cost and difficulty are rewarded. Limit for the best combo with gauge 70 -> 75% (already in `settings.json`). To build for rule 10: mark each combo in `fairness_combos.json` as plain, costly or hard, and let the check compare the groups and the oki |
+| 1.2 | 28 December 2026 | New: rule 7, two wall splats per combo as a default that a game can replace |
 | 1.1 | 27 December 2026 | Bloody Roar factor from real combos: 0.887 -> 0.997. Combos can be given as a total |
 | 1.0 | 27 December 2026 | Named and versioned. Factors calculated at build time, settings file, stamp in each project, check. New: rule 3. Before: only the factor, typed into Alice's recipe (0.914) |

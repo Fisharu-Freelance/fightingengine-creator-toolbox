@@ -1,6 +1,6 @@
 # Code map: what is general and what belongs to a game
 
-State on 2026-12-27. The documents are split by game; **the code is not yet**. The next game shows what really has to change, so nothing is
+The documents are split by game; **the code is not yet**. The next game shows what really has to change, so nothing is
 split in advance.
 
 | Tool | Belongs to | Note |
@@ -8,11 +8,12 @@ split in advance.
 | `pipeline.py`, `pipeline.cmd` | any | Steps, their state and commands. Steps: `_shared/steps.json`, Paul `games/tekken8/steps.json`; paths: `characters/<name>/recipe.json` |
 | `games/fighter_maker/tools/` | Fighter Maker (PlayStation) | Extraction from the disc image; guide `EXTRACT.md`. Needs Pillow in Blender's Python; previews use `bre_preview.py` |
 | `games/street_fighter_ex2_plus/tools/` | Street Fighter EX2 Plus (PlayStation) | Voice, shared sounds, motions and move data of a fighter; guide `EXTRACT.md` |
+| `games/kof_maximum_impact/tools/` | KOF: Maximum Impact (PlayStation 2) | Extraction from the disc image; guide `EXTRACT.md`. Tested in full for Terry only |
 | `games/bloody_roar_extreme/tools/` | Bloody Roar Extreme (Xbox) | Extraction from the disc image; guide `EXTRACT.md` |
 | `01_extract/build_manifest.py` | any | Sorts by file type; knows Unreal/FModel types best |
 | `02_normalize/tools/uemodel.py` | Unreal games | Skeleton from FModel's `.uemodel` |
 | `02_normalize/tools/` `tk8*`, `export_*`, `stance_follow`, `bake_textures`, `wavu_compare`, `build_movelist` | Tekken 8 | Formats, materials and wiki of that game |
-| `03_spec/tools/` (all) | Tekken 8 | `tk8*` are the same files as in stage 2 (identical copies; `stance_follow` differs) |
+| `03_spec/tools/` (all) | Tekken 8 | `tk8*` are the same files as in stage 2 (identical copies; `stance_follow` differs). After `build_spec.py` always `add_cancel_timing.py` and `add_crush.py` (crouch and jump frames of each move) |
 | `04_blender/tools/tk8_anim_import.py`, `tk8_weights.py` | Tekken 8 | Bone names, helper bones |
 | `04_blender/tools/build_model.py` | any | Parts -> one Blender file. `"weights": "tk8"` adds Tekken's helper bone rules |
 | `04_blender/tools/make_pack.py`, `import_pack.py` | any | The add-on's FE tab and the editor's New Character Sheet as commands |
@@ -30,14 +31,14 @@ split in advance.
 | `05_generate/tools/tekken_heat.py`, `tekken_input.py` | Tekken 8 | Heat rules, recoverable health; early input after block and hit |
 | `05_generate/tools/build_character.py` | any | First version from a move table; borrows the rest |
 | `05_generate/tools/merge_form.py` | any | Puts a second form (transformation) into a built project |
-| `games/bloody_roar_extreme/tools/bre_system.py`, `make_table.py`, `check_moves.py` | Bloody Roar Extreme | All rules of that game on a built character; move tables from the extraction; plays every move |
+| `games/bloody_roar_extreme/tools/bre_system.py`, `make_table.py`, `check_moves.py`, `compare_wiki.py` | Bloody Roar Extreme | All rules of that game on a built character; move tables from the extraction; plays every move; compares `moves.csv` with a saved wiki page. Crush frames: `characters/<name>/body_frames.csv` |
 | `05_generate/tools/fit_body.py` | any | FightMan's hit and hurt shapes on another skeleton; floor points measured on the model's skin |
 | `05_generate/tools/build_dummy.py` | Tekken 8 | Training opponent; `add_basics()` is also what `build_character.py` borrows from |
 | `05_generate/tools/heat_chain.py`, `05_generate/art/heat_chain.png` | Tekken 8 | The Heat sign; the PNG may be replaced. Reads a PNG without extra libraries, also useful for other fighters |
 | `05_generate/tools/training_drills.py` | Tekken dummy | It attacks by itself: 12 defence drills, one row each in `DRILLS` |
 | `05_generate/tools/make_dummy.py`, `make_sound_bank.py` | any | Dummy from a built project; sound list |
 | `06_mechanics/mechanics_paul.json` | Paul | Holds Tekken's shared numbers too. `heat_moves`: Heat versions of moves; `charged_copies`: held versions the game's list lacks |
-| `07_test/tools/checklist.py` | any | Shows `characters/<name>/test_checklist.html` and saves the marks in `test_results.json` |
+| `07_test/tools/checklist.py` | any | `.\pipeline checklist`: shows `characters/<name>/test_checklist.html` and saves the marks in `test_results.json` |
 | `07_test/tools/simulate.py` | any | Its button names are 1-4 |
 | `03_spec/tools/read_tech_sheet.py` | Tekken 8 | Reads a character's tab of Applay's Tekken 8 Library from the web |
 | `07_test/tools/find_combo.py` | any | Timing of combos from a guide; list in `characters/<name>/combos.json` |
@@ -53,4 +54,4 @@ split in advance.
 5. **Movement:** hold back or neutral to guard, sidesteps, d/f parry and Tekken's dashes are built in. A game with a guard button, no sidestep or chain jumps needs other rules.
 6. **`apply()` in `gen_fe.py` adds Tekken's combo rules to every attack** (bound, wall routes). `"combo_rules": false` on a state leaves them out, as the dummy does.
 
-The order for splitting the code without changing Paul is in `games/tekken8/system_mechanics.md`, section 6.4.
+The order for splitting the code without changing Paul is in `games/tekken8/system_mechanics.md`, section 4.4.

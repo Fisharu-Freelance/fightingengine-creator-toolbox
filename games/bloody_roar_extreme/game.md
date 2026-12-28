@@ -1,6 +1,6 @@
 # Bloody Roar Extreme: sources, formats and tools
 
-State: investigated only (27 December 2026), nothing ported. Marks: **P** proven from the bytes, **L** likely, **?** unknown.
+Alice is ported (`characters/alice/`). Marks: **P** proven from the bytes, **L** likely, **?** unknown.
 **To extract a fighter: `EXTRACT.md`** (one command, for people and for AI).
 Pictures, meshes and the full report: `01_extract/raw/bloody_roar_extreme/alice_investigation/` (local only).
 
@@ -24,6 +24,9 @@ Pictures, meshes and the full report: `01_extract/raw/bloody_roar_extreme/alice_
 | Health, attack and defence per form | same file | list at the start of the script | `bre_stats.py` | works for all 17 |
 | Inputs, links between moves | same file; the basic attacks are fixed in the program | command inputs and string lists. **They count attacks from 0: add 144** | `bre_moves.py` | works for all 17: `input`, `press_until`, `next_starts` |
 | Throws (both fighters) | same `.seq` and `.mot` | action of the victim = the thrower's + 80, clip usually + 32, in the **thrower's** file | `bre_moves.py` (`throws.csv`), `throws.png` | works for all 17 |
+
+**Names and inputs of the other fighters' command moves:** `characters/*.md` in the user's folder `Bloody_Roar_Extreme_Markdown_Reference` (local only, by ChatGPT from an Xbox guide).
+Good for naming moves; Cronos has no list. Inputs, damage and frames come from `inputs.csv` and `moves.csv`.
 
 `extract_character.py` runs all steps; `bre_preview.py` draws pictures for checking; `open_in_blender.py` shows model and clips in Blender.
 Nothing in a fighter's own files is encrypted or compressed.

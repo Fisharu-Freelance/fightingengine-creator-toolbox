@@ -4,6 +4,7 @@ Only what comes from Tekken 8's data or rules. Engine facts are in `KNOWLEDGE.md
 its fighting rules in `system_mechanics.md`. Rows that name a single move are Paul's; they stay here because the cause is in the game's data.
 
 ## Data facts
+- In our code and in these rows "bound" means Tekken 8's tornado: the state is called `nj_bound`, the gauge `bound`. Normal-hit tornados are listed under `reactions` in `mechanics_paul.json`.
 - Cancel entry: `command` (high dword = buttons 1/2/4/8 | 0x40000000, low dword = direction bits), `window` (start,end),
   `start_frame` = when the follow-up begins (→ FE `execute`), `move_id`, `option`. Command 0x8012 = shared group list.
 - Most stance/movement cancel lists are mainly 0x8012 group lists; `build_spec.py` expands them for every state
@@ -36,6 +37,11 @@ its fighting rules in `system_mechanics.md`. Rows that name a single move are Pa
 | Win / lose pose snaps to default | *_hold states still used FightMan clips | `round_win_hold`, `round_lose_hold` in `mechanics_paul.json` (untested) |
 | Damage too high | Tekken damage on 100 health | DAMAGE_SCALE = 100/190 — `gen_fe.py`, hits and throws (checked in the simulator) |
 | Nothing connects after the first hit of a low parry combo | the parry spends the bound, so every hit counted as one after a bound: low and far | the rule `after_bound` also asks for `parried < 0` - `parry_combos()` in `tekken_defence.py` |
+| No sidestep out of a sway (sway cancel, Deathfist) | the sway states had only their attacks; the game goes to `Bodyswy2` with all normal routes | `STANCE_SIDESTEP` in `gen_fe.py` |
+| d, d/f, d, d/f gives no Deep Dive | the crouch dash waited for forward; command 0x408 (d/f pressed anew) was read as d/f held | `CROUCH_DASH`, `DIVE_AGAIN` in `gen_fe.py` |
+| Highs hit moves that duck, lows hit moves that jump | the status of a move and its change (property 0x81FC) were not read; the `airborne` mark alone doesn't stop lows | `03_spec/tools/add_crush.py`, `crush()` in `gen_fe.py` |
+| Attacks out of a stance come out too early | the game's start frame was used only for states with hits | `string_timing()` in `gen_fe.py` |
+| Second wall splat never happens in a combo on the wall | hits on a splatted body only hold or drop it | moves under `resplat` in the mechanics file; limit: `wall_splats` in the Fairness System |
 | Only the first hit of a string connects as a combo ender (Paul's d+4,2,1+2) | that hit throws the opponent 2 m up | list the string's first hits under `string_lift` in the mechanics file: a small fixed lift |
 | The first hit after a low parry does full damage | the parry is no hit, so the combo count was still 0 | the parry's state notes the frame (`set.parried`), the damage rows accept it like a launcher - `tekken_damage.py` |
 | Combo damage off, or full damage again after a bound | FightMan scales grounded strings too, and `hit.juggles` restarts after a bound | own `air_hits` counter in `tekken_damage.py`; percentages under `damage_scaling` in `mechanics_paul.json` |
@@ -47,7 +53,6 @@ its fighting rules in `system_mechanics.md`. Rows that name a single move are Pa
 | ws1,2 and ws3,2 missing | not in the generated move list | added to `paul_movelist_DRAFT.json`; clips through `add_clips.py` |
 | d+1,4,2 skips the 4 | game start frame is one before the hit | `string_timing()` - `gen_fe.py` |
 | Wrong launches / knockdowns | reaction guessed from one letter of the Wavu note | `pick_reaction()` + `wavu_paul_notes.json` - `build_spec.py` |
-| Tornado should be the old bound | no bound mapping | BOUND_ROUTE + `bound` gauge - `gen_fe.py`; normal-hit bounds under `reactions` in `mechanics_paul.json` |
 | f+2 and running 2 do only the strike | hit-throw transition not exported | `hit_throws`, `throw_pairs` - `mechanics_paul.json` |
 | Running 2 grabs only airborne opponents | `when` limited it, as on Wavu | drop `when` under `hit_throws` (`throw_needs_hit` already excludes block) - `mechanics_paul.json` |
 | Thrown opponent stands up for 3 frames, then lies down | victim clip ends face down, next state is face up | `victim_next = down_prone` - `mechanics_paul.json` |
@@ -62,7 +67,7 @@ its fighting rules in `system_mechanics.md`. Rows that name a single move are Pa
 | Paul ends a sidestep crouched with his back turned | names ending in `Rv` are the back-turned set | `REBIND` - `assemble_project.py` |
 | Perfect input always or never comes out | windows were widened for strings | `EXACT` / `PERFECT` - `build_spec.py` |
 | Bound refused in a fresh combo, or possible twice in one | a 4-second timer set by any tornado move that landed | set only while the opponent is in `borrowed:0::nj_bound`, cleared by the hit with `combo.hits == 1` - `state_text()`, BOUND_* in `gen_fe.py` |
-| Bound floats 2 m up, no time for a dash after it | the engine's juggle flight ran before FightMan's bound clip | own state `nj_bound` with Tekken 8's `aDw_tatakiB`; `vertical`/`horizontal` 0 in BOUND_ROUTE; timing in TIMING/HITTABLE - `tekken_bound.py` |
+| The opponent floats 2 m up in the tornado, no time for a dash after it | the engine's juggle flight ran before the clip | own state `nj_bound`; `vertical`/`horizontal` 0 in BOUND_ROUTE - `tekken_bound.py` |
 | After a d+1+2 opener the bound counted as unused | at contact `combo.hits` still has the count before the hit, so the second hit reads 1 | every move marks the bound used when it hits an opponent in the bound state - `state_text()` |
 | Combos after a bound carry too far | hits after it used the normal juggle pop and drift | AFTER_BOUND in `gen_fe.py` (`vertical` 3.0, `horizontal` 1.2) |
 | 1+2 comes out in 15 frames | release acted at once | `execute` on `extra_commands` - `mechanics_paul.json` |

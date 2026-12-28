@@ -49,8 +49,8 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
   `opponent_update_pause` is one freeze per move only (`[first,last]`, or updates x period frames).
 - `reaction_routes` rows (first match wins) choose a reaction by posture, state, gauge ...; the check runs before this hit's own
   gauge changes, so an attacker gauge set on contact works as "once per combo" (gauge `bound`).
-- **Wall splat**: `surface_reactions.wall_medium` names the state (ours: `tk_wall_splat`, clip `wDm_AirF_00`, its height made in `tekken_wall.py`).
-  `combo.limits.wall = 1` allows one per combo, `after_wall = 80` scales the damage after it. The check for wall states follows every
+- **Wall splat**: `surface_reactions.wall_medium` names the state (ours: `tk_wall_splat` in `tekken_wall.py`).
+  `combo.limits.wall` = splats per combo (from `wall_splats` in the Fairness System), `after_wall = 80` scales the damage after one. The check for wall states follows every
   later branch, so no wakeup attack can be reached from one: the opponent gets up by itself.
 - **States one fighter lends the other** (victim reactions, wall falls; `borrowed:` in a trace) must not lead to a state with attack branches:
   "Outgoing wall graph must be passive". A borrowed state returns to the owner's own sheet with `next = self:<role>` (roles in 24-receiver)
@@ -63,6 +63,8 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 - Other field names worth knowing (from combat-fields.json): `queue_ahead_frames` (character input queue), `string_execute`,
   `throwable`, `throwable_by_move`, `opponent_throwable`, `state_kind`, `stance`, `body_marks`, `custom_state`.
 - `.feanim` `pose_times = [t, t, ...]` (seconds, one per state frame): repeat one time to hold a pose.
+- **Crush, frame by frame:** `body_marks = [{"frames":[a,b],"crouching":true}]` makes highs miss. `"airborne":true` only makes hits juggle; for lows add an event with `frames = a-1, b-1`,
+  `repeat = true`, `controller = {"type":"NotHitBy","level":"low","duration":1}` (level is a name, not a list). Written by `crush()` in `gen_fe.py`.
 - Controllers usable in scripts: `SuperPause` (stops the opponent; `pause_rank`, `pause_projectiles`), `HitBy`/`NotHitBy`,
   `AttackMulSet`, `DefenceMulSet`, `Helper`.
 - In a state's `when`: `{"opponent":{"from":["borrowed:0::<state>"]}}` sees a state our own move lends (the plain name does not match; `borrowed:1::` when the attacker is player 2, checked by simulator).
@@ -125,10 +127,13 @@ Loading takes up to 40 s. Set `ready_frames` and `intro_frames` in the pack's ro
 | Armour absorbs a low or throw | the attacker's move lacks `traits.low_hit` / `traits.throw_hit` | `tekken_defence.py` marks every state of Paul and the dummy; FightMan's files have comments behind values, strip them. The original FightMan has no marks |
 | Low parry doesn't come out, d/f blocks instead | a state with `holds_guard` blocks before `reversals` are read | d/f has its own crouch states without it (`low_parry()` in `tekken_defence.py`) |
 | Throw can't be broken | the victim's lent state takes no input | the thrower's `_n` state reads `opponent.buttons` and leaves with `partner_reaction`; a route needs an input, so all nine directions. Buttons per throw: `throw_breaks` in `mechanics_paul.json` |
+| A fighter of another game can't break throws with its own buttons | the thrower looked for Tekken's buttons 1 and 2 | `throw_break` in the character's recipe, published as gauges `break_one` / `break_two` (`_shared/cross_game_rules.md`, Breaking throws) |
+| No button does anything with the back to the opponent | every route asked for `back_turned: false` | own routes with `back_turned: true` in idle, `movement_set_turn_idle` and the turned crouch (`tekken_back_turned.py`); a clip that starts turned away needs `turn.entry = face` |
 | Second button of a string ignored (3,2 at some speeds; Alice's K,K) | press fell inside `hitstop` | hitstop 0 - `gen_fe.py`, `bre_system.py`; for every new game |
 | Simulator very slow, or "engine:" with no message | a process that loads Paul takes 2.5 GB; too many at once, or `timeout` stopped it | at most 2-3 processes, many tests in each |
 | Editor's Tech menu: only "Tech forward" can be picked | it reads the OPEN character's lying states and wants a target with "tech" + `_back/_forward/_left/_right` and a direction-only input; FightMan's side techs use buttons | `add_techs()` - `tekken_floor.py` (`tech_back` = tech in place; Paul needs it too) |
 | Imported stage: walls are a square around the `ring` guide | the importer keeps only the ring's bounds | write `arena.outline` (corners) and `edges` ("wall" each) into `stage.json` - `04_blender/tools/build_cage.py` |
+| Only one wall splat per combo | the engine's `limits.wall` in `06-combo.ferules` is 1 | `wall_splats` in `_shared/fairness/settings.json` (default 2), or a game's own `wall_splats` in `damage_rules.json` |
 | Opponent touches a wall but doesn't splat | the move has no `wall_impact` | `auto` in `state_text()`: knockbacks, launches and air hits splat, standing hits don't; `medium` / `strong` make every hit splat, `weak` none |
 | Wall breaks, but the opponent drops in front of it and its picture stays | a body in free flight loses its speed at the wall | `BREAK_ROUTE` in `gen_fe.py`: knockdown reaction with `near_wall` |
 | Walls never break | every move has `wall_damage = 0` | list the moves under `wall_break` in the mechanics file - `wall_wear()` in `gen_fe.py` |

@@ -1,6 +1,6 @@
 # Bloody Roar Extreme: the game's rules, and how to build them
 
-Written 27 December 2026, before the port of Alice. Goal (user): copy the original game's rules as closely as FightingEngine allows. None of it is Tekken's:
+Goal (user): copy the original game's rules as closely as FightingEngine allows. None of it is Tekken's:
 don't reuse Paul's Heat, bound, neutral guard or damage scaling.
 
 **Where a rule comes from**
@@ -113,28 +113,28 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 | Second model, staying transformed | `forms`, gauge, event on `idle` | works [sim] |
 | Guard button | state with `holds_guard`, G held | works [sim] |
 | Light and heavy guard, guard breaks | light: `holds_guard` on the standing states. Heavy: gauge `heavy`, refreshed by the G state. Guard-break move: event on the hit frame, `guarded` and `opponent.gauge.heavy <= 0` -> `TargetState` stagger, `opponent_health_add` | works [sim]; the event must cover only the contact frame |
-| Beast gauge, gains, losses | gauge `beast_gauge` 0-15359 with events per move, as Paul's Heat. Gain x3 below 20% health: test on `health` | not tried; same parts as Heat |
-| Blue health, healing | function `recoverable` as in `tekken_heat.py`, with 40% and per-frame healing in beast states | not tried; same parts |
-| Attack and defence per form | `AttackMulSet`, `DefenceMulSet` while in a form's states | not tried |
+| Beast gauge, gains, losses | gauge `beast_gauge` 0-15359 with events per move, as Paul's Heat. Gain x3 below 20% health: test on `health` | built |
+| Blue health, healing | function `recoverable` as in `tekken_heat.py`, with 40% and per-frame healing in beast states | built |
+| Attack and defence per form | `AttackMulSet`, `DefenceMulSet` while in a form's states | built |
 | Combo scaling by damage so far | a variable for the sum, and a multiplier from it on each move | built (`br_sum` in `bre_system.py`) |
-| Chip only as beast, never fatal | event as in `tekken_heat.py` | parts work for Paul |
-| Throw escape | as Paul's throw break: 10 frames, first press counts | parts work for Paul |
-| Push and launch | per move from `moves.csv` | not tried |
-| Dodge | state with `body_marks` invincible, entered by tapping G; attacks from frame 8 | not tried. Difficulty: G also starts the heavy guard |
-| Beast change can't be hit | `body_marks` invincible | not tried |
-| Hyper Beast during hit stun | hit stun is lent by the attacker and takes no input (`KNOWLEDGE.md`); needs a reader like the throw break | not tried, the hardest one |
-| Kicks x1.75, stun x2 in the air | set per move while the Hyper gauge runs | not tried |
-| Clock stops in Hyper | no setting found | may have to be left out |
-| Breakable walls | `arena.walls`, `arena.wall_durability` (one number per wall) and `wall_damage` on each move. Setting: `"wall_break": {"per_damage": 2}` in the character's mechanics file, so every crash wears the wall and harder hits more. 2 is our choice (four hits of 12, two of 25): the original strengths are not read. The cracked look from half strength is not possible, a stage script can't see the wear | engine part works [sim], value not tried |
-| Air cancel | route to a jump, `landed` and opponent in the air, beast states only | not tried |
+| Chip only as beast, never fatal | event as in `tekken_heat.py` | built |
+| Throw escape | as Paul's throw break: 10 frames, first press counts | built |
+| Push and launch | per move from `moves.csv` | built |
+| Dodge | state with `body_marks` invincible, entered by tapping G; attacks from frame 8 | built |
+| Beast change can't be hit | `body_marks` invincible | built |
+| Hyper Beast during hit stun | hit stun is lent by the attacker and takes no input (`KNOWLEDGE.md`); needs a reader like the throw break | no way found yet; works out of block stun and lying |
+| Kicks x1.75, stun x2 in the air | set per move while the Hyper gauge runs | built (`air_hyper` route) |
+| Clock stops in Hyper | no setting found | left out |
+| Breakable walls | `arena.walls`, `arena.wall_durability` (one number per wall) and `wall_damage` on each move. Setting: `"wall_break": {"per_damage": 2}` in the character's mechanics file, so every crash wears the wall and harder hits more. 2 is our choice (four hits of 12, two of 25): the original strengths are not read. The cracked look from half strength is not possible, a stage script can't see the wear | built, see section 8 |
+| Air cancel | route to a jump, `landed` and opponent in the air, beast states only | built (`touch` gauge in `bre_system.py`) |
 | Sidestep, repaired version | Alice's attacks get `turn.phases` `{"mode":"track","until_active":true,"rate":3,"budget":180,"cone":120,"lose_evading":false}`. In 24 timings 19 attacks still hit a sidestep; with `lose_evading` true, which is what the broken version does, 9 | works [sim], tried with Paul's moves. In FightingEngine the attacker's move decides this, so Paul's attacks follow Alice by Paul's rules |
-| Sidestep input | two added buttons, as on the original pad; hold = sidewalk | not tried |
+| Sidestep input | two added buttons, as on the original pad; hold = sidewalk | built |
 | Just Defend | from the back dash G goes to a 4-frame state with `reversals = [{"start":1,"end":4,"target":"<block state>","deflect":true,"levels":["high","mid","low"]}]`; the block state adds the gauge | works [sim]: highs, mids and lows blocked with G 3 frames before the hit, no damage; 8 frames before is too early |
-| Command cancel, G cancel | from the `cancel` column: a cancel on contact into the command moves; a route on G until the first active frame | not tried; Paul's string cancels use the same parts |
+| Command cancel, G cancel | from the `cancel` column: a cancel on contact into the command moves; a route on G until the first active frame | built |
 | Gauge carried into round 2 | not possible in 0.1.0: gauges and variables are reset. Instead every round starts with one bar, as the original match does | tested [sim] |
 
-## 8. Built for Alice (27 December 2026)
-This list is newer than the "State" column above. All in `tools/bre_system.py`, which works for other fighters of this game too; checked in the simulator, not by hand.
+## 8. Built for Alice
+All in `tools/bre_system.py`, which works for other fighters of this game too; checked in the simulator, not by hand.
 
 | Rule | State |
 |---|---|
@@ -146,7 +146,33 @@ This list is newer than the "State" column above. All in `tools/bre_system.py`, 
 | Air recovery, burst while hit | not possible so far: a lent state reads no buttons. Functions run there but can't change the state |
 | Gauge into round 2, clock stop | not possible |
 | Voices, intro, win line | built: calls from the script (`voices.csv`), intro = action 44, win = 42; pain and knockout sounds by length and position, not by listening |
-| Quick recovery, cracks | not built |
+| Guard attack 214P, 8B as a hit grab, stun x2 in the air during Hyper, wall jump as a beast (input and way are ours) | built |
+| Breaking Tekken throws | P = 1, K = 2, P+K = 1+2, either for the generic ones: `throw_break` in the recipe |
+| Quick recovery from staggers | not built yet (`characters/alice/edit_list.md`, Left) |
+| Cracks in walls | not possible: a stage can't see the wear |
+| High crush, low crush, airborne frames | built from the wiki's notes (`characters/alice/body_frames.csv`): the script of the game doesn't name them |
+| 214K,K and K,K,4K break guard only as a beast | built: the script keeps two sets of flags, human and beast |
+| 8B is a hit grab on a standing opponent: both change sides, on block too [wiki] | not built: it slams, as it should only against an opponent in the air |
+
+### Compared with a full frame data page (28 December 2026)
+`tools/compare_wiki.py` compares `moves.csv` with a saved page: 47 of the moves agree in power, start-up, active frames, recovery and hit stun. It found two errors of ours: 5B and j.6B
+had another move's data (`make_table.py` looked up shared scripts wrongly). j.6B really is active for 28 frames. What is left differs by counting: moves with several hits, landings
+(8K), and air P, which the game starts on frame 5 and the page on 7: the game counts.
+
+### Compared with a general reference written by ChatGPT (28 December 2026)
+Folder `Bloody_Roar_Extreme_Markdown_Reference` (local only). It holds no damage or frame numbers and calls its combos practice templates. Most of its system pages follow the
+[Spectator's Guide](https://knbyo.neocities.org/archive/spectator-guide-brex/), which was read too. Its rules agree with sections 2 to 6 except here:
+
+| It says | We keep | Why |
+|---|---|---|
+| back = light guard | back = heavy guard | two Mizuumi pages say so; the guide only says "neutral" for light. Not found in the program yet |
+| dodge window about 9 frames | attack within 10 frames, a press counts for 13 | [code] |
+| throw escape with an attack button | G works too | [code] |
+| Beast Drives 236236B, 214214B | 2 6 2 6 B and 2 1 2 4 B, also P+K+B | the game's command list; the longer motions contain the short ones |
+| no air recovery out of spins, heavy blowbacks and ground bounces | noted | Mizuumi allows it after a knockback; matters only once air recovery can be built |
+| special moves out of the start of a jump (from the guide) | built already | `movement_set_jump` takes all motions |
+
+Alice's command moves, dash and run attacks in it are all in our table. Her 236G, 64P and air throw are missing there.
 
 ## 9. Open
 The strength of the walls; the second value of the push pair (few moves use it). Read from the program but not seen in the running game: push, launch height, scaling,
