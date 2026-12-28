@@ -12,5 +12,6 @@ How testers send: [CONTRIBUTING.md](../../CONTRIBUTING.md). Built 28 December 20
 2. Red check: open its log; it names file and reason. Game file inside? Close the pull request, ask the sender to delete the fork, then GitHub support to remove it.
 3. Results: read `testing/`, move problems into the edit lists. Code: apply it in the working folder, build, run the regression, then merge.
 
-## Not done
-Protecting `main` (only through pull requests with a green check, owner excepted): a repository setting, waits for the owner's yes.
+## Protection of `main` (on since 28 December 2026)
+Rule "Protect main" in the repository's Settings > Rules > Rulesets: others change `main` only through a pull request with a green `check-files` and one approval by somebody other than the last person who pushed; nobody but the owner can delete or overwrite it.
+The owner (role admin) is excepted and can push directly. So give helpers the role "Write", never "Admin". To switch it off: the same page, Enforcement status > Disabled.
