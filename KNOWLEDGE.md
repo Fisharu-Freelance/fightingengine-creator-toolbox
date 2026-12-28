@@ -198,6 +198,11 @@ Loading takes up to 40 s. Set `ready_frames` and `intro_frames` in the pack's ro
 | A move passes under a juggled opponent | launch clips float up to 2.4 m high, hands don't | `reach_up` in `hits_override`, `floor_reach()` in `gen_fe.py` |
 | One block in the air is needed, the engine has none | | an airborne state with `reversals` and `deflect` - `a_air_guard` in `bre_system.py` |
 | The whole PC stalls while tests run | too many engines at once: up to 4 GB each, then Windows moves memory to the disk | `simulate.py` limits them by free memory; `pipeline system --engines N` for fewer |
+| An attack never hits a lying opponent, even with `hits_down` | a `targets` list leaves lying victims out | no `targets` field; range by `level` and `hits_down` |
+| A chain button pressed before the hit is lost | `when` with `contact.` is judged at the press, not at `execute` | keep the press in variables (`early_at`, `early_button`), then a route with all nine directions as input and those variables in `when` - `kofmi_system.py` |
+| A launch lasts 4 frames | the speeds stand in the reaction's state; the engine takes them from the attack | `reaction_routes` with `vertical`, `horizontal`, `gravity` |
+| The victim stands up for 3 frames before lying down | reaction leads straight into `down` | lead it into `down_after_air` |
+| Route for standing victims ignored right after a knockdown | the posture is `rising` | a row for `rising` too |
 
 ## Linter (gen_fe.lint) checks
 State numbering/duplicates, active ranges, hitboxes registered, route targets exist, start ≤ end, single-direction arrays,

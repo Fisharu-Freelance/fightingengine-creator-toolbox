@@ -32,7 +32,11 @@ Names in `code font` are the functions or tables: `kofmi_read.py GAME.iso NAME` 
 
 - Example: LP leaves the attacker about +3, d+LK about +1 **[computed]**.
 - Hits from behind use their own list of reactions.
-- Pushback is a value per attack (cm, at most 100). It starts fast and slows down over the stun: `1 - (1 - t)^5`.
+- Pushback is a value per attack (cm, at most 100). It starts fast and slows down over the stun: `1 - (1 - t)^5`. Only victims who stand, crouch or lie are pushed; sweeps and launches are not.
+- **Flights** (`player_dmg_*_work`: gravity, forward, up, drag; height = up x t - 1.5 x gravity x t^2, cm and frames): normal launch 0.25/12/13, spinning 0.25/22/12, straight down 1.0/10/0, upward (Rising Tackle) 0.35/5/20, far (blow-back) 0.13/35/4, hit in the air 0.35/10 or 13/12.
+- **Reaction 43 carries the victim** 5 cm up per frame with the attacker until the last hit (Rising Tackle HP).
+- **Hit model:** 16 balls and tubes in part 2 of the costume's pak. Terry: hand 15.5 cm, forearm 12.4, foot 22.6, shin 17.4, thigh 18.6, head 20.
+- The travel of a chained attack counts from the first attack of the chain (`kofmi_chain.py`).
 - **Hit in the air by a light to heavy attack: reset.** The victim falls for 42 to 45 frames and is invincible from frame 11 or 17.
 - **Hit in the air by a launching attack: can be juggled.** Those falls have no invincible frames.
 - A lying fighter can be hit (29 frames of reaction).

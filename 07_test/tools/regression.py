@@ -314,6 +314,7 @@ RAGE = {"art v jab": "f:640 n:10 df+1+2:3 n:200 | " + _HURT * 4 + "n:58 1:3 n:20
         "chip in Rage": "f:740 n:300 | " + "1+2:3 n:147 " * 5 + "2+3:3 n:100 f:30 1:3 n:60"}
 # throws against another game's fighter, who breaks them with its own buttons (`throw_break` in its recipe): Alice's P (1), K (3), P+K. Only if she is built
 ALICE = os.path.join(M.FE, "Projects", "Alice", "character.fedef")
+TERRY = ALICE.replace("Alice", "Terry")
 BREAKS = {"%s v Alice %s" % (t, n): "n:20 %s:3 n:80 | n:%d %s:3 n:90" % (t, w, b) for t, w in (("1+3", 38), ("2+4", 38), ("uf+1+2", 38), ("b+1+4", 37))
           for n, b in (("P", "1"), ("K", "3"), ("P+K", "1+3"))}
 # back takedown of the crouching 1+2: punches, arm lock and the dummy's way out of each stage
@@ -337,6 +338,12 @@ ESCAPE = {"flight, 1": "n:20 b+3:3 n:140 | f:42 n:24 1:3 n:60", "flight, 1 too e
           "flight, burst": "n:20 b+3:3 n:140 | f:42 n:8 1+2+3+4:3 n:90", "air guard G": _L % (46, "u+1:3", "4:60"), "air guard back": _L % (54, "3:3", "b:60"), "no air guard": _L % (54, "3:3", "n:60"),
           "spin, 1": _SPIN + "1:3 n:12 1:3 n:60", "spin, burst": _SPIN + "1+2+3+4:3 n:60", "low hit, burst": "n:20 d+3:3 n:140 | n:36 1+2+3+4:3 n:90",
           "low hit": "n:20 d+3:3 n:140 | n:130"}
+# Terry (KOF: Maximum Impact): chains with early buttons, hits on a lying opponent, the guide's combo (11 hits, 62 of 200 in the original), throws
+_LOW = "f:46 f+3:3 n:9 d+3:3 n:13 d+4:3 "
+KOF = {"guide combo": _LOW + "n:60 d+3:3 n:22 f+3:3 n:9 d+3:3 n:13 d+4:3 n:34 d:3 u+2:3 n:110", "low chain": _LOW + "n:60", "chain, early button": "n:60 f+3:3 n:3 2:3 n:60",
+       "Rising Tackle HP": "f:46 d:3 u+2:3 n:90", "Rising Tackle LP": "f:46 d:3 u+1:3 n:90", "Burn Knuckle": "n:20 d:3 db:3 b:3 b+1:3 n:100", "Power Dunk": "n:20 f:2 d:2 df+4:3 n:130",
+       "hit lying": "f:46 d+4:3 n:60 f:12 d+3:3 n:50", "throw HP": "f:46 f+2:3 n:150", "throw HK": "f:46 b+4:3 n:150", "throw HP broken": "f:46 f+2:3 n:150 | n:52 2:3 n:120",
+       "throw HK broken": "f:46 f+4:3 n:150 | n:50 4:3 n:120", "throw HK, wrong button": "f:46 f+4:3 n:170 | n:50 2:2 n:120"}
 # Paul passes a sidestepping opponent and stands with his back to them (tekken_back_turned.py)
 _BT = "n:31 d:2 df:2 f:2 f+2:3 n:%d %s | n:36 u:3 n:90"
 TURNED = {k: _BT % (85, k + ":3 n:80") for k in ("1", "2", "3", "4", "d+1", "d+2", "d+3", "d+4", "uf+1", "uf+3", "uf+4", "1+3", "2+4", "f", "b", "df", "db")}
@@ -440,7 +447,8 @@ def suites():
             ({"paul takedown " + k: v for k, v in TAKEDOWN.items()}, 0.5, "dummy"), ({"paul air burst " + k: v for k, v in AIR_BURST.items()}, 0.5, "dummy"),
             ({"paul reversal " + k: v for k, v in REVERSAL.items()}, 0.6, PAUL), ({"paul kick-up " + k: v for k, v in KICK_UP.items()}, 0.45, PAUL),
             *([({"alice escape " + k: v for k, v in ESCAPE.items()}, 0.6, (ALICE, ALICE))] if os.path.exists(ALICE) else []),
-            (dict(paul, **dict(dummy, **guard)), 0.5, "dummy")]
+            (dict(paul, **dict(dummy, **guard)), 0.5, "dummy"),
+            *([({"terry " + k: v for k, v in KOF.items()}, 0.5, (TERRY, "dummy"))] if os.path.exists(TERRY) else [])]
 
 
 def report(only=""):

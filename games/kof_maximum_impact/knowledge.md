@@ -12,3 +12,6 @@ Problems met while reading this game, and the fix.
 | Rising Tackle looks upside down | it is: Terry spins on his head | nothing |
 | Sounds are cut off after 0.25 s | one sound has several parts | read the part list of the pak |
 | Chains lead to animations without an input | they exist only inside a chain | see `chains.csv` |
+| The second attack of a chain jumps past the opponent | its travel counts from the start of the chain | `kofmi_chain.py`, then import and build |
+| Every hit of a combo pushes 0.2 m too far | reaction clips begin with the hips back, the engine adds that each time | `kofmi_chain.py` does the reactions too |
+| A multi-hit rising move loses the victim | the game carries the victim up (reaction 43) | reaction `kf_held` in `kofmi_system.py` |

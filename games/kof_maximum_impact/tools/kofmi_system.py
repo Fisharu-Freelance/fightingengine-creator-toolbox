@@ -27,7 +27,14 @@ PAD = {"d": 2, "u": 8, "f": 6, "b": 4, "df": 3, "db": 1, "uf": 9, "ub": 7}
 CURVE = [100, 90, 80, 70, 50]                      # percent for the 1st, 2nd ... different attack of a combo
 GUARD_STUN = {"stand": (15, 19, 23, 31), "crouch": (17, 21, 25, 33)}      # stun and lowering the guard; whether lowering can be cancelled is unknown
 FALLS = (24, 25, 26, 27, 28, 31, 32, 35, 36)       # reactions that lift the victim: can be juggled
-FLOORED = {18: "down", 19: "down"}                 # trip and sweep
+# How a hit victim flies, by animation: gravity, forward and upward speed in cm per frame, drag (player_dmg_<name>_work -> player_air_work; the animation picks
+# the function in player_damage). Height after t frames = up x t - 1.5 x gravity x t^2; speed over the floor = forward - drag x gravity x t
+_BLOW, _SPIN, _KNOCK, _ATURN, _GTURN = (0.25, 12, 13, 0.75), (0.25, 22, 12, 1.1), (1.0, 10, 0, 0), (0.35, 5, 20, 0), (0.13, 35, 4, 7)
+FLIGHT = {162: _BLOW, 164: _BLOW, 166: _SPIN, 168: _SPIN, 172: _KNOCK, 348: _KNOCK, 176: _ATURN, 350: _ATURN, 178: _GTURN, 136: (0.35, 10, 12, 0.5), 137: (0.35, 13, 12, 0.8)}
+LYING = (("kf_155", 155, "down_after_air"), ("kf_156", 156, "down_prone"))      # a light to heavy hit on someone lying face up, face down: 29 frames, the body jumps up
+LIFTS = (24, 25, 26, 27, 28, 31, 32)                 # launches a lying victim too
+HELD = 43                                          # player_dmg_attachA_work: the victim rises 5 cm a frame with the attacker, until the last hit
+FLOORED = {18: "down_after_air", 19: "down_after_air"}      # trip and sweep; straight into `down` the body stands for 3 frames
 # animations of the movement, from the program's lists (walkf_chain_anim, jump_start_chain_anim ...); the same numbers for every fighter
 MOVE = {"stand": 0, "crouch": 5, "walk_f": 7, "walk_b": 8, "step_in": 9, "step_out": 12, "run": 18, "backstep": 20, "roll_f": 28, "roll_b": 29,
         "jump": 30, "up": 31, "down": 32, "up_f": 33, "down_f": 34, "up_b": 35, "down_b": 36, "land": 37}
@@ -36,16 +43,21 @@ JUMPS = {"hop": (0.05, 0.15), "jump": (0.055, 0.18), "long": (0.09, 0.15), "supe
 GRAVITY, BACKWARD = 0.0105, 0.75
 TAP = 4                                            # up released within so many frames = the low jump
 AIR = {"stance": "airborne", "airborne.landing": "movement_set_jump_land", "push": "false", "floor_support": "false"}
-RADIUS = 0.13                                      # metres round the limb (ours, as for the other fighters)
+# The hit model: 16 pieces in part 2 of the costume's pak; the game takes a ball or a tube round each (PlayerClsnSet...Param). Terry's, metres
+RADIUS = {"Hand": 0.155, "Forearm": 0.124, "Foot": 0.226, "Calf": 0.174, "Thigh": 0.186}
 
 
 BONES = {"LowerArm": "Forearm", "Shin": "Calf"}           # the table's names -> the model's ("L_LowerArm" -> "L Forearm")
 
 
 def segments(row):
-    """'L_Hand<L_LowerArm' -> (from bone, to bone, radius) of the model"""
-    bone = lambda x: "%s %s" % (x[0], BONES.get(x[2:], x[2:]))
-    return [tuple(bone(x) for x in s.split("<")[::-1]) + (RADIUS,) for s in row["limbs"].split()]
+    """'L_Hand<L_LowerArm' -> [(from bone, to bone, radius)]: the limb's end and the part before it, as in the game"""
+    out, end = [], {"Hand": "Hand", "Forearm": "Hand", "Foot": "Foot", "Calf": "Foot", "Thigh": "Calf"}
+    for part in row["limbs"].split():
+        for x in part.split("<"):
+            b = BONES.get(x[2:], x[2:])
+            out.append(("%s %s" % (x[0], b), "%s %s" % (x[0], end[b]), RADIUS[b]))
+    return out
 
 
 def route(target, inp, start=1, end=1, execute=1, when=None):
@@ -105,6 +117,12 @@ class System(B.System):
     def name(self, n):
         return "k_%03d" % n
 
+    def flight(self, anim):
+        """Speeds for the state of a flight. Drag makes the way shorter; the engine has none, so the average speed over the flight is used."""
+        g, fwd, up, drag = FLIGHT.get(anim, _BLOW)
+        t = up / (1.5 * g) or 13                                # frames in the air from the floor; knocked down from about 1.3 m
+        return {"airborne.vertical_on_entry": up / 100, "airborne.gravity_on_entry": -3 * g / 100, "airborne.horizontal_on_entry": "%.4g" % -((fwd - drag * g * t / 2) / 100)}
+
     def reactions_(self):
         """The victim's animations, played by whoever is hit."""
         for number, r in self.react.items():
@@ -117,10 +135,37 @@ class System(B.System):
                 if self.lifts(number, place) or place == "air":
                     safe = B.num(r["air_invincible"].split("-")[0]) if place == "air" else 0          # air reset: untouchable from here on
                     more = {"body_marks": [{"frames": [safe, n], "invincible": True}]} if safe else {}
-                    self.lent(state, self.anim(a), None, "down_after_air", dict({"stance": "airborne", "airborne.landing": "down_after_air", "floor_support": "false"}, **more), blend=2)
+                    self.lent(state, self.anim(a), None, "down_after_air", dict({"stance": "airborne", "airborne.landing": "down_after_air", "floor_support": "false"}, **dict(self.flight(a), **more)), blend=2)
                 else:
                     end = FLOORED.get(number, "movement_set_crouch" if place == "crouch" else "idle")
-                    self.lent(state, self.anim(a), n if number in FLOORED else (B.num(r[place + "_free"]) or n + 1) - 1, end, {"crouch": "true"} if place == "crouch" else {}, blend=2)
+                    self.lent(state, self.anim(a), n if number in FLOORED else (B.num(r[place + "_free"]) or n + 1) - 1, end, {"stance": "lying", "floor_support": "false", "push": "false"} if number in FLOORED else {"crouch": "true"} if place == "crouch" else {}, blend=2)
+        self.lent("kf_held", self.anim(B.num(self.react[HELD]["stand_anim"])), None, "down_after_air",
+                  {"stance": "airborne", "airborne.landing": "down_after_air", "floor_support": "false"}, blend=2)
+        for state, a, end in LYING:
+            self.lent(state, self.anim(a), None, end, {"stance": "lying"}, blend=2)
+
+    def flights(self, number):
+        """reaction_routes of an attack: which posture is sent flying, and how (metres and seconds)."""
+        out = []
+        for posture, place in (("stand", "stand"), ("crouch", "crouch"), ("air", "air")) + ((("lying", "stand"),) if number in LIFTS else ()) + (("rising", "stand"),):       # rising = the first thing after lying
+            a = B.num(self.react[number][place + "_anim"])
+            if a in FLIGHT and self.reaction(number, place, ""):
+                f = self.flight(a)
+                out.append({"slot": "fly_" + posture, "posture": posture, "guarded": False, "reaction": self.reaction(number, place, ""), "override_air": True,
+                            "vertical": round(f["airborne.vertical_on_entry"] * 60, 3), "horizontal": round(-float(f["airborne.horizontal_on_entry"]) * 60, 3),
+                            "gravity": round(-f["airborne.gravity_on_entry"] * 3600, 3)})
+        return out
+
+    def early(self, number, until):
+        """Routes of the first hits: in force up to frame `until` of the attack."""
+        rows = {x["posture"]: x for x in self.flights(number)}
+        if number == HELD:                                     # carried up with the attacker; no further hit = falls down
+            rows = {p: {"posture": p, "guarded": False, "reaction": "kf_held", "override_air": True, "vertical": 3.3, "horizontal": 0, "gravity": 9}
+                    for p in ("stand", "crouch", "air", "lying", "rising")}
+        when = {"test": "frame < %d" % until}
+        return [dict(rows.get(p) or {"posture": p, "guarded": False, "reaction": self.reaction(number, q, "hit_mid"), "override_air": p == "air",
+                                     **({"vertical": 3, "horizontal": 0.5, "gravity": 37.8} if p == "air" else {})}, slot="first_" + p, when=when)
+                for p, q in (("stand", "stand"), ("crouch", "crouch"), ("air", "air"), ("lying", "stand"), ("rising", "stand"))]
 
     def lifts(self, number, place):
         return number in FALLS
@@ -136,7 +181,7 @@ class System(B.System):
             total, number = int(r["total"]), int(last["reaction"])
             strength = 0 if number in (0, 3) else 1 if number in (6, 9) else 2 if number in (12, 15) else 3
             low, over = r["level"] == "low", r["level"] == "overhead"
-            f = {"active": "%s, %s" % (r["start"], last["end"]), "level": "low" if low else "mid", "targets": ["standing", "crouching", "airborne"], "hitstop": 4,
+            f = {"active": "%s, %s" % (r["start"], last["end"]), "level": "low" if low else "mid", "hitstop": 4,      # no `targets`: that list would leave out lying victims
                  "reaction": self.reaction(number, "stand", "hit_mid"), "counter_reaction": self.reaction(number, "stand", "hit_mid"),
                  "crouch_reaction": self.reaction(number, "crouch", "hit_low"), "air_reaction": self.reaction(number, "air", "air_hit"),
                  "guard_reaction": "guard_low" if low else "guard_mid", "combat_rules": {"block_stun": GUARD_STUN["stand"][strength]},
@@ -144,9 +189,18 @@ class System(B.System):
                  "hit_pushback.speed": "%.3g" % (int(last["push"]) / 100 * 0.12), "hit_pushback.decay": 0.88, "turn.entry": "face", "turn.turns": "all"}
             if not low and not over:
                 f["crouch_guard"] = "true"                     # level `any`: blocked standing and crouching
+            f["reaction_routes"] = self.flights(number)
+            first = int(r["reaction"])                          # moves whose first hits do something else than the last (Rising Tackle HP, Power Dunk)
+            if first != number:
+                f["reaction_routes"] = self.early(first, int(last["start"]) - 2) + f["reaction_routes"]
+            if number in FLOORED or B.num(self.react[number]["stand_anim"]) in FLIGHT:      # the game pushes only victims who stand, crouch or lie
+                f["guard_pushback.speed"], f["guard_pushback.decay"], f["hit_pushback.speed"] = f["hit_pushback.speed"], 0.88, 0
             safe = re.match(r"(\d+)-(\d+) all", r["invincible"])
             if safe:
                 f["body_marks"] = [{"frames": [int(safe[1]), int(safe[2])], "invincible": True, "throwable": False}]
+            f["hits_down"] = "true"                            # as in the game: whatever reaches the body on the floor
+            lift = number in LIFTS
+            f["lying_reaction"], f["lying_face_down_reaction"] = (f["reaction"],) * 2 if lift else (LYING[0][0], LYING[1][0])
             segs = lambda x: segments(x) or [("Spine2", "Spine2", 0.3)]
             boxes = [(int(x["start"]), int(x["end"]), max(1, round(int(x["damage"]) * self.damage)), segs(x), {}) for x in hits]
             stocks = self.conf.get("supers", {}).get(str(a), 0)
@@ -172,6 +226,7 @@ class System(B.System):
                              "crouch_reaction": self.reaction(number, "crouch", "hit_low"), "air_reaction": self.reaction(number, "air", "air_hit"), "guard_reaction": "guard_mid",
                              "combat_rules": {"block_stun": GUARD_STUN["stand"][0 if number == 3 else 1]}, "hit_sound": ["reel:strike_1", "reel:strike_2", "reel:strike_3"],
                              "guard_sound": ["reel:guard_1", "reel:guard_2"], "hit_pushback.speed": "%.3g" % (int(r["push"]) / 100 * 0.12), "hit_pushback.decay": 0.88})
+            f["reaction_routes"] = self.flights(number)
             self.state(self.name(a), self.anim(a), 40, "movement_set_jump_fall", f, sub="attacks", label=hits[0]["input"],
                        hits=[(int(r["start"]), 40, max(1, round(int(r["damage"]) * self.damage)), segs, {})])
             self.places.append(self.name(a))
@@ -191,6 +246,9 @@ class System(B.System):
             damage = max(1, round(int(r["damage"]) * self.damage))
             n = self.state(hold, a["name"], fields={"push": "false"}, label="Throw f/b+" + t["button"])
             self.lent(held, v["name"], nxt=t["ends"], fields={"push": "false", "floor_support": "false", "hurtable": "false"}, blend=2)
+            if t["ends"] == "k_thrown_fall":                    # the last blow sends the victim flying
+                self.lent("k_thrown_fall", self.anim(B.num(self.react[int(r["reaction"])]["stand_anim"])), None, "down_after_air",
+                          dict({"stance": "airborne", "airborne.landing": "down_after_air", "floor_support": "false", "push": "false"}, **self.flight(B.num(self.react[int(r["reaction"])]["stand_anim"]))), blend=2)
             button, frames = t["break"]
             self.add(hold, ["[Command 0]\ntarget = k_throw_broken\nstart = 1\nend = %d\nexecute = 1\npartner_reaction = hit_mid\nwhen = {\"test\":\"bit(opponent.buttons, %d)\"}\n\n[Input]\n"
                             "directions = 1, 2, 3, 4, 5, 6, 7, 8, 9" % (frames, BUTTON[button])])
@@ -265,7 +323,7 @@ class System(B.System):
                 self.add(s, self.standing(n))
         special = [a for a in start if len(self.ground[a][0]["input"].split()) > 1]
         for a, hits in self.ground.items():
-            hit, out = int(hits[0]["start"]), []
+            hit, out, early = int(hits[0]["start"]), [], []
             for first, last, how in re.findall(r"(\d+)-(\d+)( after contact)?: supers", hits[0]["cancel"]):
                 when = {"test": "contact.landed || contact.blocked"} if how else None
                 for b in special:
@@ -273,10 +331,16 @@ class System(B.System):
                     out.append(route(self.name(b), pad(self.ground[b][0]["input"]), int(first), int(last), int(first), {"test": test} if test else None))
             for c in self.chains:                              # the button counts from `first`, the next attack comes at once after the contact
                 if int(c["anim"]) == a and int(c["to"]) in self.ground:
+                    inp, ex = pad(c["then"]), max(int(c["first"]), min(hit + 1, int(c["last"])))
+                    if c["after_contact"] == "1" and "steps" not in inp:      # `when` of an input is judged at the press; a button before the hit is remembered (numbers())
+                        way = "".join(" && early_way == %d" % d for d in inp.get("directions", [])[:1])
+                        test = "(contact.landed || contact.blocked) && early_at >= %d && early_at <= %d && bit(early_button, %d)%s" % (int(c["first"]) - 1, int(c["last"]) - 1, inp["buttons"], way)
+                        early.append(("directions" not in inp, "[Command 0]\ntarget = %s\nstart = %d\nend = %d\nexecute = %d\nwhen = %s\n\n[Input]\ndirections = 1, 2, 3, 4, 5, 6, 7, 8, 9"
+                                      % (self.name(int(c["to"])), ex, int(self.ground[a][0]["total"]), ex, json.dumps({"test": test}))))
                     out.append(route(self.name(int(c["to"])), pad(c["then"]), int(c["first"]), int(c["last"]), max(int(c["first"]), min(hit + 1, int(c["last"]))),
                                      {"test": "contact.landed || contact.blocked"} if c["after_contact"] == "1" else None))
             if out:
-                self.add(self.name(a), sorted(out, key=lambda b: ("[Step 2]" not in b, "directions" not in b)))
+                self.add(self.name(a), sorted(out, key=lambda b: ("[Step 2]" not in b, "directions" not in b)) + [b for _, b in sorted(early, key=lambda x: x[0])])
 
     def numbers(self):
         """Power: three stocks. The victim gets half of the damage as power, the first hit of a round is worth a stock (not built)."""
@@ -286,6 +350,11 @@ class System(B.System):
             f = d["functions"].setdefault("outgoing_air", {"vars": {}})
             f["damage_dealt"] = [{"when": {"test": "value > 0 && combo.hits %s %d" % (">=" if i == len(CURVE) - 1 else "==", i)}, "value": "max(1, int(value * %d / 100 + 0.5))" % p}
                                  for i, p in enumerate(CURVE)]
+            # the last attack button pressed during this move: at which frame, which one, with which direction (for chains, see routes())
+            d["functions"]["kof"] = {"vars": {"early_at": 0, "early_button": 0, "early_way": 5}, "per_frame": [
+                {"when": {"test": "state.entered"}, "set": {"early_at": "0", "early_button": "0"}},
+                {"when": {"test": "frame > 0 && (%s)" % " || ".join("bit(buttons, %d)" % b for b in BUTTON.values())},
+                 "set": {"early_at": "frame", "early_button": "buttons", "early_way": "input.down ? 2 : input.forward ? 6 : input.back ? 4 : input.up ? 8 : 5"}}]}
         self.rules("13-functions.ferules", scaling)
 
 
