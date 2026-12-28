@@ -2,7 +2,6 @@
 
     python pj_read.py list    "<...(Track 3).bin>"                 files on the disc
     python pj_read.py moves   "<...(Track 3).bin>"                 move names, in the order of the fighters
-    python pj_read.py hits    "<...(Track 3).bin>" 0               raw hit records of fighter record 0
     python pj_read.py preview "<...(Track 3).bin>" out.png 0 11 22 picture of fighters by number (0-24 = NAMES)
 """
 import math
@@ -143,11 +142,6 @@ def png(path, im):
         f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">2I5B", im.shape[1], im.shape[0], 8, 0, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
 
 
-def records(x):
-    """Places of the fighters' records in the program; +12 commands, +16 and +20 sizes, +24 hits"""
-    return [p for p in range(0x1A0000, 0x2A0000, 4) if struct.unpack_from("<I", x, p)[0] == 0x40004 and struct.unpack_from("<I", x, p + 8)[0] == 0x0C0E52DC]
-
-
 def main(a):
     if len(a) < 2:
         raise SystemExit(__doc__)
@@ -159,12 +153,6 @@ def main(a):
         x = disc.file("1ST_READ.BIN")
         part = x[x.find(b"Guts Bullet\0"):x.find(b"libintr")]
         print("\n".join(m.group().decode("cp932", "replace") for m in re.finditer(rb"(?:[\x20-\x7e]|\x81[\x40-\xfc]){4,}", part)))
-    elif a[0] == "hits":
-        x = disc.file("1ST_READ.BIN")
-        p = struct.unpack_from("<I", x, records(x)[int(a[2])] + 24)[0] - PROGRAM + 24
-        while x[p + 1] and x[p + 1] <= 60 and x[p] < 90:
-            print("first frame %3d  frames %2d  damage %3d  " % tuple(x[p:p + 3]), x[p:p + 24].hex(" "))
-            p += 24
     elif a[0] == "preview":
         ims = []
         for i in map(int, a[3:]):
