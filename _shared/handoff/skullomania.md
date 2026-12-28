@@ -1,21 +1,15 @@
 # Hand-off: Skullomania's model and 3D half
 
+First read [ONBOARDING.md](ONBOARDING.md). The files under "Copy" are in the QA 2 package, folder `Claude work` (the training dummy in `Projects`, a match pack in `MatchPack`).
+
 For a second computer or another assistant that knows nothing about this project. Written 28 December 2026.
 **Goal:** Skullomania stands, moves and fights in FightingEngine with his Fighter Maker moves, and the converter for his Street Fighter EX2 Plus motions works.
 **Not part of this:** his 2D half in the engine (jumps, supers, gauge, anti-airs). It is built on the main computer, because it uses the shared fighting rules.
 
+On GitHub: [this brief](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/_shared/handoff/skullomania.md) · [Skullomania's folder](https://github.com/fisharu/fightingengine-character-pipeline-v1/tree/main/characters/skullomania) · [Fighter Maker](https://github.com/fisharu/fightingengine-character-pipeline-v1/tree/main/games/fighter_maker) · [Street Fighter EX2 Plus](https://github.com/fisharu/fightingengine-character-pipeline-v1/tree/main/games/street_fighter_ex2_plus) · [how to build a fighter](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/_shared/new_character.md)
+
 ## Set up the computer
-1. Windows, FightingEngine **0.1.0** from its own site (don't copy the installer around), Git, Blender 4.4 or newer with FightingEngine's add-on "Rig & Reactions" (`_shared/by_hand.md`).
-2. Get the code and start the branch:
-```powershell
-git clone https://github.com/fisharu/fightingengine-character-pipeline-v1.git
-```
-```powershell
-git switch -c skullomania-3d
-```
-   (the second command inside the new folder)
-3. Copy the private files below to the same places inside that folder.
-4. `.\pipeline` checks the programs, `.\pipeline system` says how many engine tests this computer can run at once.
+Claude does it: [ONBOARDING.md](ONBOARDING.md), "set it up yourself". Branch: `skullomania-3d`.
 
 ## Copy to the second computer
 | What | Size | Needed |

@@ -1,26 +1,20 @@
 # Hand-off: themes for menus, title screen and fight bars
 
+First read [ONBOARDING.md](ONBOARDING.md). The files under "Copy" are in the QA 2 package, folder `Claude work` (the training dummy in `Projects`, a match pack in `MatchPack`).
+
 For a second computer or another account that knows nothing about this project. Written 28 December 2026.
 **Goal:** an artist can turn their own pictures, fonts and sounds into a FightingEngine theme without programming, and one finished theme shows it.
 The tool exists: `05_generate/tools/ui_theme.py` (`.\pipeline ui`). It makes, checks and builds themes; the engine's checker accepts them.
 
+On GitHub: [this brief](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/_shared/handoff/ui_themes.md) · [what can be changed](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/_shared/ui_customisation.md) · [ui_theme.py](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/05_generate/tools/ui_theme.py)
+
 ## Set up the computer
-1. Windows, FightingEngine **0.1.0** from its own site (don't copy the installer around), Git.
-2. Get the code and start the branch:
-```powershell
-git clone https://github.com/fisharu/fightingengine-character-pipeline-v1.git
-```
-```powershell
-git switch -c ui-themes
-```
-   (the second command inside the new folder)
-3. Copy the private files below to the same places inside that folder.
-4. `.\pipeline` checks the programs, `.\pipeline system` says how many engine tests this computer can run at once.
+Claude does it: [ONBOARDING.md](ONBOARDING.md), "set it up yourself". Branch: `ui-themes`.
 
 ## Copy to the second computer
 | What | Size | Needed |
 |---|---|---|
-| `QA packages/UI-preview-pack/` (an exported match pack with Terry and the training dummy; he starts with full power, for tests only) | 93 MB | yes, for the pictures. Any other exported pack works too |
+| `MatchPack` from the QA 2 package, stays where it is: `.\pipeline ui preview <theme> <that folder>` | part of the package | yes, for the pictures. Any other exported pack works too |
 | Your logo, pictures, fonts and sounds | - | no, placeholders do |
 
 Nothing else: the original theme is part of FightingEngine on every computer. No disc images, no Blender.
