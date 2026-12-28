@@ -12,7 +12,7 @@ Put your pictures into `ui/MyTheme` (`FILES.md` there lists names and sizes, `or
 ```powershell
 .\pipeline ui build MyTheme
 ```
-**You should see** `Nothing is wrong` and `engine's checker: Validated MyTheme`. Choose the file it names when you export a match pack. `ui preview MyTheme <exported pack>` takes pictures, `ui install` / `ui remove` put the theme next to the engine's own.
+**You should see** `Nothing is wrong` and `engine's checker: Validated MyTheme`. Choose the file it names when you export a match pack. `ui preview MyTheme <exported pack>` takes a picture of the title screen, `ui install` / `ui remove` put the theme next to the engine's own.
 
 Not in the tool: portraits (they belong to the character), round calls (engine-wide), music, and the layout of the screens.
 

@@ -3,7 +3,7 @@
     pipeline ui new NAME          makes the folder ui/NAME with a settings file, empty folders and the originals to look at
     pipeline ui check NAME        says in plain words what is wrong with your files
     pipeline ui build NAME        makes a complete theme in ui/NAME/build and lets the engine's own checker test it
-    pipeline ui preview NAME PACK takes pictures of the title and the menus with your theme (PACK = folder of an exported match pack)
+    pipeline ui preview NAME PACK takes a picture of the title screen with your theme (PACK = folder of an exported match pack)
     pipeline ui install NAME      copies the finished theme into the engine's Screenpacks folder, next to Default
     pipeline ui remove NAME       takes it out again; the engine's own theme is never touched
 
@@ -285,7 +285,7 @@ def build(name):
     return 0
 
 
-SHOTS = {"title": (0, 60), "select": (1, 300)}                       # picture: (times Enter, frames until the photo)
+SHOTS = {"title": (0, 60)}                       # picture: (times Enter, frames until the photo). Character select stays empty with --ui-key: _shared/handoff/ui_themes.md
 
 
 def preview(name, pack):
@@ -305,7 +305,7 @@ def preview(name, pack):
         if steps:
             cmd += ["--ui-key", "confirm", "--ui-steps", str(steps)]
         try:
-            subprocess.run(cmd, cwd=pack, timeout=120)
+            subprocess.run(cmd, cwd=pack, timeout=240)
         except subprocess.TimeoutExpired:
             pass
         if os.path.exists(bmp):

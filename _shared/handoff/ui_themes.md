@@ -28,8 +28,8 @@ Nothing else: the original theme is part of FightingEngine on every computer. No
 ## Work, in this order
 | # | Step | Done when |
 |---|---|---|
-| 1 | Look at the pictures of `ui preview` with own menus, cursors and bars (logo, background, font: seen working on 28 December 2026) | title, character select and a fight look right; logo and menu don't overlap |
-| 2 | Add a fight picture to `ui preview` | bars, clock and names are visible in it. How the player photographs itself: `KNOWLEDGE.md`, "Pictures without the editor" |
+| 1 | Look at own menus, cursors and bars in the game (logo, background and font on the title screen: seen working on 28 December 2026) | title, character select and a fight look right; logo and menu don't overlap |
+| 2 | Add character select and a fight to `ui preview`. With the player's own `--ui-key confirm` the select screen stays empty (only the sky). What works: start the player with `--capture-after-frame 900`, wait until its log says `frames 120`, then send Enter to its window (`PostMessageW`, class name contains SOKOL) | bars, clock and names are visible in it. How the player photographs itself: `KNOWLEDGE.md`, "Pictures without the editor" |
 | 3 | The five tests at the end of `ui_customisation.md` | each guess marked [?] is confirmed or corrected |
 | 4 | Export a pack with a theme in the editor and play it | the theme shows on another computer too |
 | 5 | Music, if test 4 finds the right key | heard on the title screen |
