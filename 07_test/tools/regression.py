@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+import time
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
@@ -329,7 +330,7 @@ def report(only=""):
     lines = []
     todo = [({k: v for k, v in t.items() if only in k}, half, who, *cage) for t, half, who, *cage in suites()]
     todo = [x for x in todo if x[0]]
-    with ThreadPoolExecutor(3) as ex:                               # three suites at once, 4 engine processes each
+    with ThreadPoolExecutor(3) as ex:                               # three suites at once; simulate.py limits the engine processes to what fits in memory
         done = list(ex.map(lambda x: M.run(x[0], x[1], p2=M.opponent(x[2]), **({"stage": x[4] if x[4:] else M.CAGE, "shift": x[3]} if x[3:] else {})), todo))
     for cases in done:
         for name, c in cases.items():
@@ -349,8 +350,10 @@ if __name__ == "__main__":
         open(BASE, "w", encoding="utf-8", newline="\n").write(text)
         print("accepted %d results" % len(text.splitlines()))
         raise SystemExit
+    began = time.time()
     now = report(only)
     if not only:
+        M.save_settings(dict(M.settings(), full_seconds=round(time.time() - began), full_engines=M.LIMIT))       # for: pipeline system
         open(LAST, "w", encoding="utf-8", newline="\n").write("\n".join(now) + "\n")
     if "--save" in sys.argv:
         if only:

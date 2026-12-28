@@ -22,10 +22,89 @@ import os
 import subprocess
 import sys
 import tempfile
+import threading
 from concurrent.futures import ThreadPoolExecutor
+
+LOCK = threading.Lock()
+STAGE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SETTINGS = os.path.join(STAGE, "system.json")          # this PC: written by check_system.py and regression.py
+JOBS = 4                                               # one group of tests is split into this many engine starts
+
+
+def settings():
+    try:
+        return json.load(open(SETTINGS, encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def save_settings(conf):
+    json.dump(conf, open(SETTINGS, "w", encoding="utf-8", newline="\n"), indent=1)
+
+
+ENGINE_GB, KEEP_GB = 4, 6                              # one engine process at its peak; what stays free for everything else
+
+
+def engines():
+    """How many engine processes fit into the free memory. Too many, and Windows moves memory to the disk: the whole PC stalls.
+    Fewer on request: "engines" in system.json (pipeline system --engines 2)."""
+    cap = settings().get("engines") or 99
+    if os.name != "nt":
+        return min(cap, 4)
+    import ctypes
+    m = (ctypes.c_ulonglong * 8)()                     # MEMORYSTATUSEX: two 32-bit fields (size, load), then total, available, ...
+    m[0] = 64
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
+    return max(1, min(cap, (os.cpu_count() or 4) // 2, int((m[2] / 2 ** 30 - KEEP_GB) / ENGINE_GB)))
+
+
+LIMIT = engines()
+SLOTS = threading.Semaphore(LIMIT)                 # shared by everything one script starts
 
 FE = os.environ.get("FE_DIR") or os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser(r"~\AppData\Local")),
                                               "Programs", "FightingEngine", "0.1.0")
+FAST = os.path.join(STAGE, "test_engine.txt")          # optional, see fast_copy()
+MARK = "made by simulate.py.txt"                       # only a folder with this file is ever overwritten
+_copied = {}
+
+
+def copy_folder():
+    return open(FAST, encoding="utf-8").read().strip() if os.path.exists(FAST) else ""
+
+
+def set_copy_folder(path):
+    open(FAST, "w", encoding="utf-8", newline="\n").write(path + "\n")
+
+
+def fast_copy():
+    """Folder for the tests on a fast drive, or None. If 07_test/test_engine.txt holds a folder path, the parts of the engine that the tests
+    load are copied there (only what changed since the last time) and the tests run on that copy. The installed engine is only read."""
+    if "to" not in _copied:
+        to = copy_folder()
+        if to and os.path.isdir(to) and os.listdir(to) and not os.path.exists(os.path.join(to, MARK)):
+            raise SystemExit("%s (from 07_test/test_engine.txt) holds other files. The test copy replaces what is in its folder, so name a new or empty one." % to)
+        if to:
+            os.makedirs(to, exist_ok=True)
+            open(os.path.join(to, MARK), "w").write("Copy of parts of FightingEngine for the tests. It is replaced automatically; keep nothing here.\n")
+        for part in ("Runtime", os.path.join("Characters", "FightMan"), os.path.join("Projects", "Paul"), os.path.join("Projects", "TekkenDummy")) if to else ():
+            if os.path.isdir(os.path.join(FE, part)):
+                r = subprocess.run(["robocopy", os.path.join(FE, part), os.path.join(to, part), "/MIR", "/MT:4", "/R:1", "/W:1", "/NFL", "/NDL", "/NJH", "/NJS"],
+                                   capture_output=True, text=True)
+                if r.returncode >= 8:
+                    raise SystemExit("copying the engine to %s failed: %s" % (to, r.stdout[-500:]))
+        if to:
+            os.makedirs(os.path.join(to, "temp"), exist_ok=True)
+        _copied["to"] = to or None
+    return _copied["to"]
+
+
+def on_fast(path, to):
+    """The same file in the copy, if it is one of those."""
+    rel = os.path.relpath(path, FE) if os.path.splitdrive(os.path.abspath(path))[0].lower() == os.path.splitdrive(FE)[0].lower() else ".."
+    new = os.path.join(to, rel)
+    return new if not rel.startswith("..") and os.path.exists(new) else path
+
+
 BUTTONS = {"1": 64, "2": 32, "3": 16, "4": 128, "A": 1, "S": 2, "Z": 4}            # A S Z: added buttons (keys A S Z in the editor)
 KEYS = {"d": "down", "u": "up", "f": "right", "b": "left"}
 START = 62
@@ -105,14 +184,19 @@ def phases(text, p2=""):
     return out
 
 
-def run(tests, half=0.6, p2_holds="", p1=None, p2=None, jobs=4, stage=None, shift=0.0, sounds=False):
+def run(tests, half=0.6, p2_holds="", p1=None, p2=None, jobs=JOBS, stage=None, shift=0.0, sounds=False):
     """{name: inputs} -> {name: engine report with a trace per frame}. sounds: also what would be played, in "presentation_sounds" """
     p1 = p1 or os.path.join(FE, "Projects", "Paul", "character.fedef")
     p2 = p2 or os.path.join(FE, "Characters", "FightMan", "character.fedef")
+    with LOCK:                                             # the regression calls this from several threads
+        to = fast_copy()
+    engine = os.path.join(to or FE, "Runtime", "bin", "check_match_playback.exe")
+    if to:
+        p1, p2 = on_fast(p1, to), on_fast(p2, to)
     items = list(tests.items())
 
     def part(chunk):
-        with tempfile.TemporaryDirectory() as d:
+        with tempfile.TemporaryDirectory(dir=os.path.join(to, "temp") if to else None) as d:
             sf, cf, of = (os.path.join(d, n) for n in ("scene.json", "cases.json", "out.json"))
             json.dump(scene(p1, p2, half, stage, shift), open(sf, "w"))
             cases = []
@@ -121,8 +205,9 @@ def run(tests, half=0.6, p2_holds="", p1=None, p2=None, jobs=4, stage=None, shif
                 cases.append({"name": name, "frames": sum(x["frames"] for x in ph), "full_trace": True, "phases": ph,
                               "expect": {"p1_states": ["idle"]}})
             json.dump({"version": 1, "cases": cases}, open(cf, "w"))
-            r = subprocess.run([os.path.join(FE, "Runtime", "bin", "check_match_playback.exe"), sf, p1, p2, cf, of] + (["--sound-trace"] if sounds else []),
-                               capture_output=True, text=True)
+            with SLOTS:
+                r = subprocess.run([engine, sf, p1, p2, cf, of] + (["--sound-trace"] if sounds else []),
+                                   capture_output=True, text=True, creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0))
             if not os.path.exists(of):
                 raise SystemExit("engine (code %d): %s" % (r.returncode, (r.stdout + r.stderr)[-800:]))
             return json.load(open(of))["cases"]

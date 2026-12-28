@@ -169,6 +169,7 @@ Loading takes up to 40 s. Set `ready_frames` and `intro_frames` in the pack's ro
 | A throw carries the opponent too far | the pair's own travel | take the same distance off both clips - `shorter_pair()` in `derived_clips.py` |
 | A guard break still lets the opponent block | the stun was copied from a block stun with `guard_stun = true` | leave that field out - `guard_break()` in `tekken_heat.py` |
 | A move needs other numbers while a mode runs (Heat, a form, a power-up) | | a second state for it, its route placed first with `test` on the mode's gauge - `heat_version()` in `gen_fe.py` |
+| The whole PC stalls while tests run | too many engines at once: up to 4 GB each, then Windows moves memory to the disk | `simulate.py` limits them by free memory; `pipeline system --engines N` for fewer |
 
 ## Linter (gen_fe.lint) checks
 State numbering/duplicates, active ranges, hitboxes registered, route targets exist, start ≤ end, single-direction arrays,

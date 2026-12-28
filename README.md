@@ -13,6 +13,7 @@ Paul (Tekken 8) and Alice (Bloody Roar Extreme) play in the engine; Skullomania 
 | Bring in a new character or a new game | `_shared/new_character.md` |
 | Work on Paul | `characters/paul/edit_list.md`, then `KNOWLEDGE.md` and `games/tekken8/` |
 | Debug something | `KNOWLEDGE.md` (engine), then `games/<game>/knowledge.md` |
+| Find out how to test on your PC | `.\pipeline system --measure` |
 | Know which tool does what | `_shared/code_map.md` |
 
 ## Stages

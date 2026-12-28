@@ -31,6 +31,6 @@ How the engine does each: `_shared/new_character.md`, "Controls, forms and costu
 ## Working rules
 - The user tests by hand in the **editor**, not the main game. A result from the simulator is "works in the simulator", never "confirmed".
 - Generated projects (`Projects\Paul`, `Projects\TekkenDummy`) are deleted on every rebuild: change the sources, not the project.
-- After a change: rebuild (0 lint errors), `07_test/tools/regression.py`, review every changed line, `--save`, then the symptom row and the edit list.
-- Don't rebuild and don't run other simulations while the regression runs.
+- After a change: rebuild (0 lint errors), `07_test/tools/regression.py`, review every changed line, `--accept`, then the symptom row and the edit list.
+- First session on a PC: `python pipeline.py system --measure`, then test by the plan it prints. Don't rebuild and don't run other simulations while the regression runs.
 - No game assets, keys or decryption; `.gitignore` lists what stays local. The working folder is not a git clone: copy changed files to one to push.

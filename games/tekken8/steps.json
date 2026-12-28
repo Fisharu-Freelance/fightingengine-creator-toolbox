@@ -331,7 +331,7 @@
    "title": "Compare all moves with the last good version",
    "optional": true,
    "how": [
-    "Several minutes. Run nothing else in the engine meanwhile. Every printed line is something that changed."
+    "Several minutes; .\\pipeline system says how long here and what to run when. Run nothing else in the engine meanwhile. Every printed line is something that changed."
    ],
    "needs": [
     "{projects}/{project}/character.fedef"

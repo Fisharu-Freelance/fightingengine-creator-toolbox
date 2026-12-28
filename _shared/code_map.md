@@ -38,6 +38,7 @@ split in advance.
 | `07_test/tools/simulate.py` | any | Its button names are 1-4 |
 | `03_spec/tools/read_tech_sheet.py` | Tekken 8 | Reads a character's tab of Applay's Tekken 8 Library from the web |
 | `07_test/tools/find_combo.py` | any | Timing of combos from a guide; list in `characters/<name>/combos.json` |
+| `07_test/tools/check_system.py` | any (Windows) | `pipeline system`: hardware, number of engines, test plan, time per area |
 | `07_test/tools/regression.py` | **mixed** | The runner: any. The cases: Paul |
 
 ## What a second game will run into

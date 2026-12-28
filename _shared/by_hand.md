@@ -27,6 +27,7 @@ It checks your programs and lists the characters. The rest:
 | `.\pipeline status alice` | shows which steps are done and explains the next one |
 | `.\pipeline show alice rig` | explains one step |
 | `.\pipeline run alice build` | runs one step that is a command |
+| `.\pipeline system` | looks at your PC and says how to test on it |
 
 `status` is always the way back in. `x` is done, `~` means one of the inputs is newer than the result, `?` is a step only you can judge.
 
@@ -84,6 +85,21 @@ Keep the original buttons. Write them, and every difference, into `characters/<n
 Do this once per game, best with the game's default player 1 character: bring that one in first with a small table (jab, string, low, launcher).
 Then run its `dummy` step. The dummy is a copy, so later changes to the fighter don't change it. Its rules are those built into that project.
 
+## Testing on your PC
+Do this once, before the first test, and again after you changed the PC:
+
+```powershell
+.\pipeline system --measure
+```
+
+It reads the processor, memory and drives, starts the engine twice to time it, and then prints:
+- how many engines run at once (each needs up to 4 GB of memory; too many, and Windows stalls),
+- one of three plans: FULL (all tests after each batch), AREA FIRST (only what you touched, all of it before you share), SMALL STEPS (one engine; all of it over night),
+- how long each area takes here, and what would help, such as a test copy on an SSD (`.\pipeline system --apply` sets that up).
+
+It changes nothing on the PC unless you add `--apply` or `--engines 2`. If the PC is slow while tests run, use `--engines` with a smaller number.
+What it cannot judge is how the fighter feels: that is played by hand in the editor, with no tests running.
+
 ## Paul from Tekken 8
 `.\pipeline status paul` has his own 19 steps, because his moves come from the game's data and not from a table. These steps were checked:
 textures, clips, throws, skeleton, spec and Blender model come out the same as the ones he was made with.
@@ -101,6 +117,7 @@ Another Tekken 8 fighter: use the path for any game. Take the clips with `02_nor
 | the fighter is giant, tiny or lies down | `height` and `root_scale` in the recipe; `forward` in its block `rig` |
 | legs swing when the upper body turns | the pelvis is the wrong bone: `rig.roles` in the recipe, then `rig`, `import`, `build` |
 | he slides or floats while walking | `root_scale` in the block `sheet` |
+| the PC stalls while tests run | `.\pipeline system`, then `.\pipeline system --engines 2` |
 | anything in the game itself | the table in `KNOWLEDGE.md`: what you see, why, what to change |
 
 ## What this path does not do
