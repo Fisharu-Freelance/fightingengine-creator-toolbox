@@ -3,7 +3,7 @@ A stage is a list in `04_blender/tools/stage_designs.py`: arena, light, weather,
 playable stage at once, with simple bodies as stand-ins, and swaps each stand-in for your file as soon as it is there.
 
 1. Build: `<FightingEngine python> 04_blender/tools/build_stage.py TempleCourt --pictures`. Result: `07_test/stages/TempleCourt/stage.json`, pictures in `07_test/stages/pictures`.
-2. Get the models (Meshy or any other source). Sizes and prompts: `stage_brief.py` writes them as a page, `07_test/stages/brief/index.html`.
+2. Get the models (Meshy or any other source). Sizes and prompts: `stage_brief.py` writes them as a page, `07_test/stages/brief/index.html`. `stage_brief_robot.py` writes one complete prompt per stage to paste (`07_test/stages/brief_robot/`), the most visible models first, so you can stop when the credits run out.
 3. Save them as `07_test/stages/assets/<stage>/<name>.glb`, pictures as `<name>.png`. The names must match.
 4. `build_stage.py TempleCourt --check` lists what is missing, too heavy or turned the wrong way. Then build again as in step 1.
 5. Editor: Stage > Open Stage > the `stage.json`. Press Save as first if you want to change something: Test in Practice saves the stage too. If you forget, the next build

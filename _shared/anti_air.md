@@ -105,7 +105,7 @@ Simulator, 28 December 2026, against Terry's forward jump + HP from 2.7 m (jump:
 Permanent cases: `regression.py --only anti-air`.
 
 ## Open
-- A9: a candidate for cross-ups needs `cross_up: true` and a hit area over the head. db+2 is the best start: it already reaches a jumper in front.
-- A11, A12: the jab as anti-air. To try: a second entry in `anti_air` with the jab, `protect_from: null`, a smaller `reach`. The heavier scaling (40 / 30 / 20 / 20%) needs one list per move in the tool first.
+- A9, tried in the same copy: db+2 with `cross_up: true`, reach 0.5 wins from the front (8-20, 26) but, against a jump to the other side (from 2 m), only on 8-14; from 17 on it misses. More reach alone isn't enough: next try a second hit shape above and behind the head.
+- A11, A12, tried in a test copy of Paul (28 December 2026, frame of the press after the jumper's start, tested every 3 frames): the jab with `protect_from: null`, reach 0.1, launch [2.2, 0.3, 7.2] wins on 17-20 from 2.7 m and 14-20 from 2 m, 3 damage; earlier or later the jumper wins or both miss. Own scaling 40 / 30 / 20 / 20% per move is written in `anti_air.py`; its follow-up damage isn't measured yet, and Paul's real build doesn't have the jab version.
 - A8: designated cross-up anti-airs: none chosen yet.
 - Terry has none on purpose: a 2D fighter keeps his own (Rising Tackle, d+HP).

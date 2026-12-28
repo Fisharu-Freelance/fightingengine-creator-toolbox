@@ -20,7 +20,7 @@ split in advance.
 | `04_blender/tools/preview_motions.py` | any | Pictures of borrowed motions on the model, with the engine's own solver |
 | `04_blender/tools/build_cage.py` | any | Test stage with walls |
 | `04_blender/tools/build_dojo.py` | any | Test stage with breakable walls and a ledge; layout at the top of the file |
-| `04_blender/tools/stage_designs.py`, `build_stage.py`, `stage_brief.py` | any | Five stages as data with prompts for a 3D generator; builder with stand-ins; page with sizes and prompts. How: `_shared/stages.md` |
+| `04_blender/tools/stage_designs.py`, `build_stage.py`, `stage_brief.py`, `stage_brief_robot.py` | any | Five stages as data with prompts for a 3D generator; builder with stand-ins; page for people; page with one prompt per stage to paste. How: `_shared/stages.md` |
 | `_shared/fairness/` | any | Fisharu Fairness System: factor per game, settings, check |
 | `07_test/tools/qa_package.py`, `make_match_pack.py` | any | `.\pipeline qa <number>`: folder for testers; fighters and stages at the top of the second |
 | `05_generate/tools/assemble_project.py` | mostly any | `REBIND` names Tekken's movement clips |
