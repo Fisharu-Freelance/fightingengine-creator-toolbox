@@ -217,7 +217,7 @@ AFTER_BOUND = [{"slot": "after_bound", "posture": "air", "guarded": False, "reac
 RELAUNCH_LIMIT = 2
 RELAUNCH_ROUTE = [{"slot": "relaunch", "posture": "air", "guarded": False, "reaction": "air_hit", "override_air": True,
                    "juggles": [0, RELAUNCH_LIMIT - 1], "vertical": 2.7, "horizontal": 0, "gravity": 7.2}]
-# From the third air hit on, a hit drifts only as much as after a bound: the longer launches would carry to the ring edge otherwise
+# From the third air hit on, a hit adds no drift of its own: the longer launches would carry to the ring edge otherwise
 LATE_ROUTE = [{"slot": "late", "posture": "air", "guarded": False, "reaction": "air_hit", "juggles": [2, None], "horizontal": 0}]
 # Strong Aerial Tailspin (tekken_tailspin.py): spins an airborne opponent up, separate from the bound. The attacker's "tailspin"
 # gauge counts them; past the limit the hit pushes far away instead. 5.9 m/s is close to the engine's cap (0.1 m per frame)
