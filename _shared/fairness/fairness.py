@@ -21,7 +21,7 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-NAME, VERSION = "Fisharu Fairness System", "1.2"
+NAME, VERSION = "Fisharu Fairness System", "1.4"
 YARDSTICK = "tekken8"
 EQUAL = [{"hits": [20] * 6}]
 STAMP = "fairness.json"                                    # in every built project

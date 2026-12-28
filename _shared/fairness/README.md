@@ -18,18 +18,25 @@ Factors for new fighters are calculated when they are built. You can change ever
 7. **Two wall splats per combo** (the user's choice, 28 December 2026). A combo may throw the opponent against a wall twice, so "resplat" routes work. This is a default: a game with
    a rule of its own keeps it, and so does a game this would hamper. Then `games/<game>/damage_rules.json` gets
    `"wall_splats": {"per_combo": 1, "why": "..."}`. Tekken 8 and Bloody Roar Extreme use the default; Bloody Roar's data shows no limit of its own.
-8. **Nobody is without an anti-air** (the user's choice, 28 December 2026; built for Paul and Alice). A fighter whose game gives them none gets the **generic anti-air**, until the character's
-   creator designates a move of their own. It defends against jump-ins from the front. It does not always hit cross-ups, where the jumper lands behind the defender.
+8. **Everybody has an anti-air against jump-ins from the front** (the user's choice, 28 December 2026; built for Paul and Alice). **The game's own anti-airs come first:** a fighter who
+   has some uses those (Terry: Rising Tackle, d+HP). Only where the game has none, as in Tekken, comes the **generic anti-air**, until the character's creator designates a move. It can't be left out as a trait. It does not always hit cross-ups, where the jumper lands behind the defender; an answer to those is
+   optional (rule 9).
 9. **Anti-airs that also stop cross-ups are special** (the user's choice, 28 December 2026; the switch `cross_up` is built, no move has it yet). They are given out one by one, as balance or character variety asks for it, never by
-   default. Suggested: a move that swings in an arc over the defender's own head, ideally one that already has high crush or armor in its original game.
+   default. A character without a good candidate has none: that is a character trait, and one can be added later (the user, 28 December 2026). Suggested: a move that swings in an arc over the defender's own head, ideally one that already has high crush or armor in its original game.
 
-10. **Cost and difficulty are rewarded** (the user's choice, 28 December 2026; the check doesn't measure it yet). A combo or sequence that spends a resource (Heat, Rage, beast gauge,
+10. **Cost and difficulty are rewarded** (the user's choice, 28 December 2026). A combo or sequence that spends a resource (Heat, Rage, beast gauge,
    Hyper, meter, own health) or is technically demanding (tight timing, just frames, hard motions, long routes) is expected to give more than a plain one: more damage, more carry
    distance, or a better setup against the opponent getting up (oki). One of the three is enough. So:
    - compare like with like: plain combos with plain ones, costly or hard ones with each other;
    - a hard or costly combo that beats a plain one is no reason to lower a factor. One that gives nothing extra is worth a look;
    - the original's own reward comes first. Add one only where the original has none or it got lost in the port;
    - the upper limits under `check` still hold: best plain combo 50% of the health, best with gauge about 75% (user, 28 December 2026), both without wall combos, which may do more; carry 6 metres: combos must not easily end in a ring-out from the start position.
+   In the check: `"hard"` in `fairness_combos.json` holds the demanding combos (for example with a dash inside), `"gauge"` the costly ones. Each is compared with the fighter's own best plain combo:
+   damage, way, time the opponent stays down. "LOOK" means it is better in none of them; that is a hint, not a failure.
+11. **Characters may lack tools** (the user's choice, 28 December 2026). A gap, for example no answer to cross-ups or a weak answer to jump-ins, is welcome when it brings out the character's strengths and
+   flaws and sets them apart from others. Write it down as a trait in `characters/<name>/README.md`, so nobody "repairs" it by accident. It can be filled later. The one tool nobody goes without: rule 8.
+12. **Matchups needn't be 50/50** (the user's choice, 28 December 2026). Between two players of completely equal skill, up to **58 to 42** is acceptable. The check can't measure this, it only
+   compares damage and distance; judge it from real matches. Rough guide: 100 matches between equal players still swing by about 10 wins either way, so don't change a fighter after a short set.
 
 How rules 8 and 9 work in detail: [_shared/anti_air.md](../anti_air.md).
 
@@ -90,7 +97,8 @@ Six hits of 20 points each, in the original's own rules:
 ## Versions
 | Version | Date | Change |
 |---|---|---|
-| 1.3 (rule 8 built, rules 9 and 10 agreed) | 28 December 2026 | New: rules 8 and 9, a generic anti-air for every fighter without one, and cross-up anti-airs given out one by one. Rule 10: cost and difficulty are rewarded. Limit for the best combo with gauge 70 -> 75% (already in `settings.json`). To build for rule 10: mark each combo in `fairness_combos.json` as plain, costly or hard, and let the check compare the groups and the oki |
+| 1.4 | 28 December 2026 | Rule 8 made clearer: everybody has an anti-air from the front, only the one against cross-ups is optional. Rule 10 measured by the check (group `hard`). New: rule 11, characters may lack tools; rule 12, matchups up to 58 to 42 |
+| 1.3 | 28 December 2026 | New: rules 8 and 9, a generic anti-air and cross-up anti-airs given out one by one. Rule 10: cost and difficulty are rewarded. Limit for the best combo with gauge 70 -> 75% |
 | 1.2 | 28 December 2026 | New: rule 7, two wall splats per combo as a default that a game can replace |
 | 1.1 | 27 December 2026 | Bloody Roar factor from real combos: 0.887 -> 0.997. Combos can be given as a total |
 | 1.0 | 27 December 2026 | Named and versioned. Factors calculated at build time, settings file, stamp in each project, check. New: rule 3. Before: only the factor, typed into Alice's recipe (0.914) |

@@ -12,7 +12,7 @@ Two halves, both only settings of a fighter:
     reach          metres added to the size of the fist, only against a jumper
     launch         [up, away, gravity]: the flight of the jumper that is hit
     reaction       how the jumper that is hit falls; left out = the reaction this move causes on an airborne opponent. It has to last until the floor.
-    follow_ups     percent of the hits after it; leave it out if the fighter's own juggle scaling is what you want
+    follow_ups     percent of the hits after it; leave it out if the fighter's own juggle scaling is what you want. Every move can have its own list
     gauges, vars   gauges and variables set by the hit, for example {"bound": 600}: a tornado or bound is already used
 
 The normal move is not changed. On the frame before it hits it goes on as `<move>_aa`, but only if the opponent is in a 2D jump.
@@ -89,7 +89,7 @@ def put(text, new):
     return text
 
 
-def answer(folder, conf):
+def answer(folder, conf, number=1):
     state = conf["move"]
     path = os.path.join(folder, "attacks", state + ".festate")
     if not os.path.exists(path):
@@ -101,7 +101,7 @@ def answer(folder, conf):
                                  **dict(when, controller={"type": "NotHitBy", "level": "high,mid", "duration": 1})))
     aa = bigger(folder, text, state, conf.get("reach", 0))
     up, away, gravity = conf["launch"]
-    aa = put(aa, {"targets": '["airborne"]', "traits.anti_air": "1", "reaction_routes": G.jdump(
+    aa = put(aa, {"targets": '["airborne"]', "traits.anti_air": str(number), "reaction_routes": G.jdump(
         [{"slot": "anti_air", "posture": "air", "guarded": False, "reaction": conf.get("reaction") or D.value(text, "air_reaction"), "override_air": True, "vertical": up, "horizontal": away, "gravity": gravity}])})
     combat = json.loads(D.value(text, "combat_rules") or "{}")
     if combat.pop("hit_stun", None):                            # a stun for hits on the ground would end the fall in the air
@@ -121,22 +121,19 @@ def answer(folder, conf):
 
 
 def follow_ups(folder, moves):
-    """The hits after an anti-air: `aa_hits` counts them. The first row that fits decides, so these come first."""
-    rows = [m for m in moves if m.get("follow_ups")]
-    if not rows:
+    """The hits after an anti-air: `aa_hits` counts them, `aa_move` = which entry of the list started the combo. The first row that fits decides, so these come first."""
+    tables = {i: m["follow_ups"] for i, m in enumerate(moves, 1) if m.get("follow_ups")}
+    if not tables:
         return
-    if any(m["follow_ups"] != rows[0]["follow_ups"] for m in rows):
-        raise SystemExit("anti_air: one list of follow_ups for all moves of a fighter")
-    table = rows[0]["follow_ups"]
 
     def change(d):
         f = d["functions"]
-        f["anti_air"] = {"vars": {"aa_hits": 0}, "on_hit": [
+        f["anti_air"] = {"vars": {"aa_hits": 0, "aa_move": 0}, "on_hit": [
             {"when": {"test": "combo.hits > 0 && aa_hits > 0"}, "set": {"aa_hits": "aa_hits + 1"}},
-            {"when": {"test": "combo.hits == 0"}, "set": {"aa_hits": "attack.traits.anti_air > 0 ? 1 : 0"}}]}
+            {"when": {"test": "combo.hits == 0"}, "set": {"aa_hits": "attack.traits.anti_air > 0 ? 1 : 0", "aa_move": "attack.traits.anti_air"}}]}
         dealt = f.setdefault("outgoing_air", {}).setdefault("damage_dealt", [])
-        dealt[:0] = [{"when": {"test": "value > 0 && combo.hits > 0 && aa_hits %s %d" % (">=" if i == len(table) else "==", i)}, "value": "max(1, int(value * %d / 100 + 0.5))" % pct}
-                     for i, pct in enumerate(table, 1)]
+        dealt[:0] = [{"when": {"test": "value > 0 && combo.hits > 0 && aa_move == %d && aa_hits %s %d" % (n, ">=" if i == len(table) else "==", i)}, "value": "max(1, int(value * %d / 100 + 0.5))" % pct}
+                     for n, table in tables.items() for i, pct in enumerate(table, 1)]
     rules(folder, "13-functions.ferules", change)
 
 
@@ -146,7 +143,7 @@ def apply(folder, anti_air=None, jumps_2d=False):
     moves = [m for m in (anti_air if isinstance(anti_air, list) else [anti_air] if anti_air else []) if m.get("on", True)]
     if jumps_2d:
         jumper(folder)
-    for m in moves:
-        labels.update(answer(folder, m))
+    for n, m in enumerate(moves, 1):
+        labels.update(answer(folder, m, n))
     follow_ups(folder, moves)
     return labels

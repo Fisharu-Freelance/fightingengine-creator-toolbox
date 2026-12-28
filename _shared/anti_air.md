@@ -104,8 +104,30 @@ Simulator, 28 December 2026, against Terry's forward jump + HP from 2.7 m (jump:
 
 Permanent cases: `regression.py --only anti-air`.
 
+## Finding a fighter's own anti-air
+In this order (the user, 28 December 2026):
+1. Moves the game's data marks as anti-air, or whose hit or reaction only works on airborne opponents.
+2. What players recommend: search online for the game, the fighter and "anti-air". If a wiki refuses automated reading, ask the user to look; don't get around it.
+3. Test every candidate against a jump-in: Terry jumps in with HP from 2.7 m, the press moves in steps of 4 frames.
+4. Only if nothing is left: the generic one.
+
+Tested without any help, press in frames after the jumper's start (wins / damage):
+| Fighter | Move | Wins on | Players say |
+|---|---|---|---|
+| Alice | 6P (f+1) | 14-22 / 6 | not found |
+| Alice | 8P (u+1) | 10-18 / 4 | "8P uppercut", in a forum, fighter not named |
+| Alice | 214K somersault | 10-14 / 8 | not found |
+| Alice | 4P (b+1), 1P (db+1) | 14-30, 18-30 / 5 | not found; they hit when the jumper lands |
+| Zaki | d/f+2 launcher | 14-22 / 6 | not found |
+| Zaki | 2; d+4 | 14-18 / 7; 18-22 / 6 | not found |
+| Powered Akira | d/f+2 launcher | 10-22 / 6 | named as launcher, not as anti-air |
+| Powered Akira | b+2 small launcher | 10-22, 30 / 5 | named as launcher, not as anti-air |
+| Terry | Rising Tackle; d+HP | 14-18 / 4; 30 / 4 | |
+
+So Zaki and Powered Akira need no generic anti-air. Alice has her own too; whether her generic one goes is open until the wiki pages are read.
+
 ## Open
-- A9, tried in the same copy: db+2 with `cross_up: true`, reach 0.5 wins from the front (8-20, 26) but, against a jump to the other side (from 2 m), only on 8-14; from 17 on it misses. More reach alone isn't enough: next try a second hit shape above and behind the head.
-- A11, A12, tried in a test copy of Paul (28 December 2026, frame of the press after the jumper's start, tested every 3 frames): the jab with `protect_from: null`, reach 0.1, launch [2.2, 0.3, 7.2] wins on 17-20 from 2.7 m and 14-20 from 2 m, 3 damage; earlier or later the jumper wins or both miss. Own scaling 40 / 30 / 20 / 20% per move is written in `anti_air.py`; its follow-up damage isn't measured yet, and Paul's real build doesn't have the jab version.
-- A8: designated cross-up anti-airs: none chosen yet.
-- Terry has none on purpose: a 2D fighter keeps his own (Rising Tackle, d+HP).
+- A9, settled for Paul: db+2 as a cross-up answer is dropped. It hits on frame 19, and a jumper who crosses over from 2 m has landed by then unless the press came by frame 14; a bigger hit area can't fix that. A move for this needs a fast start-up: d/f+2 (hits on frame 14 or so) with `cross_up: true` and reach 0.5 stopped the same jump on presses 11-23, without them on 11-17. Not built in: Paul has no cross-up answer, as a trait.
+- A11, A12, tried in a test copy of Paul (28 December 2026, frame of the press after the jumper's start, tested every 3 frames): the jab with `protect_from: null`, reach 0.1, launch [2.2, 0.3, 7.2] wins on 17-20 from 2.7 m and 14-20 from 2 m, 3 damage. The normal jab wins on the same frames from 2.7 m; what the version adds is the launch and the scaling. Earlier or later the jumper wins or both miss. Own scaling 40 / 30 / 20 / 20% per move is written in `anti_air.py`; its follow-up damage isn't measured yet, and Paul's real build doesn't have the jab version.
+- A8: no cross-up anti-air is chosen for anybody. That is fine (the user, 28 December 2026): having none can be a trait of the character, and one can be added later. Don't force one.
+- Everybody needs an anti-air from the front (the user, 28 December 2026). Terry has no generic one because his game gives him his own: Rising Tackle and d+HP.
