@@ -97,7 +97,7 @@ def nl(b,o):
 def mat(p,a,s):
     r=[v*2*math.pi/65536 for v in a]; c=[math.cos(v) for v in r]; n=[math.sin(v) for v in r]
     X=np.array([[1,0,0],[0,c[0],-n[0]],[0,n[0],c[0]]]);Y=np.array([[c[1],0,n[1]],[0,1,0],[-n[1],0,c[1]]]);Z=np.array([[c[2],-n[2],0],[n[2],c[2],0],[0,0,1]])
-    M=np.eye(4); M[:3,:3]=Z@Y@X@np.diag(s); M[:3,3]=p; return M
+    M=np.eye(4); M[:3,:3]=Z @ Y @ X @ np.diag(s); M[:3,3]=p; return M
 
 
 def load(b):
@@ -110,9 +110,9 @@ def load(b):
     roots=[o for o in nodes if o not in kids]; seen=set()
     def go(o,M,d):
         while o and o in child and o not in seen:
-            seen.add(o); w=child[o]; m=M@mat(w[2:5],w[5:8],w[8:11])
+            seen.add(o); w=child[o]; m=M @ mat(w[2:5],w[5:8],w[8:11])
             if w[1]:
-                vs,tr=nl(b,w[1]); q={k:(m@np.array([*v,1]))[:3] for k,v in vs.items()}
+                vs,tr=nl(b,w[1]); q={k:(m @ np.array([*v,1]))[:3] for k,v in vs.items()}
                 T.extend([(q[a],q[c],q[e]) for a,c,e in tr if a in q and c in q and e in q])
             info.append((d,hex(o),[round(v,1) for v in w[2:5]],w[5:8],bool(w[1]))); go(w[11],m,d+1); o=w[12]
     for r in roots: go(r,np.eye(4),0)
