@@ -30,7 +30,7 @@ Z_UP = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)        # game (Y up) 
 def bone_name(n):
     if re.match(r"\d\d_", n):
         return "Root"
-    n = n.split("Bip01")[-1].strip() or "Bip01"
+    n = (n.split("Bip01")[-1].strip() or "Bip01").replace("ForeArm", "Forearm")      # Terry's second costume writes it with a capital A
     for a, b in JAPANESE.items():
         n = n.replace(a, b)
     return n
