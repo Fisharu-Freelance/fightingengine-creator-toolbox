@@ -130,7 +130,7 @@ def state_text(st):
                   "guard_effect.scale = 1", "no_attack_voice = true"]
         # auto = knockbacks, launches and hits in the air splat on a wall, ordinary standing hits don't
         if st.get("combo_rules", True):
-            L += ["wall_impact = auto", "wall_damage = %d" % st.get("wall_wear", 0), "reaction_routes = " + jdump((SPLAT_FIRST if st.get("reaction") == "nj_bound" else []) + (BREAK_ROUTE if st.get("wall_wear", 0) >= 100 and st.get("reaction") != "knockdown" else []) + (BOUND_ON_WALL + SPLAT_AIR + BOUND_ROUTE if st.get("tornado") else []) + (RESPLAT_ROUTE if st.get("resplat") else []) + WALL_ROUTES + ((TAILSPIN_LOW if st.get("reach_down") else TAILSPIN_ROUTE) if st.get("tailspin") else []) + (STRING_ROUTE if st.get("string_lift") else []) + AFTER_BOUND + (RELAUNCH_ROUTE if st.get("relaunch") else []) + LATE_ROUTE)]
+            L += ["wall_impact = auto", "wall_damage = %d" % st.get("wall_wear", 0), "reaction_routes = " + jdump((SPLAT_FIRST if st.get("reaction") == "nj_bound" else []) + (BREAK_ROUTE if st.get("wall_wear", 0) >= 100 and st.get("reaction") != "knockdown" else []) + (BOUND_ON_WALL + SPLAT_AIR + BOUND_ROUTE if st.get("tornado") else []) + (RESPLAT_ROUTE if st.get("resplat") else []) + WALL_ROUTES + ((TAILSPIN_LOW if st.get("reach_down") else TAILSPIN_ROUTE) if st.get("tailspin") else []) + (STRING_ROUTE + (TRIP_ROUTE if st.get("reaction") == "knockdown" else []) if st.get("string_lift") else []) + AFTER_BOUND + (RELAUNCH_ROUTE if st.get("relaunch") else []) + LATE_ROUTE)]
         if st.get("wavu"):
             w = st["wavu"]
             L.append("; Wavu %s: i%s %s %s dmg, block %s, hit %s" % (w["input"], w["startup"].strip("i"), w["level"], w["damage"], w["block"], w["hit"]))
@@ -286,6 +286,10 @@ RELAUNCH_ROUTE = [{"slot": "relaunch", "posture": "air", "guarded": False, "reac
 # First hits of a string that ends an air combo (`string_lift` in the mechanics file; Paul's d+4,2,1+2): a small lift, so the rest connects
 STRING_ROUTE = [{"slot": "string", "posture": "air", "guarded": False, "reaction": "air_hit", "override_air": True,
                  "vertical": 1.5, "horizontal": 0, "gravity": 7.2}]
+# The string's first hit trips a standing opponent: he buckles on his feet until the second hit could come, then falls (tekken_defence.trip()).
+# A plain knockdown let the second hit miss, a lift too: the juggle animation floats 2 m high
+TRIP = "tk_trip"
+TRIP_ROUTE = [{"slot": "trip_" + x, "posture": x, "guarded": False, "reaction": TRIP} for x in ("stand", "crouch")]
 # From the third air hit on, a hit adds no drift of its own: the longer launches would carry to the ring edge otherwise
 LATE_ROUTE = [{"slot": "late", "posture": "air", "guarded": False, "reaction": "air_hit", "juggles": [2, None], "horizontal": 0}]
 # Strong Aerial Tailspin (tekken_tailspin.py): spins an airborne opponent up, separate from the bound. The attacker's "tailspin"
@@ -598,9 +602,9 @@ def add_motion_attacks(by_state):
             i = c["input"]
             if "steps" in i or i.get("directions") != [last] or not i.get("buttons") or own.get(((last,), i["buttons"])) == c["target"]:
                 continue                                   # same move as the plain direction + button
-            if any(c2["input"]["steps"][-1].get("buttons") == i["buttons"] and c2["input"]["steps"][0]["directions"] == [lead[0]]
+            if any(c2["input"]["steps"][-1].get("buttons") == i["buttons"] and c2["input"]["steps"][0]["directions"] == [lead[0]] and not c2.get("test")
                    for c2 in stance + dash):
-                continue                                   # the first entry in the game's list wins
+                continue                                   # the first entry in the game's list wins, unless it only counts in Heat
             if c.get("game_req"):
                 continue
             (dash if name == "p_pl_sdashf" else stance).append(dict(

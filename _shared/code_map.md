@@ -31,6 +31,9 @@ split in advance.
 | `05_generate/tools/tekken_heat.py`, `tekken_input.py` | Tekken 8 | Heat rules, recoverable health; early input after block and hit |
 | `05_generate/tools/build_character.py` | any | First version from a move table; borrows the rest |
 | `05_generate/tools/merge_form.py` | any | Puts a second form (transformation) into a built project |
+| `05_generate/tools/tekken_run.py` | Tekken 8 | Attacks out of a long run, jump attack off a wall, jump tween |
+| `07_test/tools/measure_clean_hits.py` | Tekken 8 | Finds the distances for `clean_hits` |
+| `games/kof_maximum_impact/tools/kofmi_system.py`, `kofmi_table.py` | KOF: Maximum Impact | Rules of that game on a built fighter (first version, never built yet), and the tables they read |
 | `games/bloody_roar_extreme/tools/bre_system.py`, `make_table.py`, `check_moves.py`, `compare_wiki.py` | Bloody Roar Extreme | All rules of that game on a built character; move tables from the extraction; plays every move; compares `moves.csv` with a saved wiki page. Crush frames: `characters/<name>/body_frames.csv` |
 | `05_generate/tools/fit_body.py` | any | FightMan's hit and hurt shapes on another skeleton; floor points measured on the model's skin |
 | `05_generate/tools/build_dummy.py` | Tekken 8 | Training opponent; `add_basics()` is also what `build_character.py` borrows from |

@@ -393,6 +393,7 @@ class System:
         self.state(name, r["clip"], n, nxt, f, "attacks", label, events=ev, hits=text_hits, says=num(r["id"]))
         return n
 
+    SPIN = (4, 25)                                                    # quick recovery: once around, not before this frame
     GUARD_ATTACK = {275: (1, 25)}                                    # move: frames with the light guard (wiki); one move per fighter, Alice's is 214P
     HIT_GRABS = {226: 394}                                           # move: throw that follows a hit on an opponent on the ground (8B; found by its clips, 35 and 50 frames)
 
@@ -578,6 +579,7 @@ class System:
             for i, (_, clip, n) in enumerate(rows, 1):
                 self.lent("br_%s_%d" % (kind, i), clip, n, fields={"crouch": "true"} if kind == "crouch" else {}, nxt="movement_set_crouch" if kind == "crouch" else "idle", blend=2)
         self.lent("br_stagger", "cmn_0079", 60, blend=2)
+        self.quick_recovery("br_stagger")
         self.lent("br_crush", "cmn_0053", 50, blend=2)
         fall = {"stance": "airborne", "airborne.landing": "down_after_air", "push": "true", "floor_support": "false"}
         c = self.clips
@@ -585,8 +587,49 @@ class System:
         c["br_tripped"] = no_side(c["cmn_0132"], "br_tripped")
         for name, clip in (("br_launch", "br_fly"), ("br_relaunch", "cmn_0088"), ("br_float", "cmn_0084"), ("br_blow", "br_away"), ("br_reblow", "cmn_0086")):
             self.lent(name, clip, None, "down_after_air", fall, blend=2)
+        self.escapes(("br_launch", "br_relaunch", "br_float", "br_blow", "br_reblow"))
         self.lent("br_trip", "br_tripped", 43, "down", blend=2)
         self.lent("br_slam", "cmn_0142", 33, "down", blend=2)
+
+    def quick_recovery(self, state):
+        """Rotating the stick shortens a stagger (wiki). The state counts how often the staggered fighter goes to another direction; SPIN = (directions
+        needed, first frame it can end) is ours, the wiki gives no numbers. A guard crush (br_crush) can't be shortened."""
+        turns, first = self.SPIN
+        p = os.path.join(self.out, "reactions", state + ".festate")
+        text = T.fields(open(p, encoding="utf-8").read(), {"custom_state": json.dumps({"state_vars": {"spin": 0, "side": 0}}, separators=(",", ":"))})
+        text = re.sub(r"(?m)^movement_fallback = .*\n", "", text).replace("\nnext = idle", "\nnext = self:idle")       # as a custom state must have it
+        ev = [("Quick recovery: %s" % d, {"frames": "0, %d" % (first + 28), "clock": "state", "repeat": "true",
+                                         "when": {"test": "input.%s > 0 && custom_state.side != %d" % (d, i)},
+                                         "set": {"custom_state.spin": "custom_state.spin + 1", "custom_state.side": str(i)}})
+              for i, d in enumerate(("up", "forward", "down", "back"), 1)]
+        ev.append(("Quick recovery: free", {"frames": "%d, 58" % first, "clock": "state", "when": {"test": "custom_state.spin >= %d" % turns}, "goto": "self:idle"}))
+        G.write(p, H.events(text, ev))
+
+    ESCAPE = 20                                                       # first frame of a flight that can be left; ours, the wiki gives no number
+
+    def escapes(self, flights):
+        """Air recovery and Hyper Burst out of a flight (wiki: any button; G with a direction chooses where; not from a spin). The flight is the
+        attacker's state but reads the buttons of the fighter in it, and hands over to a role that only Bloody Roar fighters have (24-receiver)."""
+        roles = {"recover": "a_recover", "recover_forward": "a_recover_forward", "recover_back": "a_recover_back", "burst": "a_burst_in"}
+        self.rules("24-receiver.ferules", lambda d: d.update(roles), "receiver")
+        for name, way in (("a_recover", 0), ("a_recover_forward", -0.0375), ("a_recover_back", 0.0375)):      # out of a flight, + is the way he was thrown
+            self.state(name, self.mv(51), 16, "movement_set_jump_fall", {"stance": "airborne", "airborne.vertical_on_entry": 0.04, "airborne.gravity_on_entry": -0.00547,
+                       "airborne.horizontal_on_entry": way, "airborne.landing": "movement_set_jump_land", "push": "false", "floor_support": "false"}, label="Air recovery")
+        # a Hyper Beast can't burst again: he stays helpless instead, so that the buttons are no free way out
+        self.state("a_burst_in", self.mv(51), 2, "a_burst", label="Hyper Burst out of a hit",
+                   events=[("Already a Hyper Beast", {"frame": 0, "clock": "state", "when": {"test": "hyper > 0"}, "goto": "down"})])
+        OURS = "opponent.gauge.rival > 0 && "           # the attacker knows whether he fights one of his own game. One without the role would stand up in mid-air
+        span = {"frames": "%d, 190" % self.ESCAPE, "clock": "state", "repeat": "true"}
+        for s in flights:
+            p = os.path.join(self.out, "reactions", s + ".festate")
+            t = T.fields(open(p, encoding="utf-8").read(), {"custom_state": "{}"})
+            t = re.sub(r"(?m)^movement_fallback = .*\n", "", t)
+            t = re.sub(r"(?m)^(next|airborne\.landing) = down_after_air$", r"\1 = self:knockdown", t)
+            G.write(p, H.events(t, [
+                ("Hyper Burst", dict(span, frames="2, 190", when={"test": OURS + "held_buttons >= %d" % (P | B | K | BG)}, goto="self:burst")),
+                ("Air recovery, forward", dict(span, when={"test": OURS + "buttons == %d && input.forward > 0" % BG}, goto="self:recover_forward")),
+                ("Air recovery, back", dict(span, when={"test": OURS + "buttons == %d && input.back > 0" % BG}, goto="self:recover_back")),
+                ("Air recovery", dict(span, when={"test": OURS + "buttons >= %d && held_buttons < %d" % (min(P, B, K, BG), P | B | K | BG)}, goto="self:recover"))]))
 
     # -------------------------------------------------------------------------------------------- guard
     def guard(self):
@@ -798,7 +841,7 @@ class System:
     def numbers(self):
         """Gauges, variables, damage taken."""
         self.rules("14-gauges.ferules", lambda d: (d.pop("easy_power", None), d.update({
-            "beast_gauge": {"max": FULL, "start": BAR, "color": [0.95, 0.55, 0.1]}, "heavy": {"max": 9, "start": 0, "per_frame": -1}, "given": {"max": 200, "start": 0},
+            "beast_gauge": {"max": FULL, "start": BAR, "color": [0.95, 0.55, 0.1]}, "heavy": {"max": 9, "start": 0, "per_frame": -1}, "given": {"max": 200, "start": 0}, "rival": {"max": 1, "start": 0},
             "touch": {"max": 30, "start": 0, "per_frame": -1},
             # copy of a variable: the opponent's formulas can read our gauges, not our variables
             "takes": {"max": 100, "start": round(100 * self.conf.get("takes_human", 1.35) - 100)}, "blue": {"max": 100, "start": 0, "color": [0.35, 0.55, 0.95]}})), "gauges")
@@ -806,7 +849,7 @@ class System:
         def callback(rows):                                    # what every frame does to the bars; the rest is in the function below
             rows = next(x for x in rows if x["slot"] == 9)["sequence"]
             ev = lambda test, **k: rows.insert(0, {"op": "event", "event": dict({"when": {"test": test}}, **k)})
-            ev("beast >= 0", gauge_add={"beast_gauge": "gain"}, gauge_set={"blue": "grey * 100 / %d" % UNIT,
+            ev("beast >= 0", gauge_add={"beast_gauge": "gain"}, gauge_set={"blue": "grey * 100 / %d" % UNIT, "rival": "opponent.gauge.takes > 0 ? 1 : 0",
                "takes": "beast > 0 ? %d : %d" % tuple(round(100 * self.conf.get(k, d) - 100) for k, d in (("takes_beast", 1.1), ("takes_human", 1.35)))})
             ev("mend > 0", health_add="mend / %d" % UNIT)
         self.rules("03-actor_callbacks.ferules", callback, "actor_callbacks")

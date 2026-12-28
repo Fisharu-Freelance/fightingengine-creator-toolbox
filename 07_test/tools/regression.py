@@ -241,6 +241,8 @@ BREAK = {
     "qcf+2 starts Heat, then breaks": ("n:14 d:2 df:2 f:2 f+2:3 n:170 f:20 d:2 df:2 f:2 f+2:3 n:130", 2.9),
     "1+2 blocked": ("n:14 1+2:3 n:120 | b:200", 2.9),
     "df+2 only splats": ("n:14 df+2:3 n:150", 2.9),
+    "4 on counter hit breaks": ("n:14 4:3 n:130 | n:14 df+2:3 n:130", 2.9),
+    "4 only hits": ("n:14 4:3 n:130", 2.9),
     "db+2 (tornado) doesn't": ("n:14 db+2:3 n:130", 2.9),
     "on the wall doesn't": ("n:14 df+2:3 n:27 f:6 n:2 f:4 b+1+2:3 n:130", 2.9),
     "hard wall once": ("n:14 1+2:3 n:150", "hard"),
@@ -285,6 +287,31 @@ THROWS = {k: "n:20 1+3:3 n:60 | " + v for k, v in {
     "armour b+1+2": "n:14 b+1+2:2 n:22 1:3 n:60", "armour db+1+2": "n:17 db+1+2:2 n:19 1:3 n:60"}.items()}
 THROWS.update({"1+2 a frame apart": "n:20 uf+1+2:3 n:60 | n:38 1:1 1+2:3 n:60", "1+2, 3 first": "n:20 uf+1+2:3 n:60 | n:38 3:2 n:4 1+2:3 n:60",
                "crouch parry 4 before": "n:10 d:35 df:30 n:60 | n:34 d+4:3 n:80", "crouch parry 12 before": "n:10 d:26 df:30 n:60 | n:34 d+4:3 n:80"})
+# special lows, guard in a backdash, moves that end crouching, early motions (tekken_defence.py, gen_fe.py add_motion_attacks). Paul v Paul
+LEVELS = {"%s v %s" % (m, k): "n:30 %s:3 n:60 | %s" % (m, v) for m in ("db+1", "d+2") for k, v in {
+    "stand": "n:90", "crouch": "d:100", "walking": "f:100", "crush": "n:28 b+1+2:3 n:60", "low parry": "n:36 df:30 n:60", "jump": "n:20 u:14 n:60"}.items()}
+LEVELS.update({"backdash v jab": "n:14 b:2 n:2 b:3 n:60 | n:14 1:3 n:80", "backdash v low": "n:14 b:2 n:2 b:3 n:60 | n:10 d+4:3 n:80",
+               "half crouch, 4": "n:14 d:7 n+4:3 n:40", "db+4, 4": "n:14 db+4:3 n:38 4:3 n:40", "db+4, 1 8 early": "n:14 db+4:3 n:34 1:3 n:40",
+               "db+4, d held, 4": "n:14 db+4:3 n:20 d:36 n+4:3 n:40", "db+4, d+1": "n:14 db+4:3 d:36 d+1:3 n:40", "db+4, nothing": "n:14 db+4:3 n:80",
+               "db+4, qcf+2 early": "n:14 db+4:3 n:33 d:2 df:2 f+2:3 n:40", "d+4, qcf+2 early": "n:14 d+4:3 n:51 d:2 df:2 f+2:3 n:40"})
+# clean hits (tekken_defence.clean_hits): the same input near and far; a Heat Dash; what follows Demoman's low
+_CLEAN = {"qcf+2": "d:2 df:2 f:2 f+2:3 n:110", "qcb+2": "d:2 db:2 b:3 2:3 n:110", "d+4": "d+4:3 n:80", "d+4,2,1+2": "d+4:3 n:12 2:3 n:19 1+2:3 n:90", "qcf+3": "d:2 df:2 f:2 f+3:3 n:100"}
+CLEAN = {half: {"%s %s" % (k, way): "n:14 " + _CLEAN[k] for k in ks} for half, way, ks in
+         ((0.5, "near", list(_CLEAN)), (0.68, "far", ["d+4", "d+4,2,1+2"]), (1.1, "far", ["qcf+3"]), (1.27, "far", ["qcf+2", "qcb+2"]))}
+CLEAN[0.68].update({"d+4,2,1+2 far, blocked": _CLEAN["d+4,2,1+2"].join(["n:14 ", " | n:33 b:150"]), "d+4 far, punished": "n:14 d+4:3 n:80 | n:60 df+2:12 n:90", "d+4 far, counter": "n:14 d+4:3 n:80 | n:20 df+2:3 n:80"})
+CLEAN[1.1].update({"qcf+3 far, counter": "n:14 d:2 df:2 f:2 f+3:3 n:100 | n:22 df+2:3 n:80"})
+CLEAN[1.27].update({"qcf+2 far, Heat Dash": "2+3:3 n:150 n:30 b:30 n:5 d:2 df:2 f:2 f+2:3 f:30 n:110"})
+# attacks out of a long run, jump tween (tekken_run.py)
+_RUN = "n:14 f:3 n:3 f:%d "
+RUNS = {"slide": _RUN % 38 + "f+4:3 n:80", "slide, run too short": _RUN % 22 + "f+4:3 n:80", "dive": _RUN % 38 + "f+1+2:3 n:90", "shoulder": _RUN % 170 + "n:80",
+        "shoulder blocked": _RUN % 170 + "n:80 | n:60 b:200", "slide blocked": _RUN % 38 + "f+4:3 n:80 | n:60 db:200", "stomp": "f:95 n:3 1+2:3 n:78 f:3 n:3 f:90 n:60"}
+TWEEN = {"uf+4": "n:14 uf+4:3 n:60", "uf, 4 after 3": "n:14 uf:3 uf+4:3 n:60", "uf, 4 after 6": "n:14 uf:6 uf+4:3 n:60", "uf, 3+4 after 5": "n:14 uf:5 uf+3+4:3 n:60",
+         "uf, 1 after 5": "n:14 uf:5 uf+1:3 n:60"}
+WALL_KICK = {"b,b,ub": "n:14 b:2 n:2 b:4 ub:4 n:90", "b,b only": "n:14 b:2 n:2 b:4 n:90"}
+# Rage (tekken_heat.py): Paul walks into four Death Fists of the other Paul, then has Rage
+_HURT = "d:2 df:2 f:2 f+2:3 n:141 "
+RAGE = {"art v jab": "f:640 n:10 df+1+2:3 n:200 | " + _HURT * 4 + "n:58 1:3 n:200", "art": "f:640 n:10 df+1+2:3 n:200 | " + _HURT * 4 + "n:200",
+        "chip in Rage": "f:740 n:300 | " + "1+2:3 n:147 " * 5 + "2+3:3 n:100 f:30 1:3 n:60"}
 # throws against another game's fighter, who breaks them with its own buttons (`throw_break` in its recipe): Alice's P (1), K (3), P+K. Only if she is built
 ALICE = os.path.join(M.FE, "Projects", "Alice", "character.fedef")
 BREAKS = {"%s v Alice %s" % (t, n): "n:20 %s:3 n:80 | n:%d %s:3 n:90" % (t, w, b) for t, w in (("1+3", 38), ("2+4", 38), ("uf+1+2", 38), ("b+1+4", 37))
@@ -380,6 +407,11 @@ def suites():
             ({"paul heat " + k: v for k, v in HEAT.items()}, 0.5, "dummy"),
             ({"paul low parry " + k: v for k, v in LOWPARRY.items()}, 0.4, "dummy"),
             ({"dummy drill " + k: v for k, v in DRILL.items()}, 0.6, "dummy"),
+            ({"paul level " + k: v for k, v in LEVELS.items()}, 0.5, PAUL),
+            *[({"paul clean " + k: v for k, v in t.items()}, half, "dummy") for half, t in CLEAN.items()],
+            ({"paul long run " + k: v for k, v in RUNS.items()}, 2.6, "dummy"), ({"paul tween " + k: v for k, v in TWEEN.items()}, 0.6, "dummy"),
+            ({"paul off the wall " + k: v for k, v in WALL_KICK.items()}, 0.4, "dummy", -3.5),
+            ({"paul rage " + k: v for k, v in RAGE.items()}, 0.5, PAUL),
             ({"paul throw rule " + k: v for k, v in THROWS.items()}, 0.6, PAUL),
             *([({"paul throw " + k: v for k, v in BREAKS.items()}, 0.4, ALICE)] if os.path.exists(ALICE) else []),
             ({"paul turned " + k: v for k, v in TURNED.items()}, 0.6, "dummy"),

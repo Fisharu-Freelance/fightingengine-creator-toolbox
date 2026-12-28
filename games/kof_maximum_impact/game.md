@@ -21,6 +21,7 @@ Marks: **P** proven from the bytes, **L** likely, **?** unknown.
 | Motion of the pieces | program, see "Loose pieces" | calculated by the game, no stored animation | `kofmi_pieces.py` | works; not compared with the running game |
 | Which move says what | command `snd` in the move scripts, sound list in `se_p..` | sequence and note numbers | `kofmi_voices.py` | works |
 | Moves, chains, inputs, body flags | program and scripts | 16-byte attack records, script commands | `kofmi_moves.py` | works; hits through effects are missing |
+| What the victim plays per reaction | table `gPlayerDmgAnmArray` (595880): 5 animations per reaction number: standing, crouching, two fixed ones, in the air (P) | 16-bit numbers | `kofmi_table.py` | works |
 | Throws | program | see `system_mechanics.md` | - | rules read; the victim's clips not matched |
 | Sound | `se_p03te.pak` Japanese, `se_p03te_u.pak` English | 22,050 Hz | `kofmi_sound.py` | works (Japanese confirmed by the user by ear for Terry) |
 | Program | `SLUS_209.23` | MIPS with names | `kofmi_code.py`, `kofmi_read.py` | works; the second one can fail on odd functions |

@@ -115,6 +115,8 @@ def engager(text, name, conf):
     for kind in ("landed", "guarded"):
         ev.append(("Heat Dash", dict(at, frames="%d, %d" % (a0 - 1, a0 - 1 + CONTACT), when={kind: True, "test": forward}, **{"gauge_set.heat_dash": LEAVE_DASH + 3})))
         ev.append(("Heat Dash: ends Heat", dict(at, when={kind: True, "test": "gauge.heat_dash > 0"}, **{"gauge_set.heat_time": 0})))
+        n = conf["dash_heal"][kind == "guarded"]
+        ev += heal("Heat Dash (%s)" % kind, dict(at, frames="%d, %d" % (a0 - 1, a0 - 1 + CONTACT), when={kind: True, "test": forward}), n)
     ev += heal("Heat Engager", dict(at, when={"landed": True, "test": READY}), conf["engager_heal"])
     ev.append(("Heat Engager: Heat starts", dict(at, when={"landed": True, "test": READY}, **{"gauge_set.heat_time": conf["frames"], "gauge_set.heat": 0, "gauge_set.heat_rush": LEAVE_RUSH + 3})))
     ev.append(("Into the dash", {"frame": a0 - 1 + LEAVE_DASH, "clock": "state", "when": {"test": "gauge.heat_dash > 0"}, "goto": DASH}))
@@ -145,7 +147,7 @@ def guard_break(folder, text, name, block):
     return fields(text, {"traits.guard_break": "1", "reaction_routes": G.jdump([row] + json.loads(value(text, "reaction_routes") or "[]"))}), {state: "Guard broken, %d frames" % n}
 
 
-def attack(text, conf, heat=True, own_chip=None):
+def attack(text, conf, heat=True, own_chip=None, own_heal=None):
     """Healing, timer cost and chip of one attack. heat=False: only healing, for a fighter without Heat."""
     dmg = float(value(text, "damage") or 0) * HP / 100
     if dmg <= 0 or not value(text, "active"):
@@ -155,13 +157,30 @@ def attack(text, conf, heat=True, own_chip=None):
     if not heat:
         return events(text, heal("Hit", dict(at, when={"landed": True}), heal_amount(dmg, conf["heal"])))
     hot = "gauge.heat_time > 0"
-    out = heal("Hit", dict(at, when={"landed": True, "test": "gauge.heat_time <= 0"}), heal_amount(dmg, conf["heal"]))
-    out += heal("Hit in Heat", dict(at, when={"landed": True, "test": hot}), heal_amount(dmg, conf["heal_in_heat"]))
+    if own_heal:                                    # the same healing in and out of Heat: [hit, blocked]
+        out = [e for kind, n in zip(("landed", "guarded"), own_heal) if n for e in heal("Own healing (%s)" % kind, dict(at, when={kind: True}), n)]
+    else:
+        out = heal("Hit", dict(at, when={"landed": True, "test": "gauge.heat_time <= 0"}), heal_amount(dmg, conf["heal"]))
+        out += heal("Hit in Heat", dict(at, when={"landed": True, "test": hot}), heal_amount(dmg, conf["heal_in_heat"]))
     chip = (own_chip or max(1, round(dmg * conf["chip"] / 100))) / HP
-    out.append(("Chip damage%s, never the last bit of health" % ("" if own_chip else " in Heat"), dict(at, when={"guarded": True, "test": ("" if own_chip else hot + " && ") + "opponent.health > %.4f" % (chip + 0.001)}, opponent_health_add="%.4f" % -chip)))
+    raging = "opponent.health <= 0.25 && opponent.gauge.rage >= 1"                      # Rage takes less chip damage
+    for less, test in ((1, "!(%s)" % raging), (conf.get("chip_in_rage", 1), "(%s)" % raging)):
+        c = chip * less
+        out.append(("Chip damage%s%s, never the last bit of health" % ("" if own_chip else " in Heat", "" if less == 1 else ", opponent in Rage"),
+                    dict(at, when={"guarded": True, "test": ("" if own_chip else hot + " && ") + test + " && opponent.health > %.4f" % (c + 0.001)}, opponent_health_add="%.4f" % -c)))
     out.append(("Heat lost by a hit", dict(at, when={"landed": True, "test": hot}, **{"gauge_add.heat_time": -round(dmg * conf["cost_hit"])})))
     out.append(("Heat lost by a blocked hit", dict(at, when={"guarded": True, "test": hot}, **{"gauge_add.heat_time": -max(1, round(dmg * conf["cost_block"]))})))
     return events(text, out)
+
+
+def rage_art(text, conf):
+    """The first hit wipes what the opponent could recover; while the armour holds, hits do less damage (the rows of `power_crush` say when)."""
+    a0, end, (a, b) = int(value(text, "active").split(",")[0]), int(value(text, "frames")) - 1, conf["armour"]
+    # `custom_state.damage_taken` is not allowed in a state that attacks; the multiplier works anywhere
+    return events(text, [("Rage Art: less damage while the armour holds", {"frame": a - 1, "clock": "state", "controller": {
+                              "type": "DefenceMulSet", "target": "self", "value": conf["damage_taken"], "duration": b - a + 1}}),
+                         ("Rage Art: the opponent's recoverable health is gone", {"frames": "%d, %d" % (a0 - 1, end), "clock": "state", "phase": "after_contact",
+                                                                             "when": {"landed": True}, "opponent_gauge_set.no_grey": 2})])
 
 
 def smash(text, conf):
@@ -184,17 +203,19 @@ def apply_recover(folder, heat):
     d = json.load(open(p, encoding="utf-8"))
     hot = "gauge.heat_time > 0" if heat else "0 > 1"
     lost = "max(0, hp_last - int(health * %d + 0.5))" % UNIT
-    share = "(zhit == 3 ? {0} : zhit == 2 ? 0.7 * {0} : %s ? 0.3 * {0} : 0 - 0.3 * {0})".replace("%s", hot).format(lost)
+    share = "(zhit == 3 ? {0} : zhit == 2 ? (%s ? 1 : 0.7) * {0} : %s ? 0.3 * {0} : 0 - 0.3 * {0})".replace("%s", hot).format(lost)
     d["data"]["functions"]["recoverable"] = {
         "vars": {"grey": 0, "hp_last": UNIT, "zhit": 0},      # zhit: 1 standing, 2 airborne, 3 blocked
-        "on_hurt": [{"set": {"zhit": "hit.in_air ? 2 : 1"}}],
+        "on_hurt": [{"set": {"zhit": "opponent.gauge.all_grey > 0 ? 3 : hit.in_air ? 2 : 1"}}],   # all_grey: a Heat Burst's damage can all come back
         "on_guarded": [{"set": {"zhit": "3"}}],
-        "per_frame": [{"set": {"grey": "int(max(0, min(%d - health * %d, grey + %s)) + 0.5)" % (UNIT, UNIT, share)}},
+        "per_frame": [{"set": {"grey": "int(max(0, min(%d - health * %d, gauge.no_grey > 0 ? 0 : grey + %s)) + 0.5)" % (UNIT, UNIT, share)}},
                       {"set": {"hp_last": "int(health * %d + 0.5)" % UNIT, "zhit": "0"}}]}
     G.write(p, json.dumps(d, indent=2))
     # the bar: a gauge that shows `grey` in percent of full health, copied every frame
     p = os.path.join(folder, "internal", "rules", "14-gauges.ferules")
     d = json.load(open(p, encoding="utf-8"))
+    d["data"]["gauges"]["all_grey"] = {"max": 2, "start": 0, "per_frame": -1}      # set by the attacker on himself
+    d["data"]["gauges"]["no_grey"] = {"max": 2, "start": 0, "per_frame": -1}       # set by the opponent's Rage Art
     d["data"]["gauges"]["recover"] = {"max": 100, "start": 0, "color": [0.62, 0.62, 0.66]}
     G.write(p, json.dumps(d, indent=2))
     p = os.path.join(folder, "internal", "rules", "03-actor_callbacks.ferules")
@@ -275,7 +296,11 @@ def apply(folder, files, conf, hot=None):
     for p in glob.glob(os.path.join(folder, "attacks", "p_*.festate")):
         name, text = os.path.basename(p)[:-8], open(p, encoding="utf-8").read()
         plain = name[:-4] if name.endswith("_hot") else name
-        text = attack(text, conf, own_chip=conf.get("chips", {}).get(name))
+        text = attack(text, conf, own_chip=conf.get("chips", {}).get(name), own_heal=conf.get("heals", {}).get(name))
+        if name in conf.get("all_recoverable", []):
+            text = events(text, [("All of its damage can be recovered", {"frames": "0, %d" % (int(value(text, "frames")) - 1), "clock": "state", "repeat": "true", "gauge_set.all_grey": 2})])
+        if name in conf.get("rage_art", {}).get("moves", []):
+            text = rage_art(text, conf["rage_art"])
         if plain != name and (hot or {}).get(plain, {}).get("guard_break"):
             text, new = guard_break(folder, text, name, int(re.match(r"[+-]?\d+", hot[plain]["block"])[0]))
             labels.update(new)

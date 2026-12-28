@@ -46,9 +46,10 @@ def build():
     tailspin = _load("tekken_tailspin", os.path.join(PIPE, "05_generate", "tools", "tekken_tailspin.py"))
     launch = _load("tekken_launch", os.path.join(PIPE, "05_generate", "tools", "tekken_launch.py"))
     turned = _load("tekken_back_turned", os.path.join(PIPE, "05_generate", "tools", "tekken_back_turned.py"))
+    run = _load("tekken_run", os.path.join(PIPE, "05_generate", "tools", "tekken_run.py"))
     heat = _load("tekken_heat", os.path.join(PIPE, "05_generate", "tools", "tekken_heat.py"))
     floor_clips = sorted({v[1] for v in floor.FLOOR_HITS.values()} | set(floor.LYING_POSE.values()))
-    missing = [c for c in floor.wakeup_clips() + heat.CLIPS + turned.CLIPS + floor_clips + [wall.SOURCE, bound.SOURCE, tailspin.SOURCE] if c not in floor_files]
+    missing = [c for c in floor.wakeup_clips() + heat.CLIPS + turned.CLIPS + run.CLIPS + floor_clips + [wall.SOURCE, bound.SOURCE, tailspin.SOURCE] if c not in floor_files]
     if missing:                                                         # before the old build is deleted
         raise SystemExit("wakeup clips not exported (02_normalize/tools/export_named.py): " + ", ".join(missing))
     derived = _load("derived_clips", os.path.join(PIPE, "05_generate", "tools", "derived_clips.py"))
@@ -60,7 +61,7 @@ def build():
         clips = os.path.join(PIPE, "02_normalize", "anim_throws")       # throws added after the last editor import
         _load("add_clips", os.path.join(PIPE, "05_generate", "tools", "add_clips.py")).add(
             OUT, os.path.join(PIPE, "02_normalize", "anim_test", "skeleton_grf_red_dogi.json"),
-            [os.path.join(clips, f) for f in ADDED_CLIPS] + derived.shorter_pair(*(os.path.join(PIPE, "02_normalize", "anim_throws", f) for f in ("move_1794_Pl_666rp_n.json", "move_1795_Pl_666rp_y.json")), 0.5) + derived.clips(os.path.join(PIPE, "02_normalize")) + [floor_files[c] for c in floor.wakeup_clips()] + wall.clips(floor_files) + [bound.clip(floor_files), tailspin.clip(floor_files)] + [floor_files[c] for c in heat.CLIPS] + floor.floor_clips(floor_files) + turned.clips(floor_files))
+            [os.path.join(clips, f) for f in ADDED_CLIPS] + derived.shorter_pair(*(os.path.join(PIPE, "02_normalize", "anim_throws", f) for f in ("move_1794_Pl_666rp_n.json", "move_1795_Pl_666rp_y.json")), 0.5) + derived.clips(os.path.join(PIPE, "02_normalize")) + [floor_files[c] for c in floor.wakeup_clips()] + wall.clips(floor_files) + [bound.clip(floor_files), tailspin.clip(floor_files)] + [floor_files[c] for c in heat.CLIPS] + floor.floor_clips(floor_files) + turned.clips(floor_files) + run.clips(floor_files))
         shutil.copytree(os.path.join(PIPE, "05_generate", "audio", "paul"), os.path.join(OUT, "audio", "paul"))
         _load("extra_audio", os.path.join(PIPE, "05_generate", "tools", "extra_audio.py")).main(os.path.join(OUT, "audio", "paul"))
         gen.apply(OUT, os.path.join(PIPE, "03_spec", "character_spec.json"), ("", ""), "audio/paul",
@@ -70,6 +71,7 @@ def build():
         labels = floor.add_wakeups(OUT, frames)
         labels.update(floor.add_floor_hits(OUT, floor_files))
         labels.update(turned.add(OUT, floor_files))                     # attacks and turning around with the back to the opponent
+        labels.update(run.add(OUT, floor_files))                        # attacks out of a run, off the wall, jump tween
         labels.update(wall.add(OUT))                                    # wall splats
         labels.update(bound.add(OUT))
         labels.update(tailspin.add(OUT))
@@ -85,7 +87,7 @@ def build():
         fair.apply(OUT, rules)
         gen.jump_crush(OUT)
         floor.set_labels(OUT, dict(labels, tech_back="Tech in place", tech_prone_back="Tech in place (face down)"))
-        errs = gen.lint(OUT, json.load(open(os.path.join(PIPE, "03_spec", "clips.json"))) + list(wall.STATES) + [bound.NAME, tailspin.NAME] + heat.CLIPS + list(floor.FLOOR_HITS) + turned.NAMES)
+        errs = gen.lint(OUT, json.load(open(os.path.join(PIPE, "03_spec", "clips.json"))) + list(wall.STATES) + [bound.NAME, tailspin.NAME] + heat.CLIPS + list(floor.FLOOR_HITS) + turned.NAMES + run.NAMES)
     return buf.getvalue(), len(errs)
 
 

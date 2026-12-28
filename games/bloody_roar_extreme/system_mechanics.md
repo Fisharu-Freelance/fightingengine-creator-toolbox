@@ -143,12 +143,12 @@ All in `tools/bre_system.py`, which works for other fighters of this game too; c
 | Beast form, gauge, blue health, healing, chip, both Beast Drives, air change, Hyper Beast | built |
 | Hyper Burst | out of block stun and lying; not while being hit |
 | Walls | `wall_impact = auto`, wear = 5 x power x factors: the fourth crash of K,K,6K breaks a dojo wall |
-| Air recovery, burst while hit | not possible so far: a lent state reads no buttons. Functions run there but can't change the state |
+| Air recovery, burst while hit | `escapes()` in `bre_system.py`: the flight is a `custom_state` that reads the buttons and hands over to a role, `goto = self:recover` (24-receiver). Works out of flights, between two Bloody Roar fighters only: the attacker's gauge `rival` says so, because a fighter without the role would stand up in mid-air [sim] |
 | Gauge into round 2, clock stop | not possible |
 | Voices, intro, win line | built: calls from the script (`voices.csv`), intro = action 44, win = 42; pain and knockout sounds by length and position, not by listening |
 | Guard attack 214P, 8B as a hit grab, stun x2 in the air during Hyper, wall jump as a beast (input and way are ours) | built |
 | Breaking Tekken throws | P = 1, K = 2, P+K = 1+2, either for the generic ones: `throw_break` in the recipe |
-| Quick recovery from staggers | not built yet (`characters/alice/edit_list.md`, Left) |
+| Quick recovery from staggers | `quick_recovery()`: the lent state counts the changes of direction [sim] |
 | Cracks in walls | not possible: a stage can't see the wear |
 | High crush, low crush, airborne frames | built from the wiki's notes (`characters/alice/body_frames.csv`): the script of the game doesn't name them |
 | 214K,K and K,K,4K break guard only as a beast | built: the script keeps two sets of flags, human and beast |

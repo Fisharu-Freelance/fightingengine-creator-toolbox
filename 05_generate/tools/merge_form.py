@@ -101,7 +101,8 @@ def merge(out, tmp, form, rename, stop=(), roots=(), test="beast > 0", special=N
     lying = {k: [name(s) for s in v if s in mine] for k, v in rule("24-receiver")["receiver"]["lying"].items()}
     body = {"humanoid": rule("15-humanoid")["humanoid"], "retarget_reference": rule("25-retarget_reference")["retarget_reference"],
             "floor_support_bones": rule("10-floor_support_bones").get("floor_support_bones", []), "floor_support_points": rule("11-floor_support_points")["floor_support_points"], "colliders": rule("05-colliders")["colliders"],
-            "receiver": {"landing": name("air_land"), "knockdown": name("down"), "down": name("air_rise"), "lying": lying}}
+            "receiver": dict({k: name(v) for k, v in rule("24-receiver")["receiver"].items() if isinstance(v, str)},      # also roles of one's own
+                             landing=name("air_land"), knockdown=name("down"), down=name("air_rise"), lying=lying)}
     p = os.path.join(out, "internal", "rules", "12-forms.ferules")
     d = JSON(p) if os.path.exists(p) else {"format": "fightingengine.rules", "version": 1, "data": {"forms": {}}}
     d["data"]["forms"][form] = body
@@ -116,6 +117,9 @@ def merge(out, tmp, form, rename, stop=(), roots=(), test="beast > 0", special=N
     for s in sorted(mine):
         if s not in base or name(s) == s or states[s][0] == "attacks" or base[s][0] == "attacks":
             continue
+        own = os.path.join(out, base[s][0], s + ".festate")
+        if os.path.exists(own) and "\ncustom_state = " in open(own, encoding="utf-8").read():
+            continue                                                 # always played by the opponent, who has no forms of ours
         rows = (special or {}).get(s, [("Stays in the form: %s" % form, {"frame": 0, "clock": "state", "when": {"test": test}, "goto": name(s)})])
         for sub in ("states", "reactions"):
             for f in os.listdir(os.path.join(out, sub)):

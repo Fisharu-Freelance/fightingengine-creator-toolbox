@@ -12,7 +12,8 @@ Names in `code font` are the functions or tables: `kofmi_read.py GAME.iso NAME` 
 |---|---|
 | Health | 200 |
 | Story mode only: factors by difficulty | damage 0.8 to 1.6, health 0.9 to 1.2 |
-| Combo scaling, by number of different attacks | 100, 90, 80, 70, then 50% |
+| Combo scaling | 100, 90, 80, 70, then 50%. The step moves on when a hit comes from another attack than the hit before (`player_get_dmg_revise`). In a move with several hits the first hit uses the present step, the others the next one |
+| Rounding | the health left loses its fraction, so every hit is rounded **up** (`player_set_damage`). Checked with a guide's totals: Terry's 11 hits = 62, Maxima's 4 hits = 39 |
 | Counter hit | damage x1.5, only while the victim is in a `counter` window of a move. Terry has them on specials and supers, not on normals |
 | Chip damage | own value per move: normals 0, Terry's specials 2 to 4 per hit, Buster Wolf 6. Chip does not KO |
 | Hit stop | 4 frames (`HITSTOP_COUNT`) |
@@ -133,11 +134,15 @@ No invincible frames are written in these animations. Whether the lying posture 
 - Rounds and time are options (`GameOptionDefault` = `0 3 1 1 0 1 0`). Byte 0 is the difficulty. Which byte is what else, and the length of a second on the clock: **[?]**.
 - The taunt has its own button.
 
+### Mission and practice mode
+- 40 missions (`MissionSetWorkTbl`, 64 bytes each: fighters, time, one goal with a number, handicaps). The goals are counts, for example hits or guards (`MissionSetPlayingCheck`). **No mission stores a button sequence.**
+- Practice mode has only a menu and settings (`PracticeGame...`, `pause_practice_menu`). No combo trials, tutorials or starter combos were found by name. The Xbox version was not checked.
+
 ## 7. Anti-airs, over all 20 fighters
 All windows: `<fighter>_moves.csv` and `antiair.csv` from `kofmi_moves.py GAME.iso OUT all`.
 | Kind | Data | Examples |
 |---|---|---|
-| Rising special | hits on frame 3 to 8, 14 to 20 damage, **whole body invincible from frame 1 to about the first active frame**, launches, 42 to 73 frames long | Terry's Rising Tackle, Ryo 1 to 6 or 8, Rock 1 to 14, Yuri 1 to 8, K' 1 to 9 |
+| Rising special | first hits on frame 3 to 8 (depends on the fighter), 14 to 20 damage, **whole body invincible from frame 1 to about the first active frame**, launches, 42 to 73 frames long | Terry's Rising Tackle, Ryo 1 to 6 or 8, Rock 1 to 14, Yuri 1 to 8, K' 1 to 9 |
 | Only the upper body invincible | from the start to about the first active frame | Kyo, Mai, Leona, Lien |
 | Guard point on hip, belly, chest | first 10 to 17 frames | Kyo, Ryo, Ralf, Duke, Seth |
 | Normal: d+HP | hits on frame 4 to 12 (Duke 19), 13 to 20 damage, usually no protection. The jumper is reset, no combo | nearly everyone |
@@ -151,7 +156,7 @@ Judged from the project's documents. **Nothing of this game was run in the engin
 | Mechanic | Way | State |
 |---|---|---|
 | Health, damage, chip, stun, pushback | table values, like the other fighters | known to work |
-| Back to guard, light and heavy stun, levels | FightMan's guard; `any` level = blocked both ways | known; `any` = special mid, being tested for Paul |
+| Back to guard, light and heavy stun, levels | FightMan's guard; `any` level = blocked both ways | known; `any` = the special-low twin built for Paul (`special_lows()` in `tekken_defence.py`) |
 | Guard only while the opponent attacks | walk back unless the opponent attacks near | not tried |
 | Guard already held stays valid on a cross-up | unknown | not tried |
 | Guard gauge and break | counter variable, guard break reaction | parts work for Alice; the gauge not tried |
@@ -171,4 +176,6 @@ Judged from the project's documents. **Nothing of this game was run in the engin
 
 ## 9. Order of work and open points
 Order: guard and stun, movement, jumps, chains, cancels, power stocks, guard cancels, guard gauge, wall.
-Open: damage of moves that hit through an effect (Power Wave, Power Geyser); the options for time and rounds; juggle limit; everything marked [?].
+Moves that hit through an effect: their damage is in the fighter's attack table, in rows that no animation uses (Terry's: `characters/terry/edit_list.md`, item 9).
+
+Open: the options for time and rounds; juggle limit; everything marked [?].

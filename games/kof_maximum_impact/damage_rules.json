@@ -1,0 +1,78 @@
+{
+ "_about": "Input for _shared/fairness/fairness.py. Curve and damage from the game's program, see system_mechanics.md, section 1 (the game counts different attacks and rounds each hit up). reference_combos: each fighter's strongest combo without a super in John Chung's PS2 guide (GameFAQs; the user saved it under Reference Material), totals as printed there. Terry's 62 and Maxima's 39 come out exactly with our rules and the extracted damage; the others were not recomputed.",
+ "name": "KOF: Maximum Impact",
+ "health": 200,
+ "curve": {
+  "kind": "per_hit",
+  "percent": [
+   100,
+   90,
+   80,
+   70,
+   50
+  ]
+ },
+ "reference_is_measured": true,
+ "reference_combos": [
+  {
+   "name": "Kyo",
+   "total": 66
+  },
+  {
+   "name": "Terry: f+LK, d+LK, d+HK, bounce, d+LK, f+LK, d+LK, d+HK, u+HP",
+   "total": 62
+  },
+  {
+   "name": "Mai",
+   "total": 40
+  },
+  {
+   "name": "Yuri",
+   "total": 71
+  },
+  {
+   "name": "Alba",
+   "total": 56
+  },
+  {
+   "name": "Athena",
+   "total": 61
+  },
+  {
+   "name": "Ralf",
+   "total": 48
+  },
+  {
+   "name": "K' (second combo)",
+   "total": 86
+  },
+  {
+   "name": "Rock",
+   "total": 69
+  },
+  {
+   "name": "Iori",
+   "total": 73
+  },
+  {
+   "name": "Seth",
+   "total": 48
+  },
+  {
+   "name": "Soiree",
+   "total": 61
+  },
+  {
+   "name": "Mingnon",
+   "total": 51
+  },
+  {
+   "name": "Clark",
+   "total": 59
+  },
+  {
+   "name": "Maxima",
+   "total": 39
+  }
+ ]
+}

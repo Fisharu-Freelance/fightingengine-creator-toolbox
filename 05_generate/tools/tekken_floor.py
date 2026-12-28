@@ -245,7 +245,7 @@ def wakeup_clips():
 # Every other state (walking or dashing forward, attacks, sidesteps, stances, back turned) blocks nothing.
 GUARD_STATES = {"stand": ["idle", "guard_ready", "guard_hit", "guard_high_hit", "rb_elbow_guard", "rb_jab_guard", "rb_pp_guard",
                           "side_kick_guard", "pp_hit_open", "movement_set_walk_back_start", "movement_set_walk_back",
-                          "movement_set_walk_back_stop", "movement_set_walk_forward_stop", "movement_set_run_stop",
+                          "movement_set_walk_back_stop", "movement_set_dash_back", "movement_set_walk_forward_stop", "movement_set_run_stop",
                           "movement_set_run_stop_l", "movement_set_sidewalk_left_stop", "movement_set_sidewalk_right_stop",
                           "movement_set_crouch_end", "movement_set_crouch_end_back"],
                 "crouch": ["movement_set_crouch_start", "movement_set_crouch", "guard_crouch_hit"]}
@@ -295,6 +295,8 @@ def add_colliders(folder, states):
     d = json.load(open(p, encoding="utf-8"))
     for s in states:
         for h in s.get("hits", []):
+            if s.get("ground") or s.get("reach_down"):
+                d["data"]["colliders"].append(G.floor_reach(s, h))
             for g in h["segments"]:
                 d["data"]["colliders"].append({"name": G.colname(s, h, g), "kind": "hit", "bone": g["bone"], "end_bone": g["end_bone"],
                                                "a": [0, 0, 0], "b": [0, 0, 0], "radius": g["radius"]})

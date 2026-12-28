@@ -29,6 +29,7 @@ its fighting rules in `system_mechanics.md`. Rows that name a single move are Pa
 | Knuckle pad deforms | pad weighted to wrong bones | `fix_knuckle_pad`, `shrink_knuckle_pad` — `tk8_weights.py` |
 | Strings don't blend / no delay window | execute = 1; Tekken start_frame ignored | `add_cancel_timing.py` + `string_timing()` (STRING_DELAY = 8) |
 | Stances (CS qcf, qcb sway) won't start | first down input enters FightMan crouch, which had no motion routes | idle routes copied into crouch states |
+| An early qcf+2 comes out as f+2 (outside Heat) | "first entry wins" let the Heat version, which has a condition, push out the normal direct route | `add_motion_attacks()` in `gen_fe.py`; tests `paul level ... qcf+2 early` |
 | Dashes look wrong | FightMan dash clips | REBIND in `assemble_project.py` (Pl_sDASHF 30 f, sDASH_00B 35 f) |
 | Sway / Cormorant Step -> Deep Dive missing; standing moves missing from stances | group lists expanded only for idle; direction-only cancels dropped | `commands_for()` — `build_spec.py` (checked in the simulator) |
 | Can't leave Deep Dive with back or other moves | "hold b" cancel dropped; list has no fall-through | HOLD_TARGETS — `build_spec.py`; STANCE_FALLTHROUGH — `gen_fe.py` (checked in the simulator) |

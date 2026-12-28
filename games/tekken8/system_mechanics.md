@@ -10,10 +10,10 @@ Compared with the list "Mechanics" on Wavu's main page (28 December 2026); every
 
 1. **Back turned:** built (`tekken_back_turned.py`). Not built: u/f+2 as its own move, leaving the crouching turn with f or b.
 2. **Throws:** built, except breaks inside chain throws and the tackle, and throws on a parrying opponent, which can still be broken.
-3. **Special mids** (d+1, d+2, db+1): should be blocked standing and crouching. **Crouch:** one level instead of half (6 frames) and full (11); no crouching after a blocked low.
-4. **Running** moves that need 3 steps (32 frames): tackle, shoulder, stomp, slide. **Jump tween**, kip-up, wall jump attack.
-5. **Heat and Rage:** Heat Burst as an extender, longer knockdowns, Heat Dash healing, Rage Art's 25% less damage taken.
-6. **Walls:** lower damage after a break, breaks on counter hit only, wall crush and blast, floor breaks.
+3. **Clean hits:** built (`clean_hits()`). DPD.df+4 is left out (20 damage beyond range 1, 17 inside).
+4. **Running tackle** (a throw; its clips aren't exported) and **kip-up**. Slide, dive, stomp, shoulder, wall jump attack and jump tween are built (`tekken_run.py`).
+5. **Heat and Rage:** Heat Burst as an extender, longer knockdowns.
+6. **Walls:** wall crush and blast, floor breaks. Lower damage after a break is not possible (2.6.1).
 7. **Pushback** per move; clash, trip and punish counter have no rule we could find yet.
 
 Left out on purpose: Special Style (automatic combos), Ranked, Training mode.
@@ -29,15 +29,15 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Mechanic | Rule in short | Status | Evidence and engine support |
 |---|---|---|---|
 | Walk | Forward, back | Built | Paul's clips: `REBIND` in `assemble_project.py` |
-| Dash, run | f,f; hold for a run; running moves need about 32 frames [wiki Run] | Partial | Clips and routes built; the 32-frame rule isn't |
-| Backdash | b,b; stays in standing guard; cannot repeat into itself [wiki Backdash] | Partial | Built. Guard during it is **unconfirmed** here |
+| Dash, run | f,f; hold for a run; running moves need about 32 frames [wiki Run] | Built, no tackle | `tekken_run.py`: slide and dive after the run-up, shoulder and stomp after a longer one; too short a run-up gives the standing move [sim] |
+| Backdash | b,b; stays in standing guard; cannot repeat into itself [wiki Backdash] | Built | Guards for its whole length (`GUARD_STATES`); test `paul level backdash ...` |
 | Backdash cancel (KBD) | Cancel through d/b | Done | `movement_extra()`; checked earlier in the simulator |
 | Sidestep, sidewalk | Tap or tap then hold; side moves start about frame 10 [wiki Sidestep] | Built | Can be cut short by another step from frame 15. FightMan's step also has `evasion.frames = 9` |
-| Crouch levels | Half crouch at 6 frames, full at 11 [wiki Crouch] | Missing | One crouch level. Could use `stance_name` + `when.frame` |
+| Crouch levels | Half crouch at 6 frames, full at 11 [wiki Crouch] | Built | Down up to 7 frames = sidestep; while rising moves from frame 6, full crouch from 11 |
 | While rising | 6 frames from full crouch [wiki Crouch] | Done | First 5 rising frames, `movement_routes()` |
 | Instant while rising | Same, as fast as possible | Unconfirmed | Not in the baseline as its own test |
 | Crouch dash | Character specific | Done | `extra_commands` (qcf), `add_motion_attacks()` |
-| Jumps | Airborne from frame 9 [wiki Jump] | Partial | Jump attacks in all directions and low crush from frame 9 built. No jump tween: a move started during the first 8 frames begins at its frame 1 [wiki Jump] |
+| Jumps | Airborne from frame 9 [wiki Jump]. Jump tween: a move started during the first 8 frames comes out as if from the ground | Built | Jump attacks in all directions, low crush from frame 9; tween and wall jump attack in `tekken_run.py` [sim] |
 | Back-turned | No guard until turned, about 6-7 frames [wiki Back turned] | Built | 11 generic attacks, 1+3 / 2+4, turns with f, b, d/f, d/b, crouch with d: `tekken_back_turned.py`; `regression.py --only "paul turned"` |
 | Tracking | Each move follows a step to one side, or not | Built, not per side | `turn.phases` (rate, cone, budget, `lose_evading`). A step was hit by f+3 and by f+2 [sim] |
 | Homing | Catches both sides | Built | Trail only, `homing_effects()`. FightMan's `high_kick` shows a full setting: cone 360, `lose_evading` false |
@@ -48,8 +48,9 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 |---|---|---|---|
 | Stand and crouch guard | Back blocks high and mid; crouch blocks low | Done | Hold-back guard and low/mid rules [sim] |
 | Neutral guard | Blocks standing with no input [wiki Guard] | Built | `guards_by = state` with `holds_guard`; the engine's `neutral_guard` field does nothing [sim] |
-| Crouch block after a low | Attacker often left in crouch | Missing | `crouch_guard_reaction`, `stance` [field] |
-| Special mid | Blocked standing or crouching | Missing | No level value found. Lead: `guard_high` / `guard_low` on the move [field] |
+| Moves that end crouching | Transition 0x8002 in the game's data: while rising moves come out right after them | Built | `recover_crouching` in the mechanics file |
+| Special low (sl, 41f) | Blocked standing and crouching; can be low parried, jumped over and absorbed by a power crush. db+1, d+2. d+1 is a normal mid [data] | Built | `special_lows()` in `tekken_defence.py`: a mid with a low twin |
+| Clean hit | A rule for every character: some moves are better when they connect close up. Range, damage, advantage, launch and restrictions differ per move, so every character needs a list of his own: search "Clean Hit" on his Wavu movelist (range = up to where it is clean) [wiki movelists]. Paul: qcf+2 (also in Heat), qcb+2, d+4, qcf+3, DPD.df+4 (left out) | Built | `clean_hits` in the mechanics file; `measure_clean_hits.py` finds the distances |
 | High crush | High attacks miss a crouching state; the hit test is left out, not just evaded [wiki State] | Built | Frames from the game's status (`vuln`, property 0x81FC): `add_crush.py`; engine: `body_marks` with `crouching`. Checked against Wavu's `cs` tags |
 | Low crush | Low attacks miss a jumping state; any other hit floats [wiki State, Float] | Built | Airborne frames from the game, end of the low crush from Wavu's `js`/`fs` tags; engine: `airborne` mark and `NotHitBy` low; also on jumps |
 | Chip damage | 20% on block, in Heat only [wiki Damage] | Done | `tekken_heat.py`, `opponent_health_add` |
@@ -80,7 +81,7 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Once per round | Yes | Done | `heat` gauge, max 1 |
 | Heat Burst | Armour 7 to 62, works also as a combo extender | Partial | Slow motion, armour and voice built. Extender not built |
 | Engagers | Start Heat on hit, +9 | Done | `tekken_heat.py`; five moves |
-| Heat Dash | Forward held with an engager in Heat; spends the rest; +5 on block | Done | The game's `_STD` reactions belong to it. Its extra healing is missing |
+| Heat Dash | Forward held with an engager in Heat; spends the rest; +5 on block | Done | The game's `_STD` reactions belong to it. It heals too (`tekken_heat.py`) |
 | Heat Smash | Spends the rest | Done | By request slow motion instead of a cut scene |
 | Moves that change in Heat | Any move can: more damage, better on block, a launch, a guard break [wiki, entries `H.`] | Done | `heat_moves` in the mechanics file: a second state `<name>_hot`, taken when the move starts in Heat. All ten of Paul's |
 | Guard break | Blocked, but the opponent can't guard again at once | Done | `guard_break` in `heat_moves`: no guard during the block stun, so +12 guarantees a 12-frame move. The game also keeps *neutral* guard off until back is pressed again; ours ends with the stun |
@@ -88,7 +89,7 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Heat chip and healing | See 2.2 | Done | `recoverable` function, gauge `recover` |
 | Rage threshold | 45 of 190 health, about 24% [wiki Rage] | Done | 25% in `route_tests` |
 | Rage damage | +10% [wiki Rage] | Built | In every row of `damage_dealt` |
-| Rage Art | Base 55; armor by frame 8; 25% less damage taken [wiki Rage] | Partial | Damage, cinematic and armor built; no 25% reduction |
+| Rage Art | Base 55; armor by frame 8; 25% less damage taken [wiki Rage] | Built | `rage_art()` in `tekken_heat.py`: `DefenceMulSet` during the armour, clears the grey health |
 
 ### 2.5 Juggles and combos
 
@@ -159,7 +160,7 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Jumping attacks | Built |
 | Low parry animation | Missing: no parry clip in the exports |
 | Long-range throws (f+1+3, f+2+4) | Not found in our data; to check |
-| Running tackle, shoulder, stomp, slide, dive | Unconfirmed; not checked one by one |
+| Running tackle, shoulder, stomp, slide, dive | Done except the tackle |
 
 ---
 
@@ -194,6 +195,7 @@ The user wants templates for system rules and required moves, so that rules are 
 |---|---|---|
 | `gen_fe.py` | `DAMAGE_SCALE`, `ACTIVE_EXTRA`, `BOUND_FRAMES`, `BOUND_ROUTE`, `MULTI_LENIENCY`, `STRING_DELAY`, `THROW_REACH`, `THROW_MIN_RANGE`, homing look, `DASHES`, `JUMP`, `CROUCH`, `DASH_FROM` | `MOVEMENT_EXTRA`, `CROUCH_EXTRA`, `MOVE_LIST_FROM`, `STANCE_FALLTHROUGH`, `STANCE_SIDESTEP`, `MOTION_ATTACKS` |
 | `mechanics_paul.json` | Gauge setup (heat, rage, bound), Heat and Rage limits, side and back throw rules | Move lists, `throw_pairs`, `hit_throws`, `hits_override`, `reactions`, `round_states` |
+| `tekken_defence.py` | How throw breaks, low parry, power crush, special lows, clean hits and crouching recovery work | Which moves: `throw_breaks`, `power_crush`, `special_lows`, `clean_hits` (range, damage, advantage, restrictions per move), `recover_crouching` in `mechanics_<name>.json` |
 | `tekken_floor.py` | `TECH_WINDOW`, `INVINCIBLE`, all inputs and timings, `WALL_DOWN` | Clip names only |
 | `build_dummy.py` | Low parry, guard and tech rules | The opponent's standing moves |
 | Engine rules files | Buffer, air scaling, combo limits, `neutral_guard` | Weight, model, sounds |

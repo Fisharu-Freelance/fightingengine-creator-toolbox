@@ -158,6 +158,132 @@ def throw_breaks(folder, conf):
     return {"tk_throw_broken": "Throw broken"}
 
 
+def pressed_early(folder, frames, buffer):
+    """The crouching moves as cancels of a move that ends in a crouch, pressed up to `buffer` frames early: the engine's own buffer only knows idle's moves."""
+    out = []
+    for src in ("movement_set_crouch", "movement_set_crouch_end"):
+        for b in G.existing_command_blocks(open(os.path.join(folder, "commands", src + ".fecmd"), encoding="utf-8").read()):
+            button = re.search(r"(?m)^(buttons|pressed_any) = ", b)
+            ways = [set(json.loads("[%s]" % x)) for x in re.findall(r"(?m)^directions = \[?([\d, ]+)\]?", b)]
+            if not re.search(r"(?m)^target = p_", b) or not (button or len(ways) > 2) or "released" in b or "hold_frames" in b:
+                continue
+            # a motion without a button (qcf, qcb) leads into its stance, which takes the button itself
+            if src == "movement_set_crouch" and not (ways and ways[-1] <= {1, 2, 3}):
+                continue                                                        # only with down held
+            first = max(1, frames - buffer) if button else frames              # only on the last frame, or it would beat a button pressed right after the motion
+            for key, v in (("start", first), ("end", frames), ("execute", frames)):
+                b = re.sub(r"(?m)^%s = .*$" % key, "%s = %d" % (key, v), b, count=1)
+            out.append(b)
+    return out
+
+
+def recover_crouching(folder, states, buffer):
+    """Moves the game ends in a crouch (transition 0x8002): while rising moves come out right after them, or full crouch ones when down is held."""
+    for state in states:
+        p = glob.glob(os.path.join(folder, "*", state + ".festate"))[0]
+        t = open(p, encoding="utf-8").read()
+        n = int(value(t, "frames"))
+        G.write(p, fields(t, {"next": "movement_set_crouch_end"}))
+        F.edit_commands(folder, state, last=pressed_early(folder, n, buffer) + [F.route("movement_set_crouch", n, n, {"directions": [1, 2, 3]}, {"back_turned": False}, execute=n)])
+
+
+def twin(folder, state, name, when, text):
+    """The move goes on as another version of itself (`text`) on the frame before it hits, if `when` holds. For what the engine can only know once per move."""
+    at = int(value(text, "active").split(",")[0])
+    text = re.sub(r"(?m)^turn\.entry = .*\n", "", text)             # the move has turned already; turning anew would catch everybody who sidesteps
+    F.put_state(folder, "attacks", name, text.replace("[State %s]" % state, "[State %s]" % name))
+    F.put_clip(folder, name, re.sub(r"(?m)^(entry_)?blend_\w+ = .*\n?", "", F.clip_block(folder, state)).rstrip() + "\nblend_frames = 0")      # a blend would bring the fist 4 frames late
+    F.edit_commands(folder, name, first=G.existing_command_blocks(open(os.path.join(folder, "commands", state + ".fecmd"), encoding="utf-8").read()))
+    hand_over = F.route(name, at - 1, at - 1, {"directions": list(range(1, 10))}, when, execute=at - 1)
+    F.edit_commands(folder, state, first=[hand_over.replace("\n\n[Input]", "\nentry_frame = %d\n\n[Input]" % at, 1)])
+
+
+def special_lows(folder, states):
+    """Special lows (Wavu level sl; hit level 41f in the game's data): blocked standing and crouching, can be low parried, absorbed by a power crush.
+
+    The engine knows one level per move, so the move is a mid, and its low twin `<state>_low` takes over
+    unless the opponent stands: a jump still clears it. That works against every opponent, however he guards."""
+    labels = {}
+    for state in states:
+        rel = os.path.join(folder, "attacks", state + ".festate")
+        t = re.sub(r"(?m)^traits\.low_hit = .*\n", "", open(rel, encoding="utf-8").read())
+        twin(folder, state, state + "_low", {"not": {"opponent": {"stance": ["standing"]}}}, t)
+        G.write(rel, fields(t, {"level": "mid", "guard_reaction": "guard_mid"}))
+        labels[state + "_low"] = "Special low against a crouching opponent"
+    return labels
+
+
+def counter_breaks(folder, states):
+    """Moves that break a wall on counter hit only. The setting is per move and read before the hit, so a twin takes over while the opponent attacks."""
+    labels = {}
+    for state in states:
+        t = open(os.path.join(folder, "attacks", state + ".festate"), encoding="utf-8").read()
+        twin(folder, state, state + "_break", {"test": "opponent.move.first_active > 2 && opponent.attack_frame > 0 && opponent.attack_frame <= opponent.move.first_active"}, fields(t, {"wall_damage": "100"}))
+        labels[state + "_break"] = "Counter hit that breaks a wall"
+    return labels
+
+
+TRIP_STANDS = 24                                   # frames on his feet; Paul's d+4,2 lands 21 to 23 frames after the d+4
+
+
+def trip(folder):
+    """The reaction of TRIP_ROUTE: `tk_trip`, then the fall of the engine's own slam_front."""
+    head = "[State %s]\nframes = %d\nnext = %s\nfree = false\npush = true\nfloor_support = true\nmovement_fallback = stay\nhurtable = true\n"
+    fall = G.TRIP + "_fall"
+    F.put_state(folder, "reactions", G.TRIP, G.HEADER_STATE + head % (G.TRIP, TRIP_STANDS, fall))
+    F.put_state(folder, "reactions", fall, G.HEADER_STATE + head % (fall, 62, "down"))
+    F.put_clip(folder, G.TRIP, F.clip_block(folder, "hit_low"))
+    F.put_clip(folder, fall, F.clip_block(folder, "slam_front"))
+    for name in (G.TRIP, fall):
+        F.add_reaction(folder, name)
+    return {G.TRIP: "Tripped", fall: "Tripped, falling"}
+
+
+def clean_hits(folder, conf, dash_hold=12):
+    """Clean hits, a rule of Tekken 8 for every character; which moves have one and what it changes stands in the character's mechanics file (`clean_hits`).
+
+    The move as written is the clean one; from farther away its twin `<state>_far` hits. Per move: `within` (metres), `damage`, and as needed
+    `hit` / `counter` (advantage; "clean" = a counter hit does what the clean hit does) with `reaction`; `no_combo`; `test` (one more condition for a clean hit); `heat_dash` (a Heat Dash switches it off);
+    `only_clean` (follow-ups that need the clean hit); `fields` (any other field of the state, for instance another launch or no wall splat)."""
+    from tekken_heat import events
+    labels = {}
+    for state, how in conf.items():
+        if state.startswith("_"):
+            continue
+        t = open(os.path.join(folder, "attacks", state + ".festate"), encoding="utf-8").read()
+        new = {"damage": str(G.scaled(how["damage"]))}
+        if "hit" in how:                                       # advantage of a hit that leaves the opponent standing
+            rest = int(value(t, "frames")) - int(value(t, "active").split(",")[0])
+            rules = json.loads(value(t, "combat_rules") or "{}")
+            as_clean = how.get("counter") == "clean"           # a counter hit does the same as the clean hit, at any distance
+            rules["hit_stun"] = "hit.in_air ? 0 : hit.counter ? %d : %d" % (0 if as_clean else rest + how.get("counter", how["hit"]), rest + how["hit"])
+            new.update(combat_rules=G.jdump(rules), reaction=how["reaction"])
+            if not as_clean:
+                new["counter_reaction"] = how["reaction"]
+            rows = json.loads(value(t, "reaction_routes") or "[]")       # the clean hit may lift a standing opponent (TRIP_ROUTE)
+            rows = [dict(r, counter=True) if r["slot"].startswith("trip_") else r for r in rows if as_clean or not r["slot"].startswith("trip_")]
+            if rows:
+                new["reaction_routes"] = G.jdump(rows)
+        new.update({k: v if isinstance(v, str) else G.jdump(v) for k, v in how.get("fields", {}).items()})
+        far = [{"minimum_distance": how["within"]}]
+        if how.get("heat_dash"):
+            far.append({"test": "gauge.heat_time > 0 && fwd >= %d" % dash_hold})
+        if how.get("test"):
+            far.append({"test": "!(%s)" % how["test"]})
+        twin(folder, state, state + "_far", far[0] if len(far) == 1 else {"any": far}, fields(t, new))
+        gone = set(how.get("only_clean", []))
+        if gone:
+            F.edit_commands(folder, state + "_far", drop=lambda b: re.search(r"(?m)^target = (\S+)", b)[1] in gone)
+        labels[state + "_far"] = "Not a clean hit"
+        if how.get("no_combo"):                                # {next move: frame}: it combos from the clean hit only, so the standing opponent may guard again from that frame
+            for nxt, frame in how["no_combo"].items():
+                q = os.path.join(folder, "attacks", nxt + ".festate")
+                G.write(q, events(open(q, encoding="utf-8").read(), [("Not a combo without the clean hit", {
+                    "frame": frame, "clock": "state", "when": {"opponent": {"from": ["borrowed:0::" + how["reaction"], "borrowed:1::" + how["reaction"], how["reaction"]]}},
+                    "controller": {"type": "TargetState", "target": "opponent", "value": "idle"}})]))
+    return labels
+
+
 def apply(folder, conf):
     from tekken_heat import events
     armour_gauge(folder)
@@ -176,7 +302,8 @@ def apply(folder, conf):
                 o["when"] = dict(o.get("when", {}), opponent=dict(o.get("when", {}).get("opponent", {}), **STANDING))
             new["throw_options"] = json.dumps(opts, separators=(",", ":"))
         if name in armour:
-            new["hit_rules"] = json.dumps([{"without_traits": ["low_hit", "throw_hit"], "frames": armour.pop(name), "refuse": "state"}],
+            everything = name in conf.get("heat_rules", {}).get("rage_art", {}).get("moves", [])       # a Rage Art goes through lows and throws too
+            new["hit_rules"] = json.dumps([dict({} if everything else {"without_traits": ["low_hit", "throw_hit"]}, frames=armour.pop(name), refuse="state")],
                                           separators=(",", ":"))
         if new:
             t = fields(t, new)
@@ -192,4 +319,9 @@ def apply(folder, conf):
     if conf.get("low_parry"):
         labels.update(low_parry(folder, conf["low_parry"]))
         parry_combos(folder)
+    labels.update(counter_breaks(folder, conf.get("wall_break", {}).get("on_counter", [])))
+    labels.update(clean_hits(folder, conf.get("clean_hits", {}), conf.get("heat_rules", {}).get("dash_hold", 12)))
+    recover_crouching(folder, conf.get("recover_crouching", {}).get("moves", []), conf.get("input_buffer", 8))
+    labels.update(trip(folder))
+    labels.update(special_lows(folder, conf.get("special_lows", {}).get("moves", [])))
     return labels
