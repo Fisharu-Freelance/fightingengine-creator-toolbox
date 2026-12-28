@@ -9,7 +9,7 @@ One job: get the character's files out of the game, unchanged.
    It knows the file types of Unreal exports best; add another game's types to `EXT_TYPES`.
 3. Read `missing.md`.
 
-Never write into the game's folder. This pipeline supplies no keys and decrypts nothing. Extracted files are for private testing only.
+Never write into the game's folder. This pipeline supplies no keys and decrypts nothing.
 
 **Outputs:** `raw/<game>/<name>/` with `manifest.json` and `missing.md` (local only).
 

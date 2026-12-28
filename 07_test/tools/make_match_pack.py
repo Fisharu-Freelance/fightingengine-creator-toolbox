@@ -3,7 +3,6 @@
     <FightingEngine python> make_match_pack.py <new folder>
 
 Reads the projects, never changes them. Open the result with File > Play Match Pack... > roster.json, on a computer with the same FightingEngine version.
-The pack contains game files: for your own computers only. Don't upload it, don't share it.
 """
 import json
 import os

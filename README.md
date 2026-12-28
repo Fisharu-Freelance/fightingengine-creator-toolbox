@@ -50,10 +50,6 @@ game and the tools named in its game file. Scripts find the pipeline folder from
 Frame data and move names in `03_spec/` come from the Wavu wiki (https://wavu.wiki) and the game's own move data. TEKKEN is a trademark of
 Bandai Namco Entertainment; this project is unofficial and not affiliated with it.
 
-## Rights
-Extracted game assets are for private testing only. Don't share a match pack that contains them. The pipeline supplies no decryption keys and
-decrypts nothing.
-
 ## License
 Original code and documentation: MIT (see `LICENSE`). The license does not cover game data or names derived from TEKKEN 8 (move names, frame
 timings in `03_spec/`), nor Wavu wiki content, which stay with their owners.

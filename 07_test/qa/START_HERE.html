@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Start here</title>
+<style>:root{--bg:#f6f5f2;--ink:#22211f;--dim:#6a6761;--line:#dcd9d2;--acc:#8c2f22}@media(prefers-color-scheme:dark){:root{--bg:#191817;--ink:#eceae5;--dim:#a5a199;--line:#3a3835;--acc:#e08a7b}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:28px 18px 70px}h1{margin:0;font-size:1.7rem}h2{font-size:1.2rem;margin:1.8em 0 .4em;color:var(--acc)}
+.v,.d{color:var(--dim)}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 14px 5px 0;text-align:left;vertical-align:top}li{margin:.35em 0}</style></head><body><main>
+<h1>Start here</h1><p class="v">@@VERSION@@</p>
+<p>Paul (Tekken 8), Alice in two costumes (Bloody Roar Extreme), a training dummy and three stages, for FightingEngine.</p>
+<h2>1. Install</h2><ol>
+<li>Install <b>FightingEngine 0.1.0</b> from <a href="https://fightingengine.com">fightingengine.com</a>. It isn't in this folder, and another version may not work.</li>
+<li>Copy this whole folder to the hard disk, for example to Documents.</li>
+<li>Double-click <b>Check files</b>. It should say "All complete".</li></ol>
+<h2>2. Play</h2><ol>
+<li>Start the FightingEngine editor. Choose <b>File &gt; Play Match Pack…</b> and pick <b>roster.json</b> in the folder <b>MatchPack</b>.</li>
+<li>Choose two fighters and a stage: Dojo (walls that break), Test Cage (solid walls) or Trapped Under Ice.</li></ol>
+<table><tr><th>Key</th><th>Paul</th><th>Alice</th></tr><tr><td>D</td><td>1, left punch</td><td>P, punch</td></tr><tr><td>F</td><td>2, right punch</td><td>B, beast: turn into the rabbit</td></tr><tr><td>C</td><td>3, left kick</td><td>K, kick</td></tr><tr><td>V</td><td>4, right kick</td><td>G, guard</td></tr><tr><td>A, S</td><td></td><td>sidestep</td></tr><tr><td>Z</td><td></td><td>Hyper Beast</td></tr></table>
+<p class="d">These are the editor's keys; a pack can have others, see its control settings. More in "How to play Paul" and "How to play Alice" (open them with Notepad).</p>
+<h2>3. Test</h2><ol>
+<li><b>First ten minutes:</b> it starts, all four fighters load, there is sound, all stages load, one round is won.</li>
+<li>Double-click <b>Open checklists</b>, choose Paul or Alice, and tick "Short round only" for the quick version. Leave the black window open; every mark is saved at once.</li>
+<li>Some tests need the dummy to guard, get up or attack. For those open a fighter in the editor with <b>Ctrl+O</b>: <b>Projects\Paul\character.fedef</b> or <b>Projects\Alice\character.fedef</b> in this folder. Then <b>Emulator Settings &gt; Match Setup… &gt; 2P Opponent</b>: <b>Projects\TekkenDummy\character.fedef</b>, and <b>Start Emulator</b>. The stages are in <b>Stages</b> in this folder.</li>
+<li><b>Paul against Alice,</b> ten matches from each side: does a win feel earned for both?</li>
+<li><b>If you know Bloody Roar:</b> part 7 of Alice's checklist matters most.</li></ol>
+<h2>4. Send back</h2>
+<p>The two files <b>test_results.json</b> in <b>Checklists\characters\paul</b> and <b>…\alice</b>. Or press "Copy results" on the page and paste the text into a message. If something crashed: what you did just before, and your graphics card.</p>
+<h2>Already known, no need to report</h2>
+<p><b>Paul</b></p><ul>
+<li>Some hits should turn the opponent on the floor around and don't (Deep Dive 4, full crouch d/f+4, db+2).</li>
+<li>A sidestep can't be canceled into the opposite one. u/f+4 and u/b+4 don't come out in one press; u/f, let go, 4 does.</li>
+<li>f,f+2,2 then b plays the cancel twice. Deep Dive then b goes into backsway instead of walking back.</li>
+<li>The input buffer is strict. f,F+2,1 always gives the perfect version.</li>
+<li>d+1+2 at a wall bounds instead of splatting.</li></ul>
+<p><b>Alice</b></p><ul>
+<li>In most strings the opponent can guard between the hits. Is that so in the original? That is question O1 in her checklist.</li>
+<li>The last hit of the two Triple Somersaults misses. She does less damage per combo than Paul.</li>
+<li>Hits, steps and blocks have stand-in sounds. Fingers, face, hair and clothes don't move.</li></ul>
+<p><b>Dojo</b></p><ul><li>The railing is too far away, breaking walls hurts too much, and walls between camera and fighters don't hide well.</li></ul>
+</main></body></html>

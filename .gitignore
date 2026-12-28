@@ -1,4 +1,4 @@
-# Extracted game assets and third-party material stay local (private testing only)
+# Extracted game assets and third-party material are not part of this repository
 01_extract/raw/
 02_normalize/anim*/
 02_normalize/**/*.zip
@@ -11,6 +11,7 @@
 05_generate/*.zip
 Reference Material/
 Claude outputs/
+QA packages/
 # binary/media types
 *.png
 *.wav

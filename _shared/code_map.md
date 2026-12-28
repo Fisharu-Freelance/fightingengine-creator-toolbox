@@ -18,7 +18,7 @@ split in advance.
 | `04_blender/tools/build_cage.py` | any | Test stage with walls |
 | `04_blender/tools/build_dojo.py` | any | Test stage with breakable walls and a ledge; layout at the top of the file |
 | `_shared/fairness/` | any | Fisharu Fairness System: factor per game, settings, check |
-| `07_test/tools/make_match_pack.py` | any | Exports the QA match pack; fighters and stages at the top |
+| `07_test/tools/qa_package.py`, `make_match_pack.py` | any | `.\pipeline qa <number>`: folder for testers; fighters and stages at the top of the second |
 | `05_generate/tools/assemble_project.py` | mostly any | `REBIND` names Tekken's movement clips |
 | `05_generate/tools/add_clips.py` | mostly any | Clip JSON -> engine poses; skeleton file given as an argument |
 | `05_generate/tools/gen_fe.py` | **mixed** | Reading a spec, writing states, lint: any. Constants near the top and the movement tables: Tekken and Paul |

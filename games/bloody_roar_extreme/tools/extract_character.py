@@ -128,8 +128,7 @@ def main():
     text += ["", "NOT SOLVED FOR ANY FIGHTER (these are not in the files above)",
              "- finger and face movement: the bones are there, the clips do not move them",
              "- helper bones that the game turns by rules (constraints) stay still in the clips",
-             "", "Sizes assume 1 game unit = 10 cm.",
-             "These files come from your own disc. Keep them on your computer: do not upload or share them."]
+             "", "Sizes assume 1 game unit = 10 cm."]
     with open(os.path.join(out, MARK), "w", encoding="utf-8") as f:
         f.write("\n".join(text) + "\n")
     print("Done in %d seconds. Read %s" % (time.time() - t0, os.path.join(out, MARK)))

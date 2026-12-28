@@ -3,10 +3,7 @@
 For people who do not program. You copy a few commands, wait one to three minutes, and look at some pictures.
 An AI assistant can run the same commands; it needs nothing extra.
 
-**Two rules**
-1. Use a disc image of **your own disc**. This project gives you none and does not help you find one.
-2. The results belong to the game's owners. They **stay on your computer**. Do not upload or share them, and do not
-   put them into this project's folder.
+Use a disc image of **your own disc**. This project gives you none and does not help you find one.
 
 The tools only read the disc image. They never change it.
 

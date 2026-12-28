@@ -12,8 +12,6 @@ you don't have yet borrowed. Fine-tuning comes afterwards, by playing.
 | Your own copy of the game, and the tools named in `games/<game>/` | the files of the fighter |
 | Only Unreal games such as Tekken 8: the Blender add-on UEFormat | reading `.uemodel` files |
 
-Extracted files are for private testing. They stay on your computer; don't share them or a match pack made with them.
-
 ## The one command to remember
 Open this folder in the File Explorer, click into the address line, type `powershell`, press Enter. Then:
 

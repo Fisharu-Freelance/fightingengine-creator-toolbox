@@ -7,6 +7,7 @@
     pipeline run <name> <step>        runs one step (only steps marked "command")
     pipeline fairness                 damage factor of each game (settings: _shared/fairness/settings.json)
     pipeline fairness check <a> <b>   plays two built fighters against each other and compares their damage
+    pipeline qa <number>              makes the package for testers (match pack, projects, stages, checklists) in "QA packages"
     pipeline checklist                opens the test checklists; every mark is saved in characters/<name>/test_results.json
 
 On Windows type  .\\pipeline  in PowerShell in this folder; it finds the right Python by itself. Guide: _shared/by_hand.md
@@ -199,6 +200,8 @@ def main(a):
     if a[0] == "fairness" and (len(a) == 1 or a[1] == "check"):
         tool = [os.path.join(PIPE, "_shared", "fairness", "fairness.py")] if len(a) == 1 else [os.path.join(PIPE, "_shared", "fairness", "fairness_check.py")] + a[2:]
         return subprocess.run([sys.executable] + tool).returncode
+    if a[0] == "qa" and len(a) >= 2:
+        return subprocess.run([sys.executable, os.path.join(PIPE, "07_test", "tools", "qa_package.py")] + a[1:]).returncode
     if a == ["checklist"]:
         return subprocess.run([sys.executable, os.path.join(PIPE, "07_test", "tools", "checklist.py")]).returncode
     print(__doc__)
