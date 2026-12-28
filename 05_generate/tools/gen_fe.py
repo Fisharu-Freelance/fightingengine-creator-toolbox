@@ -73,6 +73,30 @@ def reaction_text(st):
     return "\n".join(L) + "\n"
 
 
+def crush(crouching=(), airborne=(), no_high=(), no_low=()):
+    """High and low crush, as frame ranges [first, last]. Tried in the engine: the crouching mark makes highs miss; the airborne mark only makes hits
+    juggle, lows need NotHitBy. It is renewed every frame, so it ends with the move. -> (body marks, events as (label, fields))"""
+    marks = [{"frames": list(r), k: True} for k, rs in (("crouching", crouching), ("airborne", airborne)) for r in rs]
+    return marks, [("%s crush" % what.capitalize(), {"frames": "%d, %d" % (a - 1, b - 1), "clock": "state", "repeat": "true",
+                                                     "controller": {"type": "NotHitBy", "level": what, "duration": 1}})
+                   for what, rs in (("high", no_high), ("low", no_low)) for a, b in rs]
+
+
+def jump_crush(folder):
+    """Lows miss a jumping fighter: the engine tests only whether they touch. For the shared jump states; attacks have their own frames."""
+    n = 0
+    for f in sorted(os.listdir(os.path.join(folder, "states"))):
+        p = os.path.join(folder, "states", f)
+        if re.fullmatch(r"(b_)?movement_set_(jump(_back|_forward)?_air|jump_fall)\.festate", f):
+            t = open(p, encoding="utf-8").read()
+            frames = int(re.search(r"(?m)^frames = (\d+)", t).group(1))
+            k = len(re.findall(r"(?m)^\[Event \d+\]", t)) + 1
+            label, e = crush(no_low=[(1, frames)])[1][0]
+            write(p, t.rstrip("\n") + "\n\n[Event %d]\n; %s\n" % (k, label) + "".join("%s = %s\n" % (a, jdump(v) if isinstance(v, dict) else v) for a, v in e.items()))
+            n += 1
+    return n
+
+
 def state_text(st):
     if st.get("kind") == "reaction":
         return reaction_text(st)
@@ -106,7 +130,7 @@ def state_text(st):
                   "guard_effect.scale = 1", "no_attack_voice = true"]
         # auto = knockbacks, launches and hits in the air splat on a wall, ordinary standing hits don't
         if st.get("combo_rules", True):
-            L += ["wall_impact = auto", "wall_damage = %d" % st.get("wall_wear", 0), "reaction_routes = " + jdump((SPLAT_FIRST if st.get("reaction") == "nj_bound" else []) + (BREAK_ROUTE if st.get("wall_wear", 0) >= 100 and st.get("reaction") != "knockdown" else []) + (BOUND_ON_WALL + SPLAT_AIR + BOUND_ROUTE if st.get("tornado") else []) + WALL_ROUTES + (TAILSPIN_ROUTE if st.get("tailspin") else []) + (STRING_ROUTE if st.get("string_lift") else []) + AFTER_BOUND + (RELAUNCH_ROUTE if st.get("relaunch") else []) + LATE_ROUTE)]
+            L += ["wall_impact = auto", "wall_damage = %d" % st.get("wall_wear", 0), "reaction_routes = " + jdump((SPLAT_FIRST if st.get("reaction") == "nj_bound" else []) + (BREAK_ROUTE if st.get("wall_wear", 0) >= 100 and st.get("reaction") != "knockdown" else []) + (BOUND_ON_WALL + SPLAT_AIR + BOUND_ROUTE if st.get("tornado") else []) + (RESPLAT_ROUTE if st.get("resplat") else []) + WALL_ROUTES + ((TAILSPIN_LOW if st.get("reach_down") else TAILSPIN_ROUTE) if st.get("tailspin") else []) + (STRING_ROUTE if st.get("string_lift") else []) + AFTER_BOUND + (RELAUNCH_ROUTE if st.get("relaunch") else []) + LATE_ROUTE)]
         if st.get("wavu"):
             w = st["wavu"]
             L.append("; Wavu %s: i%s %s %s dmg, block %s, hit %s" % (w["input"], w["startup"].strip("i"), w["level"], w["damage"], w["block"], w["hit"]))
@@ -115,6 +139,18 @@ def state_text(st):
     # mechanics controllers become timeline events ([Event N]); .fecs-style "[State x, Label]" controller
     # blocks are script source and are rejected inside a .festate
     n_ev = 0
+    if st.get("body"):                             # the game's crouching and jumping frames (03_spec/tools/add_crush.py)
+        jumps = [b for b in st["body"] if b["is"] == "jumping"]
+        air = [b["frames"] for b in jumps]
+        marks, ev = crush([b["frames"] for b in st["body"] if b["is"] == "crouching"], air, no_low=[[b["frames"][0], b.get("no_low", b["frames"][1])] for b in jumps])
+        old = next((x for x in L if x.startswith("body_marks = ")), None)
+        if old:
+            L.remove(old)
+            marks = json.loads(old.split(" = ", 1)[1]) + marks
+        L.append("body_marks = " + jdump(marks))
+        for label, e in ev:
+            n_ev += 1
+            L += ["", "[Event %d]" % n_ev, "; " + label] + ["%s = %s" % (k, jdump(v) if isinstance(v, dict) else v) for k, v in e.items()]
     if st.get("charge"):                           # holding the button slows the wind-up, as in the game (`charge` in the mechanics file)
         c = st["charge"]
         n_ev += 1
@@ -156,7 +192,11 @@ def state_text(st):
             L += ["", "[Event %d]" % n_ev, "; " + label, frames, "clock = state", "phase = after_contact", "when = " + jdump(when),
                   "gauge_add.tailspin = 1" if value is None else "gauge_set.bound = %d" % value]
             if value == 0:
-                L += ["gauge_set.tailspin = 0", "gauge_set.splat = 0"]
+                L += ["gauge_set.tailspin = 0", "gauge_set.splat = 0", "gauge_set.resplat = 0"]
+        if st.get("resplat"):
+            n_ev += 1
+            L += ["", "[Event %d]" % n_ev, "; Second wall splat used", frames, "clock = state", "phase = after_contact",
+                  "when = " + jdump({"landed": True, "test": "combo.hits > 1", "opponent": {"from": ["borrowed:0::fm_air_hit", "borrowed:1::fm_air_hit", "fm_air_hit"]}, "gauge": {"splat": {"min": 1}}}), "gauge_set.resplat = 1"]
         n_ev += 1
         L += ["", "[Event %d]" % n_ev, "; Wall splat used", "frame = 0", "clock = state", "when = " + jdump({"opponent": {"from": WALL_STATES}}),
               "gauge_set.splat = %d" % BOUND_FRAMES]
@@ -220,7 +260,7 @@ def perfect_effect(folder):
     json.dump(d, open(p, "w"), indent=2)
 
 
-# Tornado moves put an airborne opponent into FightMan's bound (legs up, one more string), once per combo:
+# Tornado moves (Tekken 8) spin an airborne opponent up for one more string, once per combo. "bound" in the code is that tornado:
 # the attacker's "bound" gauge is set when the opponent really enters the bound (a tornado move that hits a standing
 # opponent leaves it alone) and cleared by the first hit of the next combo. It also runs down, as a safety net only.
 BOUND_FRAMES = 600
@@ -232,7 +272,7 @@ BOUND_ROUTE = [{"slot": "bound", "posture": "air", "guarded": False, "reaction":
 # So moves that break a wall in one hit use it on a standing opponent within 0.65 m of a wall (the engine's `near_wall`).
 BREAK_ROUTE = [{"slot": "wall_break", "posture": "stand", "guarded": False, "reaction": "knockdown", "near_wall": True}]
 # A bounding move next to a wall: the wall splat goes first and the combo keeps its bound (user, 2026-12-27). Standing: thrown at the wall.
-# In the air only while the combo has no splat yet; the engine allows one, afterwards the move bounds as usual.
+# In the air only while the combo has no splat yet; afterwards the move bounds as usual.
 SPLAT_FIRST = [{"slot": "splat_first", "posture": "stand", "guarded": False, "reaction": "knockdown", "near_wall": True}]
 SPLAT_AIR = [{"slot": "splat_air", "posture": "air", "guarded": False, "reaction": "air_hit", "override_air": True, "vertical": 2.0, "horizontal": 4.5,
               "near_wall": True, "when": {"gauge": {"splat": {"max": 0}}}}]
@@ -256,10 +296,18 @@ TAILSPIN_ROUTE = [{"slot": "tailspin", "posture": "air", "guarded": False, "reac
                    "when": {"gauge": {"tailspin": {"max": TAILSPIN_LIMIT - 1}}}},
                   {"slot": "tailspin_out", "posture": "air", "guarded": False, "reaction": "air_hit", "vertical": 2.5, "horizontal": 5.9,
                    "when": {"gauge": {"tailspin": {"min": TAILSPIN_LIMIT}}}}]
+# Deep Dive 1's version for a bounded opponent: late in the bound the body is so low that it no longer counts as "air", still a tailspin
+TAILSPIN_LOW = [{k: v for k, v in r.items() if k != "posture"} for r in TAILSPIN_ROUTE]
 # Hits on an opponent already splatted on a wall (states in tekken_wall.py): two more stay on the wall, the third drops them.
 # On a splatted body the bound comes first: a tornado move still bounds it, if the combo has one left.
 WALL_STATES = [p + s for s in ("tk_wall_splat", "tk_wall_hit", "tk_wall_hit2", "tk_wall_drop") for p in ("borrowed:0::", "borrowed:1::", "")]
 BOUND_ON_WALL = [dict(BOUND_ROUTE[0], slot="bound_wall", when=dict(BOUND_ROUTE[0].get("when", {}), opponent={"from": WALL_STATES}))]
+
+
+# A second splat in one combo (Fisharu Fairness System, `wall_splats`): the moves under `resplat` in the mechanics file throw an opponent who
+# hangs on the wall against it once more, instead of holding them there; the hits on the wall then start again. The gauge counts these throws
+RESPLAT_ROUTE = [{"slot": "resplat", "posture": "air", "guarded": False, "reaction": "air_hit", "override_air": True, "vertical": 2.0, "horizontal": 4.5,
+                  "when": {"gauge": {"resplat": {"max": 0}}, "opponent": {"from": [p + "tk_wall_splat" for p in ("borrowed:0::", "borrowed:1::", "")]}}}]
 
 
 def _wall_route(slot, states, reaction):
@@ -407,6 +455,8 @@ def string_timing(st, cmd):
     frames of leniency instead."""
     if cmd.get("exact"):                          # perfect inputs, charges: the game's own window and start frame
         return dict(cmd, execute=min(cmd.get("game_execute", cmd["execute"]), st["frames"]))
+    if not st.get("hits") and cmd["input"].get("buttons"):      # stances (Deep Dive, sways, the crouch dash): pressed early, the attack waits
+        return dict(cmd, execute=min(max(cmd["execute"], cmd.get("game_execute", 1)), st["frames"]))
     if not st.get("hits") or "steps" in cmd["input"] or not cmd["input"].get("buttons"):
         return cmd
     c = dict(cmd)
@@ -494,7 +544,9 @@ CROUCH = {"target": "movement_set_crouch_start", "input": {"directions": [1, 2, 
 DASH_FROM = ("crouch", "sidewalk", "sidestep", "run", "walk", "dash_forward")      # not dash_back: cancel it through d/b
 # sidestep out of a stance: tap up or down. Frame = the game's start frame for it (sSTEP / sSIDE entries)
 STEP_AGAIN = 15                                  # a sidestep can go into another one, either way, from here on (sSIDEL01Rv: sSTEP_01L / _01R)
-STANCE_SIDESTEP = {"p_pl_hadoh00": 1, "p_pl_hadoh02": 1, "p_pl_sway00b": 1, "p_pl_4wk": 15, "p_pl_3wk": 20, "p_pl_hadoh_3": 10}
+STANCE_SIDESTEP = {"p_pl_hadoh00": 1, "p_pl_hadoh02": 1, "p_pl_sway00b": 1, "p_pl_4wk": 15, "p_pl_3wk": 20, "p_pl_hadoh_3": 10,
+                   # sways after df+1, 3,2 and ws1,2 (the game goes to Bodyswy2 ... there: all normal routes), and 1+2 cancelled with f or b
+                   "p_bodyswy": 14, "p_pl_lkrpswy": 16, "p_pl_s_tlprp_sway": 14, "p_pl_lrp_4": 14, "p_pl_lrp_6": 14}
 
 
 def movement_extra(name, frames, have):
@@ -526,7 +578,17 @@ MOTION_ATTACKS = [("p_pl_hadoh00", [2, 3], 6, {"window": 15}), ("p_pl_sway00b", 
                   ("p_pl_sdashf", [6, 5], 6, {"window": 20, "contiguous": True})]
 
 
+# d rolled to d/f (or f) in the first frames of crouching starts the crouch dash (Pl_st2cr00_, input window 1-5). In it only a second d/f
+# goes into Deep Dive (command 0x408 = pressed anew): d, d/f, d, d/f. "Again" is written as steps, or the d/f still held would count
+CROUCH_DASH = [{"target": t, "start": 1, "end": 5, "execute": 1, "shared": True, "when": {},
+                "input": {"window": 6, "steps": [{"directions": [2]}, {"directions": [d]}]}} for t, d in (("p_pl_hadoh00", 3), ("p_pl_hadoh02", 6))]
+DIVE_AGAIN = {"window": 20, "steps": [{"directions": [3]}, {"directions": [1, 2, 4, 5, 6]}, {"directions": [3]}]}
+
+
 def add_motion_attacks(by_state):
+    for c in by_state["p_pl_hadoh00"]["commands"]:
+        if c["target"] == "p_pl_hadoh_3" and c["input"] == {"directions": [3]}:
+            c["input"] = DIVE_AGAIN
     idle = by_state["idle"]["commands"]
     own = {(tuple(c["input"].get("directions", [])), c["input"].get("buttons")): c["target"]
            for c in reversed(idle) if "steps" not in c["input"]}
@@ -567,6 +629,9 @@ def add_fallthrough(by_state):
     idle = [c for c in by_state["idle"]["commands"] if "steps" not in c["input"]]
     for name, first in STANCE_FALLTHROUGH.items():
         st = by_state[name]
+        for c in st["commands"]:                   # attacks from the shared lists, which name no frame of their own
+            if c["input"].get("buttons") and "game_execute" not in c:
+                c["execute"] = max(c["execute"], first)
         for c in idle:
             c = dict(c, start=1, end=st["frames"], execute=first, shared=True)
             if not unreachable(c, st["commands"]):
@@ -693,6 +758,8 @@ def movement_routes(folder, spec):
                 cmds.append(c)
         if name in ("sidestep_left", "sidestep_right"):      # the same way again only once the tap that began this step is out of reach
             cmds = [dict(c, start=14 if c["target"] == name else 1) for c in step_commands(frames, STEP_AGAIN)] + cmds
+        if name == "movement_set_crouch_start":
+            cmds += CROUCH_DASH
         cmds = add_grounded(cmds)
         routes[name] = cmds
         write(path, commands_text(name, cmds, keep))
@@ -869,6 +936,8 @@ def merge_mechanics(spec, mech):
     if mech.get("recovery"):                       # before the launches: their length counts from Paul's recovery
         import tekken_recovery
         tekken_recovery.apply(by_state.values(), keep=[k for k in mech.get("state_frames", {})] + mech["recovery"].get("keep", []))
+    for name in mech.get("resplat", []):
+        by_state[name]["resplat"] = True
     for name in mech.get("string_lift", []):
         by_state[name]["string_lift"] = True
     for name in mech.get("relaunch", []):

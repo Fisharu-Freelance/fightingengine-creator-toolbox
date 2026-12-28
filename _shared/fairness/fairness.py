@@ -10,6 +10,8 @@ Builds call fighter(game, name). FightingEngine damage = original damage x "poin
             ("" = over all forms). An opponent from another game is treated as such an average fighter
   reference_combos   [{"name", "hits": original damage of each hit, "form": optional}], real standard combos of the game; instead of
             "hits" also "total": the damage the original shows for the whole combo
+  wall_splats   optional: {"per_combo": n, "why": text}. How often one combo may throw the opponent against a wall, when the game has a rule
+            of its own or the default (settings.json) would hamper it
   reference_is_measured   true once they are real. The factor uses them only when both games have real ones; until then it compares
             the bare rules with six equal hits of 20, and the build is stamped "provisional"
 """
@@ -19,7 +21,7 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-NAME, VERSION = "Fisharu Fairness System", "1.1"
+NAME, VERSION = "Fisharu Fairness System", "1.2"
 YARDSTICK = "tekken8"
 EQUAL = [{"hits": [20] * 6}]
 STAMP = "fairness.json"                                    # in every built project
@@ -37,7 +39,29 @@ def settings():
                 raise SystemExit("settings.json, %s, %s: must be a number from 0.1 to 10%s" % (group, k, ' or "auto"' if group == "game_factor" else ""))
     if not isinstance(s["balance_strength"], bool):
         raise SystemExit("settings.json, balance_strength: must be true or false")
+    _splats("settings.json", s["wall_splats"])
     return s
+
+
+def _splats(where, n):
+    if not isinstance(n, int) or isinstance(n, bool) or not 0 <= n <= 5:
+        raise SystemExit("%s, wall_splats: must be a whole number from 0 to 5" % where)
+    return n
+
+
+def wall_splats(game, g=None):
+    """Splats per combo for a game: its own rule, else the default."""
+    own = (g or games()).get(game, {}).get("wall_splats")
+    return _splats("games/%s/damage_rules.json" % game, own["per_combo"]) if own else settings()["wall_splats"]
+
+
+def apply(folder, data):
+    """Write the rules that aren't damage into a built project, and the stamp."""
+    p = glob.glob(os.path.join(folder, "internal", "rules", "*-combo.ferules"))[0]
+    d = json.load(open(p, encoding="utf-8"))
+    d["data"]["combo"].setdefault("limits", {})["wall"] = data["wall_splats"]
+    json.dump(d, open(p, "w", encoding="utf-8", newline="\n"), indent=2)
+    stamp(folder, data)
 
 
 def games():
@@ -92,7 +116,7 @@ def fighter(game, name):
     return {"system": NAME, "version": VERSION, "custom": given != "auto" or own != 1 or not s["balance_strength"],
             "provisional": given == "auto" and game != YARDSTICK and not measured(game, g), "game": game, "fighter": name,
             "game_factor": round(factor, 4), "fighter_factor": own, "points": round(100 / g[game]["health"] * factor * own, 5),
-            "vs_other_games": {"deals": power["takes"], "takes": power["attack"]}}
+            "wall_splats": wall_splats(game, g), "vs_other_games": {"deals": power["takes"], "takes": power["attack"]}}
 
 
 def stamp(folder, data):
@@ -116,6 +140,7 @@ def table():
               "  provisional: needs real combos", "  (limited from %.2f)" % raw if f != raw else ""))
         if r.get("reference_is_measured"):
             print("    real combos: %s of the bar" % ", ".join("%.0f%%" % (100 * share(r, [c])) for c in r["reference_combos"]))
+    print("wall splats per combo: %s" % ", ".join("%s %d" % (r["name"], wall_splats(n, g)) for n, r in g.items()))
     for n, v in s["fighter_factor"].items():
         print("  %-26s x%g" % (n, v))
 

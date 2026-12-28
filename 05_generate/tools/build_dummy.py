@@ -168,6 +168,8 @@ def main():
     d["data"]["_info"].update(name="Tekken Dummy", displayname="Tekken Dummy")
     json.dump(d, open(p, "w", encoding="utf-8"), indent=2)
 
+    fair = R._load("fairness", os.path.join(R.PIPE, "_shared", "fairness", "fairness.py"))
+    fair.apply(OUT, fair.fighter("tekken8", "dummy"))
     add_basics(OUT)
     training_drills.apply(OUT)
     for base, _, files in os.walk(OUT):                          # gen_fe's safety copies are pointless in a rebuilt folder

@@ -1,7 +1,7 @@
 """Wall splats: an opponent knocked into a wall hangs on it, slides down and ends up lying (Tekken 8: wDm_AirF_00).
 
 The attack side is one setting per move (wall_impact = auto, see state_text() in gen_fe.py): knockbacks, launches and hits
-on an airborne opponent splat, ordinary standing hits don't. The engine allows one splat per combo and scales the damage
+on an airborne opponent splat, ordinary standing hits don't. The Fairness System allows `wall_splats` per combo (2, the second only with `resplat` moves) and scales the damage
 after it (06-combo). Hits on the splatted opponent run through WALL_ROUTES (gen_fe.py): two more stay on the wall, the third drops them.
 All of these states are lent to the opponent, so they must not lead to a state with attack branches ("Outgoing wall graph
 must be passive"): they end in tk_wall_down (tekken_floor.py).

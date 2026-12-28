@@ -81,22 +81,33 @@ def parry_combos(folder):
         raise SystemExit("parry_combos: no attack with the rule after_bound")
 
 
+def break_buttons(folder, one=F.LP, two=F.RP):
+    """Every fighter breaks throws with its own buttons: these stand for Tekken's 1 and 2 (1+2 = both). They are published as gauges, because a
+    thrower can read the opponent's gauges but not its variables. A fighter without them (FightMan) uses the buttons 1 and 2."""
+    p = os.path.join(folder, "internal", "rules", "14-gauges.ferules")
+    d = json.load(open(p, encoding="utf-8"))
+    d["data"].setdefault("gauges", {}).update({k: {"max": 1024, "start": v} for k, v in (("break_one", one), ("break_two", two))})
+    G.write(p, json.dumps(d, indent=1))
+
+
 def throw_breaks(folder, conf):
     """The opponent's button in the first `frames` frames ends the throw without damage.
 
     The victim plays a state lent by the thrower and can't act, so the thrower's own state reads the opponent's buttons; that works
     against every fighter. `hit_mid` is the opponent's own reaction. Breaks with 1 or 2 fail when both are pressed, and the reverse.
     """
-    one, two = ("bit(opponent.%s, %d)" % (k, b) for k, b in (("buttons", F.LP), ("buttons", F.RP)))
-    h1, h2 = ("bit(opponent.held_buttons, %d)" % b for b in (F.LP, F.RP))
-    tests = {"1": "%s && !%s" % (one, h2), "2": "%s && !%s" % (two, h1), "1 or 2": "(%s && !%s) || (%s && !%s)" % (one, h2, two, h1),
-             "1+2": "(%s || %s) && %s && %s" % (one, two, h1, h2)}
+    mask = ["(opponent.gauge.%s > 0 ? opponent.gauge.%s : %d)" % (k, k, b) for k, b in (("break_one", F.LP), ("break_two", F.RP))]
+    one, two = ("bit(opponent.buttons, %s)" % m for m in mask)
+    h1, h2 = ("bit(opponent.held_buttons, %s)" % m for m in mask)
+    rule = {"1": "(%s && !%s)" % (one, h2), "2": "(%s && !%s)" % (two, h1), "1+2": "((%s || %s) && %s && %s)" % (one, two, h1, h2)}
     done = 0
-    for state, button in conf["buttons"].items():
+    for state, how in conf["buttons"].items():             # "1", "2", "1+2", several with " or "; {"break": "1+2", "frames": 14} = own time
+        how = how if isinstance(how, dict) else {"break": how}
+        test = " || ".join(rule[x.strip()] for x in how["break"].split(" or "))
         if not glob.glob(os.path.join(folder, "*", state + ".festate")):
             continue                                        # the dummy has only the throws of 1+3 and 2+4
         F.edit_commands(folder, state, first=['[Command 0]\ntarget = tk_throw_broken\nstart = 1\nend = %d\nexecute = 1\npartner_reaction = hit_mid\n'
-                                              'when = {"test":"%s"}\n\n[Input]\ndirections = 1, 2, 3, 4, 5, 6, 7, 8, 9' % (conf["frames"], tests[button])])
+                                              'when = {"test":"%s"}\n\n[Input]\ndirections = 1, 2, 3, 4, 5, 6, 7, 8, 9' % (how.get("frames", conf["frames"]), test)])
         done += 1
     if not done:
         return {}

@@ -142,7 +142,7 @@ def guard_break(folder, text, name, block):
     F.put_clip(folder, state, F.clip_block(folder, "guard_hit"))
     F.add_reaction(folder, state)
     row = {"slot": "guard_break", "guarded": True, "reaction": state, "override_air": True, "vertical": 0, "horizontal": 0}
-    return fields(text, {"reaction_routes": G.jdump([row] + json.loads(value(text, "reaction_routes") or "[]"))}), {state: "Guard broken, %d frames" % n}
+    return fields(text, {"traits.guard_break": "1", "reaction_routes": G.jdump([row] + json.loads(value(text, "reaction_routes") or "[]"))}), {state: "Guard broken, %d frames" % n}
 
 
 def attack(text, conf, heat=True, own_chip=None):

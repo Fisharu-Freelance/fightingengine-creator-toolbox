@@ -17,6 +17,7 @@ Block "sheet" of the recipe:
   health       full health in the game (damage is scaled) movement   {engine state: [clip, frames]}, e.g. "movement_set_walk_forward"
   fill         "paul" or "fightman"
   buttons      optional: the game's own button names for the table, {"P": "1", "K": "3"} = P is written instead of 1
+  throw_break  optional: which of its buttons break Tekken throws, {"1": "P", "2": "K"} = P counts as 1, K as 2, both as 1+2 (default 1 and 2)
   system       optional: another game's rules (example: games/bloody_roar_extreme/tools/bre_system.py). It reads its own tables from the
                character's folder and replaces moves, fill and most of the borrowed parts
   forms        optional, with "system": {form: {import, clips, skeleton, movement}} = other bodies of the same fighter (merge_form.py)
@@ -224,6 +225,13 @@ def find_clips(paths):
     return clips
 
 
+def publish_breaks(out, sheet):
+    """Which buttons of this fighter count as 1 and 2 when it breaks a Tekken throw (tekken_defence.py)."""
+    import tekken_defence as T
+    b, names = sheet.get("throw_break", {}), sheet.get("buttons", {})
+    T.break_buttons(out, *({"1": 64, "2": 32, "3": 16, "4": 128}[names.get(x, x)] for x in (b.get("1", "1"), b.get("2", "2"))))
+
+
 def main(path, check=False, costume=None, project=None):
     recipe, sheet = load_recipe(path)
     if costume:                                                 # same fighter, other models
@@ -282,7 +290,7 @@ def main(path, check=False, costume=None, project=None):
     if os.path.exists(out):
         shutil.rmtree(out)
     asm.main(R.FIGHTMAN, imported, out)
-    fair.stamp(out, rules)
+    fair.apply(out, rules)
     open(os.path.join(out, MARK), "w").write("Rebuilt by 05_generate/tools/build_character.py; do not edit by hand.\n")
     cj = os.path.join(out, "character.json")
     d = json.load(open(cj, encoding="utf-8"))
@@ -321,6 +329,8 @@ def main(path, check=False, costume=None, project=None):
             for f in files:
                 if f.endswith(".bak"):
                     os.remove(os.path.join(b, f))
+        G.jump_crush(out)
+        publish_breaks(out, sheet)
         n = len(G.lint(out))
         print("built", out, "| own states:", len(made.put), "| errors:", n)
         return n
@@ -384,6 +394,8 @@ def main(path, check=False, costume=None, project=None):
         for f in files:
             if f.endswith(".bak"):
                 os.remove(os.path.join(b, f))
+    G.jump_crush(out)
+    publish_breaks(out, sheet)
     n = len(G.lint(out))
     print("built", out, "| borrowed:", len(lines) - 6, "things, see borrowed.md | errors:", n)
     return n

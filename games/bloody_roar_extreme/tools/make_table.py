@@ -13,7 +13,7 @@ Writes moves.csv, strings.csv, throws.csv and voices.csv. Columns of moves.csv (
   limb      punch, kick, throw                                 bones     what hits: bone:radius in mm
   push      size of the push back (empty = from the stun)      launch    height/distance in metres, if it launches
   effect    launch, trip, blow, slam, stagger, down on a normal hit; counter = the same on a counter hit only
-  flags     break (guard break), oiuchi (made for opponents on the ground), command / g (cancels), drive (Beast Drive)
+  flags     break (guard break; break_beast = only as a beast), oiuchi (made for opponents on the ground), command / g (cancels), drive (Beast Drive)
 strings.csv: after = ids played before, input, move = id, until = last frame for the button, starts = frame the next move begins (frames from 1).
 """
 import argparse
@@ -85,7 +85,10 @@ def main():
         want.setdefault(int(r["action"]), ("", ""))
     rows = []
     for n in sorted(want):
-        same = max(x for x in listed if x <= n)
+        same = seq.actions.index(seq.actions[n])                      # not the nearest number before it: 5B and j.6B got a wrong move that way
+        if same not in listed:
+            print("not readable, left out:", n, *want[n])
+            continue
         r = listed[same]
         where, inp = want[n]
         if not r["active"] and n != 281:
@@ -110,7 +113,8 @@ def main():
         bd, bs = beast[0].split("/") if beast and "/" in beast[0] else ("", "")
         bones = sorted({b for b in r["hit_bones_radius"].split()}, key=lambda x: r["hit_bones_radius"].index(x))
         flags = [t for x, t in (("BREAK", "break"), ("OIUCHI", "oiuchi"), ("BDRIVE", "drive"), ("COMBO", "")) if x in f and t] + [x.lower() for x in r["cancel"].split("+") if x]
-        if len(two) > 1:                                             # flags of the newer kind
+        if len(two) > 1:                                             # flags of the newer kind: one set as a human, one as a beast
+            flags += ["break_beast"] if "BREAK" in two[1] and "BREAK" not in f else []
             flags += ["g"] if {"CANCEL", "SPECIAL"} <= set(f) and "g" not in flags else []
             flags += ["command"] if "ATKCAN" in f and "command" not in flags else []
         rows.append(dict(id=n, input=inp, **{"from": where}, form="beast" if "BEAST" in f or r["form"] == "beast" else "any",

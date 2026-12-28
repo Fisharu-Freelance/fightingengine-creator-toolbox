@@ -10,10 +10,11 @@
  },
  "balance_strength": true,
  "factor_limits": [0.8, 1.25],
+ "wall_splats": 2,
  "check": {
   "normal_combos_differ_at_most_percent": 10,
   "best_normal_combo_at_most": 50,
-  "best_combo_with_gauge_at_most": 70,
+  "best_combo_with_gauge_at_most": 75,
   "carry_at_most_metres": 6.0
  }
 }

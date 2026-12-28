@@ -1,8 +1,8 @@
-"""The one big extender of a combo, in two styles (`air_extender` in the mechanics file):
+"""The tornado, the one big extender of a combo (Tekken 8 is the baseline). Style in `air_extender` in the mechanics file:
 
 tornado   Tekken 8: the hit spins an airborne opponent head down (dw_AIR_twist); they land on the shoulders, bounce and can be picked
           up with a dash. The game throws them 2 m away; ours goes TRAVEL of that, so that a combo doesn't carry to the ring edge.
-bound     older Tekken: a slam onto the shoulders, legs up, on the spot (aDw_tatakiB, held longer than in the game).
+bound     a slam onto the shoulders, legs up, on the spot (aDw_tatakiB, held longer than in the game). Not used by Paul.
 
 Either way one per combo. This replaces FightMan's nj_bound state under the same name, so routes and gauge rules in gen_fe.py apply
 ("bound" in the code means this extender, whichever style is on).

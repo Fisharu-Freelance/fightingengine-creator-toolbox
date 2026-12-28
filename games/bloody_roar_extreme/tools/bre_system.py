@@ -160,6 +160,8 @@ class System:
         self.others = sheet.get("vs_other_games", {"deals": 1, "takes": 1})       # an opponent from another game counts as this game's average fighter
         self.moves = {int(r["id"]): r for r in table(folder, "moves.csv")}
         self.strings = table(folder, "strings.csv")
+        # frames of the high and low crush: not in the script of the game, so from the wiki; the table may be missing
+        self.body = {r["id"]: r for r in table(folder, "body_frames.csv")} if os.path.exists(os.path.join(folder, "body_frames.csv")) else {}
         self.throws = table(folder, "throws.csv")
         self.first, self.last, self.labels, self.put, self.used, self.reactions = {}, {}, {}, [], set(), []
         self.voice = sheet.get("voice")                    # {folder: extracted .wav files, hurt/heavy/ko: lists of file numbers}
@@ -213,7 +215,7 @@ class System:
             n = num(last["frames"])
             until = n if r["until"] in ("end", "") else min(n, num(r["until"]))
             starts = num(r["starts"], num(last["end"], 1) + 1)
-            item = (r["input"], move, until, max(1, min(n, starts)))
+            item = (r["input"], move, until, max(1, min(n, starts - 1)))      # `execute` = last frame of the old move, `starts` = first frame of the new one
             have = kids.setdefault(path, [])
             if item not in have:
                 have.append(item)
@@ -262,7 +264,16 @@ class System:
     def attack(self, name, r, beast, nxt="idle", air=False):
         n, lvl, hits = num(r["frames"]), r["level"], self.hits_of(r, beast)
         flags, effect, counter = r["flags"].split(), r["effect"], r["counter"]
+        if beast and "break_beast" in flags:
+            flags.append("break")
         f, ev = {}, []
+        own = self.body.get(r["id"], {}) if name[2:].split("_")[0] == r["id"] else {}      # not for moves made from another one (burst, rising kick)
+        spans = {k: [(int(a), int(b) if b != "end" else n) for a, b in (x.split("-") for x in own.get(k, "").split())]
+                 for k in ("high_crush", "low_crush", "airborne")}
+        marks, crush = G.crush(airborne=[] if air else spans["airborne"], no_high=spans["high_crush"], no_low=[(1, n)] if air else spans["low_crush"])
+        if marks:
+            f["body_marks"] = marks
+        ev += crush
         if air:
             f.update({"stance": "airborne", "airborne.landing": "movement_set_jump_land", "push": "false", "floor_support": "false"})
             nxt = "movement_set_jump_fall"
@@ -294,6 +305,11 @@ class System:
                   "wall_impact": "auto", "wall_damage": round(self.conf.get("wall_per_damage", 5) * sum(h[2] for h in hits) * self.damage * float(form))})
         if lvl == "any":
             f["crouch_guard"] = "true"
+        for trait, on in (("low_hit", lvl == "low"), ("guard_break", "break" in flags), ("no_guard", lvl == "unblockable")):      # what a guard attack loses to
+            if on:
+                f["traits." + trait] = 1
+        if num(r["id"]) in self.GUARD_ATTACK:                         # light guard on the upper body while the move winds up: no damage, the move goes on
+            f["hit_rules"] = [{"without_traits": ["low_hit", "throw_hit", "guard_break", "no_guard"], "frames": list(self.GUARD_ATTACK[num(r["id"])]), "refuse": "hit"}]
         if oiuchi or lvl == "low":
             f.pop("targets")
             f.update({"hits_down": "true", "lying_reaction": "down_hit", "lying_face_down_reaction": "down_prone_hit"})
@@ -336,6 +352,9 @@ class System:
             routes.append({"slot": "drop", "posture": "air", "guarded": False, "reaction": "br_float", "override_air": True, "vertical": -4.0,
                            "horizontal": 1.0, "gravity": round(GRAVITY, 3)})
         if effect not in way:
+            if beast:                                               # Hyper Beast, "Consecutive Hit": stun counts double against an opponent in the air, so the push is stronger
+                more = (2 * size * 96 + 2048) / (size * 96 + 2048)
+                fly("air_hyper", "br_float", 0.14 * more ** 2, 0.3 * more ** 2, posture="air", when={"test": "hyper > 0"})
             fly("air", "br_float", 0.14, 0.3, posture="air")                        # ours: a plain hit lifts a falling body a little
         f["reaction_routes"] = routes
         if "break" in flags or legs:
@@ -349,7 +368,8 @@ class System:
             if "hit_stun" in f["combat_rules"]:
                 ev.append(("Stun for a transformed opponent", dict(when("landed"), **{"gauge_set.given": '"%s"' % hs.replace("combo.hits > 0", "combo.hits > 1").replace("hit.counter", "0 > 1")})))
             ev.append(("Block stun for a transformed opponent", dict(when("guarded"), **{"gauge_set.given": '"%s"' % f["combat_rules"]["block_stun"]})))
-            ev.append(("Damage scaling: sum so far", dict(when("landed"), **{"set.br_sum": '"combo.hits <= 1 ? %d : br_sum + int(%d * max(20, 100 - br_sum) / 100)"' % (p, s)})))
+            twice = " * (hyper > 0 && opponent.air.height > 0.05 ? 2 : 1)" if beast else ""       # the same rule: the stun is part of the sum
+            ev.append(("Damage scaling: sum so far", dict(when("landed"), **{"set.br_sum": '"combo.hits <= 1 ? %d : br_sum + int(%d%s * max(20, 100 - br_sum) / 100)"' % (p, s, twice)})))
             if beast:
                 ev.append(("Air cancel: a hit landed", dict(when("landed"), **{"gauge_set.touch": 30})))
                 continue
@@ -367,8 +387,29 @@ class System:
             ev += [("Beast Drive: takes the whole gauge", {"frame": 0, "clock": "state", "set.drive": '"gauge.beast_gauge / %d"' % BAR}),
                    ("Beast Drive: gauge empty", {"frame": 1, "clock": "state", "when": {"test": "hyper <= 0"}, "gauge_set.beast_gauge": 0}),
                    ("After it: human again", {"frame": n - 1, "clock": "state", "set.beast": '"hyper > 0 ? 1 : 0"'})]
+        if num(r["id"]) in self.HIT_GRABS and name == self.pre + r["id"]:
+            f.update(self.hit_grab(num(r["id"])))
+            ev.append(("Blocked: she bounces off over the opponent", dict(when("guarded"), goto=self.pre + "over_%s" % r["id"])))
         self.state(name, r["clip"], n, nxt, f, "attacks", label, events=ev, hits=text_hits, says=num(r["id"]))
         return n
+
+    GUARD_ATTACK = {275: (1, 25)}                                    # move: frames with the light guard (wiki); one move per fighter, Alice's is 214P
+    HIT_GRABS = {226: 394}                                           # move: throw that follows a hit on an opponent on the ground (8B; found by its clips, 35 and 50 frames)
+
+    HIT_GRABS_BLOCKED = {226: 489}                                   # clip the script plays when it is blocked
+
+    def hit_grab(self, move):
+        """A strike that goes on as a throw: she lands behind the opponent and is free first. The damage is the strike's."""
+        i = self.HIT_GRABS[move]
+        r = next(x for x in self.throws if int(x["action"]) == i)
+        grab, held = "b_grab_%d" % i, "b_victim_%d" % i
+        c, dist = victim(self.human[r["victim_clip_file"]], "br_" + held)
+        self.clips[c["name"]] = self.human[c["name"]] = c
+        self.state(grab, r["clip_file"], label=self.moves[move]["name"] + ", over the opponent", says=i, fields={"push": "false"})
+        self.lent(held, c["name"], fields={"push": "false", "floor_support": "false"}, blend=2)
+        self.state(self.pre + "over_%d" % move, "ali_%04d" % self.HIT_GRABS_BLOCKED[move], label=self.moves[move]["name"] + ", blocked", fields={"push": "false"})
+        t = {"attacker": grab, "victim": held, "anchor": "attacker", "distance": round(dist, 3), "maximum_distance": 3.0, "damage": 0, "damage_frame": 1, "directions": ANY}
+        return {"throw": t, "throw_options": [dict(t, order=1, when={"opponent": {"stance": ["standing", "crouching"]}})], "throw_needs_hit": "true"}
 
     DRIVES = {286: (391, 100), 287: (392, 70)}                       # move: (throw that follows a hit, its power)
 
@@ -421,7 +462,7 @@ class System:
                 routes.append(press("movement_set_jump", {"directions": [7, 8, 9]}, num(r["start"]) + 1, n, num(r["start"]) + 1,
                                     {"opponent_stance": ["airborne"], "gauge": {"touch": {"min": 1}}}))
             if "command" in flags:
-                routes += self.motions(n, num(r["end"], 1) + 1, but=name)
+                routes += self.motions(n, num(r["end"], 1), but=name)
             if routes:
                 self.add(name, routes)
         self.places = places
@@ -509,6 +550,17 @@ class System:
         for s in ("movement_set_jump_air", "movement_set_jump_forward_air", "movement_set_jump_back_air", "movement_set_jump_fall"):
             e = n(s)
             self.add(s, self.air_first(e) + [press(t, i, 1, e) for i, t in air])
+        if self.beast:                                               # wall jump: touching a wall in the air, push away from it (or up). Input and way: ours
+            self.state("a_wall_jump", self.mv(50), 23, "movement_set_jump_fall", {"stance": "airborne", "airborne.vertical_on_entry": up, "airborne.gravity_on_entry": -fall,
+                       "airborne.horizontal_on_entry": "%.5g" % 0.05625, "airborne.landing": "movement_set_jump_land", "push": "false", "floor_support": "false"}, label="Wall jump")
+            self.state("a_wall_jump_back", self.mv(50), 23, "movement_set_jump_fall", {"stance": "airborne", "airborne.vertical_on_entry": up, "airborne.gravity_on_entry": -fall,
+                       "airborne.horizontal_on_entry": "%.5g" % -0.05625, "airborne.landing": "movement_set_jump_land", "push": "false", "floor_support": "false"}, label="Wall jump, backwards")
+            for s in ("movement_set_jump_air", "movement_set_jump_forward_air", "movement_set_jump_back_air", "movement_set_jump_fall"):
+                e = n(s)
+                self.add(s, [press("a_wall_jump", {"directions": [9, 6]}, 1, e, 1, {"test": "wall.contact && wall.behind"}),
+                             press("a_wall_jump_back", {"directions": [7, 4]}, 1, e, 1, {"test": "wall.contact && !wall.behind"})])
+            for s in ("a_wall_jump", "a_wall_jump_back"):
+                self.add(s, [press(t, i, 1, 23) for i, t in air])
         for s in BACK:
             e = n(s)
             self.add(s, [press(t, pad(r["input"]), 1, e, 1, {"back_turned": True}) for r, t in sorted(c.get("back", []), key=lambda x: len(x[0]["input"]) < 2)])
@@ -551,7 +603,8 @@ class System:
         self.state("a_just", "cmn_0032", 4, "a_guard", {"holds_guard": "stand", "reversals": [{"start": 1, "end": 4, "target": "a_just_block", "deflect": True, "levels": ["high", "mid", "low"]}]},
                    label="Just Defend", events=[("Heavy guard counts while G is held", {"frames": "0, 3", "clock": "state", "repeat": "true", "gauge_set.heavy": 8})])
         for s, e in (("movement_set_dash_forward", 8), ("a_dash_stop", 14), ("movement_set_dash_back", 35)):
-            self.first.setdefault(s, []).insert(0, press("a_just", {"buttons": BG}, 1, e))
+            # the command throw first: its last button is G too
+            self.first.setdefault(s, [])[:0] = [press(self.pre + "throw_236", pad("2 3 6 G"), 1, e)] * (s != "movement_set_dash_back") + [press("a_just", {"buttons": BG}, 1, e)]
         self.state("a_dodge", "cmn_0039", 21, fields={"body_marks": [{"frames": [1, 12], "invincible": True}]}, label="Dodge", events=[] if self.beast else [
             ("Beast gauge: a dodge", {"frame": 2, "clock": "state", "gauge_add.beast_gauge": 360})])
         self.add("a_dodge", [re.sub(r"(?m)^execute = \d+", "execute = 8", b) for b in self.standing(21)] + self.late(12, 21))

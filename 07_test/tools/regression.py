@@ -174,7 +174,7 @@ BOUND = {
     "d+1+2, db+2 (refused)": "d+1+2:3 n:56 db+2:3 n:90",
     "again after getting up": "df+2:3 n:40 db+2:3 n:200 f:30 n:3 df+2:3 n:40 db+2:3 n:70 | n:170 u:30 n:300",
     "db+2 opener, then launch, db+2": "db+2:3 n:180 f:30 n:3 df+2:3 n:40 db+2:3 n:70 | n:85 u:40 n:300",
-    # the user's baseline for follow-ups: dash up d+4,2,1+2 after a bound, every hit connects
+    # a dash up d+4,2,1+2 after the tornado: every hit connects
     "launch, db+2, dash, d+4,2,1+2": "f:12 df+2:3 n:40 db+2:3 n:52 f:2 n:2 f:8 n:1 d+4:3 n:12 2:3 n:19 1+2:3 n:100",
     "launch, b+1,2, dash, d+4,2,1+2": "f:12 df+2:3 n:40 b+1:3 n:12 2:3 n:50 f:2 n:2 f:8 n:1 d+4:3 n:12 2:3 n:19 1+2:3 n:100",
     "d+1+2, dash, d+4,2,1+2": "f:12 d+1+2:3 n:46 f:2 n:2 f:8 n:1 d+4:3 n:12 2:3 n:19 1+2:3 n:100",
@@ -204,6 +204,33 @@ WALL = {
     "d+1+2 splats": "n:14 d+1+2:3 n:150",
     "d+1+2 splats, the bound is still there": "n:14 d+1+2:3 n:46 db+2:3 n:120",
     "qcf+2 blocked": "d:2 df:2 f:2 f+2:3 n:150 | b:220",
+}
+# Paul's tech (characters/paul/tech.md, from wavu.wiki/t/Paul_tech)
+_Q = "d:2 df:2 f:2 "
+_DIVE = "n:14 d:2 df:2 d:2 df:2 "
+TECH_LIST = {
+    "T1 df+1~b~u, Deathfist": "n:14 df+1:3 b:18 u:3 n:6 " + _Q + "f+2:3 n:90",
+    "T1 3,2~b~u, Deathfist": "n:14 3:3 n:13 2:3 b:34 u:3 n:14 " + _Q + "f+2:3 n:90",
+    "T1 ws1,2~b~u, Deathfist": "n:10 d:30 n:3 1:3 n:12 2:3 b:26 u:3 n:14 " + _Q + "f+2:3 n:90",
+    "T3 2, wr2 buffered": "n:14 2:3 n:7 f:2 n:18 f:1 n:1 f:2 f+2:3 n:90",
+    "T5 1+2~f~u": "n:14 1+2:20 f+1+2:3 u:3 n:30", "T5 1+2~b~u": "n:14 1+2:20 b+1+2:3 u:3 n:30",
+    "T7 snake dash": "n:14 " + "d:2 df:2 d:2 df:2 u:2 n:8 " * 2 + "n:30",
+    "T9 Deep Dive, ws1 at once": _DIVE + "n:1 1:3 n:80", "T9 Deep Dive, ws1 later": _DIVE + "n:10 1:3 n:80", "T9 Deep Dive .2": _DIVE + "df:1 df+2:3 n:80",
+    "d, d/f held": "n:14 d:2 df:40 n:20", "d held, then d/f": "n:14 d:12 df:20 n:20",
+}
+# High and low crush (03_spec/tools/add_crush.py). The opponent's attack would land inside the frames; the last ones are the counter-checks
+CRUSH = {
+    "d/b+4 v jab": "n:14 db+4:3 n:60 | n:12 1:3 n:60", "d+2 v jab": "n:14 d+2:3 n:60 | n:12 1:3 n:60",
+    "u/f+1 v jab": "n:14 uf+1:3 n:70 | n:19 1:3 n:60", "Deep Dive v jab": "n:14 d:2 df:2 d:2 df:2 n:50 | n:24 1:3 n:60",
+    "u/f+4 v low": "n:14 uf+4:3 n:60 | n:10 d+4:3 n:60", "u/f+3 v low": "n:14 uf+3:3 n:60 | n:10 d+4:3 n:60",
+    "f+4 v low": "n:14 f+4:3 n:60 | n:16 d+4:3 n:60", "u/f+2 v low": "n:14 uf+2:3 n:60 | n:16 d+4:3 n:60",
+    "jump v low": "n:14 u:12 n:60 | n:16 d+4:3 n:60",
+    "d/b+4 v mid": "n:14 db+4:3 n:60 | n:8 df+1:3 n:60", "u/f+4 v mid juggles": "n:14 uf+4:3 n:60 | n:11 df+1:3 n:60",
+    "d/f+2 v jab": "n:14 df+2:3 n:60 | n:12 1:3 n:60", "d/f+2 v low": "n:14 df+2:3 n:60 | n:10 d+4:3 n:60",
+}
+RESPLAT = {                                        # in the test cage
+    "1+2, qcf+1, qcf+3+4, d+1+2": "n:14 1+2:3 n:48 " + _Q + "f+1:3 n:38 " + _Q + "f+3+4:3 n:50 d+1+2:3 n:150",
+    "only once per combo": "n:14 1+2:3 n:48 " + (_Q + "f+1:3 n:36 ") * 3 + "n:120",
 }
 # in the dojo (build_dojo.py): a breakable wall at 4, a railing at 6.8 with a drop behind it. "hard": the same stage with a hard
 # wall (two hits), see hard_dojo(). name: (inputs, shift). The end position shows on which side of the wall the opponent is.
@@ -251,6 +278,14 @@ DEFENCE.update({"parry %d before v %s" % (n, k): "n:%d df:40 n:60 | %s" % (40 - 
 DEFENCE.update({"break %s with %s" % (t, b): "n:20 %s n:80 | n:%d %s:3 n:90" % (x, w, b)
                 for t, x, w in (("1+3", "1+3:3", 38), ("2+4", "2+4:3", 38), ("uf+1+2", "uf+1+2:3", 38), ("b+1+4", "b+1+4:3", 37)) for b in ("1", "2", "1+2")})
 DEFENCE.update({"break 1+3 too late": "n:20 1+3:3 n:80 | n:60 1:3 n:90", "break the dummy's 1+3": "n:38 1:3 n:90 | n:20 1+3:3 n:90"})
+# throws against another game's fighter, who breaks them with its own buttons (`throw_break` in its recipe): Alice's P (1), K (3), P+K. Only if she is built
+ALICE = os.path.join(M.FE, "Projects", "Alice", "character.fedef")
+BREAKS = {"%s v Alice %s" % (t, n): "n:20 %s:3 n:80 | n:%d %s:3 n:90" % (t, w, b) for t, w in (("1+3", 38), ("2+4", 38), ("uf+1+2", 38), ("b+1+4", 37))
+          for n, b in (("P", "1"), ("K", "3"), ("P+K", "1+3"))}
+# Paul passes a sidestepping opponent and stands with his back to them (tekken_back_turned.py)
+_BT = "n:31 d:2 df:2 f:2 f+2:3 n:%d %s | n:36 u:3 n:90"
+TURNED = {k: _BT % (85, k + ":3 n:80") for k in ("1", "2", "3", "4", "d+1", "d+2", "d+3", "d+4", "uf+1", "uf+3", "uf+4", "1+3", "2+4", "f", "b", "df", "db")}
+TURNED.update({"no input": _BT % (150, "n:1"), "d held": _BT % (85, "d:60")})
 # Heat (tekken_heat.py): engagers, Heat Dash (f held after a Heat Burst), chip, Heat Smash, recoverable health
 BURST = "2+3:3 n:150 "
 ENGAGER = {"f+2": "f+2:3", "f+4": "f+4:3", "qcf+2": "d:2 df:2 f:2 f+2:3", "qcb+2": "d:2 db:2 b:3 2:3", "uf+2": "uf+2:3"}
@@ -328,14 +363,18 @@ def suites():
     grounded.update({"paul bound " + k: v for k, v in BOUND.items()})
     grounded.update({"paul tailspin " + k: v for k, v in TAILSPIN.items()})
     return [({"paul " + k: v for k, v in moves.items() if v}, 0.6, "fightman"), (special, 0.6, "fightman"),
+            ({"paul tech list " + k: v for k, v in TECH_LIST.items()}, 0.4, "dummy"), ({"paul resplat " + k: v for k, v in RESPLAT.items()}, 0.4, "dummy", 2.7),
             ({"paul wall " + k: v for k, v in WALL.items()}, 0.5, "dummy", 2.7), *[({"paul break " + k: v for k, (v, y) in BREAK.items() if y == x}, 0.6, "dummy", 2.9 if x == "hard" else x, hard_dojo() if x == "hard" else M.DOJO)
               for x in (2.9, "hard", 5.7)], ({"paul carry " + k: v for k, v in CARRY.items()}, 0.5, "dummy", 1.1),
             (grounded, 0.4, "dummy"), (combos(), 0.4, "dummy"), ({"paul guard " + k: v for k, v in GUARD.items()}, 0.5, PAUL),
             ({"paul " + k: v for k, v in STEPS.items()}, 0.6, "dummy"),
+            ({"paul crush " + k: v for k, v in CRUSH.items()}, 0.4, PAUL),
             ({"paul " + k: v for k, v in DEFENCE.items()}, 0.6, "dummy"),
             ({"paul heat " + k: v for k, v in HEAT.items()}, 0.5, "dummy"),
             ({"paul low parry " + k: v for k, v in LOWPARRY.items()}, 0.4, "dummy"),
             ({"dummy drill " + k: v for k, v in DRILL.items()}, 0.6, "dummy"),
+            *([({"paul throw " + k: v for k, v in BREAKS.items()}, 0.4, ALICE)] if os.path.exists(ALICE) else []),
+            ({"paul turned " + k: v for k, v in TURNED.items()}, 0.6, "dummy"),
             ({"paul buffer " + k: v for k, v in BUFFER.items()}, 0.5, "dummy"),
             (dict(paul, **dict(dummy, **guard)), 0.5, "dummy")]
 
@@ -357,6 +396,9 @@ def report(only=""):
 
 if __name__ == "__main__":
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else ""
+    stray = [x for x in sys.argv[1:] if x not in ("--only", "--save", "--accept") and x != only]
+    if stray:
+        raise SystemExit("unknown: %s (part of the suite: --only TEXT)" % " ".join(stray))
     if "--accept" in sys.argv:
         if not os.path.exists(LAST) or os.path.getmtime(LAST) < os.path.getmtime(os.path.join(os.path.dirname(PAUL), "character.festate")):
             raise SystemExit("--accept: no full run since the last build")

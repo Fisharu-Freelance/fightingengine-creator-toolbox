@@ -2,7 +2,7 @@
     python find_combo.py ../../characters/paul/combos.json [part of a name]
 
 The file holds "p1" (project; default Paul), "moves" {short name: inputs}, "combos" {name: [moves...]} and optional "p2" {name: inputs of
-the opponent} (for counter hits), "starts" {name: [inputs, frame the user can act again]} for combos that don't start with a hit (low parry), "gap" (metres, default 0.4). An input is what simulate.py takes ("df+2:3"); a move may contain waits.
+the opponent} (for counter hits), "starts" {name: [inputs, frame the user can act again]} for combos that don't start with a hit (low parry), "gap" (metres, default 0.4), "hits" (move -> number of hits it must land, default 1: set it for strings), "delays" (default DELAYS; negative ones for cancels, which start before the user can act). An input is what simulate.py takes ("df+2:3"); a move may contain waits.
 Every step is tried at the first frame its user can act and then later ones (DELAYS). Found timings are written to combos_found.json next to
 the file: inputs ready for regression.py, hits, damage and the way the opponent travelled. About 5 s per combo and step.
 """
@@ -40,7 +40,7 @@ def look(r, start, total, opener):
     lead = len(f) - total                          # frames before the first input
     hp = [b["health"] for a, b in f]
     hits = [i for i in range(1, len(hp)) if hp[i] < hp[i - 1]]
-    busy = lambda s: s.split("::")[-1].startswith(("p_", "nj_", "tk_"))
+    busy = lambda s: s.split("::")[-1].startswith(("p_", "nj_", "tk_", "a_", "b_"))          # a_, b_: Bloody Roar fighters, human and beast
     i = start + lead
     while i < len(f) and not busy(f[i][0]["state"]):
         i += 1
@@ -59,7 +59,7 @@ def find(conf, only=""):
     p1 = {"p1": os.path.join(M.FE, "Projects", conf["p1"], "character.fedef")} if conf.get("p1") else {}
     while todo:
         won = {}
-        for delay in DELAYS:
+        for delay in conf.get("delays", DELAYS):
             tests, at = {}, {}
             for n, c in todo.items():
                 if n in won:
@@ -73,7 +73,7 @@ def find(conf, only=""):
                 break
             for n, r in M.run(tests, conf.get("gap", 0.4), p2=d2, jobs=2, **p1).items():
                 hits, damage, free, dropped, way = look(r, at[n][1], length(at[n][0] + " " + TAIL), max(1, todo[n]["opener"]))
-                if hits > todo[n]["hits"] and (not dropped or not todo[n]["log"]):      # an opener may hit twice before it launches
+                if hits >= todo[n]["hits"] + conf.get("hits", {}).get(todo[n]["steps"][0], 1) and (not dropped or not todo[n]["log"]):      # an opener may hit twice before it launches
                     won[n] = dict(inputs=at[n][0], hits=hits, damage=damage, free=free, way=way, delay=delay)
         for n in list(todo):
             c = todo[n]
