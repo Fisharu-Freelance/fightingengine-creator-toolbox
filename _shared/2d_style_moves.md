@@ -86,7 +86,7 @@ duration = 8
 H = number in Skullomania's `hybrid_plan.md`, T = the older list. Not seen by a person yet.
 | # | Question | Result |
 |---|---|---|
-| H1 | Does a sidestep beat a rush? | **Yes, in time.** Started 9 frames before the rush: missed on both sides. Started with it: one side missed, the other was hit. 6 frames or more later: hit, or guarded |
+| H1 | Does a sidestep beat a rush? | **Yes, in time.** Step pressed 9 frames before the rush begins: missed on both sides. 3 frames before: one side missed, the other was hit. 3 frames or more after: hit, or guarded |
 | H2 | Special blocked standing **and** crouching | **Works:** `both_heights()` in `tekken_defence.py` for hits, two shots with split postures for fireballs. Low beats standing guard, overhead beats crouching guard |
 | H3, T5 | Jump-over: which way to block | **Away from where the attacker is now**, as in 2D games: after he has crossed, the direction switches. Holding the old one, or nothing: hit |
 | H4, T6 | 236, 623, both sides of the screen, next to tap = sidestep | **Works** from standing, while walking and as player 2. A down of 3 frames starts a crouch first, no sidestep. 623 with a wrong diagonal gives a normal. 236236 not in this round |
