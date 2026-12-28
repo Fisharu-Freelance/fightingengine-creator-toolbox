@@ -9,6 +9,7 @@ What is missing is replaced by simple bodies, so a stage can be played from the 
 Every model is put on the floor, centred, brought to its size, thinned out if it has far too many triangles; pictures above 2048 are made smaller.
 The scale and the origin in your file don't matter; only its proportions and its front do.
 """
+import hashlib
 import json
 import math
 import os
@@ -28,9 +29,10 @@ LARGEST = 2048                                     # pictures on models
 # the editor's light moods (View > Stage Settings > Lights), the bright ones toned down after photos with render_stage.exe: ambient, main light, its side and height, second light
 MOODS = {"Clear Day": ([0.3, 0.35, 0.44], [1.5, 1.4, 1.25], -35, 53, [0.2, 0.24, 0.3]), "Sunset": ([0.24, 0.17, 0.24], [1.9, 0.9, 0.42], 68, 16, [0.16, 0.2, 0.36]),
          "Moonlight": ([0.16, 0.22, 0.38], [0.50, 0.85, 1.6], -54, 38, [0.14, 0.19, 0.38]), "Neon": ([0.2, 0.14, 0.32], [0.18, 1.0, 1.7], -61, 32, [1.4, 0.1, 0.6])}
-# emitters: picture, colour, places (x, height, z), direction, speed, size, life, new ones each time, every n frames
-DROPS = {"rain": ("streak", [0.6, 0.75, 1, 0.35], 6.5, [0.05, -1, 0], [11, 14], [0.05, 0.05], 40, 3, 2), "snow": ("dot", [1, 1, 1, 0.8], 6, [0.25, -1, 0.1], [0.8, 1.3], [0.03, 0.05], 420, 1, 9),
-         "petals": ("petal", [1, 0.85, 0.95, 0.9], 5, [1, -0.45, 0.2], [0.7, 1.4], [0.05, 0.08], 480, 1, 12), "dust": ("dot", [1, 0.75, 0.5, 0.25], 0.5, [-1, 0.05, 0], [9, 13], [0.02, 0.05], 90, 1, 4)}
+# weather: picture, colour, height of the source, direction, speed in metres per FRAME, size, life in frames, new ones per frame and source.
+# A source is one point, and each particle starts at a random angle: so one particle is a cluster of drops or flakes, and the sources stand scattered.
+DROPS = {"rain": ("drops", [0.75, 0.86, 1, 0.55], 6.5, [0.04, -1, 0], [0.17, 0.23], [1.2, 1.8], 38, 0.35), "snow": ("flakes", [1, 1, 1, 0.95], 6, [0.25, -1, 0.1], [0.012, 0.02], [1.2, 2.0], 460, 0.02),
+         "petals": ("petals", [1, 0.85, 0.95, 0.95], 5, [1, -0.45, 0.2], [0.012, 0.024], [1.3, 2.2], 480, 0.007), "dust": ("flakes", [1, 0.8, 0.55, 0.4], 0.6, [-1, 0.03, 0], [0.14, 0.2], [0.8, 1.4], 90, 0.03)}
 
 
 def folder(name):
@@ -130,11 +132,14 @@ def stand_ins(name, d, tex):
                     q.line([(x, y), (x + rnd.randint(20, 90), y)], fill=tuple(v + rnd.randint(-34, 26) for v in c), width=3)
             noise = Image.effect_noise(i.size, 40).convert("L")
             Image.blend(i, Image.merge("RGB", (noise,) * 3), .07).save(out[n])
-    for n, draw in (("streak", lambda q: q.line([(32, 2), (32, 62)], fill=(255, 255, 255, 255), width=3)), ("dot", lambda q: q.ellipse([14, 14, 50, 50], fill=(255, 255, 255, 255))),
-                    ("petal", lambda q: q.ellipse([8, 20, 56, 44], fill=(255, 224, 240, 255)))):
-        i = Image.new("RGBA", (64, 64), (255, 255, 255, 0))
-        draw(ImageDraw.Draw(i))
-        i.filter(ImageFilter.GaussianBlur(1.5)).save(os.path.join(tex, n + ".png"))
+    for n, count, w, h, colour in (("drops", 14, 2, 4, (255, 255, 255)), ("flakes", 9, 5, 5, (255, 255, 255)), ("petals", 5, 9, 5, (255, 214, 236))):
+        i = Image.new("RGBA", (512, 512), colour + (0,))
+        q = ImageDraw.Draw(i)
+        for _ in range(count):
+            a, r, k = rnd.uniform(0, 6.3), 235 * math.sqrt(rnd.random()), rnd.uniform(0.6, 1.3)
+            x, y = 256 + r * math.cos(a), 256 + r * math.sin(a)
+            q.ellipse([x - w * k, y - h * k, x + w * k, y + h * k], fill=colour + (255,))
+        i.filter(ImageFilter.GaussianBlur(0.8)).save(os.path.join(tex, n + ".png"))
     return out
 
 
@@ -442,6 +447,8 @@ def rules(name, j, tex, stage):
     E["background"] = list(d["background"])
     E["light"] = dict(ambient=amb, directional=[dict(direction=toward(az, el), color=main), dict(direction=toward(az + 180, 40), color=second)],
                       point=[dict(position=[x, z, -y], color=list(c), range=r) for (x, y, z), c, r in d["points"]])
+    own = [0.65 + 0.6 * v / max(main) for v in main]    # fighters get a brighter, less coloured light than the stage, so that they stay readable
+    E["fighter_light"] = dict(ambient=[0.32 + 0.4 * v for v in amb], directional=[dict(direction=toward(az, max(el, 35)), color=own), dict(direction=toward(az + 180, 40), color=[0.6 * v for v in second])])
     c, a, b = d["fog"]
     E["fog"] = dict(color=list(c), start=a, end=b)
     E["shadows"] = dict(enabled=True, direction=toward(az, max(el, 35)), strength=0.55, extent=14, depth=22, resolution=2048)
@@ -452,14 +459,19 @@ def rules(name, j, tex, stage):
         n = p["name"].split(".")[0]
         p.update(filter="anisotropic", receive_shadow=n.startswith("floor"), cast_shadow=False)
         if n == "ground":
-            p["uv_scroll"] = list(d["ground"][2])[::-1]
+            p["uv_scroll"] = list(  # tiles per SECOND (particles: metres per frame)
+                d["ground"][2])[::-1]
     if d["particles"]:
-        t, colour, height, way, speed, size, life, burst, every = DROPS[d["particles"]]
+        t, colour, height, way, speed, size, life, rate = DROPS[d["particles"]]
         os.makedirs(os.path.join(stage, "textures"), exist_ok=True)
         shutil.copy(os.path.join(tex, t + ".png"), os.path.join(stage, "textures", "drop.png"))
-        xs = [round(max(L, -9) + (min(x1, 12) - max(L, -9)) * (i + 0.5) / 8, 2) for i in range(8)]
-        j["particles"] = [dict(texture="textures/drop.png", position=[x, height, z], direction=way, speed=speed, size=size, rate=1, life=life, burst=burst, every=every, color=colour, blend="blend")
-                          for x in xs for z in (-2.4, -0.8, 0.8, 2.4)]
+        rnd, x0, x9 = random.Random(3), max(L, -9), min(x1, 12)
+        j["particles"] = []
+        for i in range(64):                            # the engine's limit
+            x, z = x0 + (x9 - x0) * (i % 16 + rnd.random()) / 16, -5 + 6 * (i // 16 + rnd.random()) / 4   # none near the camera
+            aim = [round(v + rnd.uniform(-0.12, 0.12) * (t != "drops" or 0.3), 3) for v in way]
+            j["particles"].append(dict(texture="textures/drop.png", position=[round(x, 2), round(height * rnd.uniform(0.8, 1.2), 2), round(z, 2)], direction=aim, speed=speed, size=size, rate=rate, life=life,
+                                       burst=600, every=600, color=colour, blend="blend"))
     script = ["# Written by build_stage.py", "var back = 0", "var top1 = 0", "var top2 = 0", "var gone = 0", "var count = 0", "var t = 0"]
     if "second" in A:
         broken = [i for i, p in enumerate(P) if p["name"].split(".")[0] == "break_1"]
@@ -480,6 +492,50 @@ def rules(name, j, tex, stage):
         f.write("\n".join(script) + "\n")
     j["plugins"] = ["plugins/stage.fes"]
     j["camera_occlusion"] = dict(enabled=True, margin=0.3, ground_height=0.05, fade_distance=0.3)
+
+
+def people(name, j, stage):
+    """Background people: <name>.glb with skeleton, skin, picture and one motion. Optional: who has no file is simply not there."""
+    from pathlib import Path
+    from creator.stage_glb_people import import_actor
+    models, actors, cast = [], [], os.path.join(stage, "cast")
+    for p in STAGES[name].get("people", []):
+        path = find(name, p["name"], (".glb",))
+        if not path:
+            continue
+        os.makedirs(cast, exist_ok=True)
+        new = os.path.join(cast, p["name"])
+        import_actor(Path(path), Path(new))
+        with open(os.path.join(new, "actor.json"), encoding="utf-8") as f:
+            a = json.load(f)
+        for f in os.listdir(new):                      # the engine wants everybody's files side by side
+            if f != "actor.json":
+                shutil.move(os.path.join(new, f), os.path.join(cast, p["name"] + "-" + f))
+        shutil.rmtree(new)
+        text = json.dumps(a)
+        for f in os.listdir(cast):
+            if f.startswith(p["name"] + "-"):
+                text = text.replace('"%s"' % f[len(p["name"]) + 1:], '"%s"' % f)
+        with open(os.path.join(cast, p["name"] + ".json"), "w", encoding="utf-8") as f:
+            f.write(text)
+        if not a["clips"]:
+            print("%s.glb has no motion: left out" % p["name"])
+            continue
+        end = max(t["times"][-1] for t in a["clips"][0]["tracks"])
+        frames = max(1, round(end * 60))
+        for i, (x, y, z, turn) in enumerate(p["places"]):
+            actors.append(dict(model=len(models), position=[x, z, -y], yaw=math.radians(turn), clips=[dict(index=0, frames=frames)], loop_start=0, offset=(i * 37) % frames))
+        models.append(p["name"] + ".json")
+        print("%s: background person, %.1f s of motion, %d places" % (p["name"], end, len(p["places"])))
+    if models:
+        with open(os.path.join(cast, "cast.json"), "w", encoding="utf-8") as f:
+            json.dump(dict(models=models, actors=actors), f)
+        j["cast"] = "cast/cast.json"
+
+
+def fingerprint(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
 
 
 def engine_photo(name, path):
@@ -523,16 +579,26 @@ def main(a):
     if os.path.exists(stage):
         if not os.path.exists(os.path.join(stage, "plugins", "stage.fes")):
             raise SystemExit("%s exists and was not made by this tool" % stage)
-        shutil.rmtree(stage)
+        mark, sj = os.path.join(stage, "plugins", "built.txt"), os.path.join(stage, "stage.json")
+        changed = os.path.exists(mark) and os.path.exists(sj) and open(mark).read() != fingerprint(sj)
+        if changed:                                   # the editor saves the stage when you test it
+            n = next(i for i in range(1, 999) if not os.path.exists("%s_edited_%d" % (stage, i)))
+            shutil.move(stage, "%s_edited_%d" % (stage, n))
+            print("this stage was changed in the editor; your version is now %s_edited_%d" % (name, n))
+        else:
+            shutil.rmtree(stage)
     stage_blender.import_blend(blend, blender=blender, output=stage, scale=1.0, name=STAGES[name]["title"], import_pbr=True)
     path = os.path.join(stage, "stage.json")
     with open(path, encoding="utf-8") as f:
         j = json.load(f)
     j["author"] = "fisharu"
     rules(name, j, tex, stage)
+    people(name, j, stage)
     validate_layout(j["arena"], j["player_start"])
     with open(path, "w", encoding="utf-8") as f:
         json.dump(j, f, indent=1)
+    with open(os.path.join(stage, "plugins", "built.txt"), "w") as f:
+        f.write(fingerprint(path))
     r = subprocess.run([os.path.join(FE, "Runtime", "bin", "check_stage_bundle.exe"), path], capture_output=True, text=True)
     print("engine's check:", "OK" if not r.returncode else (r.stdout + r.stderr).strip())
     print("%d parts, %d corners -> %s" % (len(j["model"]["parts"]), j["model"]["vertices"], path))

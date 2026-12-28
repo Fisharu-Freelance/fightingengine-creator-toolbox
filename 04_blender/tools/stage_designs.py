@@ -18,6 +18,17 @@ def asset(name, size, triangles, text, sketch, places, glow=0):
     return dict(name=name, size=size, triangles=triangles, text=text, sketch=sketch, places=places, glow=glow)
 
 
+PERSON = (" Full body, standing in A-pose with arms away from the body, legs slightly apart, hands empty, face visible and looking straight ahead. "
+          "One character, no weapon, no loose long cloth, no base, no background, no text. Realistic stylized 3D fighting game look.")
+
+
+def person(name, height, text, motion, places):
+    """An animated onlooker: made, rigged and animated in Meshy, exported as one GLB with skin. places: (x, y, z, turned by degrees)"""
+    text += PERSON
+    assert len(text) <= 800, name
+    return dict(name=name, height=height, text=text, motion=motion, places=places)
+
+
 def image(name, size, text, clear=False):
     return dict(name=name, size=size, text=text, clear=clear)
 
@@ -37,6 +48,7 @@ STAGES["NeonAlley"] = dict(
     arena=dict(left=-7, right=7, half=3.2, fence="fence", second=(13, 4.5, 0)), light="Neon", background=(0.03, 0.02, 0.07), fog=((0.09, 0.05, 0.16), 14, 60),
     points=[((-4.5, 2.6, 2.6), (3.0, 0.25, 1.5), 7), ((1.5, 2.6, 3.0), (0.2, 2.0, 3.0), 7), ((5.5, 2.6, 2.4), (3.0, 1.2, 0.2), 6), ((-2, -2.8, 3.2), (0.5, 0.5, 2.6), 7), ((10.5, 0, 3.5), (1.6, 1.7, 2.0), 8)],
     particles="rain", floor="wet_asphalt", second_floor="wet_asphalt", sky="neon_sky", flicker="sign_tall",
+    people=[person("noodle_cook", 1.7, "Middle-aged noodle cook with rolled-up white shirt, dark apron and a towel tied around the head.", "calm idle, arms crossed or looking around", [(2.2, 3.35, 0, -10)])],
     assets=[
         asset("shopfront_a", (7.0, 1.6, 7.0), 9000, "Two-storey Asian city building front for a night alley: closed rolling shutter, narrow door, small balcony with laundry pole, air conditioners, pipes and cables on stained concrete and tiles. Flat back.",
               [("b", 0, .3, 0, 7, 1, 7, "#3b3a46"), ("b", -1.6, -.25, 0, 2.8, .1, 2.6, "#6b7280"), ("b", 1.8, -.25, 0, 1.1, .1, 2.2, "#7a2e2e"), ("b", .8, -.45, 3.6, 3, .6, .9, "#51505e"), ("b", -2.4, -.3, 4.2, 1.2, .1, 1.3, "#e2b75c"), ("b", 1, -.3, 4.8, 1.2, .1, 1.3, "#2b3a52")],
@@ -72,7 +84,7 @@ STAGES["FreightTrain"] = dict(
     title="Sunset Freight Train", inspired="the train stages of Fatal Fury and Street Fighter",
     idea="A fight on a wide flat car while the evening plain races past. The train stands still in the engine and the land scrolls. A crate barrier at the right end breaks; behind it lies a lower car.",
     arena=dict(left=-8, right=8, half=2.8, fence="cargo_barrier", second=(15, 2.8, 0.9)), light="Sunset", background=(0.75, 0.38, 0.22), fog=((0.85, 0.48, 0.30), 45, 170),
-    points=[], particles="dust", floor="deck_planks", second_floor="deck_planks", floor_edge=0.35, sky="sunset_sky", ground=("prairie", -1.6, (0.0, 0.035)),
+    points=[], particles="dust", floor="deck_planks", second_floor="deck_planks", floor_edge=0.35, sky="sunset_sky", ground=("prairie", -1.6, (0.0, 1.4)),
     assets=[
         asset("flatcar_side", (8.0, 0.5, 1.3), 5000, "Long side beam of a heavy railway flat car: riveted steel girder, short stake pockets, brake pipes, a step ladder, faded red paint with rust. Straight, both ends cut flat so copies join.",
               [("b", 0, 0, .7, 8, .3, .6, "#7a3427"), ("b", 0, 0, .2, 6, .2, .5, "#3a3230")] + [("b", x, -.2, .5, .15, .12, .8, "#59281f") for x in (-3, -1, 1, 3)],
@@ -138,6 +150,7 @@ STAGES["TempleCourt"] = dict(
     idea="A snowy stone courtyard before a mountain temple. The wooden gate at the right end breaks and the loser falls down a terrace into a frozen garden.",
     arena=dict(left=-7, right=7, half=4.4, fence="wood_gate", second=(16, 6, 1.8)), light="Clear Day", background=(0.62, 0.70, 0.82), fog=((0.72, 0.78, 0.87), 30, 140), points=[], particles="snow",
     floor="court_stone", second_floor="snow_garden", sky="mountain_sky",
+    people=[person("monk", 1.7, "Elderly temple monk with shaved head in a simple dark gray and brown robe that ends above the ankles.", "slow breathing idle or a bow", [(-4.6, 5.2, 0, 25)])],
     assets=[
         asset("temple_hall", (13.0, 5.0, 8.5), 15000, "East Asian mountain temple hall, seen from the front: wide sweeping tiled roof with snow on it, dark red wooden columns, closed lattice doors, raised stone base with five steps, bronze ornaments.",
               [("b", 0, .4, 0, 13, 4.2, .9, "#8f8f94"), ("b", 0, .8, .9, 10, 3, 3, "#7b2a24"), ("b", 0, .4, 3.9, 13, 5, .5, "#39424f"), ("b", 0, .6, 4.4, 9.6, 3.6, 1.4, "#e8eef6"), ("b", 0, .7, 5.8, 6, 2, 1.2, "#39424f"), ("b", 0, -2.1, 0, 3, 1, .45, "#a3a3a8")] + [("c", x, -1, .9, .2, 3, "#9b3a2f") for x in (-4.6, -2.3, 2.3, 4.6)],
@@ -172,6 +185,8 @@ STAGES["SchoolRoof"] = dict(
     idea="The flat roof of a high school after class, long light and a city turning on its windows. The wire fence at the right end breaks; the lower roof of the gym lies behind it.",
     arena=dict(left=-7.5, right=7.5, half=4.6, fence="fence", second=(16, 5.6, 2.2)), light="Sunset", background=(0.45, 0.26, 0.34), fog=((0.60, 0.36, 0.38), 40, 170),
     points=[((-6.5, 3.9, 2.7), (2.4, 1.8, 1.0), 6), ((11.8, 5.6, 1.5), (2.2, 1.6, .9), 7)], particles=None, floor="roof_concrete", second_floor="gym_roof", sky="dusk_sky", around="fence",
+    people=[person("student_a", 1.72, "High school boy, 18 years old, in a dark school blazer, white shirt and gray trousers, short black hair.", "cheering with both arms", [(0.1, 5.4, 0, 0)]),
+            person("student_b", 1.64, "High school girl, 18 years old, in a school track suit jacket and long track pants, ponytail.", "clapping or cheering", [(1.1, 5.3, 0, -10)])],
     assets=[
         asset("stair_house", (4.2, 3.2, 3.2), 5000, "Small rooftop stairwell building of a Japanese high school: off-white concrete, one grey steel door with a wire glass window, wall lamp, flat roof with a low edge, water stains.",
               [("b", 0, 0, 0, 4.2, 3.2, 3, "#cfc4b8"), ("b", 0, 0, 3, 4.4, 3.4, .2, "#a89c92"), ("b", -.8, -1.62, 0, 1, .06, 2.1, "#6f7780"), ("b", .2, -1.65, 2.1, .3, .15, .2, "#ffe3a8")], [(-4.8, 6.6, 0, 0, 1)]),
