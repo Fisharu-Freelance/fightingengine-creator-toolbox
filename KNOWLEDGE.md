@@ -65,7 +65,8 @@ Opponent: **Emulator Settings > Match Setup… > 2P Opponent** → `Projects\Tek
 - `.feanim` `pose_times = [t, t, ...]` (seconds, one per state frame): repeat one time to hold a pose.
 - **Crush, frame by frame:** `body_marks = [{"frames":[a,b],"crouching":true}]` makes highs miss. `"airborne":true` only makes hits juggle; for lows add an event with `frames = a-1, b-1`,
   `repeat = true`, `controller = {"type":"NotHitBy","level":"low","duration":1}` (level is a name, not a list). Written by `crush()` in `gen_fe.py`.
-- Controllers usable in scripts: `SuperPause` (stops the opponent; `pause_rank`, `pause_projectiles`), `HitBy`/`NotHitBy`,
+- Super freeze: `SuperPause` is refused in a state's events. Use the event fields `freeze`, `persistent_opponent_pause` and `pause_projectiles` together (`_shared/2d_style_moves.md`).
+- Controllers usable in scripts: `HitBy`/`NotHitBy`,
   `AttackMulSet`, `DefenceMulSet`, `Helper`.
 - In a state's `when`: `{"opponent":{"from":["borrowed:0::<state>"]}}` sees a state our own move lends (the plain name does not match; `borrowed:1::` when the attacker is player 2, checked by simulator).
   `combo.hits` is the attacker's count: N after the Nth hit, N-1 inside `reaction_routes`. `opponent.combo.hits` and `combo.points` read 0 there; `combo_add` takes a whole number, not a name.

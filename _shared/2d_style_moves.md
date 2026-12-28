@@ -76,7 +76,7 @@ duration = 8
 | Charge | `/40B, F + P` | up to 256 frames |
 | Super 236236 | same, `time = 30`, route **above** 236 | the broader route below it takes the input otherwise |
 | Cancel | route in the normal's state with `landed` or blocked, `start`, `end`, `execute` | `hitstop` above 0 drops presses |
-| Super freeze | `SuperPause`, `duration`, `pause_projectiles = true` | not tried |
+| Super freeze | event with `freeze`, `persistent_opponent_pause`, `pause_projectiles`; column `freeze` (below) | an input tapped during the freeze is lost |
 | Jump-ins | jump states with own routes; `level = high` or mid against crouching guard | cross-ups: guard is decided by facing, test T5 |
 | Hard and soft knockdown | the reaction's state and its `next` | - |
 
@@ -97,6 +97,27 @@ H = number in Skullomania's `hybrid_plan.md`, T = the older list. Not seen by a 
 **For `line` moves:** `turn.entry = face` and **no** `turn.phases` is the whole recipe: he aims at the first frame and never turns again (measured: `yaw` stays the same through the move).
 **For Skullomania's Ball:** a radius of 20 cm or less, or a late launch, if a sidestep should also beat it at 2 m.
 
-Open: super freeze (`SuperPause`), fireball at a wall (T8), rush and fireball against sidesteps of other fighters than Paul.
+| - | Super freeze | **Works** with all three fields: both fighters and a flying fireball stop for exactly 30 frames, then everything goes on as without it. Without `persistent_opponent_pause` the fireball flies on. `opponent_freeze` alone is unfair: the attacker goes on while the other cannot react |
+
+## Set the rules in the move table
+`05_generate/tools/rules_2d.py`, used by `build_character.py`. Three optional columns in `moves.csv`; fighters without them don't change.
+| Column | Values |
+|---|---|
+| `rules` | `ground` = 3D move: sidestep beats it, at most 3 active frames. `line` = 2D special: aims on the first frame, then straight, keeps its active time. `air` = jump attack, no turning |
+| `level` | also `any` (blocked standing and crouching) and `overhead` (beats crouching guard) |
+| `freeze` | for supers: `30`, or `30@5` = 30 frames beginning on frame 5. It must begin before the hit |
+
+Fighters with their own system file: `"rules_2d": {"<state>": {"rules": "line", "level": "any", "freeze": "30"}}` under `sheet` in the recipe.
+By hand: the same fields in `attacks/<state>.festate`; the freeze is
+```
+[Event 1]
+frame = 2
+freeze = 30
+persistent_opponent_pause = 30
+pause_projectiles = true
+```
+Checked on a throwaway fighter: guards, freeze, faulty entries. `line` writes the same settings as Terry's 59 tested moves. A move whose arm sweeps sideways can still touch someone who sidesteps next to it.
+
+Open: fireball at a wall (T8), rush and fireball against sidesteps of other fighters than Paul.
 
 **Reading a trace:** `yaw` is the body's direction. `facing_offset_degrees` is only the angle left to the opponent, so the sum of both always points at him: that is not tracking. And no damage may be a guard: read the state.

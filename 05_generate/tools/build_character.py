@@ -45,6 +45,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import gen_fe as G             # noqa: E402
 import rebuild_paul as R       # noqa: E402
+import rules_2d                 # noqa: E402
 
 MARK = "built-by-build_character.txt"
 PAD = {"d": 2, "u": 8, "f": 6, "b": 4, "df": 3, "db": 1, "uf": 9, "ub": 7, "n": 5}
@@ -117,8 +118,17 @@ def read_moves(path, clips, bones):
         if not 1 <= a <= b <= length:
             say("start %d, end %d do not fit into %d frames" % (a, b, length))
         level = row.get("level", "").lower() or "mid"
+        rules = {"rules": row.get("rules", "").lower(), "level": level if level in ("any", "overhead") else "", "freeze": row.get("freeze", "")}
+        rules = {k: v for k, v in rules.items() if v}
+        level = "mid" if level in ("any", "overhead") else level
+        if rules.get("rules", "ground") not in rules_2d.RULES:
+            say("rules %r: use %s, or leave it empty" % (rules["rules"], ", ".join(rules_2d.RULES)))
+        try:
+            rules.get("freeze") and rules_2d.freeze(rules["freeze"])
+        except ValueError as e:
+            say(str(e))
         if level not in BY_LEVEL:
-            say("level %r: use high, mid, low or unblockable" % level)
+            say("level %r: use high, mid, low, unblockable, any or overhead" % level)
             continue
         bone, frm = row.get("bone", ""), row.get("from_bone", "")
         for x in [bone] + ([frm] if frm else []):
@@ -130,7 +140,7 @@ def read_moves(path, clips, bones):
                       "damage": num["damage"] or 0, "level": level, "reaction": row.get("reaction") or BY_LEVEL[level],
                       "counter_reaction": row.get("counter") or row.get("reaction") or BY_LEVEL[level], "air_reaction": row.get("air") or "air_hit",
                       "guard_reaction": GUARD.get(level, "guard_mid"), "combo_rules": False, "commands": [], "homing": False,
-                      "_input": row["input"], "_after": row.get("after", ""), "_inp": inp, "_cancel": int(num["cancel"] or 0)})
+                      "_input": row["input"], "_after": row.get("after", ""), "_inp": inp, "_cancel": int(num["cancel"] or 0), "_rules": rules})
     names = {}
     for m in moves:
         if m["state"] in names:
@@ -330,6 +340,7 @@ def main(path, check=False, costume=None, project=None):
                 if f.endswith(".bak"):
                     os.remove(os.path.join(b, f))
         import anti_air
+        F.set_labels(out, rules_2d.apply(out, sheet.get("rules_2d")))
         F.set_labels(out, anti_air.apply(out, sheet.get("anti_air"), sheet.get("jumps_2d")))
         G.jump_crush(out)
         publish_breaks(out, sheet)
@@ -397,6 +408,7 @@ def main(path, check=False, costume=None, project=None):
             if f.endswith(".bak"):
                 os.remove(os.path.join(b, f))
     import anti_air
+    F.set_labels(out, rules_2d.apply(out, dict({m["state"]: m["_rules"] for m in moves if m["_rules"]}, **sheet.get("rules_2d", {}))))
     F.set_labels(out, anti_air.apply(out, sheet.get("anti_air"), sheet.get("jumps_2d")))
     G.jump_crush(out)
     publish_breaks(out, sheet)

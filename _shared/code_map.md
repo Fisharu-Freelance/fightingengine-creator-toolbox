@@ -28,6 +28,7 @@ split in advance.
 | `07_test/tools/submit.py`, `check_submission.py` | every game | Pull requests from testers; refuses game files and personal data ([owner's page](handoff/tester_pull_requests.md)) |
 | `07_test/tools/pairings.py` | every game | Every fighter against every other: jab, mid, low, throw. Before each QA package |
 | `05_generate/tools/ui_theme.py` | every game | Themes: title, logo, fonts, bars (`pipeline ui`); see [ui_customisation.md](ui_customisation.md) |
+| `05_generate/tools/rules_2d.py` | every game | Columns `rules`, `level`, `freeze` or setting `rules_2d`: ground, line, air, super freeze; see [2d_style_moves.md](2d_style_moves.md) |
 | `05_generate/tools/anti_air.py` | every game | Settings `anti_air` and `jumps_2d`; see [anti_air.md](anti_air.md) |
 | `05_generate/tools/tekken_damage.py`, `tekken_defence.py` | 3D fighters | Method is general, numbers come from the mechanics file. The parry assumes d/f |
 | `05_generate/tools/tekken_wall.py`, `tekken_bound.py`, `tekken_tailspin.py`, `tekken_launch.py`, `tekken_floor.py`, `tekken_recovery.py` | Tekken 8 | Clips, inputs and timing; the engine technique can be reused |
