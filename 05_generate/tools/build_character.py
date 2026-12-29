@@ -33,6 +33,7 @@ Block "sheet" of the recipe:
                with `damage` in `radius` metres; `touch` = damage on the way down. Only one at a time
   limits       optional: {"d,df,f+1": 2} = lands twice per combo, the third one knocks down for good (combo_limit.py)
   held         optional: {"fry": {glb, bone, turn, shift, clips: {clip: [first, last frame]}}} = a thing in the hand, seen only then (held.py)
+  chain        optional: {bone, elbow, attacks: {clip: [first, last, angle, metres]}} = a chain in the hand (chain_weapon.py)
   forms        optional, with "system": {form: {import, clips, skeleton, movement}} = other bodies of the same fighter (merge_form.py)
   costumes     optional: {"2": {project, name, import, skeleton, forms: {form: {import, skeleton}}}} = other models, same moves
   (damage size    comes from the Fisharu Fairness System: _shared/fairness/README.md)
@@ -686,6 +687,9 @@ def main(path, check=False, costume=None, project=None):
     for key, h in sheet.get("held", {}).items():               # a thing in the hand, seen only in some frames (held.py)
         import held
         held.put(out, key, full(h["glb"]), h["bone"], h["clips"], h.get("turn", (0, 0, 0)), h.get("shift", (0, 0, 0)))
+    if sheet.get("chain"):                                     # a chain in the hand that shoots out in its attacks (chain_weapon.py)
+        import chain_weapon
+        chain_weapon.put(out, sheet["chain"])
     publish_breaks(out, sheet)
     import portraits
     portraits.apply(out)

@@ -118,7 +118,7 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 | Attack and defence per form | `AttackMulSet`, `DefenceMulSet` while in a form's states | built |
 | Combo scaling by damage so far | a variable for the sum, and a multiplier from it on each move | built (`br_sum` in `bre_system.py`) |
 | Chip only as beast, never fatal | event as in `tekken_heat.py` | built |
-| Throw escape | as Paul's throw break: 10 frames, first press counts | built |
+| Throw escape | the shared rule: `_shared/throw_breaks.md` | built |
 | Push and launch | per move from `moves.csv` | built |
 | Dodge | state with `body_marks` invincible, entered by tapping G; attacks from frame 8 | built |
 | Beast change can't be hit | `body_marks` invincible | built |
@@ -149,7 +149,7 @@ All in `tools/bre_system.py`, which works for other fighters of this game too; c
 | Gauge into round 2, clock stop | not possible |
 | Voices, intro, win line | built: calls from the script (`voices.csv`), intro = action 44, win = 42; pain and knockout sounds by length and position, not by listening |
 | Guard attack 214P, 8B as a hit grab, stun x2 in the air during Hyper, wall jump as a beast (input and way are ours) | built |
-| Breaking Tekken throws | P = 1, K = 2, P+K = 1+2, either for the generic ones: `throw_break` in the recipe |
+| Breaking Tekken throws | Same keys for everybody: `_shared/throw_breaks.md` |
 | Quick recovery from staggers | `quick_recovery()`: the lent state counts the changes of direction [sim] |
 | Cracks in walls | not possible: a stage can't see the wear |
 | High crush, low crush, airborne frames | built from the wiki's notes (`characters/alice/body_frames.csv`): the script of the game doesn't name them |
@@ -168,7 +168,7 @@ Folder `Bloody_Roar_Extreme_Markdown_Reference` (local only). It holds no damage
 |---|---|---|
 | back = light guard | back = heavy guard | two Mizuumi pages say so; the guide only says "neutral" for light. Not found in the program yet |
 | dodge window about 9 frames | attack within 10 frames, a press counts for 13 | [code] |
-| throw escape with an attack button | G works too | [code] |
+| throw escape with an attack button | no longer: `_shared/throw_breaks.md` | [code] |
 | Beast Drives 236236B, 214214B | 2 6 2 6 B and 2 1 2 4 B, also P+K+B | the game's command list; the longer motions contain the short ones |
 | no air recovery out of spins, heavy blowbacks and ground bounces | spins only | Mizuumi allows it after a knockback |
 | special moves out of the start of a jump (from the guide) | built already | `movement_set_jump` takes all motions |

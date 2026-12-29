@@ -23,16 +23,7 @@ That is the **Fisharu Fairness System**: `_shared/fairness/README.md`.
 | Rounds, time, ring | the match and the stage |
 
 ## Breaking throws
-Every fighter breaks a throw with the buttons of its own game (user, 28 December 2026; will be iterated on). Three settings, no code:
-
-| To change | Edit | Rebuild |
-|---|---|---|
-| Which button of a character counts as Tekken's 1 or 2 (both = 1+2) | `throw_break` under `sheet` in `characters/<name>/recipe.json`: `{"1": "P", "2": "K"}`. Without it: the buttons 1 and 2 | that character |
-| Which break a throw needs | `throw_breaks.buttons` in `06_mechanics/mechanics_paul.json`: `"1"`, `"2"`, `"1+2"`, `"1 or 2"` | Paul, dummy |
-| How long there is time | `throw_breaks.frames` for all, or `{"break": "1+2", "frames": 14}` on one throw | Paul, dummy |
-
-Bloody Roar: P = 1, K = 2, P+K = 1+2, either for the generic throws. How it works: a character publishes its two buttons as the gauges `break_one` and `break_two`
-(`break_buttons()` in `tekken_defence.py`); the thrower reads those, because it can read the opponent's gauges and buttons but not its variables. FightMan has no such gauges and uses 1 and 2.
+One rule for every fighter (user, 29 December 2026): D or F breaks a normal throw, D + F a command throw, 20 frames. Rule, settings per fighter and tests: [throw_breaks.md](throw_breaks.md).
 
 ## Walls that break
 FightingEngine has them, though its manual doesn't say so [sim]:

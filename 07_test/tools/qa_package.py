@@ -122,6 +122,6 @@ print("\\n".join("  " + b for b in bad[:20]))
 if __name__ == "__main__":
     a = sys.argv[1:]
     more = dict(zip(a[1::2], a[2::2]))
-    if not a or not a[0].isalnum() or len(a) % 2 == 0 or set(more) - {"--pack", "--to"}:
+    if not a or not a[0].replace(".", "").isalnum() or len(a) % 2 == 0 or set(more) - {"--pack", "--to"}:
         raise SystemExit(__doc__)
     main(a[0], more.get("--pack"), more.get("--to"))

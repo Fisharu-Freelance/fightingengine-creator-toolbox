@@ -16,7 +16,7 @@ PORTRAITS = os.path.join(ROOT, "04_blender", "renders", "portraits")
 ARROW = dict(b="&#8592;", f="&#8594;", u="&#8593;", d="&#8595;", df="&#8600;", db="&#8601;", uf="&#8599;", ub="&#8598;")
 MOTION = dict(qcf="d.df.f", qcb="d.db.b", dp="f.d.df")
 COLOUR = {}
-for names, c in (("1 LP X P", "cy"), ("2 HP Y B", "mg"), ("3 LK A K", "li"), ("4 HK Bb G", "pu"), ("Z", "go")):
+for names, c in (("1 LP X P", "cy"), ("2 HP Y B", "mg"), ("3 LK A K", "li"), ("4 HK Bb G", "pu"), ("HB", "go")):
     for n in names.split():
         COLOUR[n] = c
 
@@ -39,7 +39,7 @@ body{margin:0;background:#444;font:9.6pt/1.35 Arial,Helvetica,sans-serif;color:v
 .trim{height:10px;background:conic-gradient(from 45deg,var(--mg) 25%,var(--go) 0 50%,var(--mg) 0 75%,var(--cy) 0) 0 0/20px 10px;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
 .band+.trim{margin:-3.4mm -9mm 3.4mm}
 h3{display:table;font:700 11pt/1 Bahnschrift,"Arial Narrow",Arial;text-transform:uppercase;letter-spacing:.7px;color:#fff;background:var(--uv);border-left:5px solid var(--cy);padding:4px 14px 4px 8px;margin:3mm 0 1.6mm;transform:skewX(-10deg)}
-p{margin:0 0 1.8mm}
+p{margin:0 0 1.8mm;overflow-wrap:anywhere}
 .box{position:relative;border:2.5px solid var(--ink);background:#fff;box-shadow:inset 0 0 0 1px #fff,4px 4px 0 var(--ink);padding:2.4mm 3mm;margin:0 0 3.4mm}
 .box.d{background:var(--uv);color:#fff;border-color:var(--ink)}.box p:last-child{margin:0}
 .tip{border:2.5px solid var(--li);background:var(--uv);color:#fff;padding:2.4mm 3mm 2.4mm 15mm;position:relative;margin:2mm 0;min-height:14mm;font-size:9pt}
@@ -57,7 +57,7 @@ td b{font-size:8.7pt}td.n{white-space:nowrap;text-align:center;width:1%}td.i{whi
 .bu{border-radius:50%;min-width:17px;height:17px;padding:0 3px;border:1.5px solid var(--ink);font:900 7.4pt/14px Arial;text-align:center;color:var(--ink);display:inline-block}
 .bu.w{border-radius:9px}
 .cy{background:var(--cy)}.mg{background:var(--mg);color:#fff}.li{background:var(--li)}.pu{background:var(--pu);color:#fff}.go{background:var(--go)}
-.pl{font:900 9pt/1 Arial;color:var(--mg)}.d .pl,.k .pl{color:var(--go)}.se{color:#7B2CBF;font:900 9pt/1 Arial;margin:0 1px}.d .se{color:var(--go)}
+.lnk{font:900 25pt/8px Georgia,serif;color:#9D4EDD;margin:0 3px;position:relative;top:-5px;height:15px}.d .lnk,.tip .lnk{color:#C77DFF}.pf{font:900 13pt/1 Arial;color:var(--mg)}.kc{display:inline-block;text-align:center;border:2px solid var(--ink);border-bottom-width:4px;border-radius:5px;background:#fff;min-width:22px;font:900 11pt/13px "Segoe UI Symbol",Arial;padding:1px 3px}.kc small{display:block;font:700 5.6pt/6px Arial;opacity:.65}.pl{font:900 9pt/1 Arial;color:var(--mg)}.d .pl,.k .pl{color:var(--go)}.se{color:#7B2CBF;font:900 9pt/1 Arial;margin:0 1px}.d .se{color:var(--go)}
 .ca{color:var(--mg);font:900 9pt/1 Consolas,monospace;margin:0 1px}.wo{font:700 7.6pt/15px Bahnschrift,Arial;background:#e3d5fa;color:var(--ink);border-radius:3px;padding:0 4px;text-transform:uppercase}
 .no{position:absolute;bottom:4mm;z-index:5;display:flex;align-items:center;gap:6px;font:900 10pt/1 "Arial Black",Arial;color:var(--uv)}.k .no{color:var(--go)}
 .no img{height:28px;image-rendering:pixelated}.no small{font:700 7pt/1 Bahnschrift,Arial;letter-spacing:.6px;text-transform:uppercase;opacity:.75}
@@ -103,10 +103,21 @@ def keys(text):
             out.append('<span class="wo">%s</span>' % html.escape(word[1:-1]))
         elif word == "~>":
             out.append('<span class="ca">~&gt;</span>')
-        elif word in ",>/":
-            out.append('<span class="se">%s</span>' % {",": "&#9656;", ">": "&#9656;&#9656;", "/": "or"}[word])
+        elif word == ">":
+            out.append('<span class="lnk">,</span>')
+        elif word in ",/":
+            out.append('<span class="se">%s</span>' % {",": ",", "/": "or"}[word])
         else:
             bits = []
+            if word[0] == ":":                                  # perfect input: the button after the colon
+                out.append('<span class="pf">:</span>')
+                word = word[1:]
+            word, _, slide = word.partition("~")               # 2~b = slide on to back at once
+            m = re.fullmatch(r"(f+|[udbf]{1,2}|qcf|qcb|dp)([1-4].*)", word)      # typed the short way: df2, fff2, qcf1
+            if m:
+                word = (".".join(m[1]) if set(m[1]) == {"f"} else m[1]) + "+" + m[2]
+            elif word == "ff":
+                word = "f.f"
             for part in word.split("+"):
                 hold = part.startswith("[")
                 part = part.strip("[]")
@@ -119,6 +130,8 @@ def keys(text):
                 else:
                     raise SystemExit("unknown input %r in %r" % (part, text))
             out.append('<span class="pl">+</span>'.join(bits))
+            if slide:
+                out.append('<span class="ca">~</span><span class="ar">%s</span>' % ARROW[slide])
     return '<span class="in">%s</span>' % "".join(out)
 
 

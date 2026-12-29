@@ -331,7 +331,7 @@ class System(B.System):
 
     def throws(self):
         """Close to the opponent: forward or back + HP or HK. `throws` in the recipe: button, thrower, victim (animations), reach in metres,
-        break = [button, frames]: the victim presses the same button as the thrower. The game asks for the distance first (player_throw_chk), so nothing can miss:
+        break = frames for one of the two punch keys, as for everybody (_shared/throw_breaks.md). The game asks for the distance first (player_throw_chk), so nothing can miss:
         out of reach the same buttons give the normal attack."""
         self.throw_way = []
         self.rules("05-colliders.ferules", lambda d: any(c["name"] == "kof_grab" for c in d) or d.append(
@@ -347,9 +347,10 @@ class System(B.System):
             if t["ends"] == "k_thrown_fall":                    # the last blow sends the victim flying
                 self.lent("k_thrown_fall", self.anim(B.num(self.react[int(r["reaction"])]["stand_anim"])), None, "down_after_air",
                           dict({"stance": "airborne", "airborne.landing": "down_after_air", "floor_support": "false", "push": "false"}, **self.flight(B.num(self.react[int(r["reaction"])]["stand_anim"]))), blend=2)
-            button, frames = t["break"]
-            self.add(hold, ["[Command 0]\ntarget = k_throw_broken\nstart = 1\nend = %d\nexecute = 1\npartner_reaction = hit_mid\nwhen = {\"test\":\"bit(opponent.buttons, %d)\"}\n\n[Input]\n"
-                            "directions = 1, 2, 3, 4, 5, 6, 7, 8, 9" % (frames, BUTTON[button])])
+            from throws import BREAK
+            frames = t["break"]
+            self.add(hold, ["[Command 0]\ntarget = k_throw_broken\nstart = 1\nend = %d\nexecute = 1\npartner_reaction = hit_mid\nwhen = {\"test\":\"%s\"}\n\n[Input]\n"
+                            "directions = 1, 2, 3, 4, 5, 6, 7, 8, 9" % (frames, BREAK[False])])
             f = {"active": "1, 3", "level": "unblockable", "targets": ["standing"], "hitstop": 0, "reaction": "hit_mid", "damage": 0, "throw_needs_hit": "false", "hitboxes": ["kof_grab"],
                  "traits.throw_hit": 1, "turn.entry": "face", "turn.turns": "all",
                  "throw": {"attacker": hold, "victim": held, "anchor": "attacker", "distance": round(dist, 3), "maximum_distance": t["reach"], "damage": damage,

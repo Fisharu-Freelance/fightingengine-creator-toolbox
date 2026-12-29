@@ -72,7 +72,7 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Pushback | Per move, for hit, block and counter hit | Built | `03_spec/tools/add_push.py` reads metres and frames from the game; `pushback()` in `gen_fe.py`; within 5 cm of the game on 10 moves |
 | Power crush | Absorbs high and mid; loses to lows and throws; armor by about frame 7 [wiki Power crush] | Built | `hit_rules`; b+1+2, db+1+2, Rage Art, Heat Burst (frames 7 to 62) |
 | Throws | Fast highs, side and back versions | Done | `merge_throws()` |
-| Throw breaks | 1, 2 or 1+2; 20 frames, 14 on counter; back throws unbreakable [wiki Throw] | Built | `partner_reaction` on the thrower's state; 14 frames on counter hit, a wrong button loses the break, armoured opponents can't break (`counter_frames`, `lock_out`). A parrying opponent can't break either (gauge `armour` during the parry) [wiki Parry] |
+| Throw breaks | 1, 2 or 1+2; 20 frames, 14 on counter; back throws unbreakable [wiki Throw] | Built | `partner_reaction` on the thrower's state; 14 frames on counter hit, ours: 1 or 2 for normal throws, 1+2 for command throws (`_shared/throw_breaks.md`), armoured opponents can't break (`counter_frames`, `lock_out`). A parrying opponent can't break either (gauge `armour` during the parry) [wiki Parry] |
 | Clash | Two attacks cancel | Unconfirmed | Rule not covered in the sources. Engine has `clash` (`priority`, `reaction`) and `on_clash` |
 | Perfect-input moves | Stronger version on exact timing | Built | `PERFECT`, `EXACT` in `build_spec.py`; a missed window gives the ordinary version |
 

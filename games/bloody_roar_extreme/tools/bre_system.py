@@ -21,7 +21,7 @@ import tekken_heat as H
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 P, B, K, BG = 64, 32, 16, 128                     # buttons on the pad: 1 2 3 4
-LEFT, RIGHT, HYPER = 1, 2, 4                      # added buttons 1 2 3 (keys A S Z): sidestep into the screen, out of it, Hyper Beast
+LEFT, RIGHT, HYPER = 4, 8, 1                      # added buttons 3 4 1 (keys Z X A): sidestep into the screen, out of it (the same keys as every other fighter), Hyper Beast
 BUTTON = {"P": P, "B": B, "K": K, "G": BG}
 ANY = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 FPS = 60
@@ -733,11 +733,11 @@ class System:
 
     # -------------------------------------------------------------------------------------------- throws
     def throw_states(self, beast=False):
-        """One state that grabs, one pair per throw. Escape: any button in the first 10 frames; the command throw wants its last direction too."""
+        """One state that grabs, one pair per throw. Escape: one punch key in the first 20 frames, both for the command throw (_shared/throw_breaks.md)."""
         pre, power = ("b_", 1.0) if beast else ("a_", self.conf.get("attack_human", 0.75))
         rows = {int(r["action"]): r for r in self.throws}
         damage = {384: 35, 385: 35, 386: 40, 390: 35, 401: 20}
-        any_button = "(bit(opponent.buttons, 64) || bit(opponent.buttons, 32) || bit(opponent.buttons, 16) || bit(opponent.buttons, 128))"
+        from throws import BREAK
         entry = {}
         for i in (390 if beast else 384, 385, 386, 401):
             r = rows[i]
@@ -750,9 +750,9 @@ class System:
             n = self.state(grab, r["clip_file"], label="Throw " + r["input"].replace(" ", ""), says=i, fields={"push": "false"})
             self.lent(held, c["name"], nxt=("down" if lands_on_back(c, self.human) else "down_prone") if falls else "idle",
                       fields={"push": "false", "floor_support": "false", "hurtable": "false"}, blend=2)
-            test = any_button + (" && opponent.input.forward > 0" if i == 401 else "")
-            self.add(grab, ['[Command 0]\ntarget = a_throw_broken\nstart = 1\nend = 10\nexecute = 1\npartner_reaction = hit_mid\n'
-                            'when = {"test":"%s"}\n\n[Input]\ndirections = 1, 2, 3, 4, 5, 6, 7, 8, 9' % test])
+            if i != 386:                                       # from behind there is no escape (_shared/throw_breaks.md)
+              self.add(grab, ['[Command 0]\ntarget = a_throw_broken\nstart = 1\nend = %d\nexecute = 1\npartner_reaction = hit_mid\n'
+                            'when = {"test":"%s"}\n\n[Input]\ndirections = 1, 2, 3, 4, 5, 6, 7, 8, 9' % (min(20, hit - 1), BREAK[i == 401])])
             entry[i] = {"attacker": grab, "victim": key, "anchor": "attacker", "distance": round(dist, 3), "maximum_distance": 1.25,
                         "damage": max(1, round(damage[i] * self.damage * power)), "damage_frame": min(hit, n - 1), "directions": ANY}
 

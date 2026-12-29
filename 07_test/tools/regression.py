@@ -282,7 +282,7 @@ DEFENCE.update({"parry %d before v %s" % (n, k): "n:%d df:40 n:60 | %s" % (40 - 
 DEFENCE.update({"break %s with %s" % (t, b): "n:20 %s n:80 | n:%d %s:3 n:90" % (x, w, b)
                 for t, x, w in (("1+3", "1+3:3", 38), ("2+4", "2+4:3", 38), ("uf+1+2", "uf+1+2:3", 38), ("b+1+4", "b+1+4:3", 37)) for b in ("1", "2", "1+2")})
 DEFENCE.update({"break 1+3 too late": "n:20 1+3:3 n:80 | n:60 1:3 n:90", "break the dummy's 1+3": "n:38 1:3 n:90 | n:20 1+3:3 n:90"})
-# tekken_defence.py: 14 frames to break on a counter hit, a wrong button loses the break, armour can't break, d/f from a crouch parries 10 frames. Paul v Paul
+# tekken_defence.py: 14 frames to break on a counter hit, 1 or 2 for normal throws, both for command throws, armour can't break, d/f from a crouch parries 10 frames. Paul v Paul
 THROWS = {k: "n:20 1+3:3 n:60 | " + v for k, v in {
     "break at 19": "n:51 1:3 n:60", "break at 22": "n:54 1:3 n:60", "3 then 1": "n:38 3:2 n:4 1:3 n:60",
     "counter, break at 13": "n:24 df+2:2 n:19 1:3 n:60", "counter, break at 16": "n:24 df+2:2 n:22 1:3 n:60",
@@ -345,7 +345,7 @@ _LOW = "f:46 f+3:3 n:9 d+3:3 n:13 d+4:3 "
 KOF = {"guide combo": _LOW + "n:60 d+3:3 n:22 f+3:3 n:9 d+3:3 n:13 d+4:3 n:34 d:3 u+2:3 n:110", "low chain": _LOW + "n:60", "chain, early button": "n:60 f+3:3 n:3 2:3 n:60",
        "Rising Tackle HP": "f:46 d:3 u+2:3 n:90", "Rising Tackle LP": "f:46 d:3 u+1:3 n:90", "Burn Knuckle": "n:20 d:3 db:3 b:3 b+1:3 n:100", "Power Dunk": "n:20 f:2 d:2 df+4:3 n:130",
        "hit lying": "f:46 d+4:3 n:60 f:12 d+3:3 n:50", "throw HP": "f:46 f+2:3 n:150", "throw HK": "f:46 b+4:3 n:150", "throw HP broken": "f:46 f+2:3 n:150 | n:52 2:3 n:120",
-       "throw HK broken": "f:46 f+4:3 n:150 | n:50 4:3 n:120", "throw HK, wrong button": "f:46 f+4:3 n:170 | n:50 2:2 n:120",
+       "throw HK broken": "f:46 f+4:3 n:150 | n:50 2:3 n:120", "throw HK, wrong button": "f:46 f+4:3 n:170 | n:50 4:2 n:120",
        # blocked at both heights, waves (one at a time), cancels, the run
        "LP blocked low": "f:46 1:3 n:60 | db:200", "Power Wave": "n:20 d:2 df:2 f+1:3 n:110", "Power Wave blocked low": "n:20 d:2 df:2 f+1:3 n:110 | db:200",
        "Round Wave blocked high": "f:40 d:2 df:2 f+2:3 n:110 | b:200", "Round Wave blocked low": "f:40 d:2 df:2 f+2:3 n:110 | db:200", "Power Wave, lying": "f:46 d+4:3 n:40 d:2 df:2 f+1:3 n:110",

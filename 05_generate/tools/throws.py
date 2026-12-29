@@ -13,7 +13,7 @@
   guard     true: a super that catches; can be guarded and has to touch, `reach` may be long (a chain)
   cost      its price in bars of the power gauge (supers.py)
   thrower and victim may be several clips: "clip a + clip b"; "clip loop" as the last one fills up the time
-  break     frames in which the victim gets out with 1 or 2 (default 16; 0 = never); "break_both": true = 1 and 2 together
+  break     frames in which the victim gets out (default 20, never longer than until the damage; 0 = never). One of the buttons 1 and 2, or "break_both": true = both: _shared/throw_breaks.md
 """
 import json
 import math
@@ -27,6 +27,11 @@ ANY = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 HOLD = {"free": "false", "push": "false", "floor_support": "false", "movement_fallback": "stay"}
 SECTOR = {"back": "opponent.body.opponent_sector == 2"}
 STANCE = {"front": ["standing"], "back": ["standing"], "crouch": ["crouching"], "air": ["airborne"]}
+
+
+# one of the two punch keys but not both, or both together; the same for every fighter (_shared/throw_breaks.md)
+BREAK = {False: "(bit(opponent.buttons, 64) && !bit(opponent.held_buttons, 32)) || (bit(opponent.buttons, 32) && !bit(opponent.held_buttons, 64))",
+         True: "bit(opponent.held_buttons, 32) && bit(opponent.held_buttons, 64)"}
 
 
 def half_turn(q):
@@ -133,10 +138,10 @@ def build(out, sheet, clips, parse_input, air_fields):
                     dict(HOLD, **{"stance": "airborne", "airborne.landing": "down_after_air", "airborne.vertical_on_entry": "%.4g" % (fly[0] / 60),
                                   "airborne.gravity_on_entry": -0.0075, "airborne.horizontal_on_entry": "%.4g" % (-fly[1] / 60)}), blend=2)
                 F.add_reaction(out, "t_fall_%d_%d" % (i, j))
-            free = w.get("break", t.get("break", 16))
+            free = min(w.get("break", t.get("break", 20)), max(1, w["at"] - 1))
             if free:
                 F.edit_commands(out, hold, first=['[Command 0]\ntarget = t_broken\nstart = 1\nend = %d\nexecute = 1\npartner_reaction = hit_mid\nwhen = {"test":"%s"}\n\n'
-                                                  "[Input]\ndirections = %s" % (min(free, n), "bit(opponent.held_buttons, 32) && bit(opponent.held_buttons, 64)" if t.get("break_both") else "bit(opponent.buttons, 32) || bit(opponent.buttons, 64)", ", ".join(map(str, ANY)))])
+                                                  "[Input]\ndirections = %s" % (min(free, n), BREAK[bool(t.get("break_both"))], ", ".join(map(str, ANY)))])
             when = {"opponent": {"stance": STANCE[w["side"]]}}
             if w["side"] in ("front", "back"):
                 when["test"] = SECTOR.get(w["side"], "opponent.body.opponent_sector != 2")
@@ -164,7 +169,7 @@ def build(out, sheet, clips, parse_input, air_fields):
             if t.get("close"):
                 row["_near"] = t.get("reach", 1.1), stances
             rows.append(row)
-    if any(w.get("break", t.get("break", 16)) for t in sheet["throws"] for w in t["ways"]):
+    if any(w.get("break", t.get("break", 20)) for t in sheet["throws"] for w in t["ways"]):
         back = sheet["movement"]["movement_set_dash_back"][0] if "movement_set_dash_back" in sheet.get("movement", {}) else sheet["movement"]["idle"][0]
         put("states", "t_broken", clips[back], min(27, clips[back]["frames"]), "idle", dict(HOLD, push="true", floor_support="true"), "Throw broken")
     return rows, made, labels

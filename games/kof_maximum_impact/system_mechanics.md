@@ -74,7 +74,7 @@ Names in `code font` are the functions or tables: `kofmi_read.py GAME.iso NAME` 
 | Out of reach | no miss animation: the distance is asked first, the buttons give the normal attack |
 | Does not work on | opponents who guard, are in stun, in the air or lying |
 | Protection | 5 frames after recovery or guard, 16 after certain moves |
-| Break | **press the same button as the thrower.** Window for Terry's: 16 frames (HP throw), 10 frames (HK throw) |
+| Break | **press the same button as the thrower.** Window for Terry's: 16 frames (HP throw), 10 frames (HK throw). **In our build:** one rule for all, `_shared/throw_breaks.md` |
 | Command throws | checked at 140; some fighters' can be broken with other buttons, most have no break |
 
 ## 4. Meters

@@ -16,6 +16,7 @@ Goal: anyone with a game's files can turn one of its fighters into a FightingEng
 | Somebody wants to help with an open item | `CONTRIBUTE_WITH_CLAUDE.md`, then `python pipeline.py items <id>` | everything the item does not name |
 | Give work to a second computer or account | `_shared/handoff/` | |
 | Fighters of different games in one match, breakable walls | `_shared/cross_game_rules.md` | character files |
+| Throw breaks (one rule for all); keys and the original layouts | `_shared/throw_breaks.md`, `_shared/controls.md` | - |
 | Use a mechanic in another game or fighter | `_shared/mechanics_catalogue.md`, then only the tool it names | |
 | Fix or edit a character | `characters/<name>/edit_list.md`, `KNOWLEDGE.md`, `games/<game>/knowledge.md` | stages 0-4 |
 | Game rules (combo, meter, throws) | `games/<game>/system_mechanics.md`, `06_mechanics/CONTRACT.md` | asset and format parts |

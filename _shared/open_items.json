@@ -1,5 +1,5 @@
 {
- "_about": "Open items other people can take. Shown by `pipeline items`. Order inside a group = priority; Paul is the baseline and goes first. needs: nothing | engine (FightingEngine 0.1.0 and the QA package) | game: <name> (your own copy) | QA package. The owner removes an item when its pull request is merged.",
+ "_about": "Open items other people can take. Shown by `pipeline items`. Order inside a group = priority; Paul is the baseline and goes first. Before new fighters: the six we have, looking 100 % right (faces, hands, hair, clothes, everything they fight with visible). needs: nothing | engine (FightingEngine 0.1.0 and the QA package) | game: <name> (your own copy) | QA package. The owner removes an item when its pull request is merged.",
  "groups": [
   {
    "name": "Paul",
@@ -245,15 +245,16 @@
     },
     {
      "id": "Z2",
-     "title": "Zaki: a chain one can see",
+     "title": "Zaki: her fan is visible in the fan attacks",
      "needs": "game: Project Justice",
      "size": "large",
      "read": [
       "characters/zaki/README.md",
-      "_shared/2d_style_moves.md"
+      "_shared/2d_style_moves.md",
+      "05_generate/tools/held.py"
      ],
-     "task": "Heavy punch and df+heavy punch hit as far as the chain goes, but nobody sees it. Is its model in the files? Donald's sword (`held`) shows how a thing in the hand is built.",
-     "done": "The chain is seen in the attack's frames only."
+     "task": "Her chain is built (`chain_weapon.py`). The fan of the fan attacks still can't be seen. Is its model in the files? Donald's sword (`held`) shows how a thing in the hand is built.",
+     "done": "The fan is seen in the fan attacks' frames only."
     },
     {
      "id": "Z3",
