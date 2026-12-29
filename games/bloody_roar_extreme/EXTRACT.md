@@ -171,3 +171,6 @@ The clip files have the same structure as those in `02_normalize`, with these di
 - `hand_events` is always empty. There is one extra value, `blend`: the frames for blending into the clip.
 - Clips are written for costume 1. Costume 2 can have slightly different bones.
 - `add_clips.py` alone multiplies travel by 1.04, which fits another fighter. `build_model.py` uses `root_scale` from the recipe instead.
+
+## Stages (only partly)
+`bre_stage.py GAME.iso OUTPUT_FOLDER` tries the ten stages in `eng/stg`. Only parts of 4 and 7 come out: the others use a rigid kind of mesh piece `bre_model.py` cannot read yet ("unknown kind").

@@ -34,6 +34,8 @@ split in advance.
 | `games/project_justice/tools/pj_read.py` | Project Justice | Reads the disc: files, move names, picture of a fighter; see `games/project_justice/format.md` |
 | `games/project_justice/tools/pj_moves.py` | Project Justice | A fighter's commands, cancels, hits, throws and chain attacks, as a table or JSON |
 | `games/project_justice/tools/pj_extract.py` | Project Justice | One fighter into models (6 colours), skeleton, clips, textures, `moves.json`. Extra parts of a new fighter must be sorted first (`EXTRA`) |
+| `games/project_justice/tools/pj_stage.py`, `pj_spectator.py`, `pj_roof_pictures.py` | Project Justice | The ten stages as GLB and textures; a fighter as an animated onlooker; the four pictures of our SchoolRoof |
+| `games/kof_maximum_impact/tools/kofmi_stage.py`, `games/bloody_roar_extreme/tools/bre_stage.py` | KOF MI, Bloody Roar Extreme | Stages as GLB and textures (Bloody Roar: only parts); both write with `_shared/tools/static_glb.py` |
 | `games/project_justice/tools/pj_table.py` | Project Justice | First move table from `moves.json`: normals and cancels, the striking limb measured from the motion, the game's blend baked into the clips |
 | `05_generate/tools/rules_2d.py` | every game | Columns `rules`, `level`, `freeze` or setting `rules_2d`: ground, line, air, super freeze; see [2d_style_moves.md](2d_style_moves.md) |
 | `_shared/tools/backup.py` | every game | Second copy of the project on another drive, old versions kept by date; `pipeline backup` |

@@ -24,6 +24,7 @@ from stage_designs import STAGES  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(HERE)), "07_test", "stages")
 FE = os.environ.get("FE_DIR") or os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "FightingEngine", "0.1.0")
+ROOM = 4.5                                         # least depth of a fighting area, see layout()
 BREAK_DAMAGE = 4                                   # as in build_dojo.py
 LARGEST = 2048                                     # pictures on models
 # the editor's light moods (View > Stage Settings > Lights), the bright ones toned down after photos with render_stage.exe: ambient, main light, its side and height, second light
@@ -416,6 +417,28 @@ def shots(name, d, out):
 
 
 # ---------------------------------------------------------------- stage
+def layout(d):
+    """What gets in the way of a fight: too little room to sidestep, or things standing inside the fighting area. Returns lines of text.
+    Smallest measured in KOF: Maximum Impact: 4.5 m from the middle to the wall, most of its stages 12 m."""
+    A, out = d["arena"], []
+    areas = [("the arena", A["left"], A["right"], A["half"], 0)]
+    if "second" in A:
+        end, half2, drop = A["second"]
+        areas.append(("the second area", A["right"] + (1.1 if drop else 0.1), end, half2, -drop))      # a fall ends 1.1 m behind the ledge
+    out += ["%s is only %.1f m deep from the middle to the wall (at least %.1f)" % (n, h, ROOM) for n, _, _, h, _ in areas if h < ROOM]
+    for a in d["assets"]:
+        for x, y, z, turn, size in a["places"]:
+            c, s = abs(math.cos(math.radians(turn))), abs(math.sin(math.radians(turn)))
+            w, t = (a["size"][0] * c + a["size"][1] * s) * size / 2, (a["size"][0] * s + a["size"][1] * c) * size / 2
+            if a["name"] == A.get("fence") or a["size"][2] * size < 1:       # the breaking wall; low things like flowers
+                continue
+            for n, x0, x1, h, floor in areas:
+                deep = min(x + w - x0, x1 - x + w, y + t + h, h - y + t)
+                if deep > 0.15 and z < floor + 2.2 and z + a["size"][2] * size > floor + 0.2:
+                    out.append("%s at (%.1f, %.1f) stands %.1f m inside %s" % (a["name"], x, y, deep, n))
+    return out
+
+
 def rect(x0, x1, half, y):
     a, b, c, e = [x0, y, -half], [x1, y, -half], [x1, y, half], [x0, y, half]
     return [[a, c, b], [a, e, c]]
@@ -574,6 +597,7 @@ def main(a):
     print("\n".join(info["files"]) or "no finished models yet")
     print("still stand-ins: %s" % (", ".join(info["missing"]) or "none"))
     print("pictures missing: %s" % (", ".join(i["name"] for i in STAGES[name]["images"] if not find(name, i["name"], (".png", ".jpg", ".jpeg", ".webp"))) or "none"))
+    print("layout: " + ("\n        ".join(layout(STAGES[name])) or "OK"))
     if "--check" in a:
         return
     if os.path.exists(stage):

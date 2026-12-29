@@ -11,7 +11,9 @@ Tools: `tools/pj_read.py` (`list`, `moves`, `preview`), `tools/pj_moves.py` (a f
 | `1ST_READ.BIN` | program with commands, states, hits and move names; loaded at `0x0C010000` | **read:** commands, cancels, hits, throws, see below |
 | `YPLPACK.AFS` | a fighter's sounds, model and motions together | recognised |
 | `ZADX0-2.AFS` | music and voices in ADX, a well-known format | recognised |
-| `3SYS.BIN`, `UDCSDM.AFS` | unknown; the second doesn't begin like an archive | not needed so far |
+| `WGAME.AFS` | 0-9 effects and shared pictures, 10-11 effects, **12-21 the ten stages** | **read:** `tools/pj_stage.py`, textures and shapes; where the program moves things to is not read |
+| `UDCSDM.AFS` | drawn pictures of the story: 100 blocks of 2304 sectors, each four times the same packs, 256 px RGB565 / ARGB4444 | recognised |
+| `3SYS.BIN` | looks like random filler | not needed |
 
 **Packing:** a u16 of flags, then one u16 per flag from the top bit: 0 = as it is, 1 = copy (top 5 bits length, low 11 how far back, in u16). Length 0: the next u16 says. Copy of 0 from 0 = end.
 **Model:** a table of addresses; the first is a list of textures, the others are nodes: flags, shape, place (3 floats), turn (3 whole numbers), scale (3 floats), child, sibling. Shapes are Sega's NAOMI format. 1 unit = 1 cm.
@@ -21,7 +23,7 @@ Hands, faces and weapons appear several times in one place: the game shows one o
 then 19 turns (x, y, z; 4096 = full circle), each **as it is**, applied Z * Y * X. Their order: torso, chest, neck, head, shoulder, upper arm, forearm, hand (left, right), hips, thigh, shin, foot (left, right).
 Table of the model in that order: 2, 1, 16, 0, 17, 4, 5, 6, 18, 7, 8, 9, 3, 10, 11, 12, 13, 14, 15. The torso does **not** follow the turn of the hips.
 Proof: with this order a planted foot stays within 1 cm in over half of all steps, with any other in 5 to 28 %.
-**Textures:** 8 files per fighter in `XPLTEX.AFS` (n * 8 onward), the last six are the size of a full set; `0x301` = compressed (VQ) RGB565, `0x302` = compressed ARGB4444.
+**Textures:** 8 files per fighter in `XPLTEX.AFS` (n * 8 onward), the last six are the size of a full set; `0x301` = compressed (VQ) RGB565, `0x302` = compressed ARGB4444, `0x300` = compressed ARGB1555 (stages only).
 **Time:** 60 ticks a second. A pose is reached after its **own** ticks; the first pose is where the clip starts. End flag 1 = stays, 2 = another clip follows (its address stands in place of the pose).
 **Clip numbers:** table 0-9 and place: number 103 = second table, third entry. A state writes 1000 + number for the fighter's own file. Numbers nothing uses point at one filler at the end of the file.
 
@@ -63,3 +65,13 @@ The start values of the gauge and the number of "Defensive Falls" can be set per
 **Drawn art:** `XPLTEX.AFS` files 8n and 8n+1 are 256 px sheets with fighter n's name (ARGB1555, twisted, upside down; only Hinata's looked at). `VSDEMO.AFS` has portraits: 3+n (128 px) and 33+n (256 px, side view), ARGB4444, a few in another colour format.
 
 **Not done:** full health and the damage curve, voices and sounds (ADX), hand and face changes during a move (in the events), sizes of the hits, a comparison with the running game.
+
+## Stages (`WGAME.AFS` 12-21)
+A packed table first: address of the texture list, number of shapes, their addresses (same shape format as the fighters, 1 unit = 1 cm). The textures follow **unpacked** at the next multiple of 32768 that holds data.
+12 hangar, 13 schoolyard, 14 railway at night, 15 Japanese garden at sunset, 16 fairground, 17 building site with truck, 18 stadium, 19 academy with cherry trees, 20 classroom, 21 dark factory (names are ours, from the pictures).
+`python tools/pj_stage.py "<...(Track 3).bin>" 01_extract/raw/project_justice/stages` writes a GLB and a folder of textures each. Floors are partly missing: the program draws them from pieces.
+`tools/pj_roof_pictures.py` puts our SchoolRoof's four pictures together from them.
+
+## Fighters as onlookers
+`python tools/pj_spectator.py "<...(Track 3).bin>" 0 <pj_extract folder>/clips batsu_rigged.glb cheer_loop=own_1005:0-182` = one GLB with skeleton and motions, 60 frames a second.
+Used: Batsu (0) `own_1005`, 0-182, wipes his nose and pumps his fist. Hinata (1) `own_1004`, 60-130, jumps; blue shorts are ours. A fighter with coat flaps (Zaki) is not supported yet.

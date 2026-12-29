@@ -16,11 +16,11 @@ import sys
 import numpy as np
 from PIL import Image
 
-import pj_moves
-from pj_read import NAMES, Disc, unpack
-
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "fighter_maker", "tools"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "..", "fighter_maker", "tools")]
+import pj_moves  # noqa: E402
 from fm_model import Glb  # noqa: E402
+from pj_read import NAMES, Disc, unpack  # noqa: E402
 
 # part of the model (place in its table) -> our bone, its parent, number of its turn in a pose
 BONES = [(3, "Pelvis", "Root", 12), (2, "Spine", "Pelvis", 0), (1, "Chest", "Spine", 1), (16, "Neck", "Chest", 2), (0, "Head", "Neck", 3),
@@ -31,10 +31,12 @@ BONES = [(3, "Pelvis", "Root", 12), (2, "Spine", "Pelvis", 0), (1, "Chest", "Spi
 PLACE = {n: i for i, n, _, _ in BONES}
 # Extra parts differ by fighter: part -> bone it is stiff with; (bone, "front" or "back") = coat flap with a bone of its own.
 EXTRA = {22: {19: "Pelvis", 24: "Head", 20: ("Skirt_F", "front"), 21: ("Skirt_B", "back")}, 16: {19: "Head", 24: "Head"},
-         1: {19: "Pelvis", 20: "Head"}}
+         1: {19: "Pelvis", 20: "Head"}, 0: {19: "Head"}}
 SPARE = {22: {"R_fist": (22, "R_Hand"), "L_fist": (23, "L_Hand"), "Face_2": (25, "Head"), "Face_3": (26, "Head")},
          16: {"R_fist": (20, "R_Hand"), "R_flat": (21, "R_Hand"), "L_fist": (22, "L_Hand"), "L_flat": (23, "L_Hand"), "Face_2": (25, "Head"), "Face_3": (26, "Head")},
-         1: {"R_open": (23, "R_Hand"), "R_flat": (24, "R_Hand"), "L_open": (25, "L_Hand"), "L_flat": (26, "L_Hand"), "Face_2": (21, "Head"), "Face_3": (22, "Head")}}
+         1: {"R_open": (23, "R_Hand"), "R_flat": (24, "R_Hand"), "L_open": (25, "L_Hand"), "L_flat": (26, "L_Hand"), "Face_2": (21, "Head"), "Face_3": (22, "Head")},
+         0: {"R_open": (23, "R_Hand"), "R_flat": (24, "R_Hand"), "L_flat": (25, "L_Hand"), "L_open": (26, "L_Hand"),
+             "Face_2": (20, "Head"), "Face_3": (21, "Head"), "Face_4": (22, "Head")}}
 EXTRA[39], SPARE[39] = EXTRA[1], SPARE[1]          # Hinata's second costume is a fighter of its own
 UP = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)          # Y up -> the pipeline's Z up, first bone only
 
@@ -55,8 +57,10 @@ def texture(x, at, form, w, h):
     b = book[number[m[:h // 2, None] + 2 * m[None, :w // 2]]]
     o = np.zeros((h, w), np.uint16)
     o[0::2, 0::2], o[1::2, 0::2], o[0::2, 1::2], o[1::2, 1::2] = (b[..., k] for k in range(4))
-    if form & 255 == 1:                                           # RGB565, else ARGB4444
+    if form & 255 == 1:                                           # RGB565
         c = [(o >> 11 & 31) * 255 // 31, (o >> 5 & 63) * 255 // 63, (o & 31) * 255 // 31, np.full_like(o, 255)]
+    elif form & 255 == 0:                                         # ARGB1555, only met in stages
+        c = [(o >> k & 31) * 255 // 31 for k in (10, 5, 0)] + [(o >> 15) * 255]
     else:
         c = [(o >> k & 15) * 17 for k in (8, 4, 0, 12)]
     return np.dstack(c).astype(np.uint8)
@@ -86,10 +90,11 @@ class Model:
 
     def shape(self, i):
         """[(texture, wrap mode u, v, corners: place, normal, uv; three rows a triangle)]"""
-        b, out = self.b, []
         p = self.nodes[i][1]
-        if not p:
-            return out
+        return self.at(p) if p else []
+
+    def at(self, p):
+        b, out = self.b, []
         p += 0x18
         while p + 0x50 <= len(b) and struct.unpack_from("<I", b, p)[0]:
             tsp, tex, shading, size = (struct.unpack_from("<i", b, p + k)[0] for k in (8, 0x20, 0x24, 0x4C))

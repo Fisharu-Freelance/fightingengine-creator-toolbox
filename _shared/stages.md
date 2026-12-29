@@ -11,6 +11,12 @@ playable stage at once, with simple bodies as stand-ins, and swaps each stand-in
 6. Animated onlookers (optional): `person(...)` in the design, file `<name>.glb` with skeleton, skin, a picture and one looping motion, in metres. Without the file nobody stands there.
 7. In a match pack: more than one stage needs `grid.pick_stage` in the screenpack.
 
+**Layout:** `--check` also looks at the design itself: at least 4.5 m from the middle to the wall in depth (the least in KOF: Maximum Impact, most of its stages have 12 m), nothing standing inside a fighting area. Measured 28 December 2026; NeonAlley (3.2) and FreightTrain (2.8) were too narrow for sidesteps and are 4.5 now.
+
+**Pieces from the games:** `pj_stage.py` (Project Justice), `kofmi_stage.py` (KOF). Sources chosen: SchoolRoof and TempleCourt from Project Justice (13, 15), NeonAlley (st11, st04), FreightTrain (st07, st12) and MoonFlowers (st10, st05) from KOF. Tekken 8's files are encrypted and stay closed.
+
+**With Meshy Desktop:** its agent reads and writes files in its project folder. Put the work order into `FROM_CLAUDE.md` there (piece, size, triangles, source, where to save) and tell it in the chat to read it; it answers in `TO_CLAUDE.md` and saves finished pieces to `07_test/stages/assets/<stage>/`. Meshy also has an official MCP server for Claude Code (docs.meshy.ai): it starts generations with the same credits, but doesn't reach the desktop agent.
+
 Your own stage: copy a block in `stage_designs.py`, change it, build. All five finished blocks are examples.
 
 | Thing | Value |

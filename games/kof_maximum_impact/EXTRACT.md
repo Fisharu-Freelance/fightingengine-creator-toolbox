@@ -115,3 +115,10 @@ All 20 fighters' tables, with the anti-air list:
 ```powershell
 & $py "$tools\kofmi_moves.py" $iso "$out\..\all_moves" all
 ```
+
+## Stages
+```powershell
+& $py "$tools\kofmi_stage.py" $iso "$out\..\stages" st01a st07a st11a
+```
+Without names: every stage file. Result: a GLB per stage (one mesh per piece, metres) and a folder of its textures. a, b, c are variants of the same place. 1 forest bridge, 2 show stage, 3 arena, 4 parking lot, 5 gothic gate, 6 machine hall, 7 container harbour, 8 court under the railway, 9 golden theatre, 10 park, 11 shopping street, 12-13 warehouse fights with crowd, 14 red temple stage; 15 and up hold next to nothing.
+Skies and floors are partly missing: some textures lie in other files.
