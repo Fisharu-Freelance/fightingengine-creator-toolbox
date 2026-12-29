@@ -31,5 +31,9 @@ N1 rules of the game, N2 Wolf (one thin slice first), then N3 Aoi and N4 Lei-Fei
 ## 5. Later, the user picks
 N6 another Bloody Roar fighter (cheapest, the readers exist), N5 Steve, N10 research, then N7 Ryu or Ken, N8 a 3rd Strike fighter, N9 Hugo.
 
+## 6. A finished game online (the user wants options, later)
+FightingEngine's license (1.0): games, match packs, characters and stages may be published and sold, if you have the rights to everything in them; editor and player may not be included without written permission, so players install FightingEngine themselves. Online play is switched off in 0.1.0.
+Choices when the time comes: (a) match pack on itch.io or GitHub Releases, (b) the same with an own page (GitHub Pages) for guide, pictures and news, (c) ask FightingEngine for permission to include the player. Decide first: original fighters and stages, or permission of the owners. Hosting doesn't solve the question of rights.
+
 ## In between, good for free Hermes models or helpers
 N1, N10, T3, Z6, Q4: queued, run by themselves on 30 Dec 10:45 local time; Q3 answered 29 Dec, first repairs made. Check every result before use.

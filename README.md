@@ -2,11 +2,11 @@
 
 Take a fighter from a game you own and make him playable in [FightingEngine](https://fightingengine.com/docs/index.html) 0.1.0, with the rules of his own game. By hand or with an AI assistant: every step is a command or a written instruction.
 
-> ### Play it now: [QA 3.2](https://github.com/fisharu/fightingengine-fighters-and-stages/releases/tag/qa-3.2)
-> The latest test version: six fighters, a training dummy, seven stages and the Player's Guide. It is a separate download; [all versions](https://github.com/fisharu/fightingengine-fighters-and-stages/releases).
-> Moves were checked in a simulator, not yet by many hands. [Tell us what you find](CONTRIBUTING.md).
+**[Check out the QA Branch](../../tree/qa/latest) for the latest fixes and features in development!**
 
-## In QA 3.2
+## What is in it (version 3.2)
+Moves were checked in a simulator, not yet by many hands. [Tell us what you find](CONTRIBUTING.md).
+
 | Fighter | From | Special |
 |---|---|---|
 | Paul | Tekken 8 | the baseline: strings, stances, Heat, Rage Art, tornado, wall splats, low parry |
@@ -65,7 +65,8 @@ What the tools can't judge: how it looks, sounds and feels. That needs players.
 ## Where to start
 | You want to | Go to |
 |---|---|
-| Play and report | [QA 3.2](https://github.com/fisharu/fightingengine-fighters-and-stages/releases/tag/qa-3.2), then [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Test and report | the [QA Branch](../../tree/qa/latest), then [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Rebuild one of our fighters from your own game | [Remake the fighters from scratch](#remake-the-fighters-from-scratch) |
 | Bring in a fighter step by step, without an AI assistant | [_shared/by_hand.md](_shared/by_hand.md); type `.\pipeline` in this folder |
 | Start a new character or a new game | [_shared/new_character.md](_shared/new_character.md) |
 | Take an open item, alone or with your AI assistant | `.\pipeline items`, [CONTRIBUTE_WITH_CLAUDE.md](CONTRIBUTE_WITH_CLAUDE.md) |
@@ -73,7 +74,74 @@ What the tools can't judge: how it looks, sounds and feels. That needs players.
 | Find out why something doesn't work | [KNOWLEDGE.md](KNOWLEDGE.md), then `games/<game>/` |
 | Know which tool does what | [_shared/code_map.md](_shared/code_map.md) |
 
-You need: Windows, FightingEngine 0.1.0, Blender, and your own legal copy of the game. `.\pipeline` tells you what is missing. FightingEngine is looked for in `%LOCALAPPDATA%\Programs\FightingEngine\0.1.0`; set `FE_DIR` if yours is elsewhere.
+## Remake the fighters from scratch
+The repository holds the tools, settings and move tables, but no game files. With your own copy of a game you make the missing files again. Nobody here gives out games, disc images or keys.
+
+### 1. Programs
+| Program | For | Needed by |
+|---|---|---|
+| Windows and [FightingEngine](https://fightingengine.com) 0.1.0 ([manual](https://fightingengine.com/docs/index.html)) | engine and editor; brings Python with NumPy and Pillow | all |
+| [Blender](https://www.blender.org/download/) 4.4 or newer with FightingEngine's add-on "Rig & Reactions" | models and stages | all |
+| [FModel](https://fmodel.app), [UEFormat](https://github.com/h4lfheart/UEFormat) add-on for Blender, [vgmstream](https://github.com/vgmstream/vgmstream) | models, textures and sounds out of Unreal games | Paul |
+| A 3D modelling program or a generator such as [Meshy](https://www.meshy.ai) | models that no game file gives | Donald, stages |
+| [Git](https://git-scm.com), [GitHub CLI](https://cli.github.com) | optional: send changes back | - |
+
+Type `.\pipeline` in this folder: it lists what is missing. FightingEngine is looked for in `%LOCALAPPDATA%\Programs\FightingEngine\0.1.0`; set `FE_DIR` if yours is elsewhere.
+
+### 2. Game files
+Put the results where the table says; the settings of each fighter (`recipe.json`) look there.
+
+| Fighter | Your own copy of | Files used | Result goes to | Instructions |
+|---|---|---|---|---|
+| **Paul** | [Tekken 8](https://store.steampowered.com/app/1778820/TEKKEN_8/), PC | model, textures and sounds of `grf` from the Unreal archives; his move data (`moveset.motbin`, `.anmbin`, `.stllstb`, `.mvl`) | `01_extract/raw/tekken8/paul/`, `TK8_PAUL/` | [game](games/tekken8/game.md), [his parts](characters/paul/intake.md). **See the note below** |
+| **Alice** | Bloody Roar Extreme, Xbox (tested: European disc) | disc image `.iso`; fighter code `ali` | `01_extract/raw/bloody_roar_extreme/ali/` | [step by step](games/bloody_roar_extreme/EXTRACT.md), [her parts](characters/alice/intake.md) |
+| **Terry** | KOF: Maximum Impact, PlayStation 2 (tested: USA disc) | disc image `.iso`; fighter code `te` | `01_extract/raw/kof_maximum_impact/terry/` | [step by step](games/kof_maximum_impact/EXTRACT.md), [his parts](characters/terry/intake.md) |
+| **Zaki** | Project Justice, Dreamcast (tested: European disc) | disc image, `(Track 3).bin`; fighter number 22 | `01_extract/raw/project_justice/zaki/` | commands below, [file format](games/project_justice/format.md), [her parts](characters/zaki/intake.md) |
+| **Powered Akira** | the same disc | fighter number 16 | `01_extract/raw/project_justice/powered_akira/` | commands below, [her parts](characters/powered_akira/intake.md) |
+| **Donald** | the MUGEN character by kishio, version of 18 February 2010 | `.def .cmd .cns .air .sff .snd`: moves, timing, hit boxes, sprites, sounds | `01_extract/raw/mugen/donald/`, `01_extract/raw/donald/` | [reader](games/mugen/format.md), [move plan](characters/donald/plan.md), [brief for the 3D body](characters/donald/model_brief.md) |
+| **Training dummy** | nothing of its own | Paul's finished project | - | `.\pipeline run paul dummy` |
+
+**Paul:** the reader for Tekken 8's move file (`tk8motbin.py`) is not part of this repository, and neither are keys. The steps `clips`, `throws`, `floor`, `extra`, `round` and `spec` need it, so the public tools alone can't make his animations again. What was read out of the file (moves, frames, cancels) is here in [character_spec.json](03_spec/character_spec.json). The other fighters don't need it.
+
+**Zaki and Akira** (for Akira: `16` and `powered_akira`), with FightingEngine's Python as `$py`:
+```powershell
+& $py games/project_justice/tools/pj_extract.py "D:\path\to\(Track 3).bin" 22 01_extract/raw/project_justice/zaki
+& $py games/project_justice/tools/pj_sound.py "D:\path\to\(Track 3).bin" 22 01_extract/raw/project_justice/zaki/voice
+& $py games/project_justice/tools/pj_table.py zaki
+```
+The last command makes `clips_moves/` and a first `moves.csv`. It overwrites our finished table: put `characters/zaki/moves.csv` back afterwards.
+
+**Donald:** a MUGEN character is drawn, so the sprites give key poses, timing and boxes but no 3D body. You supply `donald_body.glb`, `skeleton.json` and motions, and the props `apple_bomb.glb`, `giant_fry.glb` and `hamburger.glb`. Ours were modelled for this project and use another game's body and motions as a base; they are not included.
+
+### 3. Build
+The same for Alice, Terry, Zaki, Akira and Donald; `<name>` is the folder in `characters/`:
+```powershell
+.\pipeline status <name>
+.\pipeline run <name> model
+.\pipeline run <name> rig
+.\pipeline run <name> import
+.\pipeline run <name> build
+.\pipeline run <name> play
+```
+Close the editor before `import`. `status` tells what is done and what comes next, `show <name> <step>` explains a step. The build should end with `errors: 0`. Then open the project in the editor. All details: [by_hand.md](_shared/by_hand.md).
+
+### 4. Stages, sounds, pictures
+- **Stages:** `04_blender/tools/build_stage.py <stage>` builds SchoolRoof, NeonAlley, FreightTrain, TempleCourt and MoonFlowers at once with simple stand-ins. For the full look, make the models with the sizes and prompts from `stage_brief.py` and save them as `07_test/stages/assets/<stage>/<name>.glb`. Some of our pieces came from Project Justice and KOF: Maximum Impact (`pj_stage.py`, `kofmi_stage.py`). [How](_shared/stages.md)
+- **Dojo and Test Cage:** made by code, `build_dojo.py` and `build_cage.py`.
+- **Zaki's chain, portraits, Player's Guide:** made by `chain_weapon.py`, `portrait.py` and `07_test/players_guide/build_guide.py` from the built fighters.
+- **Hits, falls and getting up that a game doesn't have** are borrowed from FightingEngine's own sample fighter; `borrowed.md` in the folders of Alice, Zaki, Akira and Donald lists them.
+
+### Fighters in preparation
+| Fighter | Game needed |
+|---|---|
+| Skullomania | Street Fighter EX2 Plus and Fighter Maker, PlayStation |
+| Wolf, Aoi, Lei-Fei | Virtua Fighter 4 Evolution, PlayStation 2 |
+| Steve | Tekken 7, PC |
+| Hugo | Street Fighter III: 3rd Strike or Street Fighter X Tekken, not decided |
+| Paul's red gi | Tekken 3, PlayStation |
+
+### Where the rules and frame data come from
+[Wavu wiki](https://wavu.wiki) (Tekken), [Mizuumi wiki](https://mizuumi.wiki/w/Bloody_Roar_Extreme) (Bloody Roar), [SuperCombo wiki](https://wiki.supercombo.gg/w/Project_Justice) (Project Justice), [notes on Rival Schools' files](https://github.com/openkumite/ok_rival_schools_converter), [Fighting Game Glossary](https://glossary.infil.net/) (terms), and the games themselves.
 
 ## How it is built
 | # | Folder | Produces |
@@ -90,7 +158,7 @@ You need: Windows, FightingEngine 0.1.0, Blender, and your own legal copy of the
 Each folder has a `CONTRACT.md`: inputs, steps, outputs and a check. Documents come in three layers: any game (`KNOWLEDGE.md`, `_shared/`), one game (`games/<game>/`), one character (`characters/<name>/`). A fact goes in the widest layer where it is true.
 
 ## What is in this repository, and what isn't
-Code, documents, settings and move tables. **No** models, textures, sounds, animations, .blend files, FightingEngine files or decryption keys; `.gitignore` and the submission check keep them out. The playable test package is a separate download with its own notice about rights.
+Code, documents, settings and move tables. **No** models, textures, sounds, animations, .blend files, FightingEngine files or decryption keys; `.gitignore` and the submission check keep them out. To play a fighter you build it from your own copy of the game.
 
 This is an unofficial fan project, not affiliated with FightingEngine or with the owners of the games and characters named here. All names and trademarks belong to their owners.
 

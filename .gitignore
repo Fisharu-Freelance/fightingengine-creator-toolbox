@@ -61,3 +61,5 @@ test_results.json
 07_test/system.json
 backup.json
 hermes_jobs/
+# reader of Tekken 8's move file: not shared (user, 29 December 2026)
+tk8motbin.py
