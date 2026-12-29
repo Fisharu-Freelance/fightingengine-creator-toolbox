@@ -1,0 +1,35 @@
+# Next steps
+Written 29 December 2026, after QA 3.1. Order of the work; what each item means is in `open_items.json` (same ids), what a fighter lacks in its `edit_list.md`. Take the first unfinished line. Cross it out here when it is done.
+
+**Rules for the order:** faults the user finds come first; then the six fighters looking 100 % right, Paul before everybody; then new fighters.
+
+## 0. Until the usage reset (2 January 2027, 19:00 UTC)
+- User: plays QA 3.1 and ticks the checklists (Q1). Names Donald's moves (O1). Frees room on drive E: (7 GB left; a build or package needs more).
+- Claude: only small answers.
+
+## 1. QA 3.2: faults and loose ends
+1. Everything the user finds in QA 3.1.
+2. ~~Throw breaks from the side, crouching and in the air~~ done 29 Dec (air throws were faulty, repaired; look at them). Zaki's chain in the air: look at it.
+3. Paul: counter-hit d+1+2 into a second one; P4 trap after a tech; P2 Heat wall setup.
+4. Small ones: A2 Alice's last somersault hit, Z3 Tardy Counter damage, O2 + O3 Donald's apple, Z6 damage of Project Justice.
+5. Combos that don't connect: A1 Alice, then Zaki and Akira (original routes), Q2.
+
+## 2. QA 4: the six look right
+1. P1 Paul's face: one clip first. It decides how faces are done for everybody.
+2. P5 Paul's red gi from Tekken 3.
+3. Z2 Zaki's fan, Z5 hands of Zaki and Akira.
+4. A4 Alice's fingers, face, hair, clothes.
+5. T1 Terry's cap, hair and jacket; T2 his blasts.
+6. Moves still missing: Z1 charged fans, Z4 aimed Skull Slice, P3 the dummy's side and back throws.
+
+## 3. Skullomania
+Built by the other Claude (S1). Joins the package when his own list is done; he may come before or after QA 4.
+
+## 4. Virtua Fighter 4 Evolution
+N1 rules of the game, N2 Wolf (one thin slice first), then N3 Aoi and N4 Lei-Fei with the same readers.
+
+## 5. Later, the user picks
+N6 another Bloody Roar fighter (cheapest, the readers exist), N5 Steve, N10 research, then N7 Ryu or Ken, N8 a 3rd Strike fighter, N9 Hugo.
+
+## In between, good for free Hermes models or helpers
+N1, N10, T3, Z6, Q4: queued, run by themselves on 30 Dec 10:45 local time; Q3 answered 29 Dec, first repairs made. Check every result before use.

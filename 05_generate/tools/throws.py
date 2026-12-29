@@ -131,7 +131,7 @@ def build(out, sheet, clips, parse_input, air_fields):
             if air:                                             # hung in the air for the throw: now down again
                 put("states", "t_drop_%d_%d" % (i, j), last_pose(a, key + "_drop"), 12, "movement_set_jump_fall", dict(rest, **{"airborne.gravity_on_entry": -0.0075}))
             put("reactions", held, v, min(v["frames"], n), "t_fall_%d_%d" % (i, j) if fly else "down",
-                dict(HOLD, hurtable="false", **({"stance": "airborne", "airborne.landing": "down_after_air", "airborne.vertical_on_entry": 0, "airborne.gravity_on_entry": 0, "airborne.horizontal_on_entry": 0} if air else {})), blend=2)
+                dict(HOLD, hurtable="false"), blend=2)
             F.add_reaction(out, held)
             if fly:
                 put("reactions", "t_fall_%d_%d" % (i, j), last_pose(v, key + "_fall"), 60, "down_after_air",
@@ -140,8 +140,9 @@ def build(out, sheet, clips, parse_input, air_fields):
                 F.add_reaction(out, "t_fall_%d_%d" % (i, j))
             free = min(w.get("break", t.get("break", 20)), max(1, w["at"] - 1))
             if free:
-                F.edit_commands(out, hold, first=['[Command 0]\ntarget = t_broken\nstart = 1\nend = %d\nexecute = 1\npartner_reaction = hit_mid\nwhen = {"test":"%s"}\n\n'
-                                                  "[Input]\ndirections = %s" % (min(free, n), BREAK[bool(t.get("break_both"))], ", ".join(map(str, ANY)))])
+                off, away = "t_drop_%d_%d" % (i, j) if air else "t_broken", "hit_mid"      # a standing state can't be entered in the air
+                F.edit_commands(out, hold, first=['[Command 0]\ntarget = %s\nstart = 1\nend = %d\nexecute = 1\npartner_reaction = %s\nwhen = {"test":"%s"}\n\n'
+                                                  "[Input]\ndirections = %s" % (off, min(free, n), away, BREAK[bool(t.get("break_both"))], ", ".join(map(str, ANY)))])
             when = {"opponent": {"stance": STANCE[w["side"]]}}
             if w["side"] in ("front", "back"):
                 when["test"] = SECTOR.get(w["side"], "opponent.body.opponent_sector != 2")

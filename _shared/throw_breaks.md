@@ -37,6 +37,8 @@ State: **built for all six fighters and the dummy.**
 The victim plays a state lent by the thrower and takes no input, so the **thrower's** state reads the opponent's buttons and leaves with `partner_reaction` (`tekken_defence.py`,
 `throws.py`). Both sides read the engine's buttons 1 and 2, so no fighter needs a setting of its own; `throw_break` in a recipe still exists for a fighter with other keys.
 
+Air throws: both fall apart; the victim is put on the floor at once, not seen by eye yet.
+
 ## Tests before it counts as done
 For each fighter as thrower, against Paul: D, F, D+F, a kick, nothing; at frames 1, 19 and 21. Normal throw: D or F, not both. Command throw: only D+F. Then the reverse,
 each fighter as victim of Paul's 1+3 and of a command throw. No break may cost health or leave a fighter stuck.

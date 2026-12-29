@@ -42,7 +42,7 @@ It checks your programs and lists the characters. The rest:
 | `build` | command | the playable project |
 | `looks` | command, optional | pictures of the borrowed motions (hits, falls, crouch) on your fighter |
 | `dummy` | command, optional | a training dummy with this game's rules |
-| `play`, `hand` | you | try it, write down what is wrong |
+| `play`, `hand` | you | try it in the editor, write down what is wrong. Tests that repeat by themselves: `characters/<name>/tests.txt` (`new_character.md`) |
 
 **Begin small:** idle, walk, one jab, one launcher. Take these through all steps. Problems with size, bone direction and colors show here.
 Then add rows to the table and run `build` again; it takes about 20 seconds.
@@ -57,7 +57,7 @@ Then add rows to the table and run `build` again; it takes about 20 seconds.
   and the damage size comes from `_shared/fairness/README.md`.
 
 ### The move table
-`characters/<name>/moves.csv`, one row per move. Rows that begin with `#` are ignored. Columns: first lines of `05_generate/tools/build_character.py`.
+`characters/<name>/moves.csv`, one row per move; keep it as CSV, not as a spreadsheet file. `start` and `end` count frames of 1/60 second. Rows that begin with `#` are ignored. Columns: first lines of `05_generate/tools/build_character.py`.
 
 | input | after | cancel | name | clip | start | end | level | damage | bone | from_bone | reaction |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -130,5 +130,5 @@ Extracted game files and your own models are not on GitHub. Keep a second copy o
 
 ## What this path does not do
 - Game systems (meters, guard rules, transformations): write them down in `games/<game>/system_mechanics.md`, then stage 6, `06_mechanics/CONTRACT.md`. This needs changes in Python scripts.
-- Stances, moves from a crouch or while rising, throws of your own, sounds on moves: not in the table yet.
+- Stances, moves from a crouch or while rising, throws of your own, sounds on moves: not in the table. Throws and voices are blocks in the recipe (`new_character.md`).
 - The steps marked "you" need eyes. No script can judge whether an elbow bends the right way.
