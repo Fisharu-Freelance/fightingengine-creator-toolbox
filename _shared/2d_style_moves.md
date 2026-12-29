@@ -74,6 +74,11 @@ duration = 8
 | Second jump in the air | `"air_jump": true` in the recipe's sheet: copy of the air states with a route from the first ones, so once per jump | adds the full jump height again: 3.4 m hip height at the top |
 | Chains and cancels on contact | `chains` in the recipe: `{"from": ["1","2","3","4"], "up": true}` = each into every later one; `"to"` = into these; `"jump": true` = up jumps out | works on hit and on guard, a miss gives nothing. By hand: a command with the condition `contact.landed \|\| contact.blocked` |
 | Air attacks from the table | `rules` = `air`: own state `m_air_...`, called from the jump, falls on after its last frame and lands | the same button may stand in the table twice, once for the ground and once for the air |
+| Strings longer than two | column `after` = everything before it: `d,db,b+1 > 1 > 2` | each step is its own row |
+| Goes on by itself | input `auto` with `after` and `cancel` | the move before is cut there |
+| A move that does not hit | `level` = `none` | the start of a rush, a stance |
+| Air special with its own flight | column `leap`: `up forward gravity`, m/s | empty = the jump goes on |
+| Frames in which nothing hits him | column `safe`: `1-4` | also stops throws |
 | Hit boxes of the original | column `boxes`: `frames:damage:forward up forward up`, metres; more hits with `\|` | for poses whose hand or foot is not where the 2D game hits. By hand: a hit part on `Root` with offsets |
 | A thing in the hand during one move | `held` in the recipe (`05_generate/tools/held.py`) | becomes part of the model on its own bone, shrunk to 0.001 in all other frames |
 | Several shots from one move | column `shot`: parts with `\|`, each `forward up gravity life @ frame ahead up` (metres from the ground under the thrower) | speed 0 is not allowed; a standing thing gets 0.0014 |

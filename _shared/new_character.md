@@ -46,7 +46,7 @@ Moves the character doesn't have, or you don't have yet, are borrowed: `"fill": 
 files), `"fightman"` from the engine's own fighter. `characters/<name>/borrowed.md` lists them after each build. Ask the user which one they want.
 
 **Anti-air:** no move of their own against jump-ins? Then the generic one applies until the creator designates a move: `anti_air` in the recipe. Jumps in 2D style (fixed arc, jump attacks)? `"jumps_2d": true`. Both: [anti_air.md](anti_air.md).
-**Specials and supers in 2D style:** columns `rules`, `level`, `freeze`, `boxes`, `flight` and `shot` (thrown things) in the move table; `chains`, `held`, `looks`, `bombs`, `limits`, `air_jump` and `blend_frames` in the recipe: [2d_style_moves.md](2d_style_moves.md).
+**Specials and supers in 2D style:** columns `rules`, `level`, `freeze`, `boxes`, `flight`, `leap`, `safe` and `shot` (thrown things) in the move table; `chains`, `held`, `looks`, `bombs`, `limits`, `air_jump` and `blend_frames` in the recipe: [2d_style_moves.md](2d_style_moves.md).
 
 ### Optional, once per game: a training dummy
 Bring in the game's default player 1 character with a small table first, then `05_generate/tools/make_dummy.py`. Ask the user if they want it; without one, test

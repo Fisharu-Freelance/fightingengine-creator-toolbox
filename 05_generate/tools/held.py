@@ -145,13 +145,14 @@ def pose_bytes(fps, names, values):
     return out + values.astype("<f4").tobytes()
 
 
-def model(folder, glb, spin=0, frames=60):
+def model(folder, glb, spin=0, frames=60, scale=1):
     """A thrown thing as its own small model: folder/fighter.json, turning
     `spin` degrees a frame around its side axis (0 = it does not turn)."""
     positions, normals, uv, indices, mirrored, color, picture, ending = read_glb(glb)
     if mirrored:
         indices = indices.reshape(-1, 3)[:, [0, 2, 1]].ravel()
     normals = normals / np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-12)
+    positions = positions * scale
     poses = np.array([[matrix(rotation=quaternion((spin * f, 0, 0))).T.ravel()] for f in range(frames)])
     one = np.eye(4).ravel().tolist()
     texture = "textures/texture-0000" + ending

@@ -16,7 +16,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_match_pack as P  # noqa: E402
 
-CHECKLISTS = ["paul", "alice", "terry"]
+CHECKLISTS = ["paul", "alice", "terry", "donald", "zaki", "powered_akira"]
 WORK = ["01_extract/raw/fighter_maker", "01_extract/raw/street_fighter_ex2_plus"]     # private files for the jobs in _shared/handoff, put into "Claude work"
 CMD = """@echo off
 setlocal

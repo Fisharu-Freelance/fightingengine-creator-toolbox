@@ -197,6 +197,7 @@ Loading takes up to 40 s. Set `ready_frames` and `intro_frames` in the pack's ro
 | A fighter has no voice, and no error says so | a `sound` that is not in the bank is ignored by lint and engine | the names in the bank are the file names; the build now stops (`voices()` in `bre_system.py`). Other names: `pattern` in the recipe's `voice` |
 | `key 'texture' not found` when a shot has its own model | the model's `fighter.json` needs a top-level `texture`, also with only one material | `save()` in `kofmi_effects.py` |
 | `authored_hits ... Unknown authored` after adding `[Hit n]` blocks | a later step wrote a field at the end of the file, into the last `[Segment]` | write hit blocks after all other steps (`put_boxes` in `build_character.py`) |
+| `transition 1.start: frames start at 1` | a hit on frame 1 leaves no frame before it for the swap between standing and crouching guard | hits start on frame 2 or later (`pj_table.py`) |
 | A button alone comes out instead of the motion that ends with it, in a chain | the button's command stands before the motion's | motions first; `chain()` in `build_character.py` sorts them |
 | `expected a formula string` in 13-functions | a number as value of `set` | write it as text: `"0"` |
 | A shot that should lie on the floor is gone | touching the floor removes it | let it stop at least 20 cm above the floor |

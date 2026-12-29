@@ -61,6 +61,11 @@ def bomb(text, rest, wait, radius, damage, reaction="", touch=0, guard=0):
     return head + "[Projectile 1]\n" + shot + "\n\n[ProjectileAttack]\n" + attack.rstrip() + second + "\n"
 
 
+def quiet(text):
+    """The state's text without its hit: a move that only moves."""
+    return re.sub(r"(?m)^(?:active|hitboxes|counter_sound|juggle_landing_height) = .*\n", "", re.sub(HIT, "", text))
+
+
 def put(text, state, start, bone, radius, shot, root="Root"):
     """The state's text with its hit moved into a projectile."""
     hit = "".join(re.findall(HIT, text))
