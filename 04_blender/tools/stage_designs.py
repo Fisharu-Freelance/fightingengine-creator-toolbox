@@ -88,7 +88,7 @@ STAGES["FreightTrain"] = dict(
     assets=[
         asset("flatcar_side", (8.0, 0.5, 1.3), 5000, "Long side beam of a heavy railway flat car: riveted steel girder, short stake pockets, brake pipes, a step ladder, faded red paint with rust. Straight, both ends cut flat so copies join.",
               [("b", 0, 0, .7, 8, .3, .6, "#7a3427"), ("b", 0, 0, .2, 6, .2, .5, "#3a3230")] + [("b", x, -.2, .5, .15, .12, .8, "#59281f") for x in (-3, -1, 1, 3)],
-              row((-4.15, 4.15), -5.05, 0, -1.3) + row((-4.15, 4.15), 5.05, 180, -1.3)),
+              row((-4, 4), -5.05, 0, -1.3) + row((-4, 4), 5.05, 180, -1.3)),
         asset("bogie", (2.6, 2.4, 1.0), 5000, "Railway freight bogie with two axles and four solid steel wheels, heavy side frames, springs, dark greasy metal, seen from the side.",
               [("c", -.8, -.9, 0, .45, .9, "#2a2a2c"), ("c", .8, -.9, 0, .45, .9, "#2a2a2c"), ("b", 0, 0, .4, 2.4, 1.9, .35, "#3c3936")], row((-6, 6, 13.2), -2.4, 0, -1.95) + row((-6, 6, 13.2), 2.4, 0, -1.95)),
         asset("container", (6.1, 2.5, 2.6), 3500, "Shipping container, corrugated steel, weathered orange paint, closed doors on one end, rust streaks, no markings.",
