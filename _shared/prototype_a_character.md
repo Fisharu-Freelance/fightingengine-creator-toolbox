@@ -35,7 +35,7 @@ throw, three specials, one super. 19 in all.
 
 **Licences:** clips out of a game stay on the computer of the person who has the game. What the repo ships is FightMan's
 moves by reference and clips whose licence allows it (item J2). The index names the source of every clip, and the page
-marks a prototype as "private" as soon as one pick comes from a game.
+shows which picks have to be replaced before a fighter can be published.
 
 ## Order
 
@@ -45,7 +45,11 @@ marks a prototype as "private" as soon as one pick comes from a game.
 3. **Jessica is the first real use:** her play style and slots from `characters/jessica/plan.md`.
 4. Sliders and warnings, then the whole library, then a section in the guide.
 
-## Open questions for the owner
+## Decided
 
-- Whose clips may be mixed: everything you have (prototype stays private), or only clips that may be published?
+- 29 December 2026: a prototype may mix clips from any game its maker has. Prototypes are private: they are not
+  uploaded or shared. A fighter meant for publishing gets its own or freely licensed clips before that.
+
+## Open question for the owner
+
 - Body in the pictures: FightMan for everybody, or the fighter's own model as soon as there is one?
