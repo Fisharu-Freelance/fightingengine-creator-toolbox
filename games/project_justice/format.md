@@ -70,7 +70,7 @@ The start values of the gauge and the number of "Defensive Falls" can be set per
 A packed table first: address of the texture list, number of shapes, their addresses (same shape format as the fighters, 1 unit = 1 cm). The textures follow **unpacked** at the next multiple of 32768 that holds data.
 12 hangar, 13 schoolyard, 14 railway at night, 15 Japanese garden at sunset, 16 fairground, 17 building site with truck, 18 stadium, 19 academy with cherry trees, 20 classroom, 21 dark factory (names are ours, from the pictures).
 `python tools/pj_stage.py "<...(Track 3).bin>" 01_extract/raw/project_justice/stages` writes a GLB and a folder of textures each. Floors are partly missing: the program draws them from pieces.
-`tools/pj_roof_pictures.py` puts our SchoolRoof's four pictures together from them.
+`tools/pj_roof_pictures.py` puts our SchoolRoof's pictures together from them (the fence is drawn: the game's mesh is so fine that it flickers).
 
 ## Fighters as onlookers
 `python tools/pj_spectator.py "<...(Track 3).bin>" 0 <pj_extract folder>/clips batsu_rigged.glb cheer_loop=own_1005:0-182` = one GLB with skeleton and motions, 60 frames a second.

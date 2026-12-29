@@ -185,8 +185,8 @@ STAGES["SchoolRoof"] = dict(
     idea="The flat roof of a high school after class, long light and a city turning on its windows. The wire fence at the right end breaks; the lower roof of the gym lies behind it.",
     arena=dict(left=-7.5, right=7.5, half=4.6, fence="fence", second=(16, 5.6, 2.2)), light="Sunset", background=(0.45, 0.26, 0.34), fog=((0.60, 0.36, 0.38), 40, 170),
     points=[((-6.5, 3.9, 2.7), (2.4, 1.8, 1.0), 6), ((11.8, 5.6, 1.5), (2.2, 1.6, .9), 7)], particles=None, floor="roof_concrete", second_floor="gym_roof", sky="dusk_sky", around="fence",
-    people=[person("student_a", 1.72, "High school boy, 18 years old, in a dark school blazer, white shirt and gray trousers, short black hair.", "cheering with both arms", [(0.1, 5.4, 0, 0)]),
-            person("student_b", 1.64, "High school girl, 18 years old, in a school track suit jacket and long track pants, ponytail.", "clapping or cheering", [(1.1, 5.3, 0, -10)])],
+    people=[person("student_a", 1.78, "Batsu Ichimonji from Project Justice, made from the disc with pj_spectator.py.", "wipes his nose, then pumps his fist", [(-1.0, 5.4, 0, 10)]),
+            person("student_b", 1.64, "Hinata Wakaba from Project Justice, made from the disc with pj_spectator.py.", "cheers with small jumps", [(1.1, 5.3, 0, -10)])],
     assets=[
         asset("stair_house", (4.2, 3.2, 3.2), 5000, "Small rooftop stairwell building of a Japanese high school: off-white concrete, one grey steel door with a wire glass window, wall lamp, flat roof with a low edge, water stains.",
               [("b", 0, 0, 0, 4.2, 3.2, 3, "#cfc4b8"), ("b", 0, 0, 3, 4.4, 3.4, .2, "#a89c92"), ("b", -.8, -1.62, 0, 1, .06, 2.1, "#6f7780"), ("b", .2, -1.65, 2.1, .3, .15, .2, "#ffe3a8")], [(-4.8, 6.6, 0, 0, 1)]),

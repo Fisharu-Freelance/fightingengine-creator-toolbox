@@ -1,4 +1,4 @@
-"""The four pictures of our SchoolRoof stage, put together from the game's own stage textures (pj_stage.py first).
+"""The four pictures of our SchoolRoof stage, put together from the game's own stage textures (pj_stage.py first); the fence is drawn.
 
     python pj_roof_pictures.py 01_extract/raw/project_justice/stages 07_test/stages/assets/SchoolRoof
 """
@@ -73,10 +73,9 @@ def main(src, out):
             if x + 256 * size > W and x < W:
                 x = W if layer == 0 else x
     img.save(os.path.join(out, "dusk_sky.png"))
-    # fence: the stadium's wire mesh, made brighter, in a steel frame
-    mesh = np.asarray(pic(18, 0))
-    a = Image.fromarray(np.tile((mesh[..., 3] > 60).astype(np.uint8) * 255, (2, 2))).resize((1024, 1024), Image.BICUBIC)
-    a = np.asarray(a) > 110
+    # fence: drawn, not from the game: the stadium's own mesh is so fine that it flickers and hides who stands behind it
+    y, x = np.mgrid[0:1024, 0:1024]
+    a = np.minimum((x + y) % 64, (x - y) % 64) < 6
     o = np.zeros((1024, 1024, 4), np.uint8)
     o[a] = (150, 156, 160, 255)
     shade = lambda n: (150 + 70 * np.sin(np.linspace(0, np.pi, n)))
