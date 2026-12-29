@@ -141,6 +141,7 @@ Close the editor before `import`. `status` tells what is done and what comes nex
 ### Fighters in preparation
 | Fighter | Game needed |
 |---|---|
+| Scarlet (working name), an original fighter for everybody: [plan](characters/scarlet/plan.md) | none |
 | Skullomania | Street Fighter EX2 Plus and Fighter Maker, PlayStation |
 | Wolf, Aoi, Lei-Fei | Virtua Fighter 4 Evolution, PlayStation 2 |
 | Steve | Tekken 7, PC |

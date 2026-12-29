@@ -22,6 +22,9 @@ Written 29 December 2026, after QA 3.1. Order of the work; what each item means 
 5. T1 Terry's cap, hair and jacket; T2 his blasts.
 6. Moves still missing: Z1 charged fans, Z4 aimed Skull Slice, P3 the dummy's side and back throws.
 
+## 2b. Scarlet, our own fighter
+The free test fighter: KOF-like rules, nothing from a game. Plan and open questions: `characters/scarlet/plan.md`. First step: the KOF rules on FightMan's body without game files. Proposed place: after section 1; the user decides.
+
 ## 3. Skullomania
 Built by the other Claude (S1). Joins the package when his own list is done; he may come before or after QA 4.
 
