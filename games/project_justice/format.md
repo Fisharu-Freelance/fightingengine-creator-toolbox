@@ -59,4 +59,7 @@ Rules from the wiki's system page: getting hit out of a Tardy Counter costs abou
 The gauge fills by attacking and by blocking; a match starts with 3 bars, 5 is the most. Costs: Team Up 2 bars, Team Up counter 1, Triple Team Up needs 5 and does more damage the more you press.
 The start values of the gauge and the number of "Defensive Falls" can be set per player. Best of three; at time-up the higher health wins.
 
+**Hinata** is fighter 1, her second costume fighter 39 (six colours each). Extracted as models and pictures only, not as a fighter. Her skirt is one piece: fixed to the pelvis, the thighs poke through in most poses, so a fighter needs a bending skirt.
+**Drawn art:** `XPLTEX.AFS` files 8n and 8n+1 are 256 px sheets with fighter n's name (ARGB1555, twisted, upside down; only Hinata's looked at). `VSDEMO.AFS` has portraits: 3+n (128 px) and 33+n (256 px, side view), ARGB4444, a few in another colour format.
+
 **Not done:** full health and the damage curve, voices and sounds (ADX), hand and face changes during a move (in the events), sizes of the hits, a comparison with the running game.

@@ -30,9 +30,12 @@ BONES = [(3, "Pelvis", "Root", 12), (2, "Spine", "Pelvis", 0), (1, "Chest", "Spi
          (13, "L_Thigh", "Pelvis", 16), (14, "L_Shin", "L_Thigh", 17), (15, "L_Foot", "L_Shin", 18)]
 PLACE = {n: i for i, n, _, _ in BONES}
 # Extra parts differ by fighter: part -> bone it is stiff with; (bone, "front" or "back") = coat flap with a bone of its own.
-EXTRA = {22: {19: "Pelvis", 24: "Head", 20: ("Skirt_F", "front"), 21: ("Skirt_B", "back")}, 16: {19: "Head", 24: "Head"}}
+EXTRA = {22: {19: "Pelvis", 24: "Head", 20: ("Skirt_F", "front"), 21: ("Skirt_B", "back")}, 16: {19: "Head", 24: "Head"},
+         1: {19: "Pelvis", 20: "Head"}}
 SPARE = {22: {"R_fist": (22, "R_Hand"), "L_fist": (23, "L_Hand"), "Face_2": (25, "Head"), "Face_3": (26, "Head")},
-         16: {"R_fist": (20, "R_Hand"), "R_flat": (21, "R_Hand"), "L_fist": (22, "L_Hand"), "L_flat": (23, "L_Hand"), "Face_2": (25, "Head"), "Face_3": (26, "Head")}}
+         16: {"R_fist": (20, "R_Hand"), "R_flat": (21, "R_Hand"), "L_fist": (22, "L_Hand"), "L_flat": (23, "L_Hand"), "Face_2": (25, "Head"), "Face_3": (26, "Head")},
+         1: {"R_open": (23, "R_Hand"), "R_flat": (24, "R_Hand"), "L_open": (25, "L_Hand"), "L_flat": (26, "L_Hand"), "Face_2": (21, "Head"), "Face_3": (22, "Head")}}
+EXTRA[39], SPARE[39] = EXTRA[1], SPARE[1]          # Hinata's second costume is a fighter of its own
 UP = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)          # Y up -> the pipeline's Z up, first bone only
 
 
