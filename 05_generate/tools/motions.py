@@ -7,6 +7,8 @@ Recipe, sheet: "motions": {"hit_mid": "clip", ...}, or a file with such a list, 
     ... "loop"             plays at its own speed, again and again
     ... "fly"              the hips rise and fall as in the motion that was there: for launches, falls and slams
     ... "=150"             the state gets this many frames
+Whose pose is seen: a hit plays the ATTACKER's reaction on the victim, refitted (engine rule, SDK guide 20-shared-motions). So the hit, launch and fall poses
+given here show on the opponents; blocking, lying, getting up, moving and the round poses show on the fighter itself.
 The way over the floor stays that of the motion that was there (FightMan's), so distances, combos and get-ups keep working.
 By hand: import the clip, then choose it in the state under Clip.
 """
@@ -18,6 +20,9 @@ import struct
 import numpy as np
 
 import gen_fe as G
+
+
+FLOOR = 0.05            # metres: the lowest bone of a falling body stays this high
 
 
 def read(path):
@@ -37,20 +42,18 @@ def turn(q):
                      [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
 
 
-def height(skeleton, clip, bone, f):
-    """How high the bone is above the clip's Root, in the clip's units"""
-    line, by = [], {b["name"]: b for b in skeleton}
-    while bone != "Root":
-        line.append(bone)
-        bone = skeleton[by[bone]["parent"]]["name"]
-    m, v = np.eye(3), np.zeros(3)
-    for name in ["Root"] + line[::-1]:
-        t = clip["tracks"].get(name, {})
+def heights(skeleton, clip, f):
+    """How high every bone is above the clip's Root, in the clip's units: {name: height}. Parents stand before their children in the list."""
+    done, out = {}, {}
+    for b in skeleton:
+        t = clip["tracks"].get(b["name"], {})
         pick = lambda k, rest: t[k][min(f, len(t[k]) - 1)] if t.get(k) else rest
-        if name != "Root":
-            v = v + m @ np.array(pick("p", by[name]["pos"]), float)
-        m = m @ turn(pick("q", by[name]["rot"]))
-    return v[2]
+        m, v = done.get(b["parent"], (np.eye(3), np.zeros(3)))
+        if b["name"] != "Root":
+            v = v + m @ np.array(pick("p", b["pos"]), float)
+        done[len(done)] = (m @ turn(pick("q", b["rot"])), v)
+        out[b["name"]] = v[2]
+    return out
 
 
 def parse(state, text, clips):
@@ -92,8 +95,10 @@ def make(state, parts, mode, frames, way, hips, skeleton, body, pelvis, unit):
     if "fly" in mode and hips is not None:
         base = tracks[body].setdefault("p", [list(rest[body]["pos"]) for _ in range(frames)])
         for f, (c, k) in enumerate(picks):                      # Root lies on its back: up is -y of the first bone
+            high = heights(skeleton, c, k)
             want = float(hips[min(f, len(hips) - 1)] - (0 if way is None else way[min(f, len(way) - 1)][1])) / unit       # the root carries its share already
-            base[f] = [base[f][0], base[f][1] - (want - height(skeleton, c, pelvis, k)), base[f][2]]
+            under = FLOOR - (hips[min(f, len(hips) - 1)] + unit * (min(high.values()) - high[pelvis]))       # a body that turns over in the air must not dip into the floor
+            base[f] = [base[f][0], base[f][1] - (want + max(0.0, float(under)) / unit - high[pelvis]), base[f][2]]
     return {"name": "mo_" + state, "frames": frames, "fps": 60, "tracks": tracks}
 
 
@@ -104,25 +109,28 @@ def load(conf, full):
     return {k: v for k, v in out.items() if not k.startswith("//")}
 
 
-def apply(out, sheet, clips, skeleton, full):
-    """Points the states to the new clips. Returns the clips to add."""
+def apply(out, sheet, clips, skeleton, full, library):
+    """Points the states to the new clips. Returns the clips to add.
+    library = the engine's SDK/Presets/DefaultReactions: the usual hits, blocks and launches have no file in a project, only a line in character.feanim."""
     want = load(sheet["motions"], full)
     p = os.path.join(out, "character.feanim")
     text = open(p, encoding="utf-8").read()
-    files = {f[:-7]: os.path.join(b, f) for b, _, fs in os.walk(os.path.join(out, "motion")) for f in fs if f.endswith(".fepose")}
+    files = {f[:-7]: os.path.join(b, f) for top in (library, out) for b, _, fs in os.walk(os.path.join(top, "motion")) for f in fs if f.endswith(".fepose")}
+    with open(os.path.join(library, "library.festate"), encoding="utf-8") as f:
+        shared = json.load(f)["data"]["moves"]
     body = next(b["name"] for b in skeleton if b["parent"] == 0)
     pelvis = next(b["name"] for b in skeleton if b["name"].lower() == "pelvis")
     unit, made, gone = sheet.get("root_scale", 0.01), [], []
     for state, how in want.items():
         block = re.search(r"(?ms)^\[State %s\]\n(.*?)(?=^\[State |\Z)" % re.escape(state), text)
         path = next((q for q in (os.path.join(out, s, state + ".festate") for s in ("states", "reactions")) if os.path.exists(q)), None)
-        if not block or not path:
+        if not block or not path and state not in shared:
             gone.append(state)
             continue
         parts, mode, size = parse(state, how, clips)
         old = re.search(r'(?m)^clip = "?([^"\n]+)"?', block.group(1))
         way = hips = None
-        body_text = open(path, encoding="utf-8").read()
+        body_text = open(path, encoding="utf-8").read() if path else "frames = %d\n" % shared[state]["frames"]
         frames = size or int(re.search(r"(?m)^frames = (\d+)", body_text).group(1))
         if old and old.group(1) in files:
             names, pos = read(files[old.group(1)])
@@ -131,6 +139,8 @@ def apply(out, sheet, clips, skeleton, full):
             hips = pos[:, next(names.index(x) for x in ("pelvis", "hip", "hips") if x in names), 1]
             if not size and "loop" not in mode:
                 frames = max(frames, len(pos)) if not re.search(r"(?m)^airborne\.motion = animation", body_text) else len(pos)
+        if size and not path:
+            raise SystemExit("motions: %s belongs to the engine's library, its length can't be changed" % state)
         if size:
             G.write(path, re.sub(r"(?m)^frames = \d+", "frames = %d" % size, body_text, count=1))
         made.append(make(state, parts, mode, frames, way, hips, skeleton, body, pelvis, unit))

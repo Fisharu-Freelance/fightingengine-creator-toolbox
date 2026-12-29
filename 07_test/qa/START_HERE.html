@@ -4,7 +4,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:28px 18px 70px}h1{margin:0;font-size:1.7rem}h2{font-size:1.2rem;margin:1.8em 0 .4em;color:var(--acc)}
 .v,.d{color:var(--dim)}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 14px 5px 0;text-align:left;vertical-align:top}li{margin:.35em 0}</style></head><body><main>
 <h1>Start here</h1><p class="v">@@VERSION@@</p>
-<p>Paul (Tekken 8), Alice in two costumes (Bloody Roar Extreme), Terry in two costumes (KOF: Maximum Impact), a training dummy and three stages, for FightingEngine.</p>
+<p>Paul (Tekken 8), Alice in two costumes (Bloody Roar Extreme), Terry in two costumes (KOF: Maximum Impact), Donald (MUGEN), Zaki and Powered Akira (Project Justice), a training dummy and eight stages, for FightingEngine.</p>
 <p><b>You use Claude Code?</b> Open this folder in it and write "help me test". Claude checks the files, opens the lists and writes down what you tell it; you only install the engine and play. Otherwise follow the steps below.</p>
 <h2>1. Install</h2><ol>
 <li>Install <b>FightingEngine 0.1.0</b> from <a href="https://fightingengine.com">fightingengine.com</a>. It isn't in this folder, and another version may not work.</li>
@@ -12,33 +12,39 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",sy
 <li>Double-click <b>Check files</b>. It should say "All complete".</li></ol>
 <h2>2. Play</h2><ol>
 <li>Start the FightingEngine editor. Choose <b>File &gt; Play Match Pack…</b> and pick <b>roster.json</b> in the folder <b>MatchPack</b>.</li>
-<li>Choose two fighters and a stage: Dojo (walls that break), Test Cage (solid walls) or Trapped Under Ice.</li></ol>
-<table><tr><th>Key</th><th>Paul</th><th>Alice</th><th>Terry</th></tr><tr><td>D</td><td>1, left punch</td><td>P, punch</td><td>LP, light punch</td></tr><tr><td>F</td><td>2, right punch</td><td>B, beast: turn into the rabbit</td><td>HP, heavy punch</td></tr><tr><td>C</td><td>3, left kick</td><td>K, kick</td><td>LK, light kick</td></tr><tr><td>V</td><td>4, right kick</td><td>G, guard</td><td>HK, heavy kick</td></tr><tr><td>A, S</td><td></td><td>sidestep</td></tr><tr><td>Z</td><td></td><td>Hyper Beast</td></tr></table>
-<p class="d">These are the editor's keys; a pack can have others, see its control settings. More in "How to play Paul" and "How to play Alice" and "How to play Terry" (open them with Notepad).</p>
+<li>Choose two fighters and a stage: Dojo (walls that break), Test Cage (solid walls), Trapped Under Ice, or one of the five new ones: School Roof, Neon Alley, Freight Train, Temple Court, Moon Flowers.</li></ol>
+<table><tr><th>Key</th><th>Paul</th><th>Alice</th><th>Terry, Zaki, Powered Akira, Donald</th></tr><tr><td>D</td><td>1, left punch</td><td>P, punch</td><td>LP, light punch</td></tr><tr><td>F</td><td>2, right punch</td><td>B, beast: turn into the rabbit</td><td>HP, heavy punch</td></tr><tr><td>C</td><td>3, left kick</td><td>K, kick</td><td>LK, light kick</td></tr><tr><td>V</td><td>4, right kick</td><td>G, guard</td><td>HK, heavy kick</td></tr><tr><td>A, S</td><td></td><td>sidestep</td></tr><tr><td>Z</td><td></td><td>Hyper Beast</td></tr></table>
+<p class="d">These are the editor's keys; a pack can have others, see its control settings. More in the "How to play ..." file of each fighter (open them with Notepad).</p>
 <h2>3. Test</h2><ol>
 <li><b>First ten minutes:</b> it starts, all fighters load, there is sound, all stages load, one round is won.</li>
 <li>Double-click <b>Open checklists</b>, choose a fighter, and tick "Short round only" for the quick version. Leave the black window open; every mark is saved at once.</li>
-<li>Some tests need the dummy to guard, get up or attack. For those open a fighter in the editor with <b>Ctrl+O</b>: <b>Projects\Paul\character.fedef</b> <b>Projects\Alice\character.fedef</b> or <b>Projects\Terry\character.fedef</b> in this folder. Then <b>Emulator Settings &gt; Match Setup… &gt; 2P Opponent</b>: <b>Projects\TekkenDummy\character.fedef</b>, and <b>Start Emulator</b>. The stages are in <b>Stages</b> in this folder.</li>
-<li><b>Paul against Alice, Paul against Terry, Alice against Terry,</b> ten matches each, changing sides: does a win feel earned for both?</li>
+<li>Some tests need the dummy to guard, get up or attack. For those open a fighter in the editor with <b>Ctrl+O</b>: <b>Projects\Paul\character.fedef</b> <b>Projects\Alice\character.fedef</b> and so on in this folder. Then <b>Emulator Settings &gt; Match Setup… &gt; 2P Opponent</b>: <b>Projects\TekkenDummy\character.fedef</b>, and <b>Start Emulator</b>. The stages are in <b>Stages</b> in this folder.</li>
+<li><b>Paul against Alice, Paul against Terry, Alice against Terry,</b> ten matches each, changing sides: does a win feel earned for both? Then each of the three new fighters against each of the old ones, a few matches.</li>
+<li><b>The new stages:</b> play one round on each. Does the camera stay clear, is anything in the way, do the walls stop you where you see them?</li>
 <li><b>Jump at Paul and Alice as Terry.</b> Paul's down-forward+2 and Alice's 3P should stop you when pressed in time.</li>
 <li><b>If you know Bloody Roar:</b> part 7 of Alice's checklist matters most.</li></ol>
 <h2>4. Send back</h2>
-<p>The files <b>test_results.json</b> in <b>Checklists\characters\paul</b>, <b>…\alice</b> and <b>…\terry</b>. Easiest, with a GitHub account: <b>Send results.cmd</b>, or tell Claude "send my results" (<a href="https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/CONTRIBUTING.md">how it works</a>). Or press "Copy results" on the page and paste the text into a message. If something crashed: what you did just before, and your graphics card.</p>
+<p>The files <b>test_results.json</b> in <b>Checklists\characters\paul</b>, <b>…\alice</b>, <b>…\terry</b>, <b>…\donald</b>, <b>…\zaki</b> and <b>…\powered_akira</b>. Easiest, with a GitHub account: <b>Send results.cmd</b>, or tell Claude "send my results" (<a href="https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/CONTRIBUTING.md">how it works</a>). Or press "Copy results" on the page and paste the text into a message. If something crashed: what you did just before, and your graphics card.</p>
 <h2>Already known, no need to report</h2>
 <p><b>Paul</b></p><ul>
 <li>Throws break with 1, 2 or 1+2 by type only; special breaks of single characters are missing.</li></ul>
 <p><b>Alice</b></p><ul>
 <li>In most strings the opponent can guard between the hits. Is that so in the original? That is question O1 in her checklist.</li>
 <li>The last hit of the two Triple Somersaults misses. She does less damage per combo than Paul.</li>
-<li>Hits, steps and blocks have stand-in sounds. Fingers, face, hair and clothes don't move.</li></ul>
+<li>Fingers, face, hair and clothes don't move.</li></ul>
 <p><b>Terry</b></p><ul>
 <li>His flames are made from the original's pictures, but size and speed of the picture are ours.</li>
-<li>His cap stays on; sidewalk and wall staggers are missing.</li></ul>
+<li>His cap stays on; the slow motion after some hits is missing.</li></ul>
+<p><b>Donald, Zaki, Powered Akira</b></p><ul>
+<li>New: checked by the simulator only. Voices were chosen without listening, so wrong lines are worth reporting.</li>
+<li>Hands and faces of Zaki and Akira don't move; Zaki's chain can't be seen; no team moves.</li>
+<li>Donald: no Donald Girl; hitting the apple does not set it off.</li>
+<li>Damage of Zaki and Akira is provisional.</li></ul>
 
 <h2>On GitHub</h2>
 <ul><li><a href="https://github.com/fisharu/fightingengine-character-pipeline-v1">The project</a>: how the fighters are made, all tools and guides</li>
-<li><a href="https://github.com/fisharu/fightingengine-character-pipeline-v1/tree/qa/2">The version of this package</a> (branch qa/2)</li>
-<li>Rules of each fighter: <a href="https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/characters/paul/README.md">Paul</a>, <a href="https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/characters/alice/README.md">Alice</a>, <a href="https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/characters/terry/README.md">Terry</a></li>
+<li><a href="https://github.com/fisharu/fightingengine-character-pipeline-v1/tree/qa/3">The version of this package</a> (branch qa/3)</li>
+<li>Rules of each fighter: <a href="https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/characters/paul/README.md">Paul</a>, <a href="https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/characters/alice/README.md">Alice</a>, <a href="https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/characters/terry/README.md">Terry</a>, <a href="https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/characters/donald/README.md">Donald</a>, <a href="https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/characters/zaki/README.md">Zaki</a>, <a href="https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/characters/powered_akira/README.md">Powered Akira</a></li>
 <li><a href="https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/KNOWLEDGE.md">Known problems and their fixes</a></li></ul>
 <h2>For the person who works on Skullomania or the menus</h2>
 <p>Open this folder in Claude Code and write "I want to work on Skullomania" or "I want to work on the menu themes". Testers don't need the folder <b>Claude work</b>.</p>

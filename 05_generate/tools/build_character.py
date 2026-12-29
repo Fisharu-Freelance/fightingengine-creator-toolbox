@@ -629,7 +629,8 @@ def main(path, check=False, costume=None, project=None):
     if sheet.get("motions"):
         import motions
         own_poses = motions.load(sheet["motions"], full)
-        A.add(out, full(sheet["skeleton"]), motions.apply(out, sheet, clips, json.load(open(full(sheet["skeleton"]))), full))
+        A.add(out, full(sheet["skeleton"]), motions.apply(out, sheet, clips, json.load(open(full(sheet["skeleton"]))), full,
+                                                            os.path.join(R.FE, "SDK", "Presets", "DefaultReactions")))
     if sheet.get("voice"):
         import voices
         voices.apply(out, sheet["voice"], moves, grabs, full(""))

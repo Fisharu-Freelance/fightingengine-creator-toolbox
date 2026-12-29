@@ -237,6 +237,9 @@ Loading takes up to 40 s. Set `ready_frames` and `intro_frames` in the pack's ro
 | `no gauge "easy_power"` | FightMan's jab string asks for it | keep the gauge, without colour (`supers.py`) |
 | The last hits of an automatic string miss | every hit pushes the opponent on | `chain_push` in the recipe |
 | The power bar hardly fills | `health` in formulas and conditions is a share, 0 to 1, not points | times 100 for percent (`supers.py`) |
+| Poses from the recipe's `motions` don't show for the usual hits, blocks and launches ("this build has no state hit_mid") | These states have no file in the project, they come from the engine's `SDK/Presets/DefaultReactions` | `motions.py` reads their length and motion from there |
+| My fighter's own hurt pose never shows, the opponent shows it instead | Engine rule: a hit plays the attacker's reaction, refitted to the victim (SDK guide 20) | Nothing to fix; lying, getting up and blocking are the fighter's own |
+| A launched victim's head goes through the floor | The new pose turns over in the air while only the hips follow the old flight | `motions.py`: the lowest bone stays 5 cm above the floor (`FLOOR`) |
 
 ## Linter (gen_fe.lint) checks
 State numbering/duplicates, active ranges, hitboxes registered, route targets exist, start ≤ end, single-direction arrays,

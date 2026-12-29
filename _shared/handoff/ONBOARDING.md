@@ -7,7 +7,7 @@ They touch different files, so two people can do them at the same time. One conv
 | Page | Link |
 |---|---|
 | The project | [github.com/fisharu/fightingengine-character-pipeline-v1](https://github.com/fisharu/fightingengine-character-pipeline-v1) |
-| This version, frozen for QA 2 | [branch qa/2](https://github.com/fisharu/fightingengine-character-pipeline-v1/tree/qa/2) |
+| This version, frozen for QA 3 | [branch qa/3](https://github.com/fisharu/fightingengine-character-pipeline-v1/tree/qa/3) |
 | This document, always the newest | [ONBOARDING.md](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/_shared/handoff/ONBOARDING.md) |
 | Job 1, Skullomania | [skullomania.md](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/_shared/handoff/skullomania.md), his [folder](https://github.com/fisharu/fightingengine-character-pipeline-v1/tree/main/characters/skullomania), tools for [Fighter Maker](https://github.com/fisharu/fightingengine-character-pipeline-v1/tree/main/games/fighter_maker) and [EX2 Plus](https://github.com/fisharu/fightingengine-character-pipeline-v1/tree/main/games/street_fighter_ex2_plus) |
 | Job 2, UI theme tool | [ui_themes.md](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/_shared/handoff/ui_themes.md), [what can be changed](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/_shared/ui_customisation.md), [ui_theme.py](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/05_generate/tools/ui_theme.py) |

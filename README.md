@@ -3,7 +3,7 @@
 **Goal:** a person who owns a game puts the data of one of its fighters into this pipeline and gets a fighter that plays inside
 [FightingEngine](https://fightingengine.com/docs/index.html) (0.1.0), adjusted to that engine's rules. It is built to take characters from different games.
 
-Paul (Tekken 8) and Alice (Bloody Roar Extreme) play in the engine; Skullomania (Fighter Maker, PlayStation) is out of his game and not built yet, and so is Terry Bogard (KOF: Maximum Impact, PlayStation 2). What a new character needs is in
+In the engine: Paul (Tekken 8), Alice (Bloody Roar Extreme), Terry (KOF: Maximum Impact), Donald (MUGEN), Zaki and Powered Akira (Project Justice), and five own stages (`_shared/stages.md`). Next: Skullomania (Fighter Maker, PlayStation). What a new character needs is in
 `_shared/new_character.md`; how much of the code is still tied to Tekken is in `_shared/code_map.md`.
 
 ## Where to start
