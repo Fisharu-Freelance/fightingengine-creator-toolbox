@@ -585,6 +585,18 @@
      "task": "The tool is there (`pipeline ui`) and the engine's checker accepts what it makes. What is missing is one complete theme out of original pictures and fonts that shows it. Somebody may be on it: ask in an issue.",
      "done": "The theme passes `pipeline ui check`, and every picture and font has a source and a licence.",
      "mac": "part: pictures and fonts; making and checking the theme needs Windows"
+    },
+    {
+     "id": "U2",
+     "title": "Prototype a character: pick a fighter's moves by looking at clips",
+     "needs": "ask the owner first",
+     "size": "large",
+     "read": [
+      "_shared/prototype_a_character.md"
+     ],
+     "task": "Concept only so far. First step: the trial with Paul (six slots, three clips each, a page that saves the picks). Building a fighter from the picks needs J1.",
+     "done": "Somebody picks moves in the page, runs one command, and plays the rough fighter in the editor.",
+     "mac": "part: the page and the suggestion rules; pictures of Paul's clips and the build need Windows"
     }
    ]
   }

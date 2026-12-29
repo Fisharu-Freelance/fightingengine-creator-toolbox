@@ -25,6 +25,10 @@ Written 29 December 2026, after QA 3.2. Order of the work; what each item means 
 ## 2b. Jessica, our own fighter
 The free test fighter: KOF-like rules, nothing from a game. Plan and open questions: `characters/jessica/plan.md`. First step: the KOF rules on FightMan's body without game files. Proposed place: after section 1; the user decides.
 
+## 2c. Prototype a character (idea of 29 December)
+
+A page to pick a new fighter's moves from clips, then one command for a rough playable version. Concept and order: `_shared/prototype_a_character.md` (item U2). The trial with Paul can start any time; the build needs J1.
+
 ## 3. Skullomania
 Built by the other Claude (S1). Joins the package when his own list is done; he may come before or after QA 4.
 
