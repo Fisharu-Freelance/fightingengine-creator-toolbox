@@ -69,6 +69,11 @@ split in advance.
 | `07_test/tools/simulate.py` | any | Its button names are 1-4 |
 | `03_spec/tools/read_tech_sheet.py` | Tekken 8 | Reads a character's tab of Applay's Tekken 8 Library from the web |
 | `07_test/tools/find_combo.py` | any | Timing of combos from a guide; list in `characters/<name>/combos.json` |
+| `04_blender/tools/portrait.py`, `05_generate/tools/portraits.py` | any | Character select pictures from the fighter's own model and poses (`characters/portraits.json`); the builds put them in |
+| `04_blender/tools/paint_detail.py` | any with normal maps | Paints folds and muscles from normal maps into the colour textures |
+| `05_generate/tools/select_frames.py` | any | Repairs the select screen of a match pack with more than seven portraits |
+| `07_test/players_guide/` | the six fighters of QA 3 | Player's Guide as PDF: `guide_text.py` (words), `build_guide.py`, `layout.py`, `copy_form.py` (form for writing the words by hand) |
+| `_shared/tools/items.py` | any | `pipeline items`: open items anybody can take, from `_shared/open_items.json` |
 | `07_test/tools/check_system.py` | any (Windows) | `pipeline system`: hardware, number of engines, test plan, time per area |
 | `07_test/tools/regression.py` | **mixed** | The runner: any. The cases: Paul, Alice, Terry in the file; everyone else in `characters/<name>/tests.txt` |
 

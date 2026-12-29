@@ -82,6 +82,11 @@ def main(number, pack=None, to=None):
     shutil.copy2(P.PIPE / "07_test/qa/PACKAGE_CLAUDE.md", out / "CLAUDE.md")                    # Claude Code reads it when the tester opens the folder
     guide = open(P.PIPE / "07_test/qa/START_HERE.html", encoding="utf-8").read()
     write(out / "START HERE.html", guide.replace("@@VERSION@@", line))
+    book = P.PIPE / "04_blender/renders/guide/Player's Guide.pdf"                               # made by 07_test/players_guide/build_guide.py
+    if book.exists():
+        shutil.copy2(book, out)
+    else:
+        print("no Player's Guide in the package: make it with 07_test/players_guide/build_guide.py 04_blender/renders/guide")
     write(out / "Open checklists.cmd", CMD + '"%PY%" -I "%~dp0Checklists\\program\\tools\\checklist.py" --open\npause\n', "\r\n")
     write(out / "Check files.cmd", CMD + '"%PY%" -I "%~dp0Checklists\\program\\tools\\check_files.py"\npause\n', "\r\n")
     for t in ("submit.py", "check_submission.py"):

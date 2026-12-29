@@ -14,6 +14,9 @@ It shows what would be sent. Everybody can see the name; it needn't be your real
 ```
 The first time you must sign in once: `gh auth login`. No account? Send the owner your marks and notes in a message instead.
 
+## Take an open item, with or without an AI assistant
+`.\pipeline items` lists them. How to let your Claude do one: [CONTRIBUTE_WITH_CLAUDE.md](CONTRIBUTE_WITH_CLAUDE.md).
+
 ## Changed scripts or guides
 In your clone of this repository:
 ```powershell

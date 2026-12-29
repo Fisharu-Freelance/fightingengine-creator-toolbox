@@ -93,6 +93,7 @@ def build():
         fair.apply(OUT, rules)
         gen.jump_crush(OUT)
         _load("tekken_sounds", os.path.join(PIPE, "05_generate", "tools", "tekken_sounds.py")).apply(OUT)
+        _load("portraits", os.path.join(PIPE, "05_generate", "tools", "portraits.py")).apply(OUT)
         floor.set_labels(OUT, dict(labels, tech_back="Tech in place", tech_prone_back="Tech in place (face down)"))
         errs = gen.lint(OUT, json.load(open(os.path.join(PIPE, "03_spec", "clips.json"))) + list(wall.STATES) + [bound.NAME, tailspin.NAME] + heat.CLIPS + list(floor.FLOOR_HITS) + turned.NAMES + run.NAMES + [tackle.own(c) for c in tackle.CLIPS] + [floor.KIP_UP] + reversal)
     return buf.getvalue(), len(errs)

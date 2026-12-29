@@ -19,10 +19,12 @@ Only what the engine computes is checked (states, hits, positions, health): not 
 """
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 LOCK = threading.Lock()
@@ -45,21 +47,78 @@ def save_settings(conf):
 ENGINE_GB, KEEP_GB = 4, 6                              # one engine process at its peak; what stays free for everything else
 
 
+def memory():
+    """(all, free, free including the page file) in GB; None if this system can't be asked"""
+    if os.name != "nt":
+        return None
+    import ctypes
+    m = (ctypes.c_ulonglong * 8)()                     # MEMORYSTATUSEX: two 32-bit fields (size, load), then total, available, page file total, page file available ...
+    m[0] = 64
+    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)):
+        return None
+    return m[1] / 2 ** 30, m[2] / 2 ** 30, m[4] / 2 ** 30
+
+
 def engines():
     """How many engine processes fit into the free memory. Too many, and Windows moves memory to the disk: the whole PC stalls.
     Fewer on request: "engines" in system.json (pipeline system --engines 2)."""
     cap = settings().get("engines") or 99
-    if os.name != "nt":
-        return min(cap, 4)
-    import ctypes
-    m = (ctypes.c_ulonglong * 8)()                     # MEMORYSTATUSEX: two 32-bit fields (size, load), then total, available, ...
-    m[0] = 64
-    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
-    return max(1, min(cap, (os.cpu_count() or 4) // 2, int((m[2] / 2 ** 30 - KEEP_GB) / ENGINE_GB)))
+    m = memory()
+    if not m:
+        return min(cap, 2)
+    return max(1, min(cap, (os.cpu_count() or 4) // 2, int((m[1] - KEEP_GB) / ENGINE_GB)))
 
 
 LIMIT = engines()
 SLOTS = threading.Semaphore(LIMIT)                 # shared by everything one script starts
+LEAST_GB, WAIT, GROW = 2, 600, 25                  # free memory that must be left after one more engine; seconds to wait for it; seconds an engine needs to reach its full size
+_starts, _gate = [], threading.Lock()
+
+
+def room(wait=None):
+    """Called before every engine start: waits until one more engine fits, also in the middle of a long run (the user may have opened a game).
+    Stops with a message instead of filling the memory. Engines started a moment ago count with their full size."""
+    until, told = time.time() + (WAIT if wait is None else wait), False
+    while True:
+        with _gate:
+            m = memory()
+            _starts[:] = [t for t in _starts if time.time() - t < GROW]
+            coming = len(_starts) * ENGINE_GB
+            if not m or min(m[1], m[2]) - coming >= ENGINE_GB + LEAST_GB:
+                _starts.append(time.time())
+                return
+        if time.time() > until:
+            raise SystemExit("Stopped to protect this PC: %.1f GB of memory are free and one test engine needs %d, with %d to spare. Close other programs and start again."
+                             % (min(m[1], m[2]), ENGINE_GB, LEAST_GB))
+        if not told and not coming:
+            print("waiting: only %.1f GB of memory free. Close other programs to go on." % min(m[1], m[2]), file=sys.stderr, flush=True)
+            told = True
+        time.sleep(3)
+
+
+def preflight(full=False):
+    """Is this PC up to it? -> (reasons not to start, things to know). full: the whole regression."""
+    stop, note = [], []
+    m = memory()
+    if m:
+        if min(m[1], m[2]) < ENGINE_GB + LEAST_GB:
+            stop.append("%.1f GB of memory are free (of %.0f). One test engine needs %d, and %d must stay free. Close other programs first." % (min(m[1], m[2]), m[0], ENGINE_GB, LEAST_GB))
+        note.append("memory: %.0f of %.0f GB free, so at most %d engine%s at once; checked again before every start" % (m[1], m[0], LIMIT, "" if LIMIT == 1 else "s"))
+    if os.name == "nt":
+        r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq check_match_playback.exe", "/NH"], capture_output=True, text=True, errors="replace")
+        n = r.stdout.count("check_match_playback")
+        if n and full:
+            stop.append("%d other test engine%s running already. Let them finish: two test runs at once overload the PC and disturb each other." % (n, " is" if n == 1 else "s are"))
+        import ctypes
+        b = (ctypes.c_ubyte * 12)()                    # SYSTEM_POWER_STATUS: mains (0 = battery), flags, percent ...
+        if ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(b)) and b[0] == 0:
+            (stop if full else note).append("this PC runs on battery (%d%%). Plug it in for a long run." % b[2])
+    for what, folder in {"temporary files": tempfile.gettempdir(), "test copy": copy_folder()}.items():
+        while folder and not os.path.isdir(folder) and os.path.dirname(folder) != folder:
+            folder = os.path.dirname(folder)
+        if folder and shutil.disk_usage(folder).free < 3 * 2 ** 30:
+            stop.append("less than 3 GB free on the drive for %s (%s)" % (what, os.path.splitdrive(folder)[0]))
+    return stop, note
 
 FE = os.environ.get("FE_DIR") or os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser(r"~\AppData\Local")),
                                               "Programs", "FightingEngine", "0.1.0")
@@ -206,6 +265,7 @@ def run(tests, half=0.6, p2_holds="", p1=None, p2=None, jobs=JOBS, stage=None, s
                               "expect": {"p1_states": ["idle"]}})
             json.dump({"version": 1, "cases": cases}, open(cf, "w"))
             with SLOTS:
+                room()
                 r = subprocess.run([engine, sf, p1, p2, cf, of] + (["--sound-trace"] if sounds else []),
                                    capture_output=True, text=True, creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0))
             if not os.path.exists(of):

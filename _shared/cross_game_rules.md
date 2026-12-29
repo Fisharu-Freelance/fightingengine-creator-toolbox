@@ -58,7 +58,7 @@ What happens around a break [sim]:
 - **The picture** of a wall is an ordinary part of the stage's model and stays. A stage script (`.fes`) hides it: `part.<n>.hidden = 1` once a fighter is behind the wall. Accepted by
   the stage checker, not seen in the editor yet.
 - **A drop behind the wall:** floor triangles at a lower height. With a `motions` row (`area`, `knocked`, no `ring_out`) a body knocked over the edge plays `pit_knocked` and the fight goes on below.
-  With `ring_out` in that row it loses the round instead (as in Trapped Under Ice, not tried by us).
+  With `ring_out` in that row it loses the round instead (as in Trapped Under Ice; ours: School Roof, `ring_out=True` in `stage_designs.py`, drop deeper than 2.5 m so nobody follows).
 - **Breaking through the floor itself:** no setting found.
 
 Stage with all of this: `04_blender/tools/build_dojo.py` -> `07_test/stages/Dojo`. Tests: `regression.py --only "paul break"`.

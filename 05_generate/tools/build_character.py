@@ -687,6 +687,8 @@ def main(path, check=False, costume=None, project=None):
         import held
         held.put(out, key, full(h["glb"]), h["bone"], h["clips"], h.get("turn", (0, 0, 0)), h.get("shift", (0, 0, 0)))
     publish_breaks(out, sheet)
+    import portraits
+    portraits.apply(out)
     n = len(G.lint(out))
     print("built", out, "| borrowed:", len(lines) - 6, "things, see borrowed.md | errors:", n)
     return n

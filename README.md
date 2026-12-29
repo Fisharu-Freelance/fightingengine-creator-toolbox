@@ -16,6 +16,8 @@ In the engine: Paul (Tekken 8), Alice (Bloody Roar Extreme), Terry (KOF: Maximum
 | Find out how to test on your PC | `.\pipeline system --measure` |
 | Know which tool does what | `_shared/code_map.md` |
 
+**Want to help with Claude?** [CONTRIBUTE_WITH_CLAUDE.md](CONTRIBUTE_WITH_CLAUDE.md): pick an open item, let it work, send a pull request.
+
 ## Stages
 Run one at a time. Each folder has a `CONTRACT.md` with inputs, steps, outputs and a check. Don't start a stage before the check of the
 one before has passed.

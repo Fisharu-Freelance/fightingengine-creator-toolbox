@@ -21,10 +21,10 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(HERE)), "07_test", "stages")
 FE = os.environ.get("FE_DIR") or os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "FightingEngine", "0.1.0")
 STAGE = "Dojo"
 # metres; the fight starts at x = 0 and the breakable side is +x
-LEFT, HALF = -4.0, 3.6                             # solid back wall, half the hall's depth
+LEFT, HALF = -7.0, 4.5                             # solid back wall, half the hall's depth: the size of the other stages
 # name, x, strength (100 = one hit, 200 = a hard wall: two hits). Any number of walls; the last one is the railing
-BREAKS = [("break_1", 4.0, 100), ("rail", 6.8, 100)]
-END, GARDEN_HALF, DROP = 14.7, 5.0, 1.2            # garden: far end, half its depth, how much lower it lies
+BREAKS = [("break_1", 7.0, 100), ("rail", 9.8, 100)]
+END, GARDEN_HALF, DROP = 17.7, 6.0, 1.2            # garden: far end, half its depth, how much lower it lies
 HEIGHT, RAIL = 3.0, 0.9
 BREAK_DAMAGE = 4                                   # health lost by going through, once per wall and round (Tekken 8 has 8 of 100: too much, user)
 START = 0.75
@@ -301,7 +301,7 @@ def main():
     j["environment"]["light"]["directional"] = [{"direction": [0.25, 0.93, 0.35], "color": [1.6, 1.45, 1.3]}]
     # What stands between the camera and the fighters fades out: walls, posts and beams, each piece by itself
     j["camera_occlusion"] = {"enabled": True, "margin": 0.3, "ground_height": 0.05, "fade_distance": 0.3}
-    j["environment"]["shadows"] = {"enabled": True, "direction": [0.25, 0.93, 0.35], "strength": 0.55, "extent": 12, "depth": 18, "resolution": 2048}
+    j["environment"]["shadows"] = {"enabled": True, "direction": [0.25, 0.93, 0.35], "strength": 0.55, "extent": 16, "depth": 24, "resolution": 2048}
     for p in j["model"]["parts"]:
         p.update(filter="anisotropic", cast_shadow=False, receive_shadow=p["name"].split(".")[0] in ("tatami", "boards", "garden"))
     validate_layout(j["arena"], j["player_start"])

@@ -183,7 +183,8 @@ STAGES["TempleCourt"] = dict(
 STAGES["SchoolRoof"] = dict(
     title="School Rooftop at Dusk", inspired="the schools of Rival Schools and Project Justice; home stage for Zaki and Powered Akira",
     idea="The flat roof of a high school after class, long light and a city turning on its windows. The wire fence at the right end breaks; the lower roof of the gym lies behind it.",
-    arena=dict(left=-7.5, right=7.5, half=4.6, fence="fence", second=(16, 5.6, 2.2)), light="Sunset", background=(0.45, 0.26, 0.34), fog=((0.60, 0.36, 0.38), 40, 170),
+    arena=dict(left=-7.5, right=7.5, half=4.6, fence="fence", second=(16, 5.6, 3.0)), ring_out=True,          # 3 m: from 2.5 m on the fighters don't jump after a fallen opponent
+    light="Sunset", background=(0.45, 0.26, 0.34), fog=((0.60, 0.36, 0.38), 40, 170),
     points=[((-6.5, 3.9, 2.7), (2.4, 1.8, 1.0), 6), ((11.8, 5.6, 1.5), (2.2, 1.6, .9), 7)], particles=None, floor="roof_concrete", second_floor="gym_roof", sky="dusk_sky", around="fence",
     people=[person("student_a", 1.78, "Batsu Ichimonji from Project Justice, made from the disc with pj_spectator.py.", "wipes his nose, then pumps his fist", [(-1.0, 5.4, 0, 10)]),
             person("student_b", 1.64, "Hinata Wakaba from Project Justice, made from the disc with pj_spectator.py.", "cheers with small jumps", [(1.1, 5.3, 0, -10)])],

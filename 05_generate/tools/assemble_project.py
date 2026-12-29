@@ -86,7 +86,13 @@ def fix_materials(out, baked):
     for m in mats:
         src = os.path.join(baked or "", m["name"].replace("MI_CH_", "T_FE_") + "_base.png")
         if baked and m["texture"] and os.path.exists(src):
-            shutil.copy2(src, os.path.join(out, m["texture"]))
+            normal = src.replace("_base.png", "_normal.png")
+            if os.path.exists(normal):                          # the engine's character look draws no normal maps: paint the folds and muscles in
+                sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "04_blender", "tools"))
+                import paint_detail
+                paint_detail.paint(src, normal, 0.45 if "skin" in m["name"] else 0.8).save(os.path.join(out, m["texture"]))
+            else:
+                shutil.copy2(src, os.path.join(out, m["texture"]))
         if CUTOUT.search(m["name"]):
             m.update(alpha_mode="MASK", alpha_cutoff=CUTOUT_AT)
             done.append(m["name"])

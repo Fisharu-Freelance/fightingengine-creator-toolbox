@@ -5,6 +5,8 @@
     python regression.py --accept   store the last full run (last_run.txt) as the baseline without running it again; refused if Paul was rebuilt since
     python regression.py --save     store the current results as the new baseline, after checking the changes are intended
 
+Before it starts it looks at memory, disk space, battery and other test engines, and stops if this PC is not up to it; during the run it waits when memory gets short.
+
 Run it before a batch of edits (it should print "no changes"), after every rebuild, and --save once a change is right.
 Lines hold states with frame counts and end health. Looks, sound and feel are not covered: those need the editor.
 """
@@ -232,23 +234,23 @@ RESPLAT = {                                        # in the test cage
     "1+2, qcf+1, qcf+3+4, d+1+2": "n:14 1+2:3 n:48 " + _Q + "f+1:3 n:38 " + _Q + "f+3+4:3 n:50 d+1+2:3 n:150",
     "only once per combo": "n:14 1+2:3 n:48 " + (_Q + "f+1:3 n:36 ") * 3 + "n:120",
 }
-# in the dojo (build_dojo.py): a breakable wall at 4, a railing at 6.8 with a drop behind it. "hard": the same stage with a hard
+# in the dojo (build_dojo.py): a breakable wall at 7, a railing at 9.8 with a drop behind it. "hard": the same stage with a hard
 # wall (two hits), see hard_dojo(). name: (inputs, shift). The end position shows on which side of the wall the opponent is.
 BREAK = {
-    "1+2 breaks": ("n:14 1+2:3 n:150", 2.9),
-    "f+3,2 breaks": ("n:14 f+3:3 n:15 2:3 n:120", 2.9),
-    "df+1,1,2 breaks": ("n:14 df+1:3 n:12 1:3 n:12 2:3 n:120", 2.9),
-    "qcf+2 starts Heat, then breaks": ("n:14 d:2 df:2 f:2 f+2:3 n:170 f:20 d:2 df:2 f:2 f+2:3 n:130", 2.9),
-    "1+2 blocked": ("n:14 1+2:3 n:120 | b:200", 2.9),
-    "df+2 only splats": ("n:14 df+2:3 n:150", 2.9),
-    "4 on counter hit breaks": ("n:14 4:3 n:130 | n:14 df+2:3 n:130", 2.9),
-    "4 only hits": ("n:14 4:3 n:130", 2.9),
-    "db+2 (tornado) doesn't": ("n:14 db+2:3 n:130", 2.9),
-    "on the wall doesn't": ("n:14 df+2:3 n:27 f:6 n:2 f:4 b+1+2:3 n:130", 2.9),
+    "1+2 breaks": ("n:14 1+2:3 n:150", 5.9),
+    "f+3,2 breaks": ("n:14 f+3:3 n:15 2:3 n:120", 5.9),
+    "df+1,1,2 breaks": ("n:14 df+1:3 n:12 1:3 n:12 2:3 n:120", 5.9),
+    "qcf+2 starts Heat, then breaks": ("n:14 d:2 df:2 f:2 f+2:3 n:170 f:20 d:2 df:2 f:2 f+2:3 n:130", 5.9),
+    "1+2 blocked": ("n:14 1+2:3 n:120 | b:200", 5.9),
+    "df+2 only splats": ("n:14 df+2:3 n:150", 5.9),
+    "4 on counter hit breaks": ("n:14 4:3 n:130 | n:14 df+2:3 n:130", 5.9),
+    "4 only hits": ("n:14 4:3 n:130", 5.9),
+    "db+2 (tornado) doesn't": ("n:14 db+2:3 n:130", 5.9),
+    "on the wall doesn't": ("n:14 df+2:3 n:27 f:6 n:2 f:4 b+1+2:3 n:130", 5.9),
     "hard wall once": ("n:14 1+2:3 n:150", "hard"),
     "hard wall twice": ("n:14 1+2:3 n:170 f:30 n:5 1+2:3 n:130", "hard"),
-    "railing, follow down": ("n:14 1+2:3 n:60 f:120 n:20", 5.7),
-    "railing, no input": ("n:14 1+2:3 n:240", 5.7),
+    "railing, follow down": ("n:14 1+2:3 n:60 f:120 n:20", 8.7),
+    "railing, no input": ("n:14 1+2:3 n:240", 8.7),
 }
 
 
@@ -438,8 +440,8 @@ def suites():
     grounded.update({"paul tailspin " + k: v for k, v in TAILSPIN.items()})
     return [({"paul " + k: v for k, v in moves.items() if v}, 0.6, "fightman"), (special, 0.6, "fightman"),
             ({"paul tech list " + k: v for k, v in TECH_LIST.items()}, 0.4, "dummy"), ({"paul resplat " + k: v for k, v in RESPLAT.items()}, 0.4, "dummy", 2.7),
-            ({"paul wall " + k: v for k, v in WALL.items()}, 0.5, "dummy", 2.7), *[({"paul break " + k: v for k, (v, y) in BREAK.items() if y == x}, 0.6, "dummy", 2.9 if x == "hard" else x, hard_dojo() if x == "hard" else M.DOJO)
-              for x in (2.9, "hard", 5.7)], ({"paul carry " + k: v for k, v in CARRY.items()}, 0.5, "dummy", 1.1),
+            ({"paul wall " + k: v for k, v in WALL.items()}, 0.5, "dummy", 2.7), *[({"paul break " + k: v for k, (v, y) in BREAK.items() if y == x}, 0.6, "dummy", 5.9 if x == "hard" else x, hard_dojo() if x == "hard" else M.DOJO)
+              for x in (5.9, "hard", 8.7)], ({"paul carry " + k: v for k, v in CARRY.items()}, 0.5, "dummy", 1.1),
             (grounded, 0.4, "dummy"), (combos(), 0.4, "dummy"), ({"paul guard " + k: v for k, v in GUARD.items()}, 0.5, PAUL),
             ({"paul " + k: v for k, v in STEPS.items()}, 0.6, "dummy"),
             ({"paul crush " + k: v for k, v in CRUSH.items()}, 0.4, PAUL),
@@ -496,7 +498,7 @@ def report(only=""):
 
 if __name__ == "__main__":
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else ""
-    stray = [x for x in sys.argv[1:] if x not in ("--only", "--save", "--accept") and x != only]
+    stray = [x for x in sys.argv[1:] if x not in ("--only", "--save", "--accept", "--anyway") and x != only]
     if stray:
         raise SystemExit("unknown: %s (part of the suite: --only TEXT)" % " ".join(stray))
     if "--accept" in sys.argv:
@@ -506,6 +508,10 @@ if __name__ == "__main__":
         open(BASE, "w", encoding="utf-8", newline="\n").write(text)
         print("accepted %d results" % len(text.splitlines()))
         raise SystemExit
+    stop, note = M.preflight(full=not only)
+    print("\n".join("This PC: " + x for x in note), flush=True)
+    if stop and "--anyway" not in sys.argv:
+        raise SystemExit("Not started, to protect this PC:\n  " + "\n  ".join(stop) + "\nIf you are sure: the same command with --anyway (the memory is still watched during the run).")
     began = time.time()
     now = report(only)
     if not only:

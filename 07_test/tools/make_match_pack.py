@@ -13,7 +13,7 @@ from pathlib import Path
 
 FE = Path(os.environ.get("FE_DIR") or os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "FightingEngine", "0.1.0"))
 PIPE = Path(__file__).resolve().parents[2]
-FIGHTERS = [("Paul", "Paul"), ("Alice", "Alice"), ("Alice-2", "Alice 2"), ("Terry", "Terry"), ("Terry-2", "Terry 2"), ("Donald", "Donald"), ("Zaki", "Zaki"), ("PoweredAkira", "Powered Akira"), ("TekkenDummy", "Tekken Dummy")]     # project, name shown; first two = first match
+FIGHTERS = [("Paul", "Paul"), ("Alice", "Alice"), ("Terry", "Terry"), ("Donald", "Donald"), ("Zaki", "Zaki"), ("PoweredAkira", "Powered Akira"), ("TekkenDummy", "Tekken Dummy")]     # project, name shown; first two = first match
 STAGES = [(PIPE / "07_test/stages/Dojo", "Dojo"), (PIPE / "07_test/stages/TestCage", "Test Cage"), *[(PIPE / "07_test/stages" / s, n) for s, n in (("SchoolRoof", "School Roof"), ("NeonAlley", "Neon Alley"), ("FreightTrain", "Freight Train"), ("TempleCourt", "Temple Court"), ("MoonFlowers", "Moon Flowers"))], (FE / "Stages/TrappedUnderIce", "Trapped Under Ice")]
 
 
@@ -41,6 +41,9 @@ def main(out):
                              opponent=sheets[1], stage=stages[0], screenpack=None, extra_fighters=sheets[2:], extra_stages=stages[1:],
                              fighter_names=[n for _, n in FIGHTERS[2:]], stage_names=[n for _, n in STAGES[1:]], player_name=FIGHTERS[0][1],
                              cancelled=lambda: False, progress=lambda *a: print("%4d s" % (time.time() - t), *a, flush=True))
+    sys.path.insert(0, str(PIPE / "05_generate" / "tools"))
+    import select_frames
+    select_frames.apply(str(out))
     size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
     print("made", out, "| %d MB" % (size / 1e6), "|", {k: v for k, v in result.items() if k in ("matches", "made_with", "selection")} if isinstance(result, dict) else result)
 

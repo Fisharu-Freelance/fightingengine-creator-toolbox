@@ -13,6 +13,7 @@ Goal: anyone with a game's files can turn one of its fighters into a FightingEng
 | A fighting game term (frame trap, spacing trap, combo ...) | `_shared/terms.md`, then the glossary it links | |
 | Title screen, fonts, logos, menus, fight UI, portraits | `_shared/ui_customisation.md` | character files |
 | Which game or fighter to import next | `games/CANDIDATES.md`, `characters/donald/plan.md` | |
+| Somebody wants to help with an open item | `CONTRIBUTE_WITH_CLAUDE.md`, then `python pipeline.py items <id>` | everything the item does not name |
 | Give work to a second computer or account | `_shared/handoff/` | |
 | Fighters of different games in one match, breakable walls | `_shared/cross_game_rules.md` | character files |
 | Use a mechanic in another game or fighter | `_shared/mechanics_catalogue.md`, then only the tool it names | |

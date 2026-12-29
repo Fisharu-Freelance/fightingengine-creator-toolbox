@@ -474,6 +474,8 @@ def rules(name, j, tex, stage):
         j["hazards"] = [dict(name="break_1", low=[R + 0.3, -half2], high=[R + 1.4, half2], damage=BREAK_DAMAGE, only_when_hit=True, uses=1)]
         if drop >= 0.3:
             j["motions"] = [dict(name="ledge", area=[[R + 0.15, -half2], [end, -half2], [end, half2], [R + 0.15, half2]], knocked="pit_knocked", clearance=1.1, look_over=0, call_at=-drop - 5, call_after=36)]
+            if d.get("ring_out"):                      # falling loses the round; without it the fight goes on below
+                j["motions"][0].update(fall="pit_fall", ring_out="pit_out", win="pit_win", call_at=-1.4)
         S["floor_height"] = -drop
     S.update(half_x=max(-L, x1), half_z=h, ground_policy="map", floor_triangles=tri, outline=outline, edges=["wall"] * len(outline))
     E, (amb, main, az, el, second) = j["environment"], MOODS[d["light"]]
