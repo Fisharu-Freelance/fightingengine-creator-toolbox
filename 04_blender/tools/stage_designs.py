@@ -12,10 +12,10 @@ TAIL = (" Single isolated object, centered, no ground, no background, no people,
         "back and sides fully modeled. Clean solid shapes, no loose floating parts, readable from 8 meters. Realistic stylized 3D fighting game look.")
 
 
-def asset(name, size, triangles, text, sketch, places, glow=0):
+def asset(name, size, triangles, text, sketch, places, glow=0, tint=None):
     text += TAIL
     assert len(text) <= 800, (name, len(text))                    # Meshy's limit
-    return dict(name=name, size=size, triangles=triangles, text=text, sketch=sketch, places=places, glow=glow)
+    return dict(name=name, size=size, triangles=triangles, text=text, sketch=sketch, places=places, glow=glow, tint=tint)
 
 
 PERSON = (" Full body, standing in A-pose with arms away from the body, legs slightly apart, hands empty, face visible and looking straight ahead. "
@@ -45,7 +45,7 @@ STAGES = {}
 STAGES["NeonAlley"] = dict(
     title="Neon Rain Alley", inspired="the back streets of Street Fighter and Final Fight",
     idea="An alley between two shopfronts, wet asphalt full of pink and cyan light. A wire fence at the right end breaks; behind it lies a loading yard.",
-    arena=dict(left=-7, right=7, half=4.5, fence="fence", second=(13, 4.5, 0)), light="Neon", background=(0.03, 0.02, 0.07), fog=((0.09, 0.05, 0.16), 14, 60),
+    arena=dict(left=-7, right=7, half=4.5, fence="fence", second=(13, 4.5, 0)), light="Neon", background=(0.03, 0.02, 0.07), fog=((0.09, 0.05, 0.16), 14, 180),
     points=[((-4.5, 3.9, 2.6), (3.0, 0.25, 1.5), 7), ((1.5, 3.9, 3.0), (0.2, 2.0, 3.0), 7), ((5.5, 3.9, 2.4), (3.0, 1.2, 0.2), 6), ((-2, -4.1, 3.2), (0.5, 0.5, 2.6), 7), ((10.5, 0, 3.5), (1.6, 1.7, 2.0), 8)],
     particles="rain", floor="wet_asphalt", second_floor="wet_asphalt", sky="neon_sky", flicker="sign_tall",
     people=[person("noodle_cook", 1.7, "Middle-aged noodle cook with rolled-up white shirt, dark apron and a towel tied around the head.", "calm idle, arms crossed or looking around", [(2.2, 4.65, 0, -10)])],
@@ -122,14 +122,14 @@ def _ring(n, r0, r1, seed, z=0, s0=.8, s1=1.25, gap=None):
 STAGES["MoonFlowers"] = dict(
     title="Flower Field under the Giant Moon", inspired="the moonlit flower field of Tekken Tag Tournament",
     idea="An endless field of pale flowers, a moon that fills a third of the sky, drifting petals. No walls: pure footwork and spacing.",
-    arena=dict(left=-22, right=22, half=22), light="Moonlight", background=(0.03, 0.05, 0.12), fog=((0.10, 0.15, 0.30), 30, 110), points=[], particles="petals",
+    arena=dict(left=-22, right=22, half=22), light="Moonlight", background=(0.03, 0.05, 0.12), fog=((0.10, 0.15, 0.30), 30, 260), points=[], particles="petals",
     floor="flower_carpet", floor_edge=70, sky="moon_sky", moon=dict(at=(10, 88, 25), radius=21),
     assets=[
         asset("flowers_a", (1.0, 1.0, 0.35), 900, "Low dense clump of white and pale blue wildflowers with short green leaves, round cushion shape, thick simple petals, flat bottom.",
               [("c", 0, 0, 0, .45, .16, "#2f5a48", .35)] + [("s", x, y, .22, .07, c) for x, y, c in ((-.25, -.1, "#e9f0ff"), (0, -.25, "#cfdcff"), (.25, 0, "#ffffff"), (-.05, .2, "#dfe6ff"), (.12, .05, "#f7f9ff"))],
-              _ring(70, 2.5, 24, 1, s0=.7, s1=1.1)),
+              _ring(70, 6.5, 26, 1, s0=.7, s1=1.1), tint=(.42, .55, .85)),
         asset("flowers_b", (1.2, 1.2, 0.6), 1200, "Clump of taller pink and violet cosmos-like flowers with slender but solid stems and leaves, natural round shape, flat bottom.",
-              [("c", 0, 0, 0, .5, .3, "#2c5140", .3)] + [("s", x, y, .45, .09, c) for x, y, c in ((-.3, 0, "#d58be0"), (.05, -.3, "#f0a6cf"), (.3, .1, "#b98cf0"), (0, .25, "#e6b3ea"))], _ring(60, 9, 30, 2)),
+              [("c", 0, 0, 0, .5, .3, "#2c5140", .3)] + [("s", x, y, .45, .09, c) for x, y, c in ((-.3, 0, "#d58be0"), (.05, -.3, "#f0a6cf"), (.3, .1, "#b98cf0"), (0, .25, "#e6b3ea"))], _ring(60, 9, 30, 2), tint=(.55, .55, .9)),
         asset("ruin_arch", (5.0, 1.6, 5.5), 7000, "Broken ancient stone arch, one side collapsed, weathered pale stone blocks with moss and small vines, solid heavy base.",
               [("b", -1.9, 0, 0, 1.1, 1.3, 4.6, "#8b94a8"), ("b", 1.9, 0, 0, 1.1, 1.3, 3, "#7e879c"), ("b", -.7, 0, 4.2, 3.2, 1.3, 1, "#98a1b5")], [(-14, 27, 0, 15, 1), (27, -13, 0, 260, 1)]),
         asset("stone_pillar", (1.0, 1.0, 3.2), 1500, "Single broken ancient stone column, weathered pale stone, cracked top, moss at the base.",

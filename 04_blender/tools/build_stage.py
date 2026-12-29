@@ -25,6 +25,7 @@ from stage_designs import STAGES  # noqa: E402
 OUT = os.path.join(os.path.dirname(os.path.dirname(HERE)), "07_test", "stages")
 FE = os.environ.get("FE_DIR") or os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "FightingEngine", "0.1.0")
 ROOM = 4.5                                         # least depth of a fighting area, see layout()
+SKY = 130                         # metres from the middle to the sky picture
 BREAK_DAMAGE = 4                                   # as in build_dojo.py
 LARGEST = 2048                                     # pictures on models
 # the editor's light moods (View > Stage Settings > Lights), the bright ones toned down after photos with render_stage.exe: ambient, main light, its side and height, second light
@@ -287,6 +288,13 @@ def scene(name, tex, blend, pictures):
                 if max(t.image.size) > LARGEST:
                     f = LARGEST / max(t.image.size)
                     t.image.scale(int(t.image.size[0] * f), int(t.image.size[1] * f))
+                if a.get("tint") and t.image.colorspace_settings.name == "sRGB":      # colour pictures only, no normal or roughness maps
+                    import numpy as np
+                    px = np.empty(len(t.image.pixels), "f4")   # colours for daylight in a night stage
+                    t.image.pixels.foreach_get(px)
+                    px.reshape(-1, 4)[:, :3] *= a["tint"]
+                    t.image.pixels.foreach_set(px)
+                    t.image.pack()
             if a["glow"] and m and m.use_nodes:
                 b = next((q for q in m.node_tree.nodes if q.type == "BSDF_PRINCIPLED"), None)
                 if b and b.inputs["Base Color"].links:
@@ -308,7 +316,7 @@ def scene(name, tex, blend, pictures):
     if "ground" in d:
         g, z, _ = d["ground"]
         mesh("ground", [floor(-170, 170, -170, 170, z, 14)], material(g, picture=pic(g)))
-    ring = [(130 * math.cos(a), 130 * math.sin(a)) for a in (2 * math.pi * i / 48 for i in range(49))]
+    ring = [(SKY * math.cos(a), SKY * math.sin(a)) for a in (2 * math.pi * i / 48 for i in range(49))]
     mesh("sky", [([(*ring[i], -45), (*ring[i + 1], -45), (*ring[i + 1], 135), (*ring[i], 135)], [(-i / 48, 0), (-(i + 1) / 48, 0), (-(i + 1) / 48, 1), (-i / 48, 1)], (-ring[i][0], -ring[i][1], 0)) for i in range(48)],
          material(d["sky"], picture=pic(d["sky"]), glow=1.0, rough=1.0, own_light=True))
     if "moon" in d:
@@ -426,6 +434,8 @@ def layout(d):
         end, half2, drop = A["second"]
         areas.append(("the second area", A["right"] + (1.1 if drop else 0.1), end, half2, -drop))      # a fall ends 1.1 m behind the ledge
     out += ["%s is only %.1f m deep from the middle to the wall (at least %.1f)" % (n, h, ROOM) for n, _, _, h, _ in areas if h < ROOM]
+    if d["fog"][2] <= SKY:
+        out.append("the fog is complete at %g m, the sky picture stands at %d m: nobody sees it" % (d["fog"][2], SKY))
     for a in d["assets"]:
         for x, y, z, turn, size in a["places"]:
             c, s = abs(math.cos(math.radians(turn))), abs(math.sin(math.radians(turn)))

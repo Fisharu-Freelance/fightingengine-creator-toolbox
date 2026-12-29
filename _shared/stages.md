@@ -15,6 +15,8 @@ playable stage at once, with simple bodies as stand-ins, and swaps each stand-in
 
 **Look at the engine's picture after every build** (`pictures/<stage>_engine.jpg`): a single line in a floor picture repeats with every tile (a road line every 4 m looks like a parking lot); a mesh finer than about 15 cm flickers and hides the onlookers behind it; nobody should stand behind a fence post.
 
+**Colour and sky:** a piece with daylight colours in a night stage gets `tint=(r, g, b)` in its `asset(...)`. The fog has to end beyond the sky picture (130 m), or the sky is one flat colour; `--check` says so.
+
 **Pieces from the games:** `pj_stage.py` (Project Justice), `kofmi_stage.py` (KOF). Sources chosen: SchoolRoof and TempleCourt from Project Justice (13, 15), NeonAlley (st11, st04), FreightTrain (st07, st12) and MoonFlowers (st10, st05) from KOF. Tekken 8's files are encrypted and stay closed.
 
 **With Meshy Desktop:** its agent reads and writes files in its project folder. Put the work order into `FROM_CLAUDE.md` there (piece, size, triangles, source, where to save) and tell it in the chat to read it; it answers in `TO_CLAUDE.md` and saves finished pieces to `07_test/stages/assets/<stage>/`. Meshy also has an official MCP server for Claude Code (docs.meshy.ai): it starts generations with the same credits, but doesn't reach the desktop agent.
