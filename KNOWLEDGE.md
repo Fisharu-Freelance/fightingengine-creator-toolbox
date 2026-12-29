@@ -113,6 +113,7 @@ Loading takes up to 40 s. Set `ready_frames` and `intro_frames` in the pack's ro
 | Symptom | Cause | Fix (where) |
 |---|---|---|
 | Marks on a test checklist are gone after reopening | the app opens a local .html as a temporary page; its browser storage is thrown away | open it with `.\pipeline checklist`, which saves each mark in `characters/<name>/test_results.json` (`07_test/tools/checklist.py`) |
+| Bloody Roar: a string stops halfway or gives another move (P,K,P,2K after K; 3K,K,4K gave 3K,K,K) | a string list also counts when its first move came out inside another string | `tree()` in `games/bloody_roar_extreme/tools/bre_system.py` joins them; air attacks stay as listed |
 | "Character exceeds GPU palette capacity" | 545 bones | trimmed to 239 in the .blend |
 | "action channel does not belong to this rig" | orphan fcurves after bone trim | removed orphans; restore FE Common Idle from backup if emptied |
 | Editor import makes a bare sheet | New Character Sheet only binds idle | `assemble_project.py` merges FightMan's sheet |

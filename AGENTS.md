@@ -10,6 +10,7 @@ Goal: anyone with a game's files can turn one of its fighters into a FightingEng
 | Damage between games, fairness settings | `_shared/fairness/README.md` | character files |
 | Fireballs, tatsus, dragon punches, supers, command inputs | `_shared/2d_style_moves.md` | |
 | Jump-ins against fighters without an anti-air | `_shared/anti_air.md` | character files |
+| A fighting game term (frame trap, spacing trap, combo ...) | `_shared/terms.md`, then the glossary it links | |
 | Title screen, fonts, logos, menus, fight UI, portraits | `_shared/ui_customisation.md` | character files |
 | Which game or fighter to import next | `games/CANDIDATES.md`, `characters/donald/plan.md` | |
 | Give work to a second computer or account | `_shared/handoff/` | |

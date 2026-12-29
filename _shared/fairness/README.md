@@ -75,10 +75,13 @@ A list with the total damage of each combo is enough (`"total"`). The factor com
 Bloody Roar fighters change form in every match, so it is three as a human and three as a beast: 28% of the bar on average, Paul 27%. **Factor 0.997.** Without the human string that ends by transforming
 it would be 1.04. Hyper Beast (up to 45%) is left out, as Heat is for Paul.
 
-**The check still fails, and the factor is not the reason:** Paul's combos do 29 to Alice, hers 9 to 13 to Paul as a human and 23 as the rabbit. Of the player's strings only 4P,K connects fully in the simulator.
-In the others the opponent is free for 1 to 12 frames between two hits and can block. That follows from the original's own stun (stun + 6 frames, checked against the wiki), and the player's totals show no
-combo scaling (always 0.84 x the plain sum), which fits strings that can be blocked. Open question to the player: is the rest of P,K,P,2K or 3P,P,P,2K blocked if the opponent holds guard after the first hit?
-If not, our stun or the start of the follow-ups is a few frames off. Don't raise the damage before that is answered.
+**The check still fails, and the factor is not the reason:** Paul's damage comes from combos, Alice's from **traps** (terms in `_shared/terms.md`). Measured on 28 December 2026, Alice against Alice:
+- Most of the player's strings are frame traps, also after a hit: the victim is free for 1 to 7 frames, fewer than the 9 of the fastest jab. Pressing jab in P,K,P,2K or 3P,P,P,2K gets hit by the next one; guarding works, but the last kick is low and beats a standing guard.
+- 2P,2K,2K leaves 2 and 9 to 11 frames: only a crouching guard stops the last kick. 3K,K,4K leaves 2: a standing guard blocks the 4K. 4P,K is the only true combo of the list.
+- K, P,K and 4P,K stopped on block are spacing traps against a jab: 1.5 to 1.6 m away it misses. Longer attacks were not tried.
+- It follows from the original's stun (stun + 6 frames, checked against the wiki). The player's totals, always 0.84 x the plain sum, are then the damage when the opponent gets caught by every hit.
+
+So don't raise her damage and don't close the gaps. Traps stand under `"frame_traps"` in `fairness_combos.json` and are not compared. Open: how often a trap catches somebody decides her real strength, and only matches between people show that.
 
 ## A new game
 Copy a `games/<game>/damage_rules.json` and fill it in; the fields are explained at the top of `fairness.py`. Virtua Fighter 5 is an example.

@@ -220,6 +220,16 @@ class System:
             have = kids.setdefault(path, [])
             if item not in have:
                 have.append(item)
+        lists, todo = {k: list(v) for k, v in kids.items()}, [(p[0],) for p in kids]
+        while todo:                          # a list also counts when its first move came out inside another string: P,K then goes on like K (P,K,P,2K)
+            path = todo.pop()
+            if path[-1] not in path[:-1] and self.moves[path[0]]["from"] != "air":       # air attacks: only as listed, their lists would go round in circles
+                for i in range(1, len(path)):
+                    for item in lists.get(path[i:], []):
+                        have = kids.setdefault(path, [])
+                        if item[0] not in [x[0] for x in have]:                          # the string's own list goes first
+                            have.append(item)
+            todo += [path + (x[1],) for x in kids.get(path, []) if len(path) < 12]
         return kids
 
     def names(self, kids, pre="a_"):
