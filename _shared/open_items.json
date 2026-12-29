@@ -1,5 +1,5 @@
 {
- "_about": "Open items other people can take. Shown by `pipeline items`. Order inside a group = priority; Paul is the baseline and goes first. Before new fighters: the six we have, looking 100 % right (faces, hands, hair, clothes, everything they fight with visible). needs: nothing | engine (FightingEngine 0.1.0 and the QA package) | game: <name> (your own copy) | QA package. The owner removes an item when its pull request is merged.",
+ "_about": "Open items other people can take. Shown by `pipeline items`. Order inside a group = priority; Paul is the baseline and goes first. State: 29 December 2026, version QA 3.2. Before new fighters: the six we have, looking 100 % right (faces, hands, hair, clothes, everything they fight with visible). needs: nothing | engine (FightingEngine 0.1.0 and the QA package) | game: <name> (your own copy) | QA package. The owner removes an item when its pull request is merged.",
  "groups": [
   {
    "name": "Paul",
@@ -85,14 +85,14 @@
     },
     {
      "id": "A1",
-     "title": "Alice: combos of the list that don't connect yet",
+     "title": "Alice: combos of the list that don't connect or were never tried",
      "needs": "engine",
      "size": "medium",
      "read": [
       "characters/alice/combos.md",
       "games/bloody_roar_extreme/notation.md"
      ],
-     "task": "H3 to H6 and B1 to X5: find out per combo whether the timing, a missing rule or the list is wrong.",
+     "task": "H1 and H2 connect. H3 to H6 were tried and combos.md says where they fail: repair the timing or show that the list is wrong. B2 to B5 and X1 to X5 were never tried. B1 needs 8B as a hit grab first.",
      "done": "The last column of combos.md is filled in for each combo you tried."
     },
     {
@@ -132,7 +132,7 @@
       "games/kof_maximum_impact/system_mechanics.md",
       "characters/terry/edit_list.md"
      ],
-     "task": "The game slows down after some hits. The files don't tell which. Find out from guides or from your own recordings.",
+     "task": "The game slows down after some hits. The files don't tell which. Find out from guides or from your own recordings. An AI helper of the owner looks at this on 30 December 2026: ask in an issue before you start.",
      "done": "List of the moves and the length in frames, with the source."
     },
     {
@@ -197,7 +197,7 @@
      "read": [
       "characters/donald/plan.md"
      ],
-     "task": "His moves come from other 2D fighting games. Known: 4 = Slayer's 6P, f+4 = Sol's 6H, cutter = Rugal's Genocide Cutter. Name the others.",
+     "task": "His moves come from other 2D games. The table 'Source moves' in plan.md names four things so far; 15 rows still say 'open', for example the side kick, the scorpion kick, the slide on the hands and the air moves. Name them.",
      "done": "Rows in the table 'Source moves' with a link or the reason you are sure."
     }
    ]
@@ -227,7 +227,7 @@
       "_shared/fairness/README.md",
       "games/_template/system_mechanics.md"
      ],
-     "task": "How does damage shrink during a combo, and how many hits knock out? Needed so that Zaki's and Akira's damage is no longer provisional.",
+     "task": "How does damage shrink during a combo, and how many hits knock out? Needed so that Zaki's and Akira's damage is no longer provisional. An AI helper of the owner looks at this on 30 December 2026: ask in an issue before you start.",
      "done": "Numbers with a source for each, in games/project_justice/system_mechanics.md (new, from the template). Unknown stays 'unknown'."
     },
     {
@@ -279,6 +279,61 @@
      ],
      "task": "In the original she can steer it.",
      "done": "A test in characters/powered_akira/tests.txt. Tests before and after give the same results except where the change is meant, and the edit list has a new row."
+    },
+    {
+     "id": "Z7",
+     "title": "Combos of the original for Zaki and Powered Akira",
+     "needs": "engine",
+     "size": "medium",
+     "read": [
+      "characters/zaki/fairness_combos.json",
+      "characters/powered_akira/fairness_combos.json",
+      "games/project_justice/format.md"
+     ],
+     "task": "Their combos here were found in the simulator. Try the routes players use in the original and find out per route whether the timing, a missing rule or the source is wrong.",
+     "done": "A list with source, inputs, hits and damage, and the reason for each one that fails."
+    }
+   ]
+  },
+  {
+   "name": "Jessica, our own fighter: free for everybody, nothing from a game",
+   "items": [
+    {
+     "id": "J1",
+     "title": "KOF rules without KOF files",
+     "needs": "engine (no game)",
+     "size": "large",
+     "read": [
+      "characters/jessica/plan.md",
+      "games/kof_maximum_impact/tools/kofmi_system.py",
+      "games/kof_maximum_impact/system_mechanics.md"
+     ],
+     "task": "Step 2 of the plan. The system reads tables but takes hit reactions, flights and effects from Terry's clips. Let it borrow FightingEngine's reactions instead, with the sample fighter as a stand-in body. The owner's Claude starts in January 2027: ask first.",
+     "done": "1, 2, Harbor Rush, hop, run and one super work in the simulator in a copy without game files, and Terry's tests are unchanged."
+    },
+    {
+     "id": "J2",
+     "title": "Clips from CC0 libraries: walk, run, jumps, rolls",
+     "needs": "nothing (Blender)",
+     "size": "medium",
+     "read": [
+      "characters/jessica/plan.md",
+      "02_normalize/CONTRACT.md",
+      "_shared/2d_style_moves.md"
+     ],
+     "task": "Look through the two CC0 libraries named in section 4b, list the clips that fit her idle, walk, run, jumps and rolls, and write a converter to our clip format. Attacks are posed by the owner's Claude; the body is made by the owner.",
+     "done": "A table (clip, library, licence, use) and the converter. Ask the owner before adding clip files."
+    },
+    {
+     "id": "J3",
+     "title": "Voice and sounds that may be passed on",
+     "needs": "nothing",
+     "size": "small",
+     "read": [
+      "characters/jessica/plan.md"
+     ],
+     "task": "Find shouts of an adult woman, hits and swings under CC0. For each: link, author, licence, and what it fits (light, heavy, hurt, KO, win).",
+     "done": "A table in characters/jessica/, at least 12 sounds, every licence seen on the source's own page."
     }
    ]
   },
@@ -306,7 +361,7 @@
       "games/virtua_fighter_4_evolution/format.md",
       "games/_template/system_mechanics.md"
      ],
-     "task": "Write system_mechanics.md for the game: guard, throw escapes, evade, health, combo rules, falling, getting up. All three fighters need it.",
+     "task": "Write system_mechanics.md for the game: guard, throw escapes, evade, health, combo rules, falling, getting up. All three fighters need it. An AI helper of the owner looks at this on 30 December 2026: ask in an issue before you start.",
      "done": "Every rule with a number and a source; what is unknown says so."
     },
     {
@@ -415,7 +470,7 @@
       "games/street_fighter_4/game.md",
       "games/street_fighter_3_third_strike/game.md"
      ],
-     "task": "Which open tools read models or sprites, motions and move data, and from which release? Compare Ryu and Ken as first choice for Street Fighter 4.",
+     "task": "Which open tools read models or sprites, motions and move data, and from which release? Compare Ryu and Ken as first choice for Street Fighter 4. An AI helper of the owner looks at this on 30 December 2026: ask in an issue before you start.",
      "done": "Both game.md files filled in: tool, licence, what it reads, what is missing, each with a link."
     }
    ]
@@ -432,7 +487,7 @@
       "CONTRIBUTING.md",
       "07_test/qa/START_HERE.html"
      ],
-     "task": "A person plays, Claude opens the lists and writes the marks down. Never tick something nobody has played.",
+     "task": "Version QA 3.2. A person plays, Claude opens the lists and writes the marks down. Never tick something nobody has played. Look especially at the air throws of Zaki, Akira and Donald and at breaking throws (D or F): both are new and were only checked in the simulator.",
      "done": "Sent with 'Send results.cmd'."
     },
     {
@@ -449,16 +504,16 @@
     },
     {
      "id": "Q3",
-     "title": "Follow the by-hand guide as a newcomer and repair unclear steps",
-     "needs": "nothing",
-     "size": "small",
+     "title": "Rebuild a fighter on a fresh PC by following the README",
+     "needs": "game: Bloody Roar Extreme, KOF Maximum Impact or Project Justice",
+     "size": "medium",
      "read": [
       "README.md",
       "_shared/by_hand.md",
-      "_shared/new_character.md"
+      "characters/zaki/remake.md"
      ],
-     "task": "Read them as if you had never seen the project. Repair what is unclear, wrong or missing; don't make them longer.",
-     "done": "Every changed sentence checked against the script it describes; links work."
+     "task": "The guides were read through once and repaired, and five fighters build in a copy without Paul's files. Nobody has yet gone the whole way on another computer: extract, Blender, build. Do it with one fighter exactly as the README says, and repair what is unclear or wrong.",
+     "done": "The build ends with 'errors: 0' and the counts match the fighter's remake.md; every place where you got stuck is repaired in the guide."
     },
     {
      "id": "Q4",
@@ -468,8 +523,45 @@
      "read": [
       "07_test/tools/check_submission.py"
      ],
-     "task": "Make harmless made-up files (motion-like numbers, a key-like string, a normal guide) and see that each is judged rightly. Report or repair gaps. Never use real game data.",
+     "task": "Make harmless made-up files (motion-like numbers, a key-like string, a normal guide) and see that each is judged rightly. Report or repair gaps. Never use real game data. An AI helper of the owner looks at this on 30 December 2026: ask in an issue before you start.",
      "done": "A small test script that runs with plain Python and passes; the check still accepts the whole repository."
+    },
+    {
+     "id": "Q5",
+     "title": "Training Dummy: play it in the editor",
+     "needs": "engine (no game, no QA package)",
+     "size": "small",
+     "read": [
+      "README.md",
+      "05_generate/tools/training_drills.py"
+     ],
+     "task": "Build it with `pipeline dummy`. It was only checked with two attacks in the simulator. Try the four buttons, the techs and all nine drills (H next, Y back, T off).",
+     "done": "A list of what works and what doesn't, or the repair."
+    },
+    {
+     "id": "Q6",
+     "title": "Training Dummy: throw, launcher and getting-up kicks of its own",
+     "needs": "engine (no game, no QA package)",
+     "size": "medium",
+     "read": [
+      "05_generate/tools/build_dummy.py",
+      "05_generate/tools/training_drills.py",
+      "_shared/throw_breaks.md"
+     ],
+     "task": "The free dummy lacks what the Tekken Dummy takes from Tekken's files. Make simple versions out of the sample fighter's motions or your own poses, so that the drills for throws and launchers come back. Nothing from a game.",
+     "done": "The drills appear by themselves (they are left out while a move is missing), and each is shown in the simulator."
+    },
+    {
+     "id": "U1",
+     "title": "A finished theme for menus, title screen and fight bars",
+     "needs": "ask the owner first",
+     "size": "medium",
+     "read": [
+      "_shared/handoff/ui_themes.md",
+      "_shared/ui_customisation.md"
+     ],
+     "task": "The tool is there (`pipeline ui`) and the engine's checker accepts what it makes. What is missing is one complete theme out of original pictures and fonts that shows it. Somebody may be on it: ask in an issue.",
+     "done": "The theme passes `pipeline ui check`, and every picture and font has a source and a licence."
     }
    ]
   }

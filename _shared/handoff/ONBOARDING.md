@@ -1,6 +1,6 @@
 # Onboarding for a Claude that takes over a piece of this project
 
-Two jobs are waiting: **Skullomania's model and 3D half** ([skullomania.md](skullomania.md)) and **the UI theme tool** ([ui_themes.md](ui_themes.md)).
+Two larger jobs with a brief of their own (someone may be on them: ask the owner first; everything smaller is in `.\pipeline items`): **Skullomania's model and 3D half** ([skullomania.md](skullomania.md)) and **a finished UI theme**, the tool for it is built ([ui_themes.md](ui_themes.md)).
 They touch different files, so two people can do them at the same time. One conversation should do one job.
 
 ## On GitHub
@@ -29,7 +29,7 @@ Skip what is done already. Say in one line what you did; ask only where it says 
 
 ## For Claude: the project in one minute
 **Goal:** anyone with their own copy of a game can bring a fighter from it into FightingEngine, by hand with scripts and a guide, or with an assistant.
-Finished so far: Paul (Tekken 8), Alice (Bloody Roar Extreme), Terry (KOF: Maximum Impact). Next: Skullomania (Fighter Maker, Street Fighter EX2 Plus).
+Playable, in testing (QA 3.2): Paul (Tekken 8), Alice (Bloody Roar Extreme), Terry (KOF: Maximum Impact), Donald (MUGEN), Zaki and Powered Akira (Project Justice). Next: Skullomania (Street Fighter EX2 Plus, Fighter Maker) and Jessica, an original fighter. Everything open: `.\pipeline items`.
 
 | Question | Where |
 |---|---|

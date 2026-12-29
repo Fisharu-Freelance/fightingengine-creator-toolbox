@@ -1,14 +1,14 @@
 # Next steps
-Written 29 December 2026, after QA 3.1. Order of the work; what each item means is in `open_items.json` (same ids), what a fighter lacks in its `edit_list.md`. Take the first unfinished line. Cross it out here when it is done.
+Written 29 December 2026, after QA 3.2. Order of the work; what each item means is in `open_items.json` (same ids), what a fighter lacks in its `edit_list.md`. Take the first unfinished line. Cross it out here when it is done.
 
 **Rules for the order:** faults the user finds come first; then the six fighters looking 100 % right, Paul before everybody; then new fighters.
 
 ## 0. Until the usage reset (2 January 2027, 19:00 UTC)
-- User: plays QA 3.1 and ticks the checklists (Q1). Names Donald's moves (O1). Frees room on drive E: (7 GB left; a build or package needs more).
+- User: plays QA 3.2 and ticks the checklists (Q1). Names Donald's moves (O1). Frees room on drive E: (7 GB left; a build or package needs more).
 - Claude: only small answers.
 
 ## 1. QA 3.3: faults and loose ends
-1. Everything the user finds in QA 3.1.
+1. Everything the user finds in QA 3.2.
 2. ~~Throw breaks from the side, crouching and in the air~~ done 29 Dec (air throws were faulty, repaired in QA 3.2; look at them). Zaki's chain in the air: look at it.
 3. Paul: counter-hit d+1+2 into a second one; P4 trap after a tech; P2 Heat wall setup.
 4. Small ones: A2 Alice's last somersault hit, Z3 Tardy Counter damage, O2 + O3 Donald's apple, Z6 damage of Project Justice.
