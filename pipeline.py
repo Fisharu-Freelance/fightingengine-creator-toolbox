@@ -12,6 +12,8 @@
     pipeline submit changes "<title>"  shows what a pull request with your changes would hold and refuses game files; --send sends it
     pipeline ui new <theme>           your own logo, title picture, fonts, colours and fight bars; then ui check, build, preview, install, remove
     pipeline system                   looks at this PC and says how to test on it (--measure, --apply, --engines N)
+    pipeline table [name]             writes characters/<name>/remake.md: sources, files, settings, moves; every build does it by itself
+    pipeline dummy                    builds a training dummy that needs no game files: Projects/TrainingDummy, with defence drills
     pipeline backup                   second copy of the whole project on another drive (--to FOLDER the first time, --check, --hook CLONE)
     pipeline checklist                opens the test checklists; every mark is saved in characters/<name>/test_results.json
 
@@ -200,6 +202,8 @@ def main(a):
             if r.returncode:
                 print("\nThis step stopped with an error. The last lines above say why.")
                 return r.returncode
+        if step["id"] == "build":                               # keeps characters/<name>/remake.md up to date
+            subprocess.run([sys.executable, os.path.join(PIPE, "_shared", "tools", "remake_table.py"), a[1]], cwd=PIPE)
         print("\nFinished: %s." % step["id"], "Check: " + fill(step["check"], v) if step.get("check") else "", "\nNext: .\\pipeline status", v["name"])
         return 0
     if a[0] == "fairness" and (len(a) == 1 or a[1] == "check"):
@@ -217,6 +221,10 @@ def main(a):
         return subprocess.run([sys.executable, os.path.join(PIPE, "_shared", "tools", "backup.py")] + a[1:]).returncode
     if a[0] == "system":
         return subprocess.run([sys.executable, os.path.join(PIPE, "07_test", "tools", "check_system.py")] + a[1:]).returncode
+    if a[0] == "table":
+        return subprocess.run([sys.executable, os.path.join(PIPE, "_shared", "tools", "remake_table.py")] + a[1:]).returncode
+    if a == ["dummy"]:
+        return subprocess.run([sys.executable, os.path.join(PIPE, "05_generate", "tools", "build_dummy.py"), "--free"]).returncode
     if a == ["checklist"]:
         return subprocess.run([sys.executable, os.path.join(PIPE, "07_test", "tools", "checklist.py")]).returncode
     print(__doc__)

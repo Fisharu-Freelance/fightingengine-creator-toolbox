@@ -57,6 +57,9 @@ def _stay_down(block):
 
 
 def apply(folder):
+    global DRILLS                                           # drills with a move this dummy doesn't have are left out
+    known = {f.split(".")[0] for d in ("attacks", "states", "commands") for f in os.listdir(os.path.join(folder, d))}
+    DRILLS = [d for d in DRILLS if all(state in known for state, _ in d[1])]
     n = len(DRILLS) + 1
     p, d = _load(folder, "13-functions.ferules")
     pressed = "bit(opponent.buttons, %d)"

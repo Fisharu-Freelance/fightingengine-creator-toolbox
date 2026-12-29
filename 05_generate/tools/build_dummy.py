@@ -1,6 +1,8 @@
 """Build "TekkenDummy": a copy of FightMan with Tekken's floor options, buttons and basic moves, as a training opponent.
 
     python build_dummy.py            -> Projects/TekkenDummy (deleted and rebuilt each time; FightMan is not touched)
+    python build_dummy.py --free     -> Projects/TrainingDummy: needs no game at all. FightMan's own body, moves and motions with four attack
+                                        buttons, techs and the defence drills; no throws, launcher or getting-up kicks.  Also: pipeline dummy
 
 Tekken clips come from the user's own export (02_normalize/anim_floor, anim_moves, anim_throws; never in the repo) and
 play through a motion library with Paul's skeleton, retargeted by the engine. Make the floor clips once with
@@ -153,7 +155,29 @@ def add_basics(folder, more_clips=(), own=lambda cmd_file: []):
     return frames
 
 
-def main():
+def add_free_basics(folder):
+    """The dummy without game files: FightMan's own moves on four buttons, techs, falling off a stage. Nothing here comes from a game's files."""
+    for f in sorted(x for x in os.listdir(os.path.join(folder, "commands")) if x.endswith(".fecmd")):
+        new = [r for b in G.existing_command_blocks(open(os.path.join(folder, "commands", f), encoding="utf-8").read()) for r in standing_routes(b)]
+        new = [r for r in new if not G.block_target(r).startswith("p_")]
+        if new:
+            F.edit_commands(folder, f[:-6], first=new)
+    bt = {"back_turned": False}
+    F.edit_commands(folder, "nj_p", first=[F.route("nj_pp", 1, 16, one(RP), bt, 11), F.route("nj_pp", 1, 16, one(LP), bt, 11)])
+    F.edit_commands(folder, "nj_pp", first=[F.route("high_kick", 1, 18, one(RK), bt, 13), F.route("nj_pppp", 1, 18, one(LP), bt, 13)])
+    F.edit_commands(folder, "movement_set_crouch", first=[F.route("low_kick16", 1, 89, one(RK, [1, 2, 3]), bt), F.route("lk_low", 1, 89, one(LK, [1, 2, 3]), bt)])
+    labels = F.add_ledges(folder) or {}
+    F.add_techs(folder)
+    labels.update(tech_back="Tech in place", tech_prone_back="Tech in place (face down)")
+    F.set_labels(folder, labels)
+
+
+def main(free=False):
+    global OUT, NAME
+    title = "Tekken Dummy"
+    if free:
+        NAME, title = "TrainingDummy", "Training Dummy"
+        OUT = os.path.join(R.FE, "Projects", NAME)
     if os.path.exists(OUT):
         if not os.path.exists(os.path.join(OUT, MARK)):
             raise SystemExit("%s exists and was not made by this script; move it away first" % OUT)
@@ -162,16 +186,19 @@ def main():
     open(os.path.join(OUT, MARK), "w").write("Rebuilt by 05_generate/tools/build_dummy.py; do not edit by hand.\n")
     p = os.path.join(OUT, "character.json")
     d = json.load(open(p, encoding="utf-8"))
-    d.update(id=NAME, name="Tekken Dummy")
+    d.update(id=NAME, name=title)
     json.dump(d, open(p, "w", encoding="utf-8"), indent=2)
     p = os.path.join(OUT, "internal", "rules", "01-_info.ferules")
     d = json.load(open(p, encoding="utf-8"))
-    d["data"]["_info"].update(name="Tekken Dummy", displayname="Tekken Dummy")
+    d["data"]["_info"].update(name=title, displayname=title)
     json.dump(d, open(p, "w", encoding="utf-8"), indent=2)
 
-    fair = R._load("fairness", os.path.join(R.PIPE, "_shared", "fairness", "fairness.py"))
-    fair.apply(OUT, fair.fighter("tekken8", "dummy"))
-    add_basics(OUT)
+    if free:
+        add_free_basics(OUT)
+    else:
+        fair = R._load("fairness", os.path.join(R.PIPE, "_shared", "fairness", "fairness.py"))
+        fair.apply(OUT, fair.fighter("tekken8", "dummy"))
+        add_basics(OUT)
     training_drills.apply(OUT)
     for base, _, files in os.walk(OUT):                          # gen_fe's safety copies are pointless in a rebuilt folder
         for f in files:
@@ -181,6 +208,6 @@ def main():
 
 
 if __name__ == "__main__":
-    n = main()
+    n = main("--free" in sys.argv[1:])
     print("built", OUT, "| errors:", n)
     sys.exit(1 if n else 0)

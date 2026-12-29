@@ -74,6 +74,12 @@ What the tools can't judge: how it looks, sounds and feels. That needs players.
 | Find out why something doesn't work | [KNOWLEDGE.md](KNOWLEDGE.md), then `games/<game>/` |
 | Know which tool does what | [_shared/code_map.md](_shared/code_map.md) |
 
+## Try it without any game
+```powershell
+.\pipeline dummy
+```
+builds the **Training Dummy** in a few seconds: FightingEngine's sample fighter with four attack buttons, techs and nine defence drills (H next, Y back, T off). It uses nothing from any game, so it is the place to try the tools, and a base for your own experiments. Our code for it is MIT; FightingEngine's own files follow [its license](https://fightingengine.com). Play it with `07_test/tools/simulate.py` or open `Projects/TrainingDummy` in the editor.
+
 ## Remake the fighters from scratch
 The repository holds the tools, settings and move tables, but no game files. With your own copy of a game you make the missing files again. Nobody here gives out games, disc images or keys.
 
@@ -89,17 +95,18 @@ The repository holds the tools, settings and move tables, but no game files. Wit
 Type `.\pipeline` in this folder: it lists what is missing. FightingEngine is looked for in `%LOCALAPPDATA%\Programs\FightingEngine\0.1.0`; set `FE_DIR` if yours is elsewhere.
 
 ### 2. Game files
-Put the results where the table says; the settings of each fighter (`recipe.json`) look there.
+Put the results where the table says; the settings of each fighter (`recipe.json`) look there. Every fighter also has one page with the exact paths, how many files a complete set has, the settings and the move tables: [Paul](characters/paul/remake.md), [Alice](characters/alice/remake.md), [Terry](characters/terry/remake.md), [Zaki](characters/zaki/remake.md), [Powered Akira](characters/powered_akira/remake.md), [Donald](characters/donald/remake.md). The pipeline writes this page (`remake.md`) after every build, for new fighters too.
 
 | Fighter | Your own copy of | Files used | Result goes to | Instructions |
 |---|---|---|---|---|
-| **Paul** | [Tekken 8](https://store.steampowered.com/app/1778820/TEKKEN_8/), PC | model, textures and sounds of `grf` from the Unreal archives; his move data (`moveset.motbin`, `.anmbin`, `.stllstb`, `.mvl`) | `01_extract/raw/tekken8/paul/`, `TK8_PAUL/` | [game](games/tekken8/game.md), [his parts](characters/paul/intake.md). **See the note below** |
+| **Paul** | [Tekken 8](https://store.steampowered.com/app/1778820/TEKKEN_8/), PC | model, textures and sounds of `grf` from the Unreal archives; his move data (`moveset.motbin`, `.anmbin`, `.stllstb`, `.mvl`) | `Reference Material/Tekken 8/` (model), `01_extract/raw/tekken8/paul/TK8_PAUL/` (moves) | [game](games/tekken8/game.md), [his parts](characters/paul/intake.md). **See the note below** |
 | **Alice** | Bloody Roar Extreme, Xbox (tested: European disc) | disc image `.iso`; fighter code `ali` | `01_extract/raw/bloody_roar_extreme/ali/` | [step by step](games/bloody_roar_extreme/EXTRACT.md), [her parts](characters/alice/intake.md) |
 | **Terry** | KOF: Maximum Impact, PlayStation 2 (tested: USA disc) | disc image `.iso`; fighter code `te` | `01_extract/raw/kof_maximum_impact/terry/` | [step by step](games/kof_maximum_impact/EXTRACT.md), [his parts](characters/terry/intake.md) |
 | **Zaki** | Project Justice, Dreamcast (tested: European disc) | disc image, `(Track 3).bin`; fighter number 22 | `01_extract/raw/project_justice/zaki/` | commands below, [file format](games/project_justice/format.md), [her parts](characters/zaki/intake.md) |
 | **Powered Akira** | the same disc | fighter number 16 | `01_extract/raw/project_justice/powered_akira/` | commands below, [her parts](characters/powered_akira/intake.md) |
 | **Donald** | the MUGEN character by kishio, version of 18 February 2010 | `.def .cmd .cns .air .sff .snd`: moves, timing, hit boxes, sprites, sounds | `01_extract/raw/mugen/donald/`, `01_extract/raw/donald/` | [reader](games/mugen/format.md), [move plan](characters/donald/plan.md), [brief for the 3D body](characters/donald/model_brief.md) |
-| **Training dummy** | nothing of its own | Paul's finished project | - | `.\pipeline run paul dummy` |
+| **Training Dummy** | **no game needed** | FightingEngine's own sample fighter | - | `.\pipeline dummy` |
+| Tekken Dummy | Tekken 8, PC | Paul's import and exported motions | - | `.\pipeline run paul dummy` |
 
 **Paul:** the reader for Tekken 8's move file (`tk8motbin.py`) is not part of this repository, and neither are keys. The steps `clips`, `throws`, `floor`, `extra`, `round` and `spec` need it, so the public tools alone can't make his animations again. What was read out of the file (moves, frames, cancels) is here in [character_spec.json](03_spec/character_spec.json). The other fighters don't need it.
 
