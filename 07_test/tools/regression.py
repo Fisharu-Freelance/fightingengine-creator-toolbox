@@ -465,9 +465,23 @@ def suites():
             *([({"alice anti-air " + k: v for k, v in anti_air("f+1").items()}, 1.35, (ALICE, TERRY))] if os.path.exists(TERRY) and os.path.exists(ALICE) else [])]
 
 
+def own_lists():
+    """characters/<name>/tests.txt: every built fighter with such a list is played against FightMan."""
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    for c in sorted(os.listdir(os.path.join(root, "characters"))):
+        f, r = (os.path.join(root, "characters", c, n) for n in ("tests.txt", "recipe.json"))
+        if os.path.exists(f) and os.path.exists(r):
+            with open(r, encoding="utf-8") as x:
+                sheet = os.path.join(os.path.dirname(os.path.dirname(PAUL)), json.load(x)["sheet"]["project"], "character.fedef")
+            with open(f, encoding="utf-8") as x:
+                rows = [l.strip().partition(" = ") for l in x if " = " in l and not l.startswith("#")]
+            if os.path.exists(sheet):
+                yield {"%s %s" % (c, n): v for n, _, v in rows}, 0.6, (sheet, "fightman")
+
+
 def report(only=""):
     lines = []
-    todo = [({k: v for k, v in t.items() if only in k}, half, who, *cage) for t, half, who, *cage in suites()]
+    todo = [({k: v for k, v in t.items() if only in k}, half, who, *cage) for t, half, who, *cage in [*suites(), *own_lists()]]
     todo = [x for x in todo if x[0]]
     with ThreadPoolExecutor(3) as ex:                               # three suites at once; simulate.py limits the engine processes to what fits in memory
         done = list(ex.map(lambda x: M.run(x[0], x[1], p2=M.opponent(x[2][1] if isinstance(x[2], tuple) else x[2]), **({"p1": x[2][0]} if isinstance(x[2], tuple) else {}), **({"stage": x[4] if x[4:] else M.CAGE, "shift": x[3]} if x[3:] else {})), todo))

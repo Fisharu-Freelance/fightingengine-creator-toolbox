@@ -230,6 +230,13 @@ Loading takes up to 40 s. Set `ready_frames` and `intro_frames` in the pack's ro
 | `registration.json` not found in an old folder when building | the import report keeps the path of that day; the project was moved | `assemble_project.py` `registration()` looks in this project's `04_blender` |
 | `airborne.landing_probe: Unknown bone: R_Foot` | the jump states name FightMan's foot | `fit_body.py` puts in the model's foot |
 | A thin spike sticks out of the head after bones were merged | the merged bone stands twice in a vertex; Blender keeps only the last weight | add the weights of equal joints before writing the GLB |
+| Attacks late in a jump do nothing | the fighter is past the opponent and the command wants `back_turned: false` | leave that condition out of air commands (`blocks()` in `build_character.py`): cross-ups work |
+| Jumps are far too high with an own clip | root and hips both carry the rise (`airborne.motion = animation`) | `fly` in `motions`: the hips keep the old height minus the root's share |
+| A thrower in the air never comes down | the throw state has gravity 0, the fall state keeps it | a short state with gravity between them (`t_drop_…`, `throws.py`) |
+| A crouching or air throw grabs nobody | `tekken_defence.py` set every ranged grab to standing opponents | throws whose `throw_options` name a stance are left alone |
+| `no gauge "easy_power"` | FightMan's jab string asks for it | keep the gauge, without colour (`supers.py`) |
+| The last hits of an automatic string miss | every hit pushes the opponent on | `chain_push` in the recipe |
+| The power bar hardly fills | `health` in formulas and conditions is a share, 0 to 1, not points | times 100 for percent (`supers.py`) |
 
 ## Linter (gen_fe.lint) checks
 State numbering/duplicates, active ranges, hitboxes registered, route targets exist, start ≤ end, single-direction arrays,

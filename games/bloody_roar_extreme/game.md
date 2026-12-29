@@ -20,6 +20,7 @@ Pictures, meshes and the full report: `01_extract/raw/bloody_roar_extreme/alice_
 | Textures | inside `.dat` | DXT1; swizzled 32-bit, 16-bit 4444, L8 and 8-bit with palette | `bre_model.py` | works |
 | Voice | `<name>/3000.xwb` | XACT wave bank v3, 16-bit mono PCM, 32 kHz | `bre_voice.py` | works |
 | Which move says what | `0000.seq` step `24 17 0b 00 nn 02`; list number -> sound per fighter in `default.xbe` (file 0x9a95cc: 17 pointers in alphabetical order, from 0x9a9614 each fighter's first sound) | the step before says who speaks: `24 07 08 08` human, `24 07 07 08` beast | `bre_voice.py --calls` | works, the list fits the number of sounds of all 17 fighters. Not found: which sounds the program plays for pain and knockout |
+| Sounds of hits, swings, steps | `eng/game/3000.xwb` | same bank, version 2, Xbox ADPCM, 48 sounds (`3001.xwb` = announcer, `cmn/3000.xwb` = menus) | `bre_voice.py --effects` | works. Calls: step `24 17 kind 00 number`; kind 0 = file number, 1 being hit, 2 swing (0 small to 2 big), 5 dash, 8 step, 9 fall. Which files the program picks for kinds 1 to 9 was not read: chosen by sound and order, in the recipe's `effects` |
 | Moves: active frames, level, limb | `<name>/0000.seq` | bytecode; flag names are in `default.xbe` | `bre_moves.py` (`--show N` prints a script) | partly: check moves with several hits by hand |
 | Health, attack and defence per form | same file | list at the start of the script | `bre_stats.py` | works for all 17 |
 | Inputs, links between moves | same file; the basic attacks are fixed in the program | command inputs and string lists. **They count attacks from 0: add 144** | `bre_moves.py` | works for all 17: `input`, `press_until`, `next_starts` |
@@ -35,7 +36,7 @@ Nothing in a fighter's own files is encrypted or compressed.
 - Vertex layout follows a bit mask (GX attribute numbers), so vertex size differs between pieces: never assume 36 or 40 bytes.
   With tangents (bit 25) the texture coordinates come before the normal, otherwise after it.
 - Some fighters hang most of the mesh on other joints than the root. Those vertices are in that joint's own space.
-- `02x0.dat` (six fighters) are big-endian GameCube leftovers. The outline shell is the first mesh object of a model, dark and without texture;
+- `02x0.dat` (six fighters) are big-endian GameCube leftovers. The first mesh object of a model, dark and without texture, is its shadow model (rough, partly inside the body), not a cartoon outline; the tools call it "outline";
   its color varies, and small black pieces elsewhere belong to the body.
 - A texture's alpha channel is transparency only if bits 20-23 of its flags are set; otherwise it is something else (probably shine).
 - Which button gives which basic attack is the same for all fighters (program, 3aae0): attack 144 + 0 for P, 16 for K, 32 for B, plus 0 neutral, 1 forward,

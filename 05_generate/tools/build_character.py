@@ -23,6 +23,12 @@ Block "sheet" of the recipe:
   chains       optional: attacks that go into others once they touched the opponent, hit or guarded: [{"from": ["1", "2", "3"], "up": true},
                {"from": ["1", "2"], "to": ["d,df,f+1"], "jump": true}]; up = into every later one of the list, jump = up jumps out, "air": true = air moves
   looks        optional: {"burger": {glb, spin (degrees a frame), scale, moves: ["d,df,f+3"]}} = the model of a thrown thing
+  motions      optional: own poses for being hit, falling, getting up, jumping, winning, see motions.py
+  voice        optional: the fighter's own voice and move sounds, see voices.py
+  chain_push   optional: {"paths": ["d,db,b"], "speed": 0.012} = hits of these strings that go on push the opponent only so much, so the next one still reaches
+  guard_cancel optional: {"specials": true, "moves": ["f+2"], "delay": 4} = attacks that come out of guard stun, `delay` frames later
+  power, supers  optional: a power gauge and what the moves cost, see supers.py
+  throws       optional: the fighter's own throws, see throws.py
   bombs        optional: {"d,db,b+2": {rest, wait, radius, damage, touch}} = the thrown thing stops after `rest` frames, goes off `wait` frames later
                with `damage` in `radius` metres; `touch` = damage on the way down. Only one at a time
   limits       optional: {"d,df,f+1": 2} = lands twice per combo, the third one knocks down for good (combo_limit.py)
@@ -39,12 +45,13 @@ Move table, one row per move (example: characters/_template/moves.csv):
   name, clip, frames (whole length), start, end (first and last frame that hits), level (high mid low unblockable), damage
   bone     what hits; from_bone (optional) makes it a line from there, e.g. R_LowerArm -> R_Hand; radius in metres (default 0.13)
   after        for strings: the input before it; for the third and later ones all of them: "1 > 1", then "1 > 1 > 2"
-  auto         as input: goes on by itself out of `after` in frame `cancel`
+  auto         as input: goes on by itself out of `after` in frame `cancel`; "auto hit" = only if `after` hit the opponent
   level none   an attack that does not hit (a stance, the start of a string)
   rules        optional: ground, line (straight, no turning), air (only in a jump; keeps its flight, ends on the floor)
   boxes        optional, instead of bone: hit areas in front of the body, as 2D games have them: "8-9:20:0.74 1.11 1.13 1.89 | 10-12:25:0.5 0 1.1 1.4"
                = frames:damage:forward up forward up in metres (two corners), several hits with |, several boxes of one hit with +
   flight       optional: how the hit throws the opponent, "up away | up away" in metres a second: standing | in the air, - = as usual; up below 0 = down to the floor
+               several hits: "... @ 40-42 ; ..." = this flight only for hits in these frames
   leap         optional, with rules = air: his own flight in this attack, "up forward gravity", metres a second; empty = the jump goes on
   safe         optional: frames in which nothing hits him, "1-4"
   shot         optional: a thrown thing (shots.py)
@@ -64,6 +71,7 @@ import gen_fe as G             # noqa: E402
 import rebuild_paul as R       # noqa: E402
 import rules_2d                 # noqa: E402
 import shots                    # noqa: E402
+import supers                   # noqa: E402
 
 MARK = "built-by-build_character.txt"
 PAD = {"d": 2, "u": 8, "f": 6, "b": 4, "df": 3, "db": 1, "uf": 9, "ub": 7, "n": 5}
@@ -112,7 +120,7 @@ def read_moves(path, clips, bones):
             continue
         say = lambda t: bad.append("line %d (%s): %s" % (n, row["input"], t))
         try:
-            inp = parse_input(row["input"]) if row["input"] != "auto" else {}
+            inp = parse_input(row["input"]) if not row["input"].startswith("auto") else {}
         except ValueError as e:
             say(str(e))
             continue
@@ -139,7 +147,7 @@ def read_moves(path, clips, bones):
         rules = {"rules": row.get("rules", "").lower(), "level": level if level in ("any", "overhead") else "", "freeze": row.get("freeze", "")}
         rules = {k: v for k, v in rules.items() if v}
         idle, level = level == "none", "mid" if level in ("any", "overhead", "none") else level      # none = a move that does not hit
-        if row["input"] == "auto" and not (row.get("after") and num["cancel"]):
+        if row["input"].startswith("auto") and not (row.get("after") and num["cancel"]):
             say("auto needs `after` and `cancel` (the frame in which it takes over)")
         if rules.get("rules", "ground") not in rules_2d.RULES:
             say("rules %r: use %s, or leave it empty" % (rules["rules"], ", ".join(rules_2d.RULES)))
@@ -201,8 +209,10 @@ def order(inp):
 
 
 def blocks(moves, end, frm=None):
-    return [G.command_block(0, {"target": m["state"], "start": 1, "end": end, "execute": min(end, m["_cancel"] or 1) if frm else 1, "input": m["_inp"]})
-            for m in sorted(moves, key=lambda m: order(m["_inp"]))]
+    either = lambda m, b: re.sub(r'(?m)^when = \{"back_turned":false\}\n', "", b).replace('"back_turned":false,', "") if m.get("_air") else b       # over the opponent's head: a cross-up
+    return [either(m, G.command_block(0, {"target": m["state"], "start": 1, "end": end, "execute": min(end, m["_cancel"] or 1) if frm else 1, "input": m["_inp"],
+                                "when": supers.need(m, {"maximum_distance": m["_near"][0], "opponent": {"stance": m["_near"][1]}} if m.get("_near") else {})}))
+            for m in sorted(moves, key=lambda m: order(m["_inp"])[:2] + (0 if m.get("_near") else 1,) + order(m["_inp"])[2:])]        # a throw at arm's length before the blow on the same buttons
 
 
 LOW = {"low_kick16": 128, "lk_low": 16}
@@ -210,17 +220,20 @@ AIR = {"free": "false", "push": "false", "floor_support": "false", "movement_fal
 
 
 def parse_flight(text):
-    """"7.7 1.3 | 3.4 1.6" -> [(up, away) of a standing opponent, (up, away) in the air], metres a second; - = nothing special"""
+    """"7.7 1.3 | 3.4 1.6" -> [(None, (up, away) of a standing opponent, (up, away) in the air)], metres a second; - = nothing special.
+    "7.7 1.3 @ 4-6 ; 9 0 | 5 1 @ 20-24" = one for each hit, by the frames in which it lands"""
     out = []
-    for part in (text.split("|") + ["-"])[:2]:
-        v = part.split()
-        if v and v != ["-"]:
-            try:
-                out.append((float(v[0]), float(v[1])))
-                continue
-            except (ValueError, IndexError):
-                raise ValueError('flight %r: write "up away | up away", metres a second, first standing, then in the air; - = as usual' % text)
-        out.append(None)
+    for piece in text.split(";"):
+        body, _, span = piece.partition("@")
+        try:
+            frames = [int(x) for x in (span.strip() + "-" + span.strip()).split("-")[:2]] if span.strip() else None
+            pair = []
+            for part in (body.split("|") + ["-"])[:2]:
+                v = part.split()
+                pair.append((float(v[0]), float(v[1])) if v and v != ["-"] else None)
+        except (ValueError, IndexError):
+            raise ValueError('flight %r: write "up away | up away", metres a second, first standing, then in the air; - = as usual' % text)
+        out.append((frames, *pair))
     return out
 
 
@@ -236,10 +249,13 @@ def parse_leap(text):
 def put_flight(text, flight, gravity):
     """How far the hit throws the opponent, as rows of reaction_routes. Down (up < 0) = hammered to the floor."""
     rows = []
-    for posture, v in (("stand", flight[0]), ("crouch", flight[0]), ("air", flight[1] or flight[0])):
-        if v:
+    for n, (frames, ground, air) in enumerate(flight):
+        for posture, v in (("stand", ground), ("crouch", ground), ("air", air or ground)):
+            if not v:
+                continue
             what = "air_hit_spike" if v[0] < 0 and posture == "air" else "air_hit" if posture == "air" else "launch"
-            rows.append({"slot": "flight_" + posture, "posture": posture, "guarded": False, "reaction": what, "override_air": True, "vertical": v[0], "horizontal": v[1], "gravity": gravity})
+            only = {"when": {"test": "frame >= %d && frame <= %d" % (frames[0] - 1, frames[1])}} if frames else {}
+            rows.append({"slot": "flight_%s%s" % (posture, n or ""), **only, "posture": posture, "guarded": False, "reaction": what, "override_air": True, "vertical": v[0], "horizontal": v[1], "gravity": gravity})
     old = re.search(r"(?m)^reaction_routes = (.*)$", text)
     if old:
         return text.replace(old.group(0), "reaction_routes = " + G.jdump(json.loads(old.group(1)) + rows), 1)
@@ -299,7 +315,8 @@ def chain(out, moves, chains):
             t, end = m["hits"][0]["active"][0] + 1, m["frames"]
             touch = {"test": "contact.landed || contact.blocked"}
             touch["back_turned"] = False
-            rows = [re.sub(r"(?m)^execute = .*", "execute = %d\nwhen = %s" % (t, G.jdump(touch)), re.sub(r"(?m)^when = .*\n", "", b), count=1) for b in blocks(to, end)]
+            rows = [re.sub(r"(?m)^execute = .*", "execute = %d\nwhen = %s" % (t, G.jdump(supers.need(x, touch))), re.sub(r"(?m)^when = .*\n", "", blocks([x], end)[0]), count=1)
+                    for x in sorted(to, key=lambda x: order(x["_inp"]))]
             if c.get("jump"):
                 rows.append(F.route("movement_set_jump", 1, end, {"step": {"directions": [7, 8, 9]}}, touch, t))
             F.edit_commands(out, m["state"], last=rows)
@@ -417,6 +434,8 @@ def main(path, check=False, costume=None, project=None):
     movement = sheet.get("movement", {})
     bad += ["movement %s: no clip named %r" % (k, v[0]) for k, v in movement.items() if v[0] not in clips]
     print("%d clips, %d moves in the table" % (len(clips), len(moves)))
+    if not bad:
+        supers.price(moves, sheet.get("supers", {}))
     if bad:
         raise SystemExit("Correct these first, nothing was built:\n  " + "\n  ".join(bad))
     if check:
@@ -484,6 +503,8 @@ def main(path, check=False, costume=None, project=None):
         F.set_labels(out, rules_2d.apply(out, sheet.get("rules_2d")))
         F.set_labels(out, anti_air.apply(out, sheet.get("anti_air"), sheet.get("jumps_2d")))
         G.jump_crush(out)
+        if hasattr(system, "last"):
+            system.last(out, made)
         publish_breaks(out, sheet)
         n = len(G.lint(out))
         print("built", out, "| own states:", len(made.put), "| errors:", n)
@@ -507,6 +528,13 @@ def main(path, check=False, costume=None, project=None):
         if b:                                                   # lies on the floor and goes off later; one at a time
             p = os.path.join(out, "attacks", m["state"] + ".festate")
             G.write(p, shots.bomb(open(p, encoding="utf-8").read(), b["rest"], b["wait"], b["radius"], G.scaled(b["damage"]), b.get("reaction", ""), G.scaled(b.get("touch", 0))))
+    grabs, grab_labels = [], {}
+    if sheet.get("throws"):
+        import throws
+        grabs, more, grab_labels = throws.build(out, sheet, clips, parse_input, AIR)
+        A.add(out, full(sheet["skeleton"]), more)
+    if sheet.get("power"):
+        supers.apply(out, sheet["power"], moves + list({m["state"]: m for m in grabs}.values()))
     G.DAMAGE_SCALE = scale
     F.add_colliders(out, [m for m in moves if not m["_shot"] and not m["_boxes"] and not m["_idle"]])
     if sheet.get("air_jump"):
@@ -525,10 +553,10 @@ def main(path, check=False, costume=None, project=None):
             marks = (json.loads(old.group(1)) if old else []) + [{"frames": m["_safe"], "invincible": True}]
             text = text.replace(old.group(0), "", 1) if old else text
             G.write(p, re.sub(r"(?m)^(next = .*)$", lambda k: k.group(1) + "\nbody_marks = " + G.jdump(marks), text, count=1))
-    up = [m for m in flying if not m["_after"]]
+    up = [m for m in flying if not m["_after"]] + [m for m in grabs if m["_air"]]
     for s in shots.AIR + tuple(shots.second(x) for x in shots.AIR) * bool(sheet.get("air_jump")) if up else ():
         F.edit_commands(out, s, first=blocks(up, G.state_frames(out, s) or 27))
-    starters = [m for m in moves if not m["_after"] and not m["_air"]]
+    starters = [m for m in moves if not m["_after"] and not m["_air"]] + [m for m in grabs if not m["_air"]]
 
     def own(cmd_file):
         n = G.state_frames(out, cmd_file) or 129
@@ -539,7 +567,7 @@ def main(path, check=False, costume=None, project=None):
         for s, (clip, n) in steps.items():
             F.put_clip(out, s, 'motion_library = %s\nclip = "%s"\nblend_frames = 4' % (D.LIB, clip))
     else:
-        for f in sorted(os.listdir(os.path.join(out, "commands"))):
+        for f in sorted(x for x in os.listdir(os.path.join(out, "commands")) if x.endswith(".fecmd")):
             text = open(os.path.join(out, "commands", f), encoding="utf-8").read()
             new = [r for b in G.existing_command_blocks(text) for r in D.standing_routes(b)]
             if new:                                             # FightMan's basics on the same four buttons, without Paul's moves
@@ -551,18 +579,44 @@ def main(path, check=False, costume=None, project=None):
                 F.put_clip(out, s, F.clip_block(out, "idle"))
     for f in ["movement_set_crouch.fecmd"] if fill == "paul" else ():     # Paul's low kicks give way to own rows with the same input
         F.edit_commands(out, f[:-6], drop=lambda b: G.block_target(b) in LOW and covers([m["_inp"] for m in starters], [2], LOW[G.block_target(b)]))
+    if sheet.get("chain_push"):
+        c = sheet["chain_push"]
+        on = {(m["_after"], m["_air"]) for m in moves if m["_after"]}
+        for m in moves:
+            if m["_path"].startswith(tuple(c["paths"])) and (m["_path"], m["_air"]) in on:
+                for p in [os.path.join(out, "attacks", m["state"] + x + ".festate") for x in ("", "_low")]:
+                    if os.path.exists(p):
+                        G.write(p, re.sub(r"(?m)^hit_pushback\.speed = .*", "hit_pushback.speed = %s" % c["speed"], open(p, encoding="utf-8").read()))
+    if sheet.get("guard_cancel"):
+        c = sheet["guard_cancel"]
+        ways = [m for m in starters if m["_path"].strip() in c.get("moves", []) or c.get("specials") and "steps" in m["_inp"]]
+        for f in sorted(x for x in os.listdir(os.path.join(out, "commands")) if x.endswith(".fecmd")):
+            s = f[:-6]
+            if "guard" in s and s not in ("guard_ready", "guard_break_stun"):
+                F.edit_commands(out, s, first=[re.sub(r"(?m)^execute = .*", "execute = %d" % (1 + c.get("delay", 0)), b, count=1) for b in blocks(ways, G.state_frames(out, s) or 20)])
+    if grabs:                                                   # own throws: the borrowed ones go
+        for f in sorted(x for x in os.listdir(os.path.join(out, "commands")) if x.endswith(".fecmd")):
+            text = open(os.path.join(out, "commands", f), encoding="utf-8").read()
+            lent = lambda b: G.block_target(b).startswith("p_") and any(bin(int(x) & 240).count("1") > 1 for x in re.findall(r"(?m)^(?:buttons|pressed_any) = (\d+)", b))
+            if any(lent(b) for b in G.existing_command_blocks(text)):
+                F.edit_commands(out, f[:-6], drop=lent)
     chain(out, moves, sheet.get("chains", []))
     import combo_limit
     combo_limit.apply(out, sheet.get("limits", {}), moves)
     for m in [m for m in moves if m["_shot"] and m["_input"] in sheet.get("bombs", {})]:
-        for f in os.listdir(os.path.join(out, "commands")):
+        for f in [x for x in os.listdir(os.path.join(out, "commands")) if x.endswith(".fecmd")]:
             p = os.path.join(out, "commands", f)
             text = open(p, encoding="utf-8").read()
             new = re.sub(r"(?ms)^target = %s\n.*?(?=^\[Command|\Z)" % m["state"], lambda b: re.sub(r"(?m)^when = (.*)", lambda w: "when = " + G.jdump(one_out(json.loads(w.group(1)), m["state"])), b.group(0)), text)
             if new != text:
                 G.write(p, new)
+    import tekken_defence
+    for m in moves:                                             # goes on by itself after a hit
+        if m["_input"] == "auto hit":
+            p = os.path.join(out, "attacks", next(x["state"] for x in moves if x["_path"] == m["_after"] and x["_air"] == m["_air"]) + ".festate")
+            G.write(p, tekken_defence.events(open(p, encoding="utf-8").read(), [("Goes on after a hit", {"frame": m["_cancel"], "clock": "state", "when": {"test": "contact.landed"}, "goto": m["state"]})]))
     for m in moves:                                             # strings, and two buttons a moment apart
-        after = [x for x in moves if x["_after"] == m["_path"] and x["_air"] == m["_air"] and x["_input"] != "auto"]
+        after = [x for x in moves if x["_after"] == m["_path"] and x["_air"] == m["_air"] and not x["_input"].startswith("auto")]
         if after:
             for x in after:
                 x["_cancel"] = x["_cancel"] or m["hits"][0]["active"][1] + 4
@@ -571,9 +625,18 @@ def main(path, check=False, costume=None, project=None):
                 and x["_inp"]["buttons"] & m["_inp"]["buttons"] and bin(m["_inp"]["buttons"]).count("1") == 1]
         if late:
             F.edit_commands(out, m["state"], first=blocks(late, 3))
+    own_poses = {}
+    if sheet.get("motions"):
+        import motions
+        own_poses = motions.load(sheet["motions"], full)
+        A.add(out, full(sheet["skeleton"]), motions.apply(out, sheet, clips, json.load(open(full(sheet["skeleton"]))), full))
+    if sheet.get("voice"):
+        import voices
+        voices.apply(out, sheet["voice"], moves, grabs, full(""))
     fit_commands(out, movement)
     B.fit(out, R.FIGHTMAN, root_of(out))
     F.set_labels(out, {m["state"]: "%s \u00b7 %s" % (m["label"], ("%s, " % m["_after"] if m["_after"] else "") + m["_input"]) for m in moves})
+    F.set_labels(out, grab_labels)
     rest = borrowed(out, [m["_inp"] for m in starters])
     lines = ["# Still borrowed: %s" % recipe.get("name", sheet["project"]), "",
              "Written by `build_character.py` at every build. Add a row to the move table and the line goes away.", "", "| Move | Input | From |", "|---|---|---|"]
@@ -581,9 +644,9 @@ def main(path, check=False, costume=None, project=None):
     base = ["movement_set_walk_forward", "movement_set_walk_back", "movement_set_dash_forward", "movement_set_dash_back", "movement_set_run",
             "movement_set_jump", "movement_set_crouch", "sidestep_left", "sidestep_right", "idle"]
     lines += ["| %s | movement | %s |" % (s.replace("movement_set_", "").replace("_", " "), "Paul" if s in SIDESTEPS and fill == "paul" else "FightMan")
-              for s in base if s not in movement]
-    lines += ["| getting up (kicks, rolls, techs) | lying | %s |" % ("Paul" if fill == "paul" else "FightMan"), "| being hit, blocking, falling | - | FightMan |",
-              "| win, lose, round start | - | FightMan |"]
+              for s in base if s not in movement and s not in own_poses]
+    lines += [("| getting up (rolls, techs) | lying | %s |" % ("Paul" if fill == "paul" else "FightMan")) if "tk_stand" not in own_poses else "| kicks from the floor | lying | Paul |"]
+    lines += ["| being hit, blocking, falling | - | FightMan |"] * ("hit_mid" not in own_poses) + ["| win, lose, round start | - | FightMan |"] * ("round_win" not in own_poses)
     if fill != "paul":
         lines += ["", "Missing: throws, and Tekken's kicks from the floor. They come with \"fill\": \"paul\", which needs Paul's files on this computer."]
     with open(os.path.join(os.path.dirname(full(path)), "borrowed.md"), "w", encoding="utf-8", newline="\n") as f:
@@ -599,8 +662,11 @@ def main(path, check=False, costume=None, project=None):
     scale, G.DAMAGE_SCALE = G.DAMAGE_SCALE, rules["points"]
     for m in moves:                                             # last: the steps before write fields at the end of the attack's own block
         if m["_boxes"]:
-            p, most = os.path.join(out, "attacks", m["state"] + ".festate"), rules_2d.ACTIVE_MAX if m["_rules"].get("rules") == "ground" else 99
-            G.write(p, put_boxes(open(p, encoding="utf-8").read(), [(a, min(b, a + most - 1), d, x) for a, b, d, x in m["_boxes"]], root_of(out), G.scaled))
+            most = rules_2d.ACTIVE_MAX if m["_rules"].get("rules") == "ground" else 99
+            for name in (m["state"], m["state"] + "_low"):       # _low: the version against a crouching opponent
+                p = os.path.join(out, "attacks", name + ".festate")
+                if os.path.exists(p):
+                    G.write(p, put_boxes(open(p, encoding="utf-8").read(), [(a, min(b, a + most - 1), d, x) for a, b, d, x in m["_boxes"]], root_of(out), G.scaled))
     G.DAMAGE_SCALE = scale
     for key, h in sheet.get("looks", {}).items():              # models of thrown things
         import held

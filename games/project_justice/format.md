@@ -64,7 +64,16 @@ The start values of the gauge and the number of "Defensive Falls" can be set per
 **Hinata** is fighter 1, her second costume fighter 39 (six colours each). Extracted as models and pictures only, not as a fighter. Her skirt is one piece: fixed to the pelvis, the thighs poke through in most poses, so a fighter needs a bending skirt.
 **Drawn art:** `XPLTEX.AFS` files 8n and 8n+1 are 256 px sheets with fighter n's name (ARGB1555, twisted, upside down; only Hinata's looked at). `VSDEMO.AFS` has portraits: 3+n (128 px) and 33+n (256 px, side view), ARGB4444, a few in another colour format.
 
-**Not done:** full health and the damage curve, voices and sounds (ADX), hand and face changes during a move (in the events), sizes of the hits, a comparison with the running game.
+**Not done:** full health and the damage curve, hand and face changes during a move (in the events), sizes of the hits, a comparison with the running game.
+
+## Sounds
+`YPLPACK.AFS` file n = fighter n's sound pack, Capcom's `DTPK`. Word 11 of the header: list of voice numbers (6 bytes each, `c0 df`, then the program); word 12: programs (0x40 bytes: own number, 0x80, sample); word 15:
+sample table (count - 1, then 16 bytes each: 0x03 and 24-bit address, 8 bytes, length in bytes). Samples are 4-bit Yamaha ADPCM, low half first, 22050 Hz (judged by the spectrum). `pj_sound.py` writes the .wav files.
+Numbers: 0 2 4 = light, middle, strong shout, 5 7 9 pain, 10 knockout, 11-22 specials and supers (called from their code), 29-31 and 32-34 before and after a fight. The meaning of 0-10 and 29-34 is **judged by length and place, not heard**.
+
+## Specials in program code, read 28 December 2026
+In every special's routine `@(640)` is the clip's frame, `@(5)` its stage. Zaki's fan (chain attack k at frame f of the clip): 236P 8 at 9, 623P 9 at 8, 214P 11 at 16; heavy ones play clip 1112 (27 frames, held = charged) first.
+Checked against the wiki's start-up: 17, 16, 24 and 45, 44, 52 frames. Her 23623P is a grab along the chain (chain attack 5, then clips 1134, 1128, 1131). Damage of code-made hits: the wiki's life points / 1.5. Charging the heavy fan attacks is not built.
 
 ## Stages (`WGAME.AFS` 12-21)
 A packed table first: address of the texture list, number of shapes, their addresses (same shape format as the fighters, 1 unit = 1 cm). The textures follow **unpacked** at the next multiple of 32768 that holds data.

@@ -8,7 +8,8 @@ Needs the output of pj_extract.py. Inputs: 1 2 3 4 = light punch, heavy punch, l
 - Level: only crouching guard = low, only standing guard = overhead, both = any (as the wiki's move lists have it).
 - Air attacks (rules = air): one button in a jump. What each goes into is printed; it belongs in `chains` of the recipe.
 - characters/<name>/strings.csv adds specials and strings: input, after ("d,db,b+1 > 1"), cancel, state (address in moves.json), name, rules;
-  then = clips that program code plays after the first one; first, active, damage, level only where the hit comes from program code (level none = no hit).
+  then = clips that program code plays after the first one, "1133@111-175" = part of one; cut = part of the first clip, "18-37";
+  boxes, flight, leap, safe, freeze = as in the move table (build_character.py); first, active, damage, level only where the hit comes from program code (level none = no hit).
 - Moves that run from program code (specials) are not in it: their order in time is not read. It stops if moves.csv was edited by hand; delete that file to start over.
 """
 import csv
@@ -21,6 +22,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 PIPE = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 MARK = "#made by pj_table.py"
+EXTRA = ("boxes", "flight", "leap", "safe", "freeze")               # columns of strings.csv that go into the move table as they are
 DIRS = {"5": "", "6": "f+", "4": "b+", "3": "df+", "2": "d+", "8": "u+"}
 BUTTON = {"P1": "1", "P2": "2", "K1": "3", "K2": "4"}
 LIMB = {"L_Hand": "L_Forearm", "R_Hand": "R_Forearm", "L_Foot": "L_Shin", "R_Foot": "R_Shin"}
@@ -77,18 +79,26 @@ def main(name):
     os.makedirs(out, exist_ok=True)
     rows = []
 
-    def add(key, button, after="", cancel="", rules="", own=None, then=()):
+    def add(key, button, after="", cancel="", rules="", own=None, then=(), cut=None):
         s = states.get(key)
         hit = own or (s and (s.get("hit") or next((h for h in s.get("chain", []) if "first" in h), None)))
         if not hit or not s.get("clip"):
             return None
         chain, b, st = not s.get("hit") and not own, s["blend"], s["start"]
         clip = load("clips/own_%04d.json" % s["clip"])
+        a, z = cut or (0, clip["frames"] - 1)
+        if cut:                                                 # only a part of the clip
+            clip = dict(clip, frames=z - a + 1, tracks={n: {k: v[a:z + 1] or v[-1:] for k, v in t.items()} for n, t in clip["tracks"].items()})
+            st = 0
         first = 1 if own and own["level"] == "none" else max(2, hit["first"] - st + b)     # frame 1 is too early for the swap standing / crouching guard
-        new = "%s_%04d_b%d" % (name, s["clip"], b) + "".join("_%d" % x for x in then)
+        new = "%s_%04d_b%d" % (name, s["clip"], b) + ("_%d_%d" % cut if cut else "") + "".join("_" + x.replace("@", "_").replace("-", "_") for x in then)
         c = blended(clip, idle, b, st)
         for x in then:                                          # program code plays another clip after it
-            d = load("clips/own_%04d.json" % x)
+            x, _, part = x.partition("@")
+            d = load("clips/own_%04d.json" % int(x))
+            if part:
+                a, z = (int(v) for v in part.split("-"))
+                d = dict(d, frames=z - a + 1, tracks={n: {k: v[a:z + 1] or v[-1:] for k, v in t.items()} for n, t in d["tracks"].items()})
             for bone, t in d["tracks"].items():
                 old = c["tracks"].setdefault(bone, {})
                 for k, values in t.items():
@@ -132,16 +142,17 @@ def main(name):
     if os.path.exists(more):                                  # specials and long strings, by hand: which state, and its hit where program code makes it
         for r in csv.DictReader(l for l in open(more, encoding="utf-8") if not l.startswith("#")):
             own = {"first": int(r["first"] or 0), "frames": int(r["active"] or 1), "damage": r["damage"] or 0, "guard": "", "level": r["level"]} if r["level"] else None
-            s = add(r["state"], r["input"], r["after"], r["cancel"], r["rules"], own, [int(x) for x in (r.get("then") or "").split()])
+            s = add(r["state"], r["input"], r["after"], r["cancel"], r["rules"], own, (r.get("then") or "").split(), tuple(int(x) for x in r["cut"].split("-")) if r.get("cut") else None)
             if not s:
                 raise SystemExit("strings.csv: %s after %s: state %s has no hit data; fill in first, active, damage, level" % (r["input"], r["after"], r["state"]))
             if own:
                 rows[-1][8] = r["level"]
+            rows[-1] += [r.get(k) or "" for k in EXTRA]
             if r["name"]:
                 rows[-1][3] = r["name"]
     with open(table, "w", encoding="utf-8", newline="") as f:
-        f.write("input,after,cancel,name,clip,frames,start,end,level,damage,bone,from_bone,radius,reaction,counter,air,rules\n%s: normals and their cancels straight from the game's data; the chain's reach (radius 0.35) is a stand-in\n" % MARK)
-        csv.writer(f, lineterminator="\n").writerows(rows)
+        f.write("input,after,cancel,name,clip,frames,start,end,level,damage,bone,from_bone,radius,reaction,counter,air,rules,%s\n%s: normals and their cancels straight from the game's data; the chain's reach (radius 0.35) is a stand-in\n" % (",".join(EXTRA), MARK))
+        csv.writer(f, lineterminator="\n").writerows(r + [""] * (17 + len(EXTRA) - len(r)) for r in rows)
     print("%s: %d moves, %d of them cancels" % (name, len(rows), sum(bool(r[1]) for r in rows)))
     print("in the air, goes into:", links)
     for r in rows:

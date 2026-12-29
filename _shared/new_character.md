@@ -47,6 +47,14 @@ files), `"fightman"` from the engine's own fighter. `characters/<name>/borrowed.
 
 **Anti-air:** no move of their own against jump-ins? Then the generic one applies until the creator designates a move: `anti_air` in the recipe. Jumps in 2D style (fixed arc, jump attacks)? `"jumps_2d": true`. Both: [anti_air.md](anti_air.md).
 **Specials and supers in 2D style:** columns `rules`, `level`, `freeze`, `boxes`, `flight`, `leap`, `safe` and `shot` (thrown things) in the move table; `chains`, `held`, `looks`, `bombs`, `limits`, `air_jump` and `blend_frames` in the recipe: [2d_style_moves.md](2d_style_moves.md).
+**What was borrowed, step by step his own** (blocks under `sheet` in the recipe; each tool's first lines explain its block and the way by hand):
+| Block | Tool | Gives him |
+|---|---|---|
+| `motions` | `motions.py` | own poses for being hit, falling, lying, getting up, jumping, rounds. Way over the floor and length stay the engine's, so combos keep working |
+| `throws` | `throws.py` | own throws from the front, behind, against crouching and in the air; with `guard` and `cost` a super that catches |
+| `power`, `supers` | `supers.py` | a power gauge and what the supers cost |
+| `chain_push` | `build_character.py` | `{"paths": ["d,db,b,d,db,b+3"], "speed": 0.012}`: hits inside these strings push less, so the next hit still reaches |
+| `voice` | `voices.py` | voice and move sounds, pain, knockout, win |
 
 ### Optional, once per game: a training dummy
 Bring in the game's default player 1 character with a small table first, then `05_generate/tools/make_dummy.py`. Ask the user if they want it; without one, test
@@ -75,7 +83,7 @@ Tried in the engine on copies of FightMan (2026-12-27). `build_character.py` doe
 | 4 Blender | weight clean-up for its helper bones, if any | the add-on's model check is clean |
 | 5 Generate | names and defaults only (`code_map.md` lists what is still fixed) | 0 lint errors; the slice plays in the editor |
 | 6 Mechanics | the game's own rules, from `games/<game>/system_mechanics.md` | one test per rule |
-| 7 Test | its test cases | regression saved, then tested by hand |
+| 7 Test | its test cases: `characters/<name>/tests.txt`, one per line, `name = P1 inputs \| P2 inputs`; the regression picks them up by itself | regression saved, then tested by hand |
 
 ## 5. Lessons from the first character
 - Get the game's **own cancel or link data** if you can. A wiki gives frames, not which move leads to which.

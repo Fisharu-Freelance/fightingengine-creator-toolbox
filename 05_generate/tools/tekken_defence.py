@@ -353,9 +353,11 @@ def apply(folder, conf):
             new["traits.low_hit"] = "1"
         if value(t, "throw_needs_hit") == "false":              # grabs on range, whatever `targets` says
             new["traits.throw_hit"] = "1"
-            new["targets"] = '["standing"]'
             opts = json.loads(value(t, "throw_options") or "[]")
-            for o in opts:
+            own = any("stance" in o.get("when", {}).get("opponent", {}) for o in opts)             # throws.py: crouching and air throws say themselves whom they catch
+            if not own:
+                new["targets"] = '["standing"]'
+            for o in [] if own else opts:
                 o["when"] = dict(o.get("when", {}), opponent=dict(o.get("when", {}).get("opponent", {}), **STANDING))
             new["throw_options"] = json.dumps(opts, separators=(",", ":"))
         if name in armour:

@@ -3,7 +3,7 @@ the tables, and this script does not overwrite them without --force.
 
     python games/bloody_roar_extreme/tools/make_table.py 01_extract/raw/bloody_roar_extreme/ali characters/alice [--force]
 
-Writes moves.csv, strings.csv, throws.csv and voices.csv. Columns of moves.csv (games/bloody_roar_extreme/tools/bre_system.py reads them):
+Writes moves.csv, strings.csv, throws.csv, voices.csv and effects.csv. Columns of moves.csv (games/bloody_roar_extreme/tools/bre_system.py reads them):
   id        number of the action in the game's script          input     the game's own notation; motions with spaces: 2 3 6 P
   from      stand, dash, run, crouch, jump, air, lying, back (turned), floor (opponent on the ground), motion; empty = only inside strings
   form      any, or beast                                      clip      animation, frames = its length, one frame more than the move lasts
@@ -127,7 +127,7 @@ def main():
     out = {"moves.csv": rows,
            "strings.csv": [dict(after=" ".join((s + " " + r["after"]).split()), input=r["input"], move=r["action"], until=r["press_until"], starts=r["next_starts"])
                            for r in strings for s in r["start_actions"].split()],
-           "throws.csv": [r for r in read("throws.csv")], "voices.csv": [r for r in read("voices.csv")]}
+           "throws.csv": [r for r in read("throws.csv")], "voices.csv": [r for r in read("voices.csv")], "effects.csv": [r for r in read("effects.csv")]}
     os.makedirs(a.out, exist_ok=True)
     for name, x in out.items():
         path = os.path.join(a.out, name)

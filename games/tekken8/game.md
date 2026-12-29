@@ -41,6 +41,7 @@ Export into `01_extract/raw/tekken8/<name>/`, keeping FModel's folder structure:
 | Audio (Wwise .wem/.bnk) | raw export; convert with vgmstream, names via wwiser |
 | Movelist / frame data tables | JSON property dump of any DataTable/DataAsset found |
 | UI (portrait, select icon, Heat/Rage icons) | PNG |
+| Common battle sounds: `Polaris/Content/Sound/BattleCom` | right click, Export Folder, Audio; then `05_generate/tools/tekken_sounds.py <that folder>` |
 
 ## Where the working files are
 | What | Path |

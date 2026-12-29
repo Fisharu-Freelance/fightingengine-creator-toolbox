@@ -120,7 +120,7 @@ Add `--help` to any tool to see how it works. Examples:
 & $py "$tools\bre_preview.py" "$out\ali" --clip ali_0144
 ```
 
-`--outline` also writes the black shell that the game draws around the body to get a cartoon outline.
+`--outline` also writes the dark, rough shell in the file. It is the game's shadow model; a fighter does not need it.
 
 ## Common problems
 | You see | Do this |

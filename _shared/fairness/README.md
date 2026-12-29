@@ -105,3 +105,15 @@ Six hits of 20 points each, in the original's own rules:
 | 1.2 | 28 December 2026 | New: rule 7, two wall splats per combo as a default that a game can replace |
 | 1.1 | 27 December 2026 | Bloody Roar factor from real combos: 0.887 -> 0.997. Combos can be given as a total |
 | 1.0 | 27 December 2026 | Named and versioned. Factors calculated at build time, settings file, stamp in each project, check. New: rule 3. Before: only the factor, typed into Alice's recipe (0.914) |
+
+## Table for QA 3 (29 December 2026, provisional)
+Damage of 100. Combos of the four newer fighters come from our simulator tests, not from players; dropped ones are left out.
+
+| Fighter | Best plain combo | Best with gauge | Jab hits on frame |
+|---|---|---|---|
+| Terry | 9 against Zaki; the guide's combo lands only on FightMan's size so far | - | 5 |
+| Zaki | 10 (fan series) | 19 (rush super, against FightMan) | 10 |
+| Powered Akira | 24 (rush 2) | 26 (super f+1) | 9 |
+| Donald | 17 (1, 2, 3, 4) | 22 (dance) | 4 |
+
+Paul against Alice: normal combos 26 to 9, hard ones 31 to 13: still too far apart; waits for the user (factor 0.997).

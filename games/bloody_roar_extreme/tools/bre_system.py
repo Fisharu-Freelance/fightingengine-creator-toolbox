@@ -170,6 +170,16 @@ class System:
         for r in table(folder, "voices.csv") if self.voice else []:
             if r["form"] in ("any", "beast" if beast else "human"):
                 self.calls.setdefault(int(r["action"]), []).append((int(r["frame"]), self.sound(int(r["voice"]))))
+        # {folder, hit: [[power up to, number], ...], slam, guard: [numbers], fall, step: [left, right], dash, swing: [small, middle, big, ...]} = files effect_NN.wav
+        self.effects = sheet.get("effects")
+        for r in table(folder, "effects.csv") if self.effects else []:
+            kind, n = int(r["kind"]), int(r["number"])
+            e = self.effects
+            file = {0: lambda: n, 2: lambda: e["swing"][min(n, len(e["swing"]) - 1)], 5: lambda: e["dash"], 8: lambda: e["step"][n % 2], 9: lambda: e["fall"]}.get(kind, lambda: None)()
+            if file is not None:
+                self.calls.setdefault(int(r["action"]), []).append((int(r["frame"]), "fx:effect_%02d" % file))
+        for c in self.calls.values():
+            c.sort()
 
     # -------------------------------------------------------------------------------------------- small helpers
     def frames(self, clip):
@@ -310,7 +320,7 @@ class System:
                   "reaction": special.get(effect, body), "counter_reaction": special.get(counter or effect, body), "crouch_reaction": special.get(effect, react["crouch"]),
                   "crouch_counter_reaction": special.get(counter or effect, react["crouch"]), "air_reaction": "br_float",
                   "guard_reaction": {"high": "guard_high", "low": "guard_low"}.get(lvl, "guard_mid"),
-                  "hit_sound": ["reel:strike_1", "reel:strike_2", "reel:strike_3"], "guard_sound": ["reel:guard_1", "reel:guard_2"], "counter_sound": "reel:accent",
+                  **self.hit_sounds(effect, hits), "counter_sound": "reel:accent",
                   "hit_pushback.speed": "%.3g" % push, "hit_pushback.decay": 0.8125, "guard_pushback.speed": "%.3g" % push, "guard_pushback.decay": 0.8125,
                   "traits.power": hits[0][2],                                       # below: how much a crash wears a breakable wall (100 = a normal one)
                   "wall_impact": "auto", "wall_damage": round(self.conf.get("wall_per_damage", 5) * sum(h[2] for h in hits) * self.damage * float(form))})
@@ -862,7 +872,7 @@ class System:
         pick = lambda k: [self.sound(i) for i in self.voice[k]]
         there = json.load(open(os.path.join(to, "bank.json"), encoding="utf-8"))["sounds"]       # the engine says nothing about a missing sound
         asked = {x for c in self.calls.values() for _, x in c} | {x for k in ("hurt", "heavy", "ko") for x in pick(k)}
-        gone = sorted(x for x in asked if x[4:] not in there)
+        gone = sorted(x for x in asked if x.startswith("own:") and x[4:] not in there)
         if gone:
             raise SystemExit("These voices are not in %s: %s" % (src, " ".join(gone)))
 
@@ -871,6 +881,33 @@ class System:
             d["hurt"].update(light=pick("hurt"), heavy=pick("heavy"))
             d["ko"]["sounds"] = pick("ko")
         self.rules("33-voices.ferules", change, "voices")
+
+    def hit_sounds(self, effect, hits):
+        if not self.effects:
+            return {"hit_sound": ["reel:strike_1", "reel:strike_2", "reel:strike_3"], "guard_sound": ["reel:guard_1", "reel:guard_2"]}
+        e, power = self.effects, max(h[2] for h in hits)
+        n = e["slam"] if effect == "slam" else next(k for top, k in e["hit"] if power <= top)
+        return {"hit_sound": ["fx:effect_%02d" % n], "guard_sound": ["fx:effect_%02d" % k for k in e["guard"]]}
+
+    def own_effects(self):
+        """The game's sounds of hits, blocks, falls and steps as the bank `fx`, in place of the engine's. Call at the very end, for every form."""
+        import make_sound_bank
+        e, to = self.effects, os.path.join(self.out, "audio", "fx")
+        os.makedirs(to, exist_ok=True)
+        src = os.path.join(ROOT, e["folder"])
+        for f in sorted(os.listdir(src)):
+            if f.endswith(".wav"):
+                shutil.copyfile(os.path.join(src, f), os.path.join(to, f))
+        make_sound_bank.main(to)
+        self.rules("04-audio.ferules", lambda d: d["banks"].update(fx="audio/fx/bank.json"), "audio")
+        swap = {"ground:fall": e["fall"], "ground:settle": e["fall"], "ground:step_l": e["step"][0], "ground:step_r": e["step"][1]}
+        for base, _, files in os.walk(self.out):
+            for p in (os.path.join(base, f) for f in files if f.endswith(".festate")):
+                with open(p, encoding="utf-8") as f:
+                    old = text = f.read()
+                text = re.sub(r"(?m)^((?:event\.)?sound = )(ground:\w+)$", lambda m: m[1] + ("fx:effect_%02d" % swap[m[2]] if m[2] in swap else m[2]), text)
+                if text != old:
+                    G.write(p, text)
 
     def numbers(self):
         """Gauges, variables, damage taken."""
@@ -946,6 +983,8 @@ def build(out, sheet, folder, clips, damage, beast=False, human=None):
     s.finish()
     movelist(s)
     F.set_labels(out, T.both_heights(out, s.both))
+    if s.effects:
+        s.own_effects()
     return s
 
 

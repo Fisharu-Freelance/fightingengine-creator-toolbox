@@ -99,6 +99,8 @@ def main():
         rows = bre_voice.calls(os.path.join(raw, "0000.seq"), disc.read("default.xbe"), code)
         bre_voice.write_calls(rows, os.path.join(out, "moves"))
         done.append("moves/voices.csv: %d places where a move calls a voice" % len(rows))
+        n, calls = bre_voice.effects(a.iso, os.path.join(raw, "0000.seq"), os.path.join(raw, "game3000.xwb"), os.path.join(out, "effects"), os.path.join(out, "moves"))
+        done.append("effects/: %d sounds of hits, swings and steps; moves/effects.csv: %d calls" % (n, calls))
     except Exception as e:
         failed.append("voice: %s" % e)
 

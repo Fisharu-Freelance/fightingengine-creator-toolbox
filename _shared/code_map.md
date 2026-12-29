@@ -39,6 +39,11 @@ split in advance.
 | `games/project_justice/tools/pj_table.py` | Project Justice | First move table from `moves.json`: normals and cancels, the striking limb measured from the motion, the game's blend baked into the clips |
 | `05_generate/tools/rules_2d.py` | every game | Columns `rules`, `level`, `freeze` or setting `rules_2d`: ground, line, air, super freeze; see [2d_style_moves.md](2d_style_moves.md) |
 | `_shared/tools/backup.py` | every game | Second copy of the project on another drive, old versions kept by date; `pipeline backup` |
+| `05_generate/tools/motions.py` | every game | Setting `motions`: own poses for the engine's movement, hit, fall, get-up and round states |
+| `05_generate/tools/throws.py` | every game | Setting `throws`: own throws and catching supers |
+| `05_generate/tools/supers.py` | every game | Settings `power` and `supers`: power gauge and prices |
+| `05_generate/tools/voices.py` | every game | Setting `voice`: own voice and sounds |
+| `games/project_justice/tools/pj_sound.py` | Project Justice | A fighter's voices as .wav |
 | `05_generate/tools/combo_limit.py` | every game | Setting `limits`: a move that works only so often per combo |
 | `05_generate/tools/held.py` | every game | A thing in the hand (glb) that is only seen in some frames; also as a command. Written by Sonnet through Hermes, tested with Donald's fry |
 | `05_generate/tools/shots.py` | every game | Column `shot` (thrown things, several per move), settings `bombs` and `air_jump`; see [2d_style_moves.md](2d_style_moves.md) |
@@ -50,6 +55,7 @@ split in advance.
 | `05_generate/tools/build_character.py` | any | First version from a move table; borrows the rest |
 | `05_generate/tools/merge_form.py` | any | Puts a second form (transformation) into a built project |
 | `05_generate/tools/tekken_run.py` | Tekken 8 | Attacks out of a long run, jump attack off a wall, jump tween |
+| `05_generate/tools/tekken_sounds.py` | Tekken | Mixes the game's hit, block, counter, grab, fall and wall sounds and puts them on every move |
 | `07_test/tools/measure_clean_hits.py` | Tekken 8 | Finds the distances for `clean_hits` |
 | `games/kof_maximum_impact/tools/kofmi_system.py`, `kofmi_table.py` | KOF: Maximum Impact | Rules of that game on a built fighter, and the tables they read. `kofmi_chain.py`: chained attacks and reactions start where the fighter stands. `kofmi_effects.py`: pictures, hit sizes and models of waves and geysers; `cards()` and `ring()` make a flame model for any fighter |
 | `games/bloody_roar_extreme/tools/bre_system.py`, `make_table.py`, `check_moves.py`, `compare_wiki.py` | Bloody Roar Extreme | All rules of that game on a built character; move tables from the extraction; plays every move; compares `moves.csv` with a saved wiki page. Crush frames: `characters/<name>/body_frames.csv` |
@@ -64,7 +70,7 @@ split in advance.
 | `03_spec/tools/read_tech_sheet.py` | Tekken 8 | Reads a character's tab of Applay's Tekken 8 Library from the web |
 | `07_test/tools/find_combo.py` | any | Timing of combos from a guide; list in `characters/<name>/combos.json` |
 | `07_test/tools/check_system.py` | any (Windows) | `pipeline system`: hardware, number of engines, test plan, time per area |
-| `07_test/tools/regression.py` | **mixed** | The runner: any. The cases: Paul |
+| `07_test/tools/regression.py` | **mixed** | The runner: any. The cases: Paul, Alice, Terry in the file; everyone else in `characters/<name>/tests.txt` |
 
 ## What a second game will run into
 1. **Fixed file names.** `03_spec/character_spec.json`, `03_spec/clips.json` and `07_test/baseline.txt` are Paul's, without his name. Put a new character's files under

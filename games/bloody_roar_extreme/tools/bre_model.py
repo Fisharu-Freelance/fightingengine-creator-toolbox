@@ -1,7 +1,7 @@
 """Step 2: model with skeleton and weights (.glb), skeleton for the pipeline (.json) and textures (.png).
 
   python bre_model.py raw/ali/0000.dat OUTPUT_FOLDER            one model; 0000.jcv must lie beside it
-  python bre_model.py raw/ali/0000.dat OUTPUT_FOLDER --outline  also write the black cartoon outline as its own .glb
+  python bre_model.py raw/ali/0000.dat OUTPUT_FOLDER --outline  also write the dark shadow model as its own .glb
 
 A .glb file opens in Blender: File > Import > glTF 2.0. It holds mesh, bones, weights and textures.
 """
@@ -185,7 +185,7 @@ def _piece(x, J, at, p, owner, right, look, out, notes):
 
 
 def split_outline(parts):
-    """(body, outline). The outline shell is always the first mesh object: dark, without texture, as big as the body.
+    """(body, outline). The "outline" is the game's shadow model, always the first mesh object: dark, without texture, about as big as the body.
     Its color is not always pure black, and small black pieces elsewhere (eyes, for example) belong to the body."""
     first = [p for p in parts if p["number"] == 0]
     rest = [p for p in parts if p["number"] != 0]
@@ -364,7 +364,7 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("dat", help="model file: 0000.dat human, 0010.dat beast, 0100.dat and 0110.dat second costume")
     a.add_argument("outdir", help="folder to write to")
-    a.add_argument("--outline", action="store_true", help="also write the black outline shell as a separate .glb")
+    a.add_argument("--outline", action="store_true", help="also write the dark shadow model as a separate .glb")
     a = a.parse_args()
     print(describe(convert(a.dat, a.outdir, a.outline)))
 

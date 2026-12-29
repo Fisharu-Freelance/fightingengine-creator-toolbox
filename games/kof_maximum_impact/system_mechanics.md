@@ -175,10 +175,12 @@ Built = in `tools/kofmi_system.py` and played in the simulator with Terry.
 | Waves, geysers | `[Projectile]` blocks from the recipe's `shots` | built |
 | Sidestep, rolls, run, hop, jump, super jump | own clips and speeds | built |
 | Air reset or juggle, quick recovery | own reactions, FightMan's get-up | built |
-| Invincible parts | whole body only; single parts not | partly |
-| Sidewalk, wall stagger and bounce | - | open |
+| Invincible parts | whole body, and single limbs (`hurt_windows`: the body without them) | built |
+| Sidewalk (loops 15 and 16), wall bounce | hold LP+LK, L or R; engine's own wall reaction | built, works in the simulator (29 December) |
+| Wall stagger on the ground | reaction route `near_wall`, motion 184 (26 frames, 1.24 m forward), free from 20, first 5 hits of a combo; "near" is the engine's 0.65 m instead of 0.2 s | built, works in the simulator (29 December) |
+| Slow motion after some hits | - | open: byte 9 is 1 on every attack, so it does not say which hits |
 | Guard already held stays valid on a cross-up; guard only while the opponent attacks | - | not tried |
-| Counter hit only in windows, slow motion after a hit | - | open |
+| Counter hit only in windows | he himself takes 1.5 times the damage in the window (variable `window`), whoever hits him | built, 6 becomes 9 |
 
 ## 9. Order of work and open points
 

@@ -241,7 +241,7 @@ if __name__ == "__main__":
         a = a[2:]
     T = {x: x for x in a}
     if "list" in opt:
-        T.update((x.split("=", 1)[0].strip(), x.split("=", 1)[1].strip()) for x in open(opt["list"], encoding="utf-8") if "=" in x)
+        T.update((x.split("=", 1)[0].strip(), x.split("=", 1)[1].strip()) for x in open(opt["list"], encoding="utf-8") if "=" in x and x[0] != "#")
     if not T:
         raise SystemExit(__doc__)
     for n, r in run(T, float(opt.get("far", 0.6)), opt.get("p2", ""), p1=opponent(opt["player"]) if "player" in opt else None, p2=opponent(opt.get("opponent", "fightman")),

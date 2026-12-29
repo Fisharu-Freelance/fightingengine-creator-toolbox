@@ -1,6 +1,7 @@
 """Reads a MUGEN character: commands, states with their hits, animations with hit boxes, sprites and sounds. Only reads the files, runs nothing.
 
     python mugen_read.py <folder with the .def> [OUTPUT.json]     prints an overview; with OUTPUT also everything as JSON
+    python mugen_read.py <folder with the .def> --wav FOLDER      the sounds as 16-bit .wav, s<group>_<number>.wav
 Text is CP932 (Japanese) or UTF-8. One tick = 1/60 s. Formats: MUGEN 1.0 documentation (CNS, AIR, CMD) and the headers of SFF v1 / SND.
 """
 import glob
@@ -115,6 +116,23 @@ def sounds(p):
     return out
 
 
+def wavs(p, to):
+    """The sounds as 16-bit .wav, the only kind the engine takes."""
+    import io
+    import wave
+    b = open(p, "rb").read()
+    os.makedirs(to, exist_ok=True)
+    for g, i, at, size in sounds(p):
+        with wave.open(io.BytesIO(b[at:at + size])) as w:
+            data, kind = w.readframes(w.getnframes()), w.getparams()
+        if kind.sampwidth == 1:
+            data = b"".join(struct.pack("<h", (x - 128) * 256) for x in data)
+        with wave.open(os.path.join(to, "s%d_%d.wav" % (g, i)), "wb") as w:
+            w.setnchannels(kind.nchannels), w.setsampwidth(2), w.setframerate(kind.framerate)
+            w.writeframes(data)
+        print("s%d_%d  %.2f s" % (g, i, kind.nframes / kind.framerate))
+
+
 def read(folder):
     d = next(p for p in sorted(glob.glob(os.path.join(folder, "*.def"))) if re.search(r"(?im)^\s*cmd\s*=", text(p)))
     k = {a: v.strip('"') for _, keys, _ in sections(d) for a, v in keys}
@@ -132,6 +150,8 @@ def read(folder):
 def main(args):
     if not args:
         raise SystemExit(__doc__)
+    if args[1:2] == ["--wav"]:
+        return wavs(next(iter(sorted(glob.glob(os.path.join(args[0], "*.snd"))))), args[2])
     C = read(args[0])
     print("%s by %s, %s | life %s | %d states, %d animations, %s sprites, %d sounds" % (C["name"], C["author"], C["date"], C["data"].get("data", {}).get("life"), len(C["states"]), len(C["animations"]),
           len(C["sprites"].get("images", [])), len(C["sounds"])))

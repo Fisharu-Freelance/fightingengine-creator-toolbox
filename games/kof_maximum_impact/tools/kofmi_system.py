@@ -2,7 +2,7 @@
 
 First version: ground attacks, chains, cancels into specials and supers, hit and guard stun, launch or air reset, power stocks,
 walk, run, backstep, four jumps with their attacks, sidesteps, rolls, two throws.
-Built and played in the simulator on 28 December 2026: ground attacks, one chain, Burn Knuckle, walk, jump; the rest not yet. Rules and sources: ../system_mechanics.md. Still missing: sidewalk, wall reactions.
+Built and played in the simulator on 28 December 2026: ground attacks, one chain, Burn Knuckle, walk, jump; the rest not yet. Rules and sources: ../system_mechanics.md. Still missing: wall stagger.
 
 Reads from the character's folder what kofmi_table.py writes: attacks.csv, chains.csv, reactions.csv; and from the recipe the block "kof":
   prefix     first letters of the clips ("te_")          supers    {animation: stocks it costs}
@@ -37,10 +37,11 @@ _BLOW, _SPIN, _KNOCK, _ATURN, _GTURN, _HTURN = (0.25, 12, 13, 0.75), (0.25, 22, 
 FLIGHT = {162: _BLOW, 164: _BLOW, 166: _SPIN, 168: _SPIN, 172: _KNOCK, 348: _KNOCK, 176: _ATURN, 350: _ATURN, 178: _GTURN, 182: _HTURN, 136: (0.35, 10, 12, 0.5), 137: (0.35, 13, 12, 0.8)}
 LYING = (("kf_155", 155, "down_after_air"), ("kf_156", 156, "down_prone"))      # a light to heavy hit on someone lying face up, face down: 29 frames, the body jumps up
 LIFTS = (24, 25, 26, 27, 28, 31, 32, 34)                 # launches a lying victim too
+WALL_STAGGER = 184                                 # hit into a wall on the ground: 26 frames, 1.2 m off the wall, free from 20; at most 5 in a combo
 HELD = 43                                          # player_dmg_attachA_work: the victim rises 5 cm a frame with the attacker, until the last hit
 FLOORED = {18: "down_after_air", 19: "down_after_air"}      # trip and sweep; straight into `down` the body stands for 3 frames
 # animations of the movement, from the program's lists (walkf_chain_anim, jump_start_chain_anim ...); the same numbers for every fighter
-MOVE = {"stand": 0, "crouch": 5, "walk_f": 7, "walk_b": 8, "step_in": 9, "step_out": 12, "run": 18, "backstep": 20, "roll_f": 28, "roll_b": 29,
+MOVE = {"stand": 0, "crouch": 5, "walk_f": 7, "walk_b": 8, "step_in": 9, "step_out": 12, "side_in": 15, "side_out": 16, "run": 18, "backstep": 20, "roll_f": 28, "roll_b": 29,
         "jump": 30, "up": 31, "down": 32, "up_f": 33, "down_f": 34, "up_b": 35, "down_b": 36, "land": 37}
 # (forward, up) metres per frame; backward is 0.75 of forward. Gravity 1.05 cm per frame and frame
 JUMPS = {"hop": (0.05, 0.15), "jump": (0.055, 0.18), "long": (0.09, 0.15), "super": (0.10, 0.18)}
@@ -155,6 +156,7 @@ class System(B.System):
                     self.lent(state, self.anim(a), n if number in FLOORED else (B.num(r[place + "_free"]) or n + 1) - 1, end, {"stance": "lying", "floor_support": "false", "push": "false"} if number in FLOORED else {"crouch": "true"} if place == "crouch" else {}, blend=2)
         self.lent("kf_held", self.anim(B.num(self.react[HELD]["stand_anim"])), None, "down_after_air",
                   {"stance": "airborne", "airborne.landing": "down_after_air", "floor_support": "false"}, blend=2)
+        self.lent("kf_%d" % WALL_STAGGER, self.anim(WALL_STAGGER), 19, "idle", {}, blend=2)
         for state, a, end in LYING:
             self.lent(state, self.anim(a), None, end, {"stance": "lying"}, blend=2)
 
@@ -181,6 +183,11 @@ class System(B.System):
                                      **({"vertical": 3, "horizontal": 0.5, "gravity": 37.8} if p == "air" else {})}, slot="first_" + p, when=when)
                 for p, q in (("stand", "stand"), ("crouch", "crouch"), ("air", "air"), ("lying", "stand"), ("rising", "stand"))]
 
+    def opening(self, r):
+        """Counter window: hit during it, he takes 1.5 times the damage (see damage_taken in numbers())."""
+        m = re.match(r"(\d+)-(\d+)$", r["counter_window"])
+        return [("Counter window", {"frames": "%d, %d" % (int(m[1]) - 1, int(m[2]) - 1), "clock": "state", "repeat": "true", "set.window": '"2"'})] if m else []
+
     def lifts(self, number, place):
         return number in FALLS
 
@@ -203,10 +210,14 @@ class System(B.System):
                  "crouch_reaction": self.reaction(number, "crouch", "hit_low"), "air_reaction": self.reaction(number, "air", "air_hit"),
                  "guard_reaction": "guard_low" if low else "guard_mid", "combat_rules": {"block_stun": GUARD_STUN["stand"][strength]},
                  "hit_sound": ["reel:strike_1", "reel:strike_2", "reel:strike_3"], "guard_sound": ["reel:guard_1", "reel:guard_2"], "counter_sound": "reel:accent",
-                 "hit_pushback.speed": "%.3g" % (int(last["push"]) / 100 * 0.12), "hit_pushback.decay": 0.88, "turn.entry": "face", "turn.turns": "all"}
+                 "hit_pushback.speed": "%.3g" % (int(last["push"]) / 100 * 0.12), "hit_pushback.decay": 0.88, "turn.entry": "face", "turn.turns": "all",
+                 "wall_impact": "auto", "wall_damage": 0}      # record byte 13: set on all of Terry's but the last hits of a few
             if not low and not over:
                 self.both.append(self.name(a))                 # level `any`: blocked standing and crouching
             f["reaction_routes"] = self.flights(number)
+            if not self.lifts(number, "stand") and number not in FLOORED and B.num(self.react[number]["stand_anim"]) not in FLIGHT:
+                # the game asks whether the victim reaches the wall within 0.2 s; the engine whether it is within 0.65 m of it
+                f["reaction_routes"] = [{"slot": "wall_stagger", "posture": "stand", "guarded": False, "near_wall": True, "combo": [None, 4], "reaction": "kf_%d" % WALL_STAGGER}] + f["reaction_routes"]
             first = int(r["reaction"])                          # moves whose first hits do something else than the last (Rising Tackle HP, Power Dunk)
             if first != number:
                 f["reaction_routes"] = self.early(first, int(last["start"]) - 2) + f["reaction_routes"]
@@ -221,9 +232,10 @@ class System(B.System):
             segs = lambda x: segments(x) or [("Spine2", "Spine2", 0.3)]
             boxes = [(int(x["start"]), int(x["end"]), max(1, round(int(x["damage"]) * self.damage)), segs(x), {}) for x in hits]
             stocks = self.stocks(a)
+            opening = self.opening(r)
             at = {"frames": "%d, %d" % (int(r["start"]) - 1, total - 1), "clock": "state", "phase": "after_contact"}
             ev = [("Power for a hit", dict(at, when={"landed": True}, **{"gauge_add.power": int(r["meter"])}))] if int(r["meter"]) and not stocks else []
-            ev += self.price(stocks)
+            ev += self.price(stocks) + opening
             label = r["input"] or "chain %d" % a
             self.state(self.name(a), self.anim(a), total, "idle", f, sub="attacks", label=label, events=ev, hits=boxes, says=a)
             self.places.append(self.name(a))
@@ -281,7 +293,7 @@ class System(B.System):
                 out.append((dict({k: v for k, v in shot.items() if not k.startswith("visual")}, when={"not": lying}), dict(hit, level="low", guard_reaction="guard_low", targets=["crouching"])))
                 out.append((dict(shot, when=lying), hit))
         stocks = self.stocks(a)
-        ev = self.price(stocks)
+        ev = self.price(stocks) + (self.opening(self.rows[a][0]) if a in self.rows else [])
         if not stocks and int(first["meter"]):                 # 5 at the throw (spmeter), the rest when it hits
             ev.append(("Power for a special", {"frame": rows[0][0]["frame"] - 1, "clock": "state", "gauge_add.power": 5}))
         f = {"turn.entry": "face", "turn.turns": "all"}
@@ -365,6 +377,20 @@ class System(B.System):
         special = [a for a, h in self.ground.items() if len(h[0]["input"].split()) > 1 and str(a) not in self.conf.get("supers", {})]
         for s in ("sidestep_left", "sidestep_right"):              # into a special in the first 5 frames
             self.add(s, [route(self.name(a), pad(self.ground[a][0]["input"]), 1, 5) for a in special])
+        # both buttons (or L, R) still held at the end of the step: he walks on sideways, 2.5 cm a frame; the loops themselves have no way in them
+        held = "bit(held_buttons, 64) && bit(held_buttons, 16)"
+        for step, name, clip, sign in (("sidestep_left", "k_side_in", "side_in", -1), ("sidestep_right", "k_side_out", "side_out", 1)):
+            if c[clip] not in self.clips:
+                continue
+            new = json.loads(json.dumps(self.clips[c[clip]]))
+            root = new["tracks"].setdefault("Root", {})
+            p0 = (root.get("p") or [[0, 0, 0]])[0]
+            root["p"] = [[p0[0] + sign * 2.5 * f, p0[1], p0[2]] for f in range(new["frames"])]
+            new["name"] = c[clip] + "_way"
+            self.clips[new["name"]] = new
+            self.state(name, new["name"], None, name, {"loop": "true", "cycle": "true", "evasive": "true", "turn.entry": "face", "turn.turns": "all"}, label="Sidewalk")
+            self.add(name, [route("movement_set_jump", up, 1, n(name))] + self.standing(n(name)) + [route("idle", {"directions": list(range(1, 10))}, 1, n(name), 1, {"test": "!(%s)" % held})])
+            self.last.setdefault(step, []).append(route(name, {"directions": list(range(1, 10))}, 25, 26, 25, {"test": held}))
         steps = lambda e: [route("k_roll_f", {"directions": [6], "buttons": 80}, 1, e), route("k_roll_b", {"directions": [4], "buttons": 80}, 1, e),
                            route("sidestep_right", {"directions": [1, 2, 3], "buttons": 80}, 1, e), route("sidestep_left", {"buttons": 80}, 1, e)]
         for s in B.STAND:
@@ -466,15 +492,35 @@ class System(B.System):
             f["damage_dealt"] = [{"when": {"test": "value > 0 && combo.hits %s %d" % (">=" if i == len(CURVE) - 1 else "==", i)}, "value": "max(1, int(value * %d / 100 + 0.5))" % p}
                                  for i, p in enumerate(CURVE)]
             # the last attack button pressed during this move: at which frame, which one, with which direction (for chains, see routes())
-            d["functions"]["kof"] = {"on_guarded": [{"set": {"guard_rest": "300"}}], "vars": {"guard_rest": 0, "hp_last": 1, "comfort": 0, "early_at": 0, "early_button": 0, "early_way": 5}, "per_frame": [
+            d["functions"]["kof"] = {"on_guarded": [{"set": {"guard_rest": "300"}}], "damage_taken": [{"when": {"test": "value > 0 && window > 0"}, "value": "int(value * 1.5 + 0.5)"}], "vars": {"window": 0, "guard_rest": 0, "hp_last": 1, "comfort": 0, "early_at": 0, "early_button": 0, "early_way": 5}, "per_frame": [
                 {"set": {"comfort": "max(0, hp_last - health) * %.5g" % (100 / self.damage / 2)}}, {"set": {"hp_last": "health"}},
-                {"when": {"test": "guard_rest > 0"}, "set": {"guard_rest": "guard_rest - 1"}},
+                {"when": {"test": "guard_rest > 0"}, "set": {"guard_rest": "guard_rest - 1"}}, {"when": {"test": "window > 0"}, "set": {"window": "window - 1"}},
                 {"when": {"test": "state.entered && frame < 2"}, "set": {"early_at": "0", "early_button": "0"}},
                 {"when": {"test": "frame > 0 && (%s)" % " || ".join("bit(buttons, %d)" % b for b in BUTTON.values())},
                  "set": {"early_at": "frame", "early_button": "buttons", "early_way": "input.down ? 2 : input.forward ? 6 : input.back ? 4 : input.up ? 8 : 5"}}]}
         self.rules("13-functions.ferules", scaling)
         if self.voice:
             self.voices()
+
+
+def last(out, s):
+    """Called when the body shapes are final. Invincible single parts: in those frames the body consists of the other parts only."""
+    with open(os.path.join(out, "internal", "rules", "05-colliders.ferules"), encoding="utf-8") as f:
+        body = [{k: v for k, v in c.items() if k != "kind"} for c in json.load(f)["data"]["colliders"] if c["kind"] == "hurt"]
+    plain = lambda x: x.lower().replace(" ", "").replace("_", "")
+    for a, hits in s.rows.items():
+        windows, at = [], 0
+        for part in hits[0]["invincible"].split(";"):
+            m = re.match(r"\s*(\d+)-(\d+) (?!all)(.+)", part)
+            if m:
+                gone = {plain(x) for x in m[3].split()}
+                first, at = max(int(m[1]), at + 1), int(m[2])
+                windows.append({"active": [first, at], "shapes": [c for c in body if plain(c["bone"]) not in gone]})
+        p = os.path.join(out, "attacks", s.name(a) + ".festate")
+        if windows and os.path.exists(p):
+            with open(p, encoding="utf-8") as f:
+                text = f.read()
+            G.write(p, re.sub(r"(?m)^(next = .*)$", lambda k: k[1] + "\nhurt_windows = " + G.jdump(windows), text, count=1))
 
 
 def build(out, sheet, folder, clips, damage, beast=False, human=None):

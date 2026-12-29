@@ -125,6 +125,9 @@ H = number in Skullomania's `hybrid_plan.md`, T = the older list. Not seen by a 
 | `level` | also `any` (blocked standing and crouching) and `overhead` (beats crouching guard) |
 | `freeze` | for supers: `30`, or `30@5` = 30 frames beginning on frame 5. It must begin before the hit |
 
+More columns: `flight` per hit (`5 1 @ 4-6 ; 9 0 @ 20-24`), `boxes` for several hits in one move. A follow-up that nobody presses: input `auto` (always) or `auto hit` (only if the move before it hit), with `after` and `cancel`.
+A super of several clips: one long clip with `boxes`, or a chain of `auto hit` rows (Powered Akira's Aerial Barrage).
+
 Fighters with their own system file: `"rules_2d": {"<state>": {"rules": "line", "level": "any", "freeze": "30"}}` under `sheet` in the recipe.
 By hand: the same fields in `attacks/<state>.festate`; the freeze is
 ```
