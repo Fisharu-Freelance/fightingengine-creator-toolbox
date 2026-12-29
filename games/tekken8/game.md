@@ -48,7 +48,7 @@ Export into `01_extract/raw/tekken8/<name>/`, keeping FModel's folder structure:
 |---|---|
 | Raw move and animation data | `01_extract/raw/tekken8/<name>/TK8_<NAME>/moveset.motbin`, `.anmbin`, `.mvl` |
 | Move names (hashes) | `Reference Material/Polaris_TKDataModEditor/Polaris_TKDataModEditor/data/kamui-hashes/data.json` |
-| Readers | `02_normalize/tools/` and `03_spec/tools/`: `tk8motbin` (not in the public repository), `tk8anim`, `tk8mvl`, `tk8movelist_map` |
+| Readers | `02_normalize/tools/` and `03_spec/tools/`: `tk8motbin`, `tk8anim`, `tk8mvl`, `tk8movelist_map` |
 | Look at one move's links | `03_spec/tools/dump_cancels.py` |
 | Spec from game data and wiki | `03_spec/tools/build_spec.py`, then always `add_cancel_timing.py`, `add_crush.py` and `add_push.py` |
 | Export single clips by name | `02_normalize/tools/export_named.py`; throw pairs `export_throws.py` |

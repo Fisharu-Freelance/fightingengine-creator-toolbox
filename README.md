@@ -108,7 +108,7 @@ Put the results where the table says; the settings of each fighter (`recipe.json
 | **Training Dummy** | **no game needed** | FightingEngine's own sample fighter | - | `.\pipeline dummy` |
 | Tekken Dummy | Tekken 8, PC | Paul's import and exported motions | - | `.\pipeline run paul dummy` |
 
-**Paul:** the reader for Tekken 8's move file (`tk8motbin.py`) is not part of this repository, and neither are keys. The steps `clips`, `throws`, `floor`, `extra`, `round` and `spec` need it, so the public tools alone can't make his animations again. What was read out of the file (moves, frames, cancels) is here in [character_spec.json](03_spec/character_spec.json). The other fighters don't need it.
+**Paul:** his move data can't be copied out of the game's folder; a separate tool saves it from the running game, see [game.md](games/tekken8/game.md). This repository supplies no keys. The steps `clips`, `throws`, `floor`, `extra`, `round` and `spec` then read it (`tk8motbin.py`). What was read out (moves, frames, cancels) is also here in [character_spec.json](03_spec/character_spec.json) and as a [table](characters/paul/move_data.csv).
 
 **Zaki and Akira** (for Akira: `16` and `powered_akira`), with FightingEngine's Python as `$py`:
 ```powershell

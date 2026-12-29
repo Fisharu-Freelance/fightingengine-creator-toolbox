@@ -111,7 +111,7 @@ def page(name):
         L.append("| `%s` | %s | %s |" % (p, len(names) if os.path.basename(p).startswith("clips") and names != {p} else "yes", found(p) or old.get(p, "not counted")))
     L += ["", "## Build", "```powershell"]
     if game == "tekken8":
-        L += [".\\pipeline status %s" % name, "```", "`status` lists the steps in order. The steps that read `moveset.motbin` need a reader that isn't in the public repository."]
+        L += [".\\pipeline status %s" % name, "```", "`status` lists the steps in order."]
     else:
         L += [".\\pipeline run %s %s" % (name, s) for s in ("model", "rig", "import", "build", "play")] + ["```", "The build should end with `errors: 0`."]
         if len(glob.glob(os.path.join(folder, "recipe_*.json"))):
