@@ -16,6 +16,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import add_clips as A          # noqa: E402
+import assemble_project           # noqa: E402
 import gen_fe as G             # noqa: E402
 import rebuild_paul as R       # noqa: E402
 import tekken_floor as F       # noqa: E402
@@ -56,7 +57,7 @@ def library(states, folder=None):
             "materials": [], "clips": clips}
     json.dump(rigj, open(os.path.join(out, "motion-rig.json"), "w"), separators=(",", ":"))
     report = json.load(open(os.path.join(R.IMPORTED, "import-report.json"), encoding="utf-8"))
-    reg = json.load(open(os.path.join(os.path.dirname(report["source_model"]), "registration.json"), encoding="utf-8"))
+    reg = assemble_project.registration(report)
     root = re.search(r"(?m)^root_bone\s*=\s*(\S+)", open(os.path.join(R.IMPORTED, "character.fedef"), encoding="utf-8").read()).group(1)
     json.dump({"format": "fightingengine.motion", "version": 1, "model": "motion-rig.json", "root_bone": root,
                "humanoid": reg["body"]["roles"], "reference": reg["retarget_reference"]},

@@ -49,6 +49,14 @@ CUTOUT = re.compile(r"_(har|fah)_|eyelash|eyebrow|bandage")
 CUTOUT_AT = 0.3333
 
 
+def registration(report):
+    """The pack's registration.json. The report holds the path of the day of the import; the project may have moved since."""
+    pack = os.path.dirname(report["source_model"].replace("\\", "/"))
+    if not os.path.isfile(os.path.join(pack, "registration.json")) and "/04_blender/" in pack:
+        pack = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "04_blender", pack.split("/04_blender/", 1)[1])
+    return json.load(open(os.path.join(pack, "registration.json"), encoding="utf-8"))
+
+
 def load(p):
     with open(p, encoding="utf-8") as f:
         return json.load(f)
@@ -108,7 +116,7 @@ def main(fightman, imported, out, baked=None):
     cj.update({"id": cj.get("name", "Fighter"), "combat": "character.fedef", "character": "fighter.json"})
     cj.pop("forms", None)
     save(os.path.join(out, "character.json"), cj)
-    reg = load(os.path.join(os.path.dirname(report["source_model"]), "registration.json"))
+    reg = registration(report)
     # 3. character.fedef: root bone of the new model
     fedef = os.path.join(out, "character.fedef")
     t = open(fedef, encoding="utf-8").read()

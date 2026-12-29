@@ -222,6 +222,9 @@ Loading takes up to 40 s. Set `ready_frames` and `intro_frames` in the pack's ro
 | A launch lasts 4 frames | the speeds stand in the reaction's state; the engine takes them from the attack | `reaction_routes` with `vertical`, `horizontal`, `gravity` |
 | The victim stands up for 3 frames before lying down | reaction leads straight into `down` | lead it into `down_after_air` |
 | Route for standing victims ignored right after a knockdown | the posture is `rising` | a row for `rising` too |
+| `registration.json` not found in an old folder when building | the import report keeps the path of that day; the project was moved | `assemble_project.py` `registration()` looks in this project's `04_blender` |
+| `airborne.landing_probe: Unknown bone: R_Foot` | the jump states name FightMan's foot | `fit_body.py` puts in the model's foot |
+| A thin spike sticks out of the head after bones were merged | the merged bone stands twice in a vertex; Blender keeps only the last weight | add the weights of equal joints before writing the GLB |
 
 ## Linter (gen_fe.lint) checks
 State numbering/duplicates, active ranges, hitboxes registered, route targets exist, start ≤ end, single-direction arrays,

@@ -84,7 +84,7 @@ STAGES["FreightTrain"] = dict(
     title="Sunset Freight Train", inspired="the train stages of Fatal Fury and Street Fighter",
     idea="A fight on two flat cars coupled side by side while the evening plain races past. The train stands still in the engine and the land scrolls. A crate barrier at the right end breaks; behind it lies a lower car.",
     arena=dict(left=-8, right=8, half=4.5, fence="cargo_barrier", second=(15, 4.5, 0.9)), light="Sunset", background=(0.75, 0.38, 0.22), fog=((0.85, 0.48, 0.30), 45, 170),
-    points=[], particles="dust", floor="deck_planks", second_floor="deck_planks", floor_edge=0.35, sky="sunset_sky", ground=("prairie", -1.6, (0.0, 1.4)),
+    points=[], particles="dust", floor="deck_planks", second_floor="deck_planks", floor_edge=0.35, sky="sunset_sky", ground=("prairie-v2", -1.6, (0.0, 1.4)),
     assets=[
         asset("flatcar_side", (8.0, 0.5, 1.3), 5000, "Long side beam of a heavy railway flat car: riveted steel girder, short stake pockets, brake pipes, a step ladder, faded red paint with rust. Straight, both ends cut flat so copies join.",
               [("b", 0, 0, .7, 8, .3, .6, "#7a3427"), ("b", 0, 0, .2, 6, .2, .5, "#3a3230")] + [("b", x, -.2, .5, .15, .12, .8, "#59281f") for x in (-3, -1, 1, 3)],
@@ -104,7 +104,7 @@ STAGES["FreightTrain"] = dict(
         asset("mesa", (40, 20, 14), 4000, "Wide desert mesa rock formation with a flat top and steep layered cliffs, red sandstone, low rubble slope at the foot.",
               [("c", -6, 0, 0, 12, 10, "#8c4230", 9), ("c", 9, 2, 0, 8, 14, "#7c382b", 6)], [(-50, 95, -2, 0, 1), (35, 110, -2, 25, 1.4), (100, 70, -2, 60, 1), (-60, -95, -2, 180, 1.2), (30, -110, -2, 150, 1.5), (110, -50, -2, 240, 1), (-110, 20, -2, 90, 1.2)])],
     images=[image("deck_planks", (2048, 2048), "Worn wooden planks of a railway flat car running from left to right, steel bolts, scratches, dry dust." + FLOOR),
-            image("prairie", (2048, 2048), "Dry golden prairie grass and dusty soil with a few small bushes, fine detail, slightly blurred from left to right as if in fast motion." + FLOOR),
+            image("prairie-v2", (2048, 2048), "Dry golden prairie grass and dusty soil with a few small bushes, fine detail, slightly blurred from left to right as if in fast motion." + FLOOR),
             image("sunset_sky", (4096, 2048), "Huge burning orange and purple sunset sky over an endless plain, low sun, long thin clouds, far blue mountains on the horizon." + SKY)])
 
 # ------------------------------------------------------------------ 3

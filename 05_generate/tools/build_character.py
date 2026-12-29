@@ -46,6 +46,7 @@ sys.path.insert(0, HERE)
 import gen_fe as G             # noqa: E402
 import rebuild_paul as R       # noqa: E402
 import rules_2d                 # noqa: E402
+import shots                    # noqa: E402
 
 MARK = "built-by-build_character.txt"
 PAD = {"d": 2, "u": 8, "f": 6, "b": 4, "df": 3, "db": 1, "uf": 9, "ub": 7, "n": 5}
@@ -127,6 +128,11 @@ def read_moves(path, clips, bones):
             rules.get("freeze") and rules_2d.freeze(rules["freeze"])
         except ValueError as e:
             say(str(e))
+        try:
+            shot = row.get("shot") and shots.parse(row["shot"])
+        except ValueError as e:
+            say(str(e))
+            shot = None
         if level not in BY_LEVEL:
             say("level %r: use high, mid, low, unblockable, any or overhead" % level)
             continue
@@ -140,7 +146,7 @@ def read_moves(path, clips, bones):
                       "damage": num["damage"] or 0, "level": level, "reaction": row.get("reaction") or BY_LEVEL[level],
                       "counter_reaction": row.get("counter") or row.get("reaction") or BY_LEVEL[level], "air_reaction": row.get("air") or "air_hit",
                       "guard_reaction": GUARD.get(level, "guard_mid"), "combo_rules": False, "commands": [], "homing": False,
-                      "_input": row["input"], "_after": row.get("after", ""), "_inp": inp, "_cancel": int(num["cancel"] or 0), "_rules": rules})
+                      "_input": row["input"], "_after": row.get("after", ""), "_inp": inp, "_cancel": int(num["cancel"] or 0), "_rules": rules, "_shot": shot})
     names = {}
     for m in moves:
         if m["state"] in names:
@@ -351,10 +357,16 @@ def main(path, check=False, costume=None, project=None):
     # own moves
     scale, G.DAMAGE_SCALE = G.DAMAGE_SCALE, rules["points"]
     for m in moves:
-        F.put_state(out, "attacks", m["state"], G.state_text(m).replace("  (Tekken 8: %s)" % m["game_move"], "  (clip %s)" % m["clip"]))
-        F.put_clip(out, m["state"], 'clip = "%s"\nblend_frames = 4' % m["clip"])
+        text = G.state_text(m).replace("  (Tekken 8: %s)" % m["game_move"], "  (clip %s)" % m["clip"])
+        if m["_shot"]:
+            part = m["hits"][0]["segments"][0]
+            text = shots.put(text, m["state"], m["hits"][0]["active"][0], part["end_bone"], part["radius"], m["_shot"])
+        F.put_state(out, "attacks", m["state"], text)
+        F.put_clip(out, m["state"], 'clip = "%s"\nblend_frames = %d' % (m["clip"], sheet.get("blend_frames", 4)))
     G.DAMAGE_SCALE = scale
-    F.add_colliders(out, moves)
+    F.add_colliders(out, [m for m in moves if not m["_shot"]])
+    if sheet.get("air_jump"):
+        shots.air_jump(out)
     starters = [m for m in moves if not m["_after"]]
 
     def own(cmd_file):

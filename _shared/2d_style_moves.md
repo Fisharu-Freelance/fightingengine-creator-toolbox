@@ -28,7 +28,8 @@ damage = 7
 | Wanted | How |
 |---|---|
 | One on screen | entry condition `projectile.count.ball == 0` |
-| Arc that falls | `rise` (up) and `gravity` (negative = down) |
+| Arc that falls | `rise` (up) and `gravity` (negative = down); played with Donald's hamburger |
+| From the move table | column `shot` in `moves.csv`: `forward up gravity life`, e.g. `0.093 0.05 -0.0057 70` (metres per frame; `05_generate/tools/shots.py`). Leaves `bone` on frame `start` |
 | Several hits | `phase_sequence`, phase with `repeat.count` and `repeat.interval` |
 | Stops at walls | lifetime `frames`, or `arena_exit_margin`; touching the floor removes it |
 | Chip | `guard_damage` in the attack |
@@ -70,6 +71,8 @@ duration = 8
 ## What they need around them
 | Need | How | Limit |
 |---|---|---|
+| Second jump in the air | `"air_jump": true` in the recipe's sheet: copy of the air states with a route from the first ones, so once per jump | adds the full jump height again: 3.4 m hip height at the top |
+| Attacks that snap from pose to pose | hold each pose in the clip, and `"blend_frames": 0` in the recipe's sheet (default 4) | idle and walk stay soft |
 | 236 + P | `command = D, DF, F + P`, `time = 15`, `buffer.time = 3` | up to 64 frames in total |
 | 623 + P | `command = F, D, DF + P` | order the route above 236, or 236 wins |
 | Half circle, 360 | more steps; for 360 an input object whose `directions` allow neighbours | jump on "up": start 360 only from a state without jump |

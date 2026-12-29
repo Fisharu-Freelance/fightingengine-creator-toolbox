@@ -1,0 +1,22 @@
+{
+ "_about": "MUGEN has no common damage scaling: each character brings its own. This is Donald's (Donald.cns, AttackMulSet = 1 - 0.078 x hits, for 1 to 9 hits; it then stays there). Life 1000 is the engine's default. Another MUGEN character needs its own curve.",
+ "name": "MUGEN (Donald, kishio)",
+ "health": 1000,
+ "curve": {
+  "kind": "per_hit",
+  "percent": [
+   100.0,
+   92.2,
+   84.4,
+   76.6,
+   68.8,
+   61.0,
+   53.2,
+   45.4,
+   37.6,
+   29.8
+  ]
+ },
+ "reference_is_measured": false,
+ "reference_combos": []
+}

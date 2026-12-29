@@ -5,6 +5,7 @@ when the model has their names already (Tekken).
   that is not zero is turned with the limb, because bones of another game point another way.
 2 Floor points (what may touch the ground: head, hands, shins, feet) are spots on FightMan's skin. They are measured anew on
   the model's own skin: the outermost vertices of each part.
+3 The foot that feels the floor at the end of a jump (landing_probe in the states) becomes the model's foot.
 """
 import json
 import os
@@ -139,6 +140,14 @@ def fit(out, source, root_bone):
         else:
             continue
         json.dump(d, open(os.path.join(rules, f), "w", encoding="utf-8", newline="\n"), indent=1)
+    states = os.path.join(out, "states")
+    for f in sorted(os.listdir(states)):                    # the foot that feels the floor at the end of a jump
+        if f.endswith(".festate"):
+            path = os.path.join(states, f)
+            text = open(path, encoding="utf-8").read()
+            fixed = re.sub(r"(?m)^(airborne\.landing_probe\.bone = )(\S+)", lambda x: x[1] + name.get(x[2], x[2]), text)
+            if fixed != text:
+                open(path, "w", encoding="utf-8", newline="\n").write(fixed)
     print("body data fitted to the model's bones | floor points: %d | offsets turned: %d%s"
           % (points, turned, " | no match for: " + ", ".join(sorted(unknown)) if unknown else ""))
     return len(unknown)
