@@ -72,6 +72,16 @@ duration = 8
 | Need | How | Limit |
 |---|---|---|
 | Second jump in the air | `"air_jump": true` in the recipe's sheet: copy of the air states with a route from the first ones, so once per jump | adds the full jump height again: 3.4 m hip height at the top |
+| Chains and cancels on contact | `chains` in the recipe: `{"from": ["1","2","3","4"], "up": true}` = each into every later one; `"to"` = into these; `"jump": true` = up jumps out | works on hit and on guard, a miss gives nothing. By hand: a command with the condition `contact.landed \|\| contact.blocked` |
+| Air attacks from the table | `rules` = `air`: own state `m_air_...`, called from the jump, falls on after its last frame and lands | the same button may stand in the table twice, once for the ground and once for the air |
+| Hit boxes of the original | column `boxes`: `frames:damage:forward up forward up`, metres; more hits with `\|` | for poses whose hand or foot is not where the 2D game hits. By hand: a hit part on `Root` with offsets |
+| A thing in the hand during one move | `held` in the recipe (`05_generate/tools/held.py`) | becomes part of the model on its own bone, shrunk to 0.001 in all other frames |
+| Several shots from one move | column `shot`: parts with `\|`, each `forward up gravity life @ frame ahead up` (metres from the ground under the thrower) | speed 0 is not allowed; a standing thing gets 0.0014 |
+| A thing that lies there and explodes | `bombs` in the recipe: `{"d,db,b+2": {"rest": 6, "wait": 295, "radius": 0.9, "damage": 120, "touch": 10}}` | must come to rest above the floor (20 cm or more): the floor removes it. One at a time |
+| Model of a thrown thing | `looks` in the recipe: `{"burger": {"glb": ..., "spin": 8, "moves": [...]}}` | one material per model |
+| Throwing the opponent as far as the original | column `flight`: `up away \| up away` in m/s, standing \| in the air. MUGEN: pixels a tick x size of a pixel x 60 | one pair per move, not per hit |
+| Only so many times per combo | `limits` in the recipe: `{"d,df,f+1": 2}` (`05_generate/tools/combo_limit.py`) | the next one knocks down with the body unhittable until the opponent is up |
+| Sprites as poses | mark head, hands, feet and hips on the sprite, bend a similar 3D pose until they fit (least squares over the joints, small bends preferred) | needs the forward axis of the motion data checked first: a wrong axis still fits, seen from the side it looks turned |
 | Attacks that snap from pose to pose | hold each pose in the clip, and `"blend_frames": 0` in the recipe's sheet (default 4) | idle and walk stay soft |
 | 236 + P | `command = D, DF, F + P`, `time = 15`, `buffer.time = 3` | up to 64 frames in total |
 | 623 + P | `command = F, D, DF + P` | order the route above 236, or 236 wins |

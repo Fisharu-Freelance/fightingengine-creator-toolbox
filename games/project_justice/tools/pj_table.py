@@ -6,6 +6,7 @@ Needs the output of pj_extract.py. Inputs: 1 2 3 4 = light punch, heavy punch, l
 - The game blends into a move for a few ticks before the clip runs (start-up = first tick + blend). The clips here have these frames baked in, from the standing pose.
 - What hits: the hand or foot that is furthest in front on the first hitting frame (measured, the game stores no limb).
 - Level: only crouching guard = low, only standing guard = overhead, both = any (as the wiki's move lists have it).
+- Air attacks (rules = air): one button in a jump. What each goes into is printed; it belongs in `chains` of the recipe.
 - Moves that run from program code (specials) are not in it: their order in time is not read. It stops if moves.csv was edited by hand; delete that file to start over.
 """
 import csv
@@ -74,7 +75,7 @@ def main(name):
     os.makedirs(out, exist_ok=True)
     rows = []
 
-    def add(key, button, after="", cancel=""):
+    def add(key, button, after="", cancel="", rules=""):
         s = states.get(key)
         hit = s and (s.get("hit") or next((h for h in s.get("chain", []) if "first" in h), None))
         if not hit or not s.get("clip"):
@@ -90,7 +91,7 @@ def main(name):
         limb = "R_Hand" if chain else max(LIMB, key=lambda k: P[k][1])
         up = P[limb][2]
         level = "any" if chain else {"crouch": "low", "stand": "overhead"}.get(hit["guard"], "any")     # guard in the chain records is misread: players block both standing or crouching
-        rows.append([button, after, cancel, "%s clip %d%s" % (M["name"], s["clip"], " (chain)" if chain else ""), new, c["frames"], first, first + hit["frames"] - 1, level, hit["damage"], limb, LIMB[limb], 0.35 if chain else "", "", "", ""])
+        rows.append([button, after, cancel, "%s clip %d%s" % (M["name"], s["clip"], " (chain)" if chain else ""), new, c["frames"], first, first + hit["frames"] - 1, level, hit["damage"], limb, LIMB[limb], 0.35 if chain else "", "", "", "", rules])
         return s
     for q in M["commands"]:
         d, b = q["input"][:1], q["input"][1:]
@@ -104,17 +105,24 @@ def main(name):
         s = add(q["to"], key)
         if s:
             seen[key] = s
+    air = {}                                                   # one button in a jump; their cancels go in the recipe's `chains`
+    for q in M["commands"]:
+        b = q["input"][1:]
+        if q["stance"] == "air" and q["input"][:1] == "5" and b in BUTTON and b not in air and not q["gauge"] and q.get("to") in states:
+            air[b] = add(q["to"], BUTTON[b], rules="air")
+    links = {BUTTON[b]: sorted({BUTTON[c["input"][1:]] for c in s.get("cancels", []) if c.get("input", "")[:1] == "5" and c["input"][1:] in BUTTON}) for b, s in air.items() if s}
     for key, s in list(seen.items()):
         done = set()
         for c in s.get("cancels", []):
-            d, b = c["input"][:1], c["input"][1:]
+            d, b = c.get("input", "")[:1], c.get("input", "")[1:]
             if d == "5" and b in BUTTON and b not in done and c["to"] in states:
                 done.add(b)
                 add(c["to"], BUTTON[b], key, c["first"] + s["blend"])
     with open(table, "w", encoding="utf-8", newline="") as f:
-        f.write("input,after,cancel,name,clip,frames,start,end,level,damage,bone,from_bone,radius,reaction,counter,air\n%s: normals and their cancels straight from the game's data; the chain's reach (radius 0.35) is a stand-in\n" % MARK)
+        f.write("input,after,cancel,name,clip,frames,start,end,level,damage,bone,from_bone,radius,reaction,counter,air,rules\n%s: normals and their cancels straight from the game's data; the chain's reach (radius 0.35) is a stand-in\n" % MARK)
         csv.writer(f, lineterminator="\n").writerows(rows)
     print("%s: %d moves, %d of them cancels" % (name, len(rows), sum(bool(r[1]) for r in rows)))
+    print("in the air, goes into:", links)
     for r in rows:
         print("  ", *[str(x) for x in r[:13]])
 
