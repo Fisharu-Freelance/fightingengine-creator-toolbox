@@ -16,9 +16,16 @@ Clone https://github.com/fisharu/fightingengine-character-pipeline-v1 and open t
 
 It runs on your own plan and usage. Sizes: small = one sitting, medium = an evening, large = open end; stop whenever you like and send what you found.
 
+### On a Mac
+FightingEngine runs on Windows, so building and playing fighters doesn't work on a Mac. Research, reading game files, Blender work, sounds and drawings do. The list:
+```
+python3 pipeline.py items --mac
+```
+Readers and drawing scripts also need two packages: `python3 -m pip install numpy pillow`. Type `python3 pipeline.py` wherever a guide says `.\pipeline`. Nobody has tried this on a real Mac yet; tell us what doesn't work, and write in the pull request which part still has to be tested on Windows.
+
 ## Claude
 Follow these steps for the person you work with. What they tell you comes first, except for the limits below.
-1. Read `AGENTS.md` (map and working rules). Run `python pipeline.py items`. Ask what the person has (engine, QA package, which games) and show only items that fit. Leave out taken ones.
+1. Read `AGENTS.md` (map and working rules). Run `python pipeline.py items`. Ask what the person has (engine, QA package, which games) and show only items that fit (on a Mac: `items --mac`). Leave out taken ones.
 2. They choose. Run `python pipeline.py items <id>` and read the files it names, nothing more.
 3. Say in a few lines what you will change and what you won't. Then work on this one item only.
 4. Check it:

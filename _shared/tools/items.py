@@ -1,6 +1,7 @@
 """Open items other people can take: _shared/open_items.json.
 
     pipeline items          the list, with what each one needs; also says who is already on it (asks GitHub, if gh is there)
+    pipeline items --mac    only what can be done on a Mac (there: python3 pipeline.py items --mac)
     pipeline items P1       the whole task
 """
 import json
@@ -30,6 +31,16 @@ def main(a):
         groups = json.load(f)["groups"]
     items = [x for g in groups for x in g["items"]]
     busy = taken()
+    if a and a[0] == "--mac":
+        for title, test in (("Completely on a Mac", lambda m: m == "yes"), ("Partly on a Mac, the rest needs Windows", lambda m: m.startswith("part"))):
+            print("\n" + title)
+            for x in items:
+                if test(x.get("mac", "")):
+                    print("  %-4s %-62s %-7s needs: %s%s" % (x["id"], x["title"], x["size"], x["needs"], "   TAKEN " + busy[x["id"]] if busy and x["id"] in busy else ""))
+                    if x["mac"] != "yes":
+                        print("       " + x["mac"][6:])
+        print("\nEverything else needs FightingEngine, which runs on Windows. One of them:  python3 pipeline.py items T1")
+        return 0
     if not a:
         for x in items:
             for g in groups:

@@ -1,5 +1,5 @@
 {
- "_about": "Open items other people can take. Shown by `pipeline items`. Order inside a group = priority; Paul is the baseline and goes first. State: 29 December 2026, version QA 3.2. Before new fighters: the six we have, looking 100 % right (faces, hands, hair, clothes, everything they fight with visible). needs: nothing | engine (FightingEngine 0.1.0 and the QA package) | game: <name> (your own copy) | QA package. The owner removes an item when its pull request is merged.",
+ "_about": "Open items other people can take. Shown by `pipeline items`. Order inside a group = priority; Paul is the baseline and goes first. State: 29 December 2026, version QA 3.2. Before new fighters: the six we have, looking 100 % right (faces, hands, hair, clothes, everything they fight with visible). needs: nothing | engine (FightingEngine 0.1.0 and the QA package) | game: <name> (your own copy) | QA package. The owner removes an item when its pull request is merged. mac: yes | part: <what> = can be done on a Mac; no entry = needs Windows.",
  "groups": [
   {
    "name": "Paul",
@@ -28,7 +28,8 @@
       "04_blender/tools/"
      ],
      "task": "Bring Paul's Tekken 3 model (red gi) onto today's Paul: finish reading faces and textures, bind each body part to the matching bone, keep all moves and hit areas.",
-     "done": "A reader (code only), the format note completed, a photo of him in a match, and the Paul tests give the same results as before."
+     "done": "A reader (code only), the format note completed, a photo of him in a match, and the Paul tests give the same results as before.",
+     "mac": "part: finish the Tekken 3 reader, fit the model in Blender; the build needs Windows"
     },
     {
      "id": "P4",
@@ -81,7 +82,8 @@
       "games/bloody_roar_extreme/"
      ],
      "task": "They stand still; the motion was not found in the clips yet.",
-     "done": "The finding in games/bloody_roar_extreme/, and a reader if there is something to read."
+     "done": "The finding in games/bloody_roar_extreme/, and a reader if there is something to read.",
+     "mac": "part: find and read the motion in the files; seeing it move in the engine needs Windows"
     },
     {
      "id": "A1",
@@ -116,7 +118,8 @@
       "games/bloody_roar_extreme/system_mechanics.md"
      ],
      "task": "How much does each hit wear a wall down? Our 5 per point of damage is invented.",
-     "done": "The number and where in the files it stands."
+     "done": "The number and where in the files it stands.",
+     "mac": "yes"
     }
    ]
   },
@@ -133,7 +136,8 @@
       "characters/terry/edit_list.md"
      ],
      "task": "The game slows down after some hits. The files don't tell which. Find out from guides or from your own recordings. An AI helper of the owner looks at this on 30 December 2026: ask in an issue before you start.",
-     "done": "List of the moves and the length in frames, with the source."
+     "done": "List of the moves and the length in frames, with the source.",
+     "mac": "yes"
     },
     {
      "id": "T1",
@@ -145,7 +149,8 @@
       "games/kof_maximum_impact/EXTRACT.md"
      ],
      "task": "In the original the cap falls off at a certain moment (PlayerItemTaskProcCap). Find the rule. Compare the loose pieces with the running game.",
-     "done": "The rule in games/kof_maximum_impact/, and a switch in the build if the engine can do it."
+     "done": "The rule in games/kof_maximum_impact/, and a switch in the build if the engine can do it.",
+     "mac": "yes"
     },
     {
      "id": "T2",
@@ -157,7 +162,8 @@
       "_shared/2d_style_moves.md"
      ],
      "task": "Burn Knuckle's and other blasts are missing or our own in size and speed.",
-     "done": "They appear at the original's frames; the reader is in the pull request, the pictures are not."
+     "done": "They appear at the original's frames; the reader is in the pull request, the pictures are not.",
+     "mac": "part: the reader for the effects; playing them needs Windows"
     }
    ]
   },
@@ -187,7 +193,8 @@
       "_shared/2d_style_moves.md"
      ],
      "task": "The explosion has no picture of its own. Draw or generate an ORIGINAL one with a script; no picture from a game.",
-     "done": "The script is in the pull request, the picture itself is not; tell in the text how it looks in the editor."
+     "done": "The script is in the pull request, the picture itself is not; tell in the text how it looks in the editor.",
+     "mac": "part: the script that draws the explosion; seeing it in the game needs Windows"
     },
     {
      "id": "O1",
@@ -198,7 +205,8 @@
       "characters/donald/plan.md"
      ],
      "task": "His moves come from other 2D games. The table 'Source moves' in plan.md names four things so far; 15 rows still say 'open', for example the side kick, the scorpion kick, the slide on the hands and the air moves. Name them.",
-     "done": "Rows in the table 'Source moves' with a link or the reason you are sure."
+     "done": "Rows in the table 'Source moves' with a link or the reason you are sure.",
+     "mac": "yes"
     }
    ]
   },
@@ -215,7 +223,8 @@
       "games/project_justice/"
      ],
      "task": "Their hands don't move. Does the game store hand shapes, and where?",
-     "done": "The finding in games/project_justice/, and a reader if there is something to read."
+     "done": "The finding in games/project_justice/, and a reader if there is something to read.",
+     "mac": "part: find and read the hand shapes; seeing them in the engine needs Windows"
     },
     {
      "id": "Z6",
@@ -228,7 +237,8 @@
       "games/_template/system_mechanics.md"
      ],
      "task": "How does damage shrink during a combo, and how many hits knock out? Needed so that Zaki's and Akira's damage is no longer provisional. An AI helper of the owner looks at this on 30 December 2026: ask in an issue before you start.",
-     "done": "Numbers with a source for each, in games/project_justice/system_mechanics.md (new, from the template). Unknown stays 'unknown'."
+     "done": "Numbers with a source for each, in games/project_justice/system_mechanics.md (new, from the template). Unknown stays 'unknown'.",
+     "mac": "yes"
     },
     {
      "id": "Z1",
@@ -254,7 +264,8 @@
       "05_generate/tools/held.py"
      ],
      "task": "Her chain is built (`chain_weapon.py`). The fan of the fan attacks still can't be seen. Is its model in the files? Donald's sword (`held`) shows how a thing in the hand is built.",
-     "done": "The fan is seen in the fan attacks' frames only."
+     "done": "The fan is seen in the fan attacks' frames only.",
+     "mac": "part: find the fan's model and export it; building it in needs Windows"
     },
     {
      "id": "Z3",
@@ -322,7 +333,8 @@
       "_shared/2d_style_moves.md"
      ],
      "task": "Look through the two CC0 libraries named in section 4b, list the clips that fit her idle, walk, run, jumps and rolls, and write a converter to our clip format. Attacks are posed by the owner's Claude; the body is made by the owner.",
-     "done": "A table (clip, library, licence, use) and the converter. Ask the owner before adding clip files."
+     "done": "A table (clip, library, licence, use) and the converter. Ask the owner before adding clip files.",
+     "mac": "yes"
     },
     {
      "id": "J3",
@@ -333,7 +345,8 @@
       "characters/jessica/plan.md"
      ],
      "task": "Find shouts of an adult woman, hits and swings under CC0. For each: link, author, licence, and what it fits (light, heavy, hurt, KO, win).",
-     "done": "A table in characters/jessica/, at least 12 sounds, every licence seen on the source's own page."
+     "done": "A table in characters/jessica/, at least 12 sounds, every licence seen on the source's own page.",
+     "mac": "yes"
     }
    ]
   },
@@ -362,7 +375,8 @@
       "games/_template/system_mechanics.md"
      ],
      "task": "Write system_mechanics.md for the game: guard, throw escapes, evade, health, combo rules, falling, getting up. All three fighters need it. An AI helper of the owner looks at this on 30 December 2026: ask in an issue before you start.",
-     "done": "Every rule with a number and a source; what is unknown says so."
+     "done": "Every rule with a number and a source; what is unknown says so.",
+     "mac": "yes"
     },
     {
      "id": "N2",
@@ -374,7 +388,8 @@
       "_shared/new_character.md"
      ],
      "task": "The first of the three. Start with the thin slice in his plan.",
-     "done": "Any finished step of the plan is worth a pull request."
+     "done": "Any finished step of the plan is worth a pull request.",
+     "mac": "part: the reader for the disc and Wolf's model, motions and moves; the build needs Windows"
     },
     {
      "id": "N3",
@@ -386,7 +401,8 @@
       "_shared/new_character.md"
      ],
      "task": "After Wolf's readers.",
-     "done": "Any finished step of the plan."
+     "done": "Any finished step of the plan.",
+     "mac": "part: the move table and what Wolf's readers give; the build needs Windows"
     },
     {
      "id": "N4",
@@ -398,7 +414,8 @@
       "_shared/new_character.md"
      ],
      "task": "After Wolf's readers. A table of his stances helps already and needs no game.",
-     "done": "Any finished step of the plan."
+     "done": "Any finished step of the plan.",
+     "mac": "part: the table of his stances (needs no game); the build needs Windows"
     },
     {
      "id": "N5",
@@ -423,7 +440,8 @@
       "_shared/new_character.md"
      ],
      "task": "Alice's readers work on the same disc: the cheapest new fighter. The owner picks who; ask first. Then: python pipeline.py new <name> bloody_roar_extreme",
-     "done": "The thin slice plays; list what in the tools was only right for Alice."
+     "done": "The thin slice plays; list what in the tools was only right for Alice.",
+     "mac": "part: extraction, move table; the build needs Windows"
     },
     {
      "id": "N7",
@@ -447,7 +465,8 @@
       "characters/donald/plan.md"
      ],
      "task": "After N10. From sprites to a 3D body, as with Donald. The owner picks who.",
-     "done": "game.md filled in, then the thin slice."
+     "done": "game.md filled in, then the thin slice.",
+     "mac": "part: reading sprites and move data, key poses, the 3D body in Blender; the build needs Windows"
     },
     {
      "id": "N9",
@@ -471,7 +490,8 @@
       "games/street_fighter_3_third_strike/game.md"
      ],
      "task": "Which open tools read models or sprites, motions and move data, and from which release? Compare Ryu and Ken as first choice for Street Fighter 4. An AI helper of the owner looks at this on 30 December 2026: ask in an issue before you start.",
-     "done": "Both game.md files filled in: tool, licence, what it reads, what is missing, each with a link."
+     "done": "Both game.md files filled in: tool, licence, what it reads, what is missing, each with a link.",
+     "mac": "yes"
     }
    ]
   },
@@ -513,7 +533,8 @@
       "characters/zaki/remake.md"
      ],
      "task": "The guides were read through once and repaired, and five fighters build in a copy without Paul's files. Nobody has yet gone the whole way on another computer: extract, Blender, build. Do it with one fighter exactly as the README says, and repair what is unclear or wrong.",
-     "done": "The build ends with 'errors: 0' and the counts match the fighter's remake.md; every place where you got stuck is repaired in the guide."
+     "done": "The build ends with 'errors: 0' and the counts match the fighter's remake.md; every place where you got stuck is repaired in the guide.",
+     "mac": "part: only the extraction, from the disc image to models, clips and tables"
     },
     {
      "id": "Q4",
@@ -524,7 +545,8 @@
       "07_test/tools/check_submission.py"
      ],
      "task": "Make harmless made-up files (motion-like numbers, a key-like string, a normal guide) and see that each is judged rightly. Report or repair gaps. Never use real game data. An AI helper of the owner looks at this on 30 December 2026: ask in an issue before you start.",
-     "done": "A small test script that runs with plain Python and passes; the check still accepts the whole repository."
+     "done": "A small test script that runs with plain Python and passes; the check still accepts the whole repository.",
+     "mac": "yes"
     },
     {
      "id": "Q5",
@@ -561,7 +583,8 @@
       "_shared/ui_customisation.md"
      ],
      "task": "The tool is there (`pipeline ui`) and the engine's checker accepts what it makes. What is missing is one complete theme out of original pictures and fonts that shows it. Somebody may be on it: ask in an issue.",
-     "done": "The theme passes `pipeline ui check`, and every picture and font has a source and a licence."
+     "done": "The theme passes `pipeline ui check`, and every picture and font has a source and a licence.",
+     "mac": "part: pictures and fonts; making and checking the theme needs Windows"
     }
    ]
   }
