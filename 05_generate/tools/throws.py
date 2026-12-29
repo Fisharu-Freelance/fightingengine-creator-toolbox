@@ -14,6 +14,7 @@
   cost      its price in bars of the power gauge (supers.py)
   thrower and victim may be several clips: "clip a + clip b"; "clip loop" as the last one fills up the time
   break     frames in which the victim gets out (default 20, never longer than until the damage; 0 = never). One of the buttons 1 and 2, or "break_both": true = both: _shared/throw_breaks.md
+  lift, low (air throws, metres) how high the thrower hangs, default 1.15; how high above the floor the victim's clip ends, default 0
 """
 import json
 import math
@@ -54,6 +55,19 @@ def pair(thrower, victim, meet, unit, name):
     v["tracks"]["Root"]["p"] = [[x, round(y - back, 3), z] for x, y, z in way]
     a["name"], v["name"] = name + "_thrower", name + "_thrown"
     return a, v, max(0, far) * unit
+
+
+def raised(clip, up, low, hit, fall=16):
+    """Air throw: the engine holds the victim on the floor, so the clip is lifted to the thrower's hands until the hit, then it drops.
+    low = how high above the floor the clip itself ends."""
+    c = json.loads(json.dumps(clip))
+    n = max(c["frames"], hit + fall)
+    for t in c["tracks"].values():
+        for k, rows in t.items():
+            t[k] = rows[:n] + rows[-1:] * (n - len(rows))
+    c["tracks"]["Root"]["p"] = [[x, y, round(z + up - (up + low) * (max(0, f - hit) / (n - 1 - hit)) ** 2, 3)] for f, (x, y, z) in enumerate(c["tracks"]["Root"]["p"])]
+    c["frames"] = n
+    return c
 
 
 def join(clips, how, frames=0):
@@ -125,12 +139,14 @@ def build(out, sheet, clips, parse_input, air_fields):
             hold, held = "t_throw_%d_%d" % (i, j), "t_thrown_%d_%d" % (i, j)
             a, v, far = pair(join(clips, w["thrower"]), join(clips, w["victim"], join(clips, w["thrower"])["frames"]), w["meet"], unit, key)
             n = a["frames"]
+            if air:
+                v = raised(v, w.get("lift", t.get("lift", 1.15)) / unit, w.get("low", 0) / unit, w["at"])
             fly = None if w["ends"] == "down" else [float(x) for x in w["ends"].split()]
             rest = dict(HOLD, **{"stance": "airborne", "airborne.landing": "movement_set_jump_land", "airborne.vertical_on_entry": 0, "airborne.gravity_on_entry": 0, "airborne.horizontal_on_entry": 0}) if air else dict(HOLD, floor_support="true")
             put("states", hold, a, n, "t_drop_%d_%d" % (i, j) if air else "idle", rest, "%s, %s" % (t.get("name", "Throw"), w["side"]))
             if air:                                             # hung in the air for the throw: now down again
                 put("states", "t_drop_%d_%d" % (i, j), last_pose(a, key + "_drop"), 12, "movement_set_jump_fall", dict(rest, **{"airborne.gravity_on_entry": -0.0075}))
-            put("reactions", held, v, min(v["frames"], n), "t_fall_%d_%d" % (i, j) if fly else "down",
+            put("reactions", held, v, v["frames"] if air else min(v["frames"], n), "t_fall_%d_%d" % (i, j) if fly else "down",
                 dict(HOLD, hurtable="false"), blend=2)
             F.add_reaction(out, held)
             if fly:

@@ -47,6 +47,7 @@ split in advance.
 | `05_generate/tools/combo_limit.py` | every game | Setting `limits`: a move that works only so often per combo |
 | `05_generate/tools/held.py` | every game | A thing in the hand (glb) that is only seen in some frames; also as a command. Written by Sonnet through Hermes, tested with Donald's fry |
 | `05_generate/tools/chain_weapon.py` | every game | A chain made in code: hangs from a hand, shoots out in chosen attacks. Settings: block `chain` under `sheet` in the recipe (Zaki's is the example) |
+| `_shared/tools/hermes_jobs.py` | optional | Hands reading and research jobs to free or cheap Hermes models, stops at a set share of the month |
 | `05_generate/tools/shots.py` | every game | Column `shot` (thrown things, several per move), settings `bombs` and `air_jump`; see [2d_style_moves.md](2d_style_moves.md) |
 | `05_generate/tools/anti_air.py` | every game | Settings `anti_air` and `jumps_2d`; see [anti_air.md](anti_air.md) |
 | `05_generate/tools/tekken_damage.py`, `tekken_defence.py` | 3D fighters | Method is general, numbers come from the mechanics file. The parry assumes d/f |
