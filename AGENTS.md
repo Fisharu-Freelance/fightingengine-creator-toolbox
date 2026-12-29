@@ -46,3 +46,4 @@ How the engine does each: `_shared/new_character.md`, "Controls, forms and costu
 - After a change: rebuild (0 lint errors), `07_test/tools/regression.py`, review every changed line, `--accept`, then the symptom row and the edit list.
 - First session on a PC: `python pipeline.py system --measure`, then test by the plan it prints. Don't rebuild and don't run other simulations while the regression runs.
 - No keys or decryption. Packs may be shared; the GitHub repository is public, so no game assets, engine files or .blend files go there (`.gitignore`). The working folder is not a git clone: copy changed files to one to push.
+- The game files exist only here and in the backup. After every push `.\pipeline backup`; a clone with the hook (`pipeline backup --hook <clone>`) does it by itself, so set the hook in a new clone.

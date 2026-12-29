@@ -11,6 +11,7 @@
     pipeline submit changes "<title>"  shows what a pull request with your changes would hold and refuses game files; --send sends it
     pipeline ui new <theme>           your own logo, title picture, fonts, colours and fight bars; then ui check, build, preview, install, remove
     pipeline system                   looks at this PC and says how to test on it (--measure, --apply, --engines N)
+    pipeline backup                   second copy of the whole project on another drive (--to FOLDER the first time, --check, --hook CLONE)
     pipeline checklist                opens the test checklists; every mark is saved in characters/<name>/test_results.json
 
 On Windows type  .\\pipeline  in PowerShell in this folder; it finds the right Python by itself. Guide: _shared/by_hand.md
@@ -209,6 +210,8 @@ def main(a):
         return subprocess.run([sys.executable, os.path.join(PIPE, "07_test", "tools", "submit.py")] + a[1:]).returncode
     if a[0] == "ui":
         return subprocess.run([sys.executable, os.path.join(PIPE, "05_generate", "tools", "ui_theme.py")] + a[1:]).returncode
+    if a[0] == "backup":
+        return subprocess.run([sys.executable, os.path.join(PIPE, "_shared", "tools", "backup.py")] + a[1:]).returncode
     if a[0] == "system":
         return subprocess.run([sys.executable, os.path.join(PIPE, "07_test", "tools", "check_system.py")] + a[1:]).returncode
     if a == ["checklist"]:

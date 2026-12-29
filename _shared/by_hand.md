@@ -106,6 +106,14 @@ textures, clips, throws, skeleton, spec and Blender model come out the same as t
 Another Tekken 8 fighter: use the path for any game. Take the clips with `02_normalize/tools/export_named.py`; the list of materials in
 `bake_textures.py` is Paul's and has to be changed.
 
+## Backup
+Extracted game files and your own models are not on GitHub. Keep a second copy on another drive:
+1. Once: `.\pipeline backup --to "D:\my backup"` (a new or empty folder; it takes as much room as the project).
+2. After that, `.\pipeline backup` copies only what changed. `--check` compares every file.
+3. With git: `.\pipeline backup --hook <your clone>` once, then every push does step 2 by itself.
+
+`current` is the project as it is now. Files that were changed or deleted later are in `older/<date>`; delete old dates there by hand if they take too much room. To restore, copy files back.
+
 ## When something goes wrong
 | You see | Do this |
 |---|---|
