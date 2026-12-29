@@ -462,7 +462,7 @@ def suites():
             (dict(paul, **dict(dummy, **guard)), 0.5, "dummy"),
             *([({"terry " + k: v for k, v in KOF.items()}, 0.5, (TERRY, "dummy"))] if os.path.exists(TERRY) else []),
             *([({"paul anti-air " + k: v for k, v in anti_air("df+2").items()}, 1.35, TERRY)] if os.path.exists(TERRY) else []),
-            *([({"alice anti-air " + k: v for k, v in anti_air("df+1").items()}, 1.35, (ALICE, TERRY))] if os.path.exists(TERRY) and os.path.exists(ALICE) else [])]
+            *([({"alice anti-air " + k: v for k, v in anti_air("f+1").items()}, 1.35, (ALICE, TERRY))] if os.path.exists(TERRY) and os.path.exists(ALICE) else [])]
 
 
 def report(only=""):

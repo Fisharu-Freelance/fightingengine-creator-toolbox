@@ -29,6 +29,8 @@ split in advance.
 | `07_test/tools/submit.py`, `check_submission.py` | every game | Pull requests from testers; refuses game files and personal data ([owner's page](handoff/tester_pull_requests.md)) |
 | `07_test/tools/pairings.py` | every game | Every fighter against every other: jab, mid, low, throw. Before each QA package |
 | `05_generate/tools/ui_theme.py` | every game | Themes: title, logo, fonts, bars (`pipeline ui`); see [ui_customisation.md](ui_customisation.md) |
+| `games/virtua_fighter_4_evolution/tools/vf4_disc.py` | Virtua Fighter 4 Evolution | Lists and unpacks the disc, the CVM containers included; see `games/virtua_fighter_4_evolution/format.md` |
+| `games/mugen/tools/mugen_read.py` | MUGEN | A character's commands, states, hits, animations, sprites and sounds as overview or JSON; see `games/mugen/format.md` |
 | `games/project_justice/tools/pj_read.py` | Project Justice | Reads the disc: files, move names, picture of a fighter; see `games/project_justice/format.md` |
 | `games/project_justice/tools/pj_moves.py` | Project Justice | A fighter's commands, cancels, hits, throws and chain attacks, as a table or JSON |
 | `games/project_justice/tools/pj_extract.py` | Project Justice | One fighter into models (6 colours), skeleton, clips, textures, `moves.json`. Extra parts of a new fighter must be sorted first (`EXTRA`) |

@@ -48,4 +48,15 @@ Ours, not the game's: Zaki's coat flaps follow the leading thigh, because the ga
 **Clips every fighter has:** own_1001 standing, own_1002 crouching (both loop), common_0101 / 0102 walk forward / back, 0103 / 0104 dash, 0105 run. Forward is +y of the root.
 **Into the engine:** `python games/project_justice/tools/pj_table.py zaki` writes the first move table; then the usual steps of `_shared/new_character.md`.
 
+**Checked against players' move lists** (SuperCombo wiki, Zaki and Powered Akira, saved by the user in `Reference Material/Project Justice/`): start-up is the same in 24 of 26 normals. The two others are Zaki's chain attacks: standing heavy
+punch 17 here, 14 there; d/f+2 15 here, 17 there. Their guard differs too (we read "standing only", players say both), so the chain records are laid out differently from normal hits: to decode. `pj_table.py` uses "any" for them.
+The guard of the others agrees. The wiki's damage is the disc's divided by 0.7 and rounded (3 = 4, 7 = 10, 10 = 14, 13 = 19): the points shown in practice mode. A fan FAQ (Neoseeker 36175) says they are not percent of the life bar; its full length is still unknown.
+Throws in the same points: Zaki front 27, back 42, crouching 35, air 32; Powered Akira front 32, back 30, crouching 35, air 37. Zaki's fan specials get stronger when heavy punch is held, up to 8 turns.
+Two of Zaki's launchers do more than one hit there (d/f+2: 17, d/f+4: 10); our table has only the first (8 and 2).
+Rules from the wiki's system page: getting hit out of a Tardy Counter costs about 1.25 times the damage; falling to the ground 1 to 3 points; chip damage can't kill; getting hit fills the gauge more than hitting.
+
+**From the US manual** (scan at archive.org, collection SEGADreamcastManuals_201812; hard to read) and the wiki's HUD page: no number for the health. Damage is an option, default level 2, so measure at 2.
+The gauge fills by attacking and by blocking; a match starts with 3 bars, 5 is the most. Costs: Team Up 2 bars, Team Up counter 1, Triple Team Up needs 5 and does more damage the more you press.
+The start values of the gauge and the number of "Defensive Falls" can be set per player. Best of three; at time-up the higher health wins.
+
 **Not done:** full health and the damage curve, voices and sounds (ADX), hand and face changes during a move (in the events), sizes of the hits, a comparison with the running game.

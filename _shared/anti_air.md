@@ -115,16 +115,20 @@ Tested without any help, press in frames after the jumper's start (wins / damage
 | Fighter | Move | Wins on | Players say |
 |---|---|---|---|
 | Alice | 6P (f+1) | 14-22 / 6 | not found |
-| Alice | 8P (u+1) | 10-18 / 4 | "8P uppercut", in a forum, fighter not named |
+| Alice | 8P (u+1) | 10-18 / 4 | listed as "uppercut" |
+| Alice, rabbit | **8B (u+2)** | **10-22 / 11** | named as anti-air: sets up a juggle or wall combo |
+| Alice, rabbit | 8P | 10-18 / 6 | |
+| Alice, rabbit | 214B | loses on 10-30 | named as anti-air in Primal Fury; not in our build |
+| Alice | 6K (f+3) | 10-14 / 7 | |
 | Alice | 214K somersault | 10-14 / 8 | not found |
 | Alice | 4P (b+1), 1P (db+1) | 14-30, 18-30 / 5 | not found; they hit when the jumper lands |
-| Zaki | d/f+2 launcher | 14-22 / 6 | not found |
+| Zaki | d/f+2 launcher | 14-22 / 6 | not named; in the air 6HP is praised |
 | Zaki | 2; d+4 | 14-18 / 7; 18-22 / 6 | not found |
 | Powered Akira | d/f+2 launcher | 10-22 / 6 | named as launcher, not as anti-air |
 | Powered Akira | b+2 small launcher | 10-22, 30 / 5 | named as launcher, not as anti-air |
 | Terry | Rising Tackle; d+HP | 14-18 / 4; 30 / 4 | |
 
-So Zaki and Powered Akira need no generic anti-air. Alice has her own too; whether her generic one goes is open until the wiki pages are read.
+So Zaki and Powered Akira need no generic anti-air. Alice neither: 8P early, 6P in the middle, 4P or 1P when the jumper lands. Her generic one is off since 28 December 2026. Players name two more: 8B ("sets up a juggle or wall combo if used as an anti-air") and 214B (as an anti-aerial attack; it can be jump-cancelled into an air throw). Source: a player's Alice analysis in the Primal Fury tier list thread, archive.supercombo.gg. Tested: 8B is her best one, as the rabbit only (B transforms her as a human); 214B loses.
 
 ## Open
 - A9, settled for Paul: db+2 as a cross-up answer is dropped. It hits on frame 19, and a jumper who crosses over from 2 m has landed by then unless the press came by frame 14; a bigger hit area can't fix that. A move for this needs a fast start-up: d/f+2 (hits on frame 14 or so) with `cross_up: true` and reach 0.5 stopped the same jump on presses 11-23, without them on 11-17. Not built in: Paul has no cross-up answer, as a trait.

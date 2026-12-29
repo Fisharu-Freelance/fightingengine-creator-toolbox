@@ -5,7 +5,7 @@
 Needs the output of pj_extract.py. Inputs: 1 2 3 4 = light punch, heavy punch, light kick, heavy kick (P1 P2 K1 K2).
 - The game blends into a move for a few ticks before the clip runs (start-up = first tick + blend). The clips here have these frames baked in, from the standing pose.
 - What hits: the hand or foot that is furthest in front on the first hitting frame (measured, the game stores no limb).
-- Level: only crouching guard = low, only standing guard = mid, any guard = high if the limb is above 1.25 m, else mid.
+- Level: only crouching guard = low, only standing guard = overhead, both = any (as the wiki's move lists have it).
 - Moves that run from program code (specials) are not in it: their order in time is not read. It stops if moves.csv was edited by hand; delete that file to start over.
 """
 import csv
@@ -89,7 +89,7 @@ def main(name):
         P = places(bones, c, first)
         limb = "R_Hand" if chain else max(LIMB, key=lambda k: P[k][1])
         up = P[limb][2]
-        level = {"crouch": "low", "stand": "mid"}.get(hit["guard"], "high" if up > 125 else "mid")
+        level = "any" if chain else {"crouch": "low", "stand": "overhead"}.get(hit["guard"], "any")     # guard in the chain records is misread: players block both standing or crouching
         rows.append([button, after, cancel, "%s clip %d%s" % (M["name"], s["clip"], " (chain)" if chain else ""), new, c["frames"], first, first + hit["frames"] - 1, level, hit["damage"], limb, LIMB[limb], 0.35 if chain else "", "", "", ""])
         return s
     for q in M["commands"]:
