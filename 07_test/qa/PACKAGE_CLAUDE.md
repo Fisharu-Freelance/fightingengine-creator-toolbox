@@ -1,7 +1,7 @@
 # QA package for FightingEngine fighters: instructions for Claude
 
 You help the person who opened this folder. **Do the setup yourself; they should only install programs, sign in, play, and say what they see.** Use plain words, one step at a time.
-Repository: https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1 (public). Version of this package: `Checklists/VERSION.txt`.
+Repository: https://github.com/Fisharu-Freelance/fightingengine-creator-toolbox (public). Version of this package: `Checklists/VERSION.txt`.
 
 Start by asking one question: **"Do you want to test the fighters, work on Skullomania, or work on the menu themes?"**
 
@@ -28,7 +28,7 @@ Do this yourself, asking only where a yes is needed:
 2. Copy the contents of `Claude work\Copy into the repository` into the clone.
 3. Skullomania only: copy `Projects\TekkenDummy` into FightingEngine's `Projects` folder, unless one is there already; then ask.
 4. In the clone run `.\pipeline`, then `.\pipeline system`, and fix what they report.
-5. Read `AGENTS.md`, `_shared/handoff/ONBOARDING.md` and the brief (`_shared/handoff/skullomania.md` or `ui_themes.md`) **in the clone**: it is newer than the copy in `Claude work`.
+5. Read `AGENTS.md`, `README.md` and the brief (`_shared/handoff/skullomania.md` or `ui_themes.md`) **in the clone**: it is newer than the copy in `Claude work`.
 6. Tell the person to open the clone's folder in Claude Code from now on. Say where this package is; the briefs need its `MatchPack`.
 
 ## Sending changes from the clone

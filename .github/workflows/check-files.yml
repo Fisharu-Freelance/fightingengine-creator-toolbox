@@ -3,9 +3,9 @@
 name: check files
 on:
   pull_request:
-    branches: [main]
+    branches: [dev, qa, main]
   push:
-    branches: [main]
+    branches: [dev, qa, main]
 permissions:
   contents: read
 jobs:
@@ -27,8 +27,13 @@ jobs:
           if [ -n "$NUMBER" ]; then
             git fetch -q origin "refs/pull/$NUMBER/head"
             HEAD_SHA="$(git rev-parse FETCH_HEAD)"
-            BASE_SHA="$(git merge-base origin/main "$HEAD_SHA")"
-            OWNER=""
+            git fetch -q origin "refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
+            BASE_SHA="$(git merge-base "origin/${{ github.base_ref }}" "$HEAD_SHA")"
+            if [ "${{ github.actor }}" = "fisharu" ]; then
+              OWNER="--owner"
+            else
+              OWNER=""
+            fi
           else
             HEAD_SHA="$AFTER"
             BASE_SHA="$BEFORE"

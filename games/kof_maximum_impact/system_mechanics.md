@@ -46,8 +46,8 @@ have not been measured. Do not add a fixed 16-frame delay.
 identifies SLUS-20923. The timing and conditions come from the local disc executable
 (SHA-256 `b789dd9140431ac52d838ee111ee752e4b99eff45138031ed868f3777954971e`).
 To reproduce from this game's `tools/` directory, substitute the disc path for GAME.iso.
-The [disassembler](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1/blob/f0ed97d6696d317ebc01ea326985118d092899fe/games/kof_maximum_impact/tools/kofmi_code.py)
-shows the branches and the [move reader](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1/blob/f0ed97d6696d317ebc01ea326985118d092899fe/games/kof_maximum_impact/tools/kofmi_moves.py) reads the attack table.
+The [disassembler](https://github.com/Fisharu-Freelance/fightingengine-creator-toolbox/blob/f0ed97d6696d317ebc01ea326985118d092899fe/games/kof_maximum_impact/tools/kofmi_code.py)
+shows the branches and the [move reader](https://github.com/Fisharu-Freelance/fightingengine-creator-toolbox/blob/f0ed97d6696d317ebc01ea326985118d092899fe/games/kof_maximum_impact/tools/kofmi_moves.py) reads the attack table.
 
 ```text
 python kofmi_code.py GAME.iso code PClsnHitWork_Parts2Parts PClsnHitWork_Efct2Parts player_hit_slow HitSlowTaskInit HitSlowChgSpeed HitSlowTaskWork
