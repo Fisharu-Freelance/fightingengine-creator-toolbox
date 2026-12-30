@@ -33,6 +33,21 @@ class RouteTests(unittest.TestCase):
         self.assertNotIn("_template", " ".join(listing))
         self.assertIn("fm_extract.py", self.cli(0, "route", "fighter_maker"))
 
+    def test_indexed_unknown_routes_explain_where_to_stop(self):
+        games = ROOT / "games"
+        index = json.loads((games / "blueprints.json").read_text(encoding="utf-8"))
+        for game in index["games"]:
+            with self.subTest(game=game):
+                card = json.loads((games / game / "route.json").read_text(encoding="utf-8"))
+                if card["status"] != "unknown":
+                    continue
+                self.assertEqual(card["steps"], [])
+                self.assertTrue(card["stop"].strip())
+                self.assertNotIn("TODO", card["stop"])
+                plan = self.cli(1, "route", game)
+                self.assertIn(f"Stop if: {card['stop']}", plan)
+                self.assertIn("BLOCKED:", plan)
+
     def test_research_routes_stay_blocked(self):
         source = self.base / "sample.emo"
         source.write_bytes(b"synthetic")
