@@ -1,0 +1,38 @@
+{
+  "inputs": "Character folder containing DEF, CMD, CNS, AIR, SFF and SND files",
+  "codes": {
+    "donald": "donald"
+  },
+  "tested": [
+    "Donald"
+  ],
+  "python": "engine",
+  "commands": [
+    [
+      "{python}",
+      "games/mugen/tools/mugen_read.py",
+      "{source}",
+      "{out}/character.json"
+    ],
+    [
+      "{python}",
+      "games/mugen/tools/mugen_read.py",
+      "{source}",
+      "--wav",
+      "{out}/voice"
+    ]
+  ],
+  "outputs": [
+    "{out}/character.json",
+    "{out}/voice/"
+  ],
+  "manual": "Review states and hit boxes and prepare the 3D body and animations.",
+  "extensions": [
+    "def",
+    "cmd",
+    "cns",
+    "air",
+    "sff",
+    "snd"
+  ]
+}

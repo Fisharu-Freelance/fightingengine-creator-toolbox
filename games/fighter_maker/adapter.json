@@ -1,0 +1,28 @@
+{
+  "inputs": "USA Track 1 BIN (2352-byte sectors) and STYLE=BODY or SKULLO",
+  "codes": {
+    "skullomania": "SKULLO",
+    "karate_skullo": "KARATE=SKULLO"
+  },
+  "tested": [
+    "Skullomania"
+  ],
+  "python": "blender",
+  "commands": [
+    [
+      "{python}",
+      "games/fighter_maker/tools/fm_extract.py",
+      "{source}",
+      "{code}",
+      "{fighter}",
+      "{out}"
+    ]
+  ],
+  "outputs": [
+    "{out}/{fighter}/SUMMARY.txt",
+    "{out}/{fighter}/clips/index.csv",
+    "{out}/{fighter}/moves/moves.csv",
+    "{out}/{fighter}/preview/contact_sheet.png"
+  ],
+  "manual": "Install Pillow in Blender Python. Match style and body manually and inspect the contact sheet. Many bodies are unsupported."
+}
