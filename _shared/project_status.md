@@ -77,4 +77,4 @@ CT-006 now also has explicit blocked route cards for Tekken 3 and Virtua Fighter
 
 CT-012 now has an offline consistency test for all 15 recorded mirror entries across Paul, Donald, Zaki, and Powered Akira. It verifies each route reference, input string, positive minimum hit count, finite damage, and recorded hit minimum. It does not independently prove simulator replay or editor behavior.
 
-CT-007 now has an offline validator for HTML checklist row identities, required fields, saved evidence states, and explicit unverified output. It correctly fails Paul’s checklist because of duplicate `O9` and an undisplayed `AA1` row; the other five checklists pass structural validation. Editor testing remains `NOT RUN`.
+CT-007 now has an offline validator for HTML checklist row identities, required fields, saved evidence states, and explicit unverified output. Paul’s undisplayed `AA1` row was corrected by moving it into the rendered section. The duplicate `O9` remains unresolved because repository history provides no authoritative replacement identifier; the other five checklists pass structural validation. Editor testing remains `NOT RUN`.
