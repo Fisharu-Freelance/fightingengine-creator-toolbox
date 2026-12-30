@@ -98,6 +98,8 @@ Simple project tracker. Keep one row per task.
 | DONE-024 | Aoi character-local slice package | Aoi's intake, inactive thin-slice moves, recipe height, controls, plan, and editor checklist merged on `dev`; reversal data remains explicitly unverified |
 | DONE-025 | Lei-Fei character-local slice package | Lei-Fei's stance table, disabled move candidates, provisional aliases, plan, and editor checklist merged on `dev`; stance transitions remain explicitly unverified |
 | DONE-026 | SFIII/SFIV route-card coverage | Added repository-backed `unknown` route cards and planner-block tests for Street Fighter III: 3rd Strike and Street Fighter IV; extraction and weighted-rig gaps remain explicit |
+| DONE-027 | Prototype pick validation | Added `pipeline prototype jessica check` to validate saved picks against the active clip index; 3 focused tests and a 17-pick Jessica sample pass, while recipe/move generation remains open |
+| DONE-028 | Training Dummy deterministic drill coverage | Added seven CT-003 drill checks, CT-004 throw/kick checks, and the 11-drill editor checklist; hands-on editor validation remains open |
 
 ## How to update
 

@@ -42,3 +42,7 @@ The `dev` branch now includes the read-only no-AI import planner, machine-readab
 The first parallel Virtua Fighter 4 Evolution character batch is now integrated: Wolf, Aoi, and Lei-Fei each have a character-local thin-slice package and explicit editor/source checklist. None is playable yet because the MRG decoder, weighted models, skeletons, animation clips, and verified move data remain unavailable. Shared VF4 extraction and mechanics work stays serialized.
 
 Game Blueprint coverage now also includes explicit unknown route cards for Street Fighter III: 3rd Strike and Street Fighter IV. Their missing rig/export and move-data evidence is recorded as a blocker rather than implied support.
+
+CT-001 now has a deterministic `pipeline prototype jessica check` command that validates saved picks against the active clip index. The remaining prototype gate is conversion into a recipe, move table, compatible motions, and skeleton, followed by editor validation.
+
+CT-003 and CT-004 now have deterministic drill/throw/kick checks and a documented 11-drill editor checklist. They remain open until the required hands-on editor validation is recorded.
