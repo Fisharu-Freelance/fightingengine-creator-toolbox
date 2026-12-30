@@ -61,6 +61,15 @@ def test_long_character_suites_have_a_truncated_smoke_manifest():
     assert regression.smoke_manifest_gaps() == {}
 
 
+def test_dummy_smoke_is_bounded_and_resolves_all_cases():
+    cases = regression.dummy_smoke_cases()
+    assert 40 <= len(cases) <= len(regression.paul_smoke_cases())
+    assert len(cases) == len(set(cases))
+    suites = regression.dummy_smoke_suites()
+    assert [name for tests, *_ in suites for name in tests] == cases
+    assert all(name.startswith("dummy ") for name in cases)
+
+
 if __name__ == "__main__":
     tests = [value for name, value in globals().items() if name.startswith("test_")]
     for test in tests:
