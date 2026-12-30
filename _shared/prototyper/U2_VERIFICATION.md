@@ -46,11 +46,11 @@ Browser session: `http://localhost:8766/`, served by `picker_server.py` from the
 - Entered `jessica` and clicked **Save my picks**.
 - Confirmed the page reported `Saved .../_shared/prototyper/sample/jessica/prototype.json` and `6 of 19 slots`.
 - The sample has no picture files; the server returned 404s and the page fell back to clip titles as intended.
+- Turned trial mode off and confirmed `19 of 19 slots`.
+- Picked the `Cross` card and confirmed it remained picked after changing the style control.
+- Moved the first hit-frame slider to its limit and confirmed the damage warning appeared; **Reset** cleared the warning and restored the original value.
 
 Still unverified:
 
-- Confirm 19 slots with trial mode off.
-- Pick a different card and verify it survives a style change.
-- Cross a slider limit and verify the warning appears and clears on reset.
 - Reload, enter the same name, accept the load prompt and compare picks.
 - Check keyboard operation, layout at 1000 px, clip filters, missing pictures and the unsaved changes prompt.
