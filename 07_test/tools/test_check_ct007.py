@@ -21,10 +21,11 @@ class ChecklistTests(unittest.TestCase):
             with self.subTest(name=name):
                 html = (validator.ROOT / name / "test_checklist.html").read_text(encoding="utf-8")
                 states, errors = validator.check(html, set(ids.split()))
-                # Keep the CLI blocked until Paul's saved-key collision and hidden row are resolved.
                 if name == "paul":
-                    self.assertEqual(["section 6 has data outside its displayed rows",
-                                      "duplicate ID O9", "missing ID AA1"], errors)
+                    # ae352a0 reused Heat Burst's O9 for hit sounds. The edit list
+                    # gives sounds no separate ID, so saved O9 marks are ambiguous.
+                    self.assertEqual(["duplicate ID O9"], errors)
+                    self.assertEqual("NOT RUN", states["AA1"])
                 else:
                     self.assertEqual([], errors)
                 self.assertEqual({"NOT RUN"}, set(states.values()))
