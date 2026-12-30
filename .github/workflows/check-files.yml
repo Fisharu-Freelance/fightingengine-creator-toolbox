@@ -29,7 +29,11 @@ jobs:
             HEAD_SHA="$(git rev-parse FETCH_HEAD)"
             git fetch -q origin "refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
             BASE_SHA="$(git merge-base "origin/${{ github.base_ref }}" "$HEAD_SHA")"
-            OWNER=""
+            if [ "${{ github.actor }}" = "fisharu" ]; then
+              OWNER="--owner"
+            else
+              OWNER=""
+            fi
           else
             HEAD_SHA="$AFTER"
             BASE_SHA="$BEFORE"
