@@ -1,0 +1,10 @@
+{
+  "platform": "Arcade",
+  "status": "unknown",
+  "scope": "Japan 990512 NO CD (sfiii3nr1), observation plan only, no tested fighter",
+  "input": "unknown",
+  "tools": "MAME for snapshots, Fightcade FBNeo with 3rd_training.lua for overlays",
+  "steps": [],
+  "outputs": "Proposed private PNG snapshots and timing notes only. No rig or motion export verified.",
+  "stop": "the revision cannot be matched across both setups. No CPS-3 fighter reader is available here."
+}

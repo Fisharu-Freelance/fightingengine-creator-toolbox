@@ -31,6 +31,21 @@ class RouteTests(unittest.TestCase):
         self.assertNotIn("_template", " ".join(listing))
         self.assertIn("fm_extract.py", self.cli(0, "route", "fighter_maker"))
 
+    def test_research_routes_stay_blocked(self):
+        source = self.base / "sample.emo"
+        source.write_bytes(b"synthetic")
+        for game, release, kind in (
+                ("street_fighter_3_third_strike", "sfiii3nr1", "unknown"),
+                ("street_fighter_4", "Ultra Street Fighter IV", ".emo")):
+            with self.subTest(game=game):
+                plan = self.cli(1, "route", game)
+                for detail in (f"{game} [unknown]", release, f"Input: {kind}",
+                               f"Guide: games/{game}/game.md", "BLOCKED"):
+                    self.assertIn(detail, plan)
+                result = self.cli(1, "import", game, source)
+                reason = "source does not match" if kind == "unknown" else "no verified fighter"
+                self.assertIn(f"BLOCKED: {reason}", result)
+
     def test_manual_only(self):
         source = self.base / "dummy (PS2) $test.ISO"
         source.write_bytes(b"synthetic")

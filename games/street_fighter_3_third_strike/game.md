@@ -4,6 +4,14 @@ The user-facing shorthand is **sfIII**. The directory `games/street_fighter_3_th
 
 Sources checked 2026-12-30. This is a source review. No game, emulator or export was tested.
 
+## Extraction status
+
+The [route card](route.json) leaves the input unknown. The observation tools below
+require working emulator setups. No single source file has been shown to produce
+a fighter. First record the same jab on both setups for the revision below and
+compare pose timing against the overlay. Even a match would verify only the
+observation method. The separate rig and manual pose transfer still need testing.
+
 ## Which release?
 
 Use one arcade revision throughout. The [MAME CPS-3 driver](https://github.com/mamedev/mame/blob/master/src/mame/capcom/cps3.cpp) identifies `sfiii3nr1` as Japan 990512, NO CD. [Grouflon's training script](https://github.com/Grouflon/3rd_training_lua) targets Japan 990512 on Fightcade and keeps a separate data directory for that set. Do not mix observations with another revision, a console port or 4rd Strike. Record the local path, emulator version and fighter chosen by the owner. These are unknown. See [system mechanics](system_mechanics.md) for rule checks and the evidence still needed.

@@ -1,0 +1,10 @@
+{
+  "platform": "Windows",
+  "status": "unknown",
+  "scope": "Ultra Street Fighter IV, proposed rig and idle check only, no tested fighter",
+  "input": ".emo",
+  "tools": "Barnacle USF4 Character Extractor, Blender with an SMD importer",
+  "steps": [],
+  "outputs": "Proposed private rig and idle SMD files and DDS textures. No normalized clips verified.",
+  "stop": "companion EMA or texture files are missing, or the idle skeleton does not match the rig."
+}

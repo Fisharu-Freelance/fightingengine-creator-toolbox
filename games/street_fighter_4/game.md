@@ -2,6 +2,14 @@
 
 Sources checked 2026-12-30. This is a documentation and source review. No game files or exports were tested.
 
+## Extraction status
+
+The [route card](route.json) names the extractor's proposed starting file.
+Matching the extension cannot establish the edition or a working export.
+Record the patch, costume and companion files with a Blender check of the
+weighted rest pose and one idle on the same skeleton. Whether that pair
+imports correctly is unknown. This check would leave move data unverified.
+
 ## Which release and fighter?
 
 Start with **Ultra Street Fighter IV on Windows PC** if available. Record the installed edition, patch, selected character version, costume and install path before comparing data. All are unknown locally. The model tool names Super and Ultra. Its description does not establish support for original SFIV or console packages.
