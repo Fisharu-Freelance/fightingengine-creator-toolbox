@@ -208,6 +208,11 @@ def add_free_basics(folder):
     labels = sample_moves(folder)
     labels.update(F.add_ledges(folder) or {})
     F.add_techs(folder)
+    # Keep the no-game-files dummy's defensive contract aligned with the
+    # Tekken dummy.  The generated low-parry states use FightMan's crouch
+    # guard pose as the documented stand-in, so this remains asset-free.
+    import tekken_defence
+    labels.update(tekken_defence.low_parry(folder, 20, bound=False, armour=False))
     labels.update(tech_back="Tech in place", tech_prone_back="Tech in place (face down)")
     F.set_labels(folder, labels)
 

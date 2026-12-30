@@ -17,6 +17,12 @@ class TrainingDummyTest(unittest.TestCase):
         self.assertEqual(report["requested"], report["generated"])
         self.assertEqual([], report["skipped"])
 
+    def test_free_dummy_has_low_parry_states(self):
+        folder = os.path.join(simulate.FE, "Projects", "TrainingDummy")
+        for state in ("tk_parry_crouch", "tk_parry_crouch2", "tk_low_parry"):
+            with self.subTest(state=state):
+                self.assertTrue(os.path.isfile(os.path.join(folder, "states", state + ".festate")))
+
     def test_sample_moves(self):
         project = os.path.join(simulate.FE, "Projects", "TrainingDummy", "character.fedef")
         next_drill = "H:2 n:2 "
