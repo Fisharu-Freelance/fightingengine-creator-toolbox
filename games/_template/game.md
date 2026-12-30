@@ -1,5 +1,7 @@
 # <Game>: sources, formats and tools
 
+This file is the entry point of a Game Blueprint. Follow the completeness and review gate in [`_shared/game_blueprints.md`](../../_shared/game_blueprints.md); a character author or agent should be able to start here and reach every rule, source, tool, and test without guessing.
+
 Copy this folder to `games/<game>/` and fill it in. Write "unknown" where you don't know, and how you found out what you do know.
 
 ## The game

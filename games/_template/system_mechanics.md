@@ -1,5 +1,7 @@
 # <Game>: the game's rules, and how to build them
 
+This is the mechanics contract in the Game Blueprint. Use [`_shared/game_blueprints.md`](../../_shared/game_blueprints.md) for the required completeness checklist and implementation status vocabulary.
+
 Fill this in before the first character is built. Goal: the original rules as closely as FightingEngine allows. Don't take over another game's rules.
 Look in the game's own files first (menu and help texts, tables, scripts), then in guides. Example: `games/bloody_roar_extreme/system_mechanics.md`.
 
