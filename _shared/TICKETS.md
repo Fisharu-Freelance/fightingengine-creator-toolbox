@@ -21,6 +21,9 @@ Simple project tracker. Keep one row per task.
 | CT-011 | Finished UI theme | TODO | Menus, title screen, fonts, logo, and fight bars are editor-verified |
 | CT-012 | More combos for the six fighters | TODO | Required combo list is tested and recorded |
 | CT-013 | QA4 fresh-install release candidate | IN PROGRESS | Automated RC is merged; fresh-install, new-game onboarding, fresh-owned-asset, rebuild, safety, and editor evidence still need a human record in the QA4 matrix |
+| CT-014 | No-AI import planner and route cards | DONE | `pipeline route`, `pipeline import`, route-card tests, and documented blocked-route behavior pass |
+| CT-015 | Offline tool doctor and provenance manifest | DONE | Tool availability and local provenance helpers pass synthetic and strict extraction tests |
+| CT-016 | No-AI/low-AI user guide | DONE | `_shared/ai_assisted_import.md` documents references, checkpoints, blocked routes, and private-use boundaries |
 
 ## Characters
 
@@ -87,6 +90,9 @@ Simple project tracker. Keep one row per task.
 | DONE-017 | Zaki fan research | Checked and documented |
 | DONE-018 | Additional combo research | Checked and documented |
 | DONE-019 | QA4 automated release-candidate package | PR #5 merged; preflight, 10-test suite, strict ResourceWarning run, compilation, diff checks, and required GitHub checks passed |
+| DONE-020 | No-AI import workflow | Route cards, `pipeline route`, and read-only `pipeline import` planner merged on `dev`; 4 route tests and 17 tool tests passed |
+| DONE-021 | Offline import support helpers | Tool doctor and provenance manifest merged on `dev`; extraction suite passed 13 tests in normal and strict modes |
+| DONE-022 | Private no-AI/low-AI guidance | `_shared/ai_assisted_import.md` added and linked from QA4 import documentation; whitespace checks passed |
 
 ## How to update
 

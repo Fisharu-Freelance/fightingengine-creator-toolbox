@@ -6,9 +6,10 @@ This document is the short public roadmap. Detailed task state belongs in [`TICK
 
 1. Close the manual QA4 acceptance boundary: clean Windows setup, new-game onboarding from a fresh legally owned source set, editor evidence, clean rebuild, and provenance.
 2. Repair any failures found by that run in the extraction, normalization, blueprint, specification, generation, or editor instructions.
-3. Finish the no-assets Training Dummy and prototype path so a new creator can produce a useful result without proprietary game files.
-4. Complete Game Blueprint coverage and keep explicit unknowns visible.
-5. Resume character, stage, UI, and game expansion only when it improves the toolbox or supplies a needed regression case.
+3. Use the no-AI import planner and route cards on one fresh authorized source; add a route card only when its command and outputs are actually verified.
+4. Finish the no-assets Training Dummy and prototype path so a new creator can produce a useful result without proprietary game files.
+5. Complete Game Blueprint coverage and keep explicit unknowns visible.
+6. Resume character, stage, UI, and game expansion only when it improves the toolbox or supplies a needed regression case.
 
 ## Release boundary
 
