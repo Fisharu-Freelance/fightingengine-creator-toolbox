@@ -36,7 +36,11 @@ jobs:
             fi
           else
             HEAD_SHA="$AFTER"
-            BASE_SHA="$BEFORE"
+            if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+              BASE_SHA="$(git rev-list --max-parents=0 "$HEAD_SHA" | tail -n 1)"
+            else
+              BASE_SHA="$BEFORE"
+            fi
             OWNER="--owner"
           fi
           python3 -I "$RUNNER_TEMP/check.py" --commits "$BASE_SHA" "$HEAD_SHA" $OWNER
