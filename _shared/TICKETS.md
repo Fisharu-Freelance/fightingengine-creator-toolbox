@@ -102,6 +102,7 @@ Simple project tracker. Keep one row per task.
 | DONE-028 | Training Dummy deterministic drill coverage | Added seven CT-003 drill checks, CT-004 throw/kick checks, and the 11-drill editor checklist; hands-on editor validation remains open |
 | DONE-029 | Alice/Terry combo audit | Added two deterministic Alice combo replay cases and editor checks; corrected two Terry combo labels without changing inputs or thresholds; Alice editor confirmation remains open |
 | DONE-030 | Prototype timing and handoff validation | Extended the prototype checker to reject inconsistent timing and invalid damage, report missing handoff data, and flag retiming; recipe conversion remains blocked by missing motion, skeleton, geometry, and mappings |
+| DONE-031 | QA4 evidence worksheet | Added the 17-row CT-002/CT-013 evidence worksheet with matrix mapping, provenance records, evidence classifications, stop conditions, and retry procedures; all human gates remain not run |
 
 ## How to update
 

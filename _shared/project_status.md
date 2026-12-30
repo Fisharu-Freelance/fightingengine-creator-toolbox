@@ -50,3 +50,5 @@ CT-003 and CT-004 now have deterministic drill/throw/kick checks and a documente
 CT-012 now includes two deterministic Alice combo replay cases with exact editor checks, plus corrected Terry combo labels. The standard regression runner still stops on the missing Dojo stage file; the focused Alice simulator cases passed independently, and editor confirmation remains pending.
 
 CT-001/CT-008 prototype validation now rejects inconsistent source timing and invalid damage, reports missing motion/skeleton/geometry/input handoff data, and flags required retiming. Jessica recipe conversion remains blocked; no source facts or editor results were invented.
+
+QA4 now has a private evidence worksheet covering all 17 fresh-install runbook rows and the release-matrix entries, linked from the runbook. It distinguishes automated output from human observations and keeps manual, editor, clean-machine, fresh-source, rebuild, and legal gates at `NOT RUN` until evidence exists.
