@@ -60,7 +60,7 @@ Most faults are found before a person has to play. All of this runs on your PC w
 | **Checklists** `.\pipeline checklist` | 165 things for a person to try in six fighters, with a short round for little time. Marks are saved at once |
 | **Test package** `.\pipeline qa <number>` | One folder for testers: match pack, projects, stages, checklists, guide and checksums. **Check files** tells whether everything arrived |
 | **Send results** `.\pipeline submit` | Shows what would be sent; nothing leaves your PC without `--send` |
-| **Submission check** | Refuses game files, engine files, keys and personal data, on your PC and again in every pull request |
+| **Submission check** | Refuses game files, engine files, credentials and personal data, on your PC and again in every pull request |
 
 **It looks after your computer.** `.\pipeline system` measures your PC and sets how many engines run at once. Before a long run it checks memory, disk space and battery and stops if your PC isn't up to it; during the run it waits when memory gets short.
 
@@ -82,10 +82,10 @@ What the tools can't judge: how it looks, sounds and feels. That needs players.
 ```powershell
 .\pipeline dummy
 ```
-builds the **Training Dummy** in a few seconds: FightingEngine's sample fighter with four attack buttons, techs and nine defence drills (H next, Y back, T off). It uses nothing from any game, so it is the place to try the tools, and a base for your own experiments. Our code for it is MIT; FightingEngine's own files follow [its license](https://fightingengine.com). Play it with `07_test/tools/simulate.py` or open `Projects/TrainingDummy` in the editor.
+builds the **Training Dummy** in a few seconds: FightingEngine's sample fighter with four attack buttons, techs and eleven defence drills (H next, Y back, T off). Drill 6 throws (1+3 or 2+4). Break with either punch alone within 20 frames. Drill 7 launches (df+2). While down, press 3 for a low kick or 4 for a mid kick. Run `python 07_test/tools/test_training_dummy.py` after building for a simulator check. Check animation transitions and the drill display separately in the editor. It uses nothing from any game, so it is the place to try the tools, and a base for your own experiments. Our code for it is MIT; FightingEngine's own files follow [its license](https://fightingengine.com). Play it with `07_test/tools/simulate.py` or open `Projects/TrainingDummy` in the editor.
 
 ## Remake the fighters from scratch
-The repository holds the tools, settings and move tables, but no game files. With your own copy of a game you make the missing files again. Nobody here gives out games, disc images or keys.
+The repository holds the tools, settings and move tables, but no game files or access credentials. With your own copy of a game, and any access material you are authorized to use kept locally, you make the missing files again. Nobody here gives out games or disc images.
 
 ### 1. Programs
 | Program | For | Needed by |
@@ -112,7 +112,7 @@ Put the results where the table says; the settings of each fighter (`recipe.json
 | **Training Dummy** | **no game needed** | FightingEngine's own sample fighter | - | `.\pipeline dummy` |
 | Tekken Dummy | Tekken 8, PC | Paul's import and exported motions | - | `.\pipeline run paul dummy` |
 
-**Paul:** his move data can't be copied out of the game's folder; a separate tool saves it from the running game, see [game.md](games/tekken8/game.md). This repository supplies no keys. The steps `clips`, `throws`, `floor`, `extra`, `round` and `spec` then read it (`tk8motbin.py`). What was read out (moves, frames, cancels) is also here in [character_spec.json](03_spec/character_spec.json) and as a [table](characters/paul/move_data.csv).
+**Paul:** his move data can't be copied out of the game's folder; a separate tool saves it from the running game, see [game.md](games/tekken8/game.md). The steps `clips`, `throws`, `floor`, `extra`, `round` and `spec` then read it (`tk8motbin.py`). What was read out (moves, frames, cancels) is also here in [character_spec.json](03_spec/character_spec.json) and as a [table](characters/paul/move_data.csv).
 
 **Zaki and Akira** (for Akira: `16` and `powered_akira`), with FightingEngine's Python as `$py`:
 ```powershell
@@ -149,7 +149,7 @@ Close the editor before `import`. `status` tells what is done and what comes nex
 | Skullomania | Street Fighter EX2 Plus and Fighter Maker, PlayStation |
 | Wolf, Aoi, Lei-Fei | Virtua Fighter 4 Evolution, PlayStation 2 |
 | Steve | Tekken 7, PC |
-| Hugo | Street Fighter III: 3rd Strike or Street Fighter X Tekken, not decided |
+| Hugo | sfIII (Street Fighter III: 3rd Strike) or Street Fighter X Tekken, not decided |
 | Paul's red gi | Tekken 3, PlayStation |
 
 ### Where the rules and frame data come from
@@ -170,7 +170,7 @@ Close the editor before `import`. `status` tells what is done and what comes nex
 Each folder has a `CONTRACT.md`: inputs, steps, outputs and a check. Documents come in three layers: any game (`KNOWLEDGE.md`, `_shared/`), one game (`games/<game>/`), one character (`characters/<name>/`). A fact goes in the widest layer where it is true.
 
 ## What is in this repository, and what isn't
-Code, documents, settings and move tables. **No** models, textures, sounds, animations, .blend files, FightingEngine files or decryption keys; `.gitignore` and the submission check keep them out. To play a fighter you build it from your own copy of the game.
+Code, documents, settings and move tables. **No** models, textures, sounds, animations, `.blend` files, FightingEngine files, credentials, or decryption material; `.gitignore` and the submission check keep them out. To play a fighter you build it from your own copy of the game and keep any authorized access material local.
 
 This is an unofficial fan project, not affiliated with FightingEngine or with the owners of the games and characters named here. All names and trademarks belong to their owners.
 
