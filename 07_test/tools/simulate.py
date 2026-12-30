@@ -35,13 +35,15 @@ JOBS = 4                                               # one group of tests is s
 
 def settings():
     try:
-        return json.load(open(SETTINGS, encoding="utf-8"))
+        with open(SETTINGS, encoding="utf-8") as f:
+            return json.load(f)
     except (OSError, ValueError):
         return {}
 
 
 def save_settings(conf):
-    json.dump(conf, open(SETTINGS, "w", encoding="utf-8", newline="\n"), indent=1)
+    with open(SETTINGS, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(conf, f, indent=1)
 
 
 ENGINE_GB, KEEP_GB = 4, 6                              # one engine process at its peak; what stays free for everything else
@@ -128,11 +130,15 @@ _copied = {}
 
 
 def copy_folder():
-    return open(FAST, encoding="utf-8").read().strip() if os.path.exists(FAST) else ""
+    if not os.path.exists(FAST):
+        return ""
+    with open(FAST, encoding="utf-8") as f:
+        return f.read().strip()
 
 
 def set_copy_folder(path):
-    open(FAST, "w", encoding="utf-8", newline="\n").write(path + "\n")
+    with open(FAST, "w", encoding="utf-8", newline="\n") as f:
+        f.write(path + "\n")
 
 
 def fast_copy():
@@ -144,7 +150,8 @@ def fast_copy():
             raise SystemExit("%s (from 07_test/test_engine.txt) holds other files. The test copy replaces what is in its folder, so name a new or empty one." % to)
         if to:
             os.makedirs(to, exist_ok=True)
-            open(os.path.join(to, MARK), "w").write("Copy of parts of FightingEngine for the tests. It is replaced automatically; keep nothing here.\n")
+            with open(os.path.join(to, MARK), "w", encoding="utf-8") as f:
+                f.write("Copy of parts of FightingEngine for the tests. It is replaced automatically; keep nothing here.\n")
         for part in ("Runtime", os.path.join("Characters", "FightMan"), os.path.join("Projects", "Paul"), os.path.join("Projects", "TekkenDummy")) if to else ():
             if os.path.isdir(os.path.join(FE, part)):
                 r = subprocess.run(["robocopy", os.path.join(FE, part), os.path.join(to, part), "/MIR", "/MT:4", "/R:1", "/W:1", "/NFL", "/NDL", "/NJH", "/NJS"],
@@ -183,11 +190,16 @@ def scene(p1, p2, half, stage=None, shift=0.0, intro=1, ready=1):
          "combat_packages": [p1, p2],
          "arena": {"half_x": 30, "half_z": 30}}
     if stage:
-        j = json.load(open(stage, encoding="utf-8"))          # floor and walls, damage zones, ledges and the ring
+        with open(stage, encoding="utf-8") as f:
+            j = json.load(f)                                  # floor and walls, damage zones, ledges and the ring
         s.update({k: j[k] for k in ("arena", "hazards", "motions", "ring") if k in j})
     for i, d in enumerate((p1d, p2d)):                   # every other form of a fighter has its own model
         c = os.path.join(d, "character.json")
-        forms = json.load(open(c, encoding="utf-8")).get("forms", {}) if os.path.exists(c) else {}
+        if os.path.exists(c):
+            with open(c, encoding="utf-8") as f:
+                forms = json.load(f).get("forms", {})
+        else:
+            forms = {}
         for name, f in forms.items():
             s["characters"].append(os.path.join(d, f))
             s["actors"][i].setdefault("forms", {})[name] = len(s["characters"]) - 1
@@ -257,20 +269,23 @@ def run(tests, half=0.6, p2_holds="", p1=None, p2=None, jobs=JOBS, stage=None, s
     def part(chunk):
         with tempfile.TemporaryDirectory(dir=os.path.join(to, "temp") if to else None) as d:
             sf, cf, of = (os.path.join(d, n) for n in ("scene.json", "cases.json", "out.json"))
-            json.dump(scene(p1, p2, half, stage, shift), open(sf, "w"))
+            with open(sf, "w", encoding="utf-8") as f:
+                json.dump(scene(p1, p2, half, stage, shift), f)
             cases = []
             for name, text in chunk:
                 ph = phases(text, p2_holds)
                 cases.append({"name": name, "frames": sum(x["frames"] for x in ph), "full_trace": True, "phases": ph,
                               "expect": {"p1_states": ["idle"]}})
-            json.dump({"version": 1, "cases": cases}, open(cf, "w"))
+            with open(cf, "w", encoding="utf-8") as f:
+                json.dump({"version": 1, "cases": cases}, f)
             with SLOTS:
                 room()
                 r = subprocess.run([engine, sf, p1, p2, cf, of] + (["--sound-trace"] if sounds else []),
                                    capture_output=True, text=True, creationflags=getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0))
             if not os.path.exists(of):
                 raise SystemExit("engine (code %d): %s" % (r.returncode, (r.stdout + r.stderr)[-800:]))
-            return json.load(open(of))["cases"]
+            with open(of, encoding="utf-8") as f:
+                return json.load(f)["cases"]
     chunks = [items[i::jobs] for i in range(jobs) if items[i::jobs]]
     with ThreadPoolExecutor(jobs) as ex:
         done = {c["name"]: c for cs in ex.map(part, chunks) for c in cs}
