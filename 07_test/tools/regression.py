@@ -632,7 +632,7 @@ if __name__ == "__main__":
     if stop and "--anyway" not in sys.argv:
         raise SystemExit("Not started, to protect this PC:\n  " + "\n  ".join(stop) + "\nIf you are sure: the same command with --anyway (the memory is still watched during the run).")
     began = time.time()
-    now = report(only, smoke=smoke)
+    now = report(only, smoke=smoke_name if smoke else "")
     if not only and not smoke:
         M.save_settings(dict(M.settings(), full_seconds=round(time.time() - began), full_engines=M.LIMIT))       # for: pipeline system
         open(LAST, "w", encoding="utf-8", newline="\n").write("\n".join(now) + "\n")
