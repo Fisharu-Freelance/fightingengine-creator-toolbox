@@ -1,5 +1,9 @@
 # Bloody Roar Extreme: the game's rules, and how to build them
 
+[Source guide](game.md) | [Extraction](EXTRACT.md) | [Damage settings](damage_rules.json) | [Reusable mechanics](../../_shared/mechanics_catalogue.md) | [Blueprint review gate](../../_shared/game_blueprints.md#review-gate)
+
+**Proposed editor check (unrun).** Start with an undamaged wall. Record the stage, segment, move and hit that breaks the wall in the original game. Reset and repeat in the editor. A matching break count for one move cannot establish both wall strength and wear per hit.
+
 Goal (user): copy the original game's rules as closely as FightingEngine allows. None of it is Tekken's:
 don't reuse Paul's Heat, bound, neutral guard or damage scaling.
 
@@ -125,7 +129,7 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 | Hyper Beast during hit stun | hit stun is lent by the attacker and takes no input (`KNOWLEDGE.md`); needs a reader like the throw break | no way found yet; works out of block stun and lying |
 | Kicks x1.75, stun x2 in the air | set per move while the Hyper gauge runs | built (`air_hyper` route) |
 | Clock stops in Hyper | no setting found | left out |
-| Breakable walls | `arena.walls`, `arena.wall_durability` (one number per wall) and `wall_damage` on each move. Setting: `"wall_break": {"per_damage": 2}` in the character's mechanics file, so every crash wears the wall and harder hits more. 2 is our choice (four hits of 12, two of 25): the original strengths are not read. The cracked look from half strength is not possible, a stage script can't see the wear | built, see section 8 |
+| Breakable walls | `arena.walls`, `arena.wall_durability` (one number per wall) and `wall_damage` on each move. The proposed example `"wall_break": {"per_damage": 2}` conflicts with the provisional 5 reported for Alice in section 8. The discrepancy remains unresolved. Original segment strength and wear per hit are unknown (see [section 9](#9-wall-durability-gap)). The cracked look from half strength is not possible, a stage script can't see the wear | built, see section 8 |
 | Air cancel | route to a jump, `landed` and opponent in the air, beast states only | built (`touch` gauge in `bre_system.py`) |
 | Sidestep, repaired version | Alice's attacks get `turn.phases` `{"mode":"track","until_active":true,"rate":3,"budget":180,"cone":120,"lose_evading":false}`. In 24 timings 19 attacks still hit a sidestep; with `lose_evading` true, which is what the broken version does, 9 | works [sim], tried with Paul's moves. In FightingEngine the attacker's move decides this, so Paul's attacks follow Alice by Paul's rules |
 | Sidestep input | two added buttons, as on the original pad; hold = sidewalk | built |
@@ -142,7 +146,7 @@ All in `tools/bre_system.py`, which works for other fighters of this game too; c
 | Light and heavy guard, guard breaks, dodge, Just Defend | built |
 | Beast form, gauge, blue health, healing, chip, both Beast Drives, air change, Hyper Beast | built |
 | Hyper Burst | out of block stun, lying, flights, spins and hits on the ground |
-| Walls | `wall_impact = auto`, wear = 5 x power x factors: the fourth crash of K,K,6K breaks a dojo wall |
+| Walls | `wall_impact = auto`, provisional wear = 5 x power x factors (see [section 9](#9-wall-durability-gap)). In the simulator, the fourth crash of K,K,6K breaks a dojo wall |
 | Air recovery, burst while hit | `escapes()` in `bre_system.py`: the flight or hit is a `custom_state` that reads the buttons and hands over to a role, `goto = self:recover` (24-receiver). Between two Bloody Roar fighters only: the attacker's gauge `rival` says so, because a fighter without the role would stand up in mid-air [sim] |
 | One block in the air after it | G or back: `a_air_guard` catches with `reversals` (`deflect`), then a helpless fall, faster than normal [sim] |
 | Spins | no air recovery out of 183, 272 and 279 (`SPINS`), only the Hyper Burst [sim] |

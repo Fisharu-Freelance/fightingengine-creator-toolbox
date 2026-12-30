@@ -1,5 +1,9 @@
 # KOF: Maximum Impact: system mechanics
 
+[Source guide](game.md) | [Extraction](EXTRACT.md) | [Damage settings](damage_rules.json) | [Reusable mechanics](../../_shared/mechanics_catalogue.md) | [Blueprint review gate](../../_shared/game_blueprints.md#review-gate)
+
+**Proposed editor check (unrun).** For the cross-up in section 8, record the direction held before the side change and the guard result on contact. Repeat with the direction switched after the side change. Compare both trials in the original game and editor at the same attack timing.
+
 Every rule of the game itself. One fighter's own moves: `characters/<name>/`.
 
 **Sources.** Unless a line says otherwise, a number was read from the game's program or a fighter's files (disc SLUS-20923), with the tools in `tools/`.
@@ -214,4 +218,24 @@ Built = in `tools/kofmi_system.py` and played in the simulator with Terry.
 
 ## 9. Order of work and open points
 
-Open: the options for time and rounds; juggle limit; everything marked [?].
+Each unknown blocks only the decision in its row. See the [input notation](game.md#input-notation) for command examples.
+
+| Open point | Affected decision | Closing evidence |
+|---|---|---|
+| Double-tap interval | Recognize runs and backsteps | Space the two taps frame by frame in each direction and record the last accepted and first rejected gaps. |
+| Simultaneous button tolerance | Recognize chords | Vary the gap between buttons in both orders and record where the chord becomes separate attacks. |
+| Early-input buffer duration | Retain queued chain inputs | Move the input earlier one frame at a time before a known chain window and record the acceptance boundary. |
+| Shared throw breaks in the build (sections 3 and 8) | Set the break button and window for each of Terry's HP and HK throws | For each throw, test matching and wrong buttons in the build. Record the last accepted and first rejected frames and compare with section 3. |
+| Cancelling guard lowering | Decide when the defender can act after guard stun | Try actions on successive frames during guard lowering after standing and crouching blocks. Record the first actionable frame for each. |
+| Protection while lying | Decide which hits can connect before wake-up | Record contact and damage from overlapping attacks across prone and get-up frames, with a known connecting hit as a control. |
+| Juggle limit, if any | Decide whether to cap airborne follow-ups | Trace the hit eligibility checks during repeated launches and distinguish any cutoff from air reset or lost contact. |
+| Airborne wall reaction limit | Cap wall bounces per combo | Trace the reaction counter and cutoff on repeated flagged hits at the wall in one airborne combo. |
+| Starting power | Initialize the power gauge | Read both gauges before any action in a new match. |
+| Whole-stock carryover | Set stocks at the next round start | End a round with known whole stocks and compare both gauges before the next round's first action. |
+| Partial-stock reset | Preserve or clear progress toward a stock | Compare exact power values across a round boundary with a partially filled stock. |
+| Round and time options | Map menu choices to option bytes | Change one setting at a time and compare the option bytes with `GameOptionDefault` and the displayed settings. |
+| Clock rate | Convert displayed time to frames | Count elapsed frames over several displayed ticks at a fixed time setting. |
+| Timeout scoring | Award the round when time expires | Record the result with unequal health at timeout, then repeat with the health lead reversed. |
+| Ties | Resolve equal health at timeout | Record the verdict, round count and next round state after an equal-health timeout. |
+| Double KO | Award rounds after simultaneous knockouts | Verify both health totals reach zero on the same frame and record the verdict and round count. |
+| Rematches | Determine post-match choices and reset behavior | Record the available choices after a match and the starting state after selecting a rematch if offered. |
