@@ -101,6 +101,7 @@ Simple project tracker. Keep one row per task.
 | DONE-027 | Prototype pick validation | Added `pipeline prototype jessica check` to validate saved picks against the active clip index; 3 focused tests and a 17-pick Jessica sample pass, while recipe/move generation remains open |
 | DONE-028 | Training Dummy deterministic drill coverage | Added seven CT-003 drill checks, CT-004 throw/kick checks, and the 11-drill editor checklist; hands-on editor validation remains open |
 | DONE-029 | Alice/Terry combo audit | Added two deterministic Alice combo replay cases and editor checks; corrected two Terry combo labels without changing inputs or thresholds; Alice editor confirmation remains open |
+| DONE-030 | Prototype timing and handoff validation | Extended the prototype checker to reject inconsistent timing and invalid damage, report missing handoff data, and flag retiming; recipe conversion remains blocked by missing motion, skeleton, geometry, and mappings |
 
 ## How to update
 
