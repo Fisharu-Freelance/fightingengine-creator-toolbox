@@ -5,7 +5,7 @@
    "name": "Paul",
    "items": [
     {
-     "id": "P1",
+     "id": "CH-001",
      "title": "Paul's face",
      "needs": "game: Tekken 8",
      "size": "large",
@@ -18,7 +18,7 @@
      "done": "The reader (code only), a note on the format in games/tekken8/, and what you saw in the editor."
     },
     {
-     "id": "P5",
+     "id": "CH-005",
      "title": "Paul's red gi from Tekken 3",
      "needs": "game: Tekken 3 (PlayStation)",
      "size": "large",
@@ -32,7 +32,7 @@
      "mac": "part: finish the Tekken 3 reader, fit the model in Blender; the build needs Windows"
     },
     {
-     "id": "P4",
+     "id": "CH-004",
      "title": "Paul: back-turned trap after a tech",
      "needs": "engine",
      "size": "medium",
@@ -44,7 +44,7 @@
      "done": "The row in tech.md says what happened, with the inputs used."
     },
     {
-     "id": "P2",
+     "id": "CH-002",
      "title": "Paul: Heat wall setup",
      "needs": "engine",
      "size": "medium",
@@ -56,7 +56,7 @@
      "done": "The row in tech.md says what happened, with the inputs."
     },
     {
-     "id": "P3",
+     "id": "CH-003",
      "title": "Paul's opponent: low parry, side and back throws",
      "needs": "engine",
      "size": "medium",
@@ -73,7 +73,7 @@
    "name": "Alice",
    "items": [
     {
-     "id": "A4",
+     "id": "CH-009",
      "title": "Alice's fingers, face, hair and clothes",
      "needs": "game: Bloody Roar Extreme",
      "size": "large",
@@ -86,7 +86,7 @@
      "mac": "part: find and read the motion in the files; seeing it move in the engine needs Windows"
     },
     {
-     "id": "A1",
+     "id": "CH-007",
      "title": "Alice: combos of the list that don't connect or were never tried",
      "needs": "engine",
      "size": "medium",
@@ -98,7 +98,7 @@
      "done": "The last column of combos.md is filled in for each combo you tried."
     },
     {
-     "id": "A2",
+     "id": "CH-006",
      "title": "Alice: last hit of the Triple Somersaults",
      "needs": "engine",
      "size": "small",
@@ -110,7 +110,7 @@
      "done": "The hit connects as in the original, or the reason why not is written down. Tests before and after give the same results except where the change is meant, and the edit list has a new row."
     },
     {
-     "id": "A3",
+     "id": "CH-008",
      "title": "Alice: strength of the original's walls",
      "needs": "game: Bloody Roar Extreme",
      "size": "medium",
@@ -127,7 +127,7 @@
    "name": "Terry",
    "items": [
     {
-     "id": "T1",
+     "id": "CH-010",
      "title": "Terry: cap falls off, motion of hair and jacket",
      "needs": "game: KOF Maximum Impact",
      "size": "medium",
@@ -140,7 +140,7 @@
      "mac": "yes"
     },
     {
-     "id": "T2",
+     "id": "CH-011",
      "title": "Terry: blast effects of his fire moves",
      "needs": "game: KOF Maximum Impact",
      "size": "medium",
@@ -158,7 +158,7 @@
    "name": "Donald",
    "items": [
     {
-     "id": "O2",
+     "id": "CH-012",
      "title": "Hitting Donald's apple sets it off",
      "needs": "engine",
      "size": "medium",
@@ -176,7 +176,7 @@
    "name": "Zaki and Powered Akira",
    "items": [
     {
-     "id": "Z5",
+     "id": "CH-017",
      "title": "Hands of Zaki and Powered Akira",
      "needs": "game: Project Justice",
      "size": "large",
@@ -189,7 +189,7 @@
      "mac": "part: find and read the hand shapes; seeing them in the engine needs Windows"
     },
     {
-     "id": "Z1",
+     "id": "CH-013",
      "title": "Zaki: charged fan attacks",
      "needs": "engine",
      "size": "medium",
@@ -202,7 +202,7 @@
      "done": "A test in characters/zaki/tests.txt. Tests before and after give the same results except where the change is meant, and the edit list has a new row."
     },
     {
-     "id": "Z2",
+     "id": "CH-014",
      "title": "Zaki: her fan is visible in the fan attacks",
      "needs": "game: Project Justice",
      "size": "large",
@@ -216,7 +216,7 @@
      "mac": "part: find the fan's model and export it; building it in needs Windows"
     },
     {
-     "id": "Z3",
+     "id": "CH-015",
      "title": "Tardy Counter: 1.25 times damage",
      "needs": "engine",
      "size": "small",
@@ -228,7 +228,7 @@
      "done": "A test for each of the two. Tests before and after give the same results except where the change is meant, and the edit list has a new row."
     },
     {
-     "id": "Z4",
+     "id": "CH-016",
      "title": "Akira: aim the air Skull Slice",
      "needs": "engine",
      "size": "medium",
@@ -240,7 +240,7 @@
      "done": "A test in characters/powered_akira/tests.txt. Tests before and after give the same results except where the change is meant, and the edit list has a new row."
     },
     {
-     "id": "Z7",
+     "id": "CH-018",
      "title": "Combos of the original for Zaki and Powered Akira",
      "needs": "engine",
      "size": "medium",
@@ -258,7 +258,7 @@
    "name": "Jessica, our own fighter: free for everybody, nothing from a game",
    "items": [
     {
-     "id": "J1",
+     "id": "CT-008",
      "title": "KOF rules without KOF files",
      "needs": "engine (no game)",
      "size": "large",
@@ -271,7 +271,7 @@
      "done": "1, 2, Harbor Rush, hop, run and one super work in the simulator in a copy without game files, and Terry's tests are unchanged."
     },
     {
-     "id": "J2",
+     "id": "CT-009",
      "title": "Clips from CC0 libraries: walk, run, jumps, rolls",
      "needs": "nothing (Blender)",
      "size": "medium",
@@ -285,7 +285,7 @@
      "mac": "yes"
     },
     {
-     "id": "J3",
+     "id": "CT-010",
      "title": "Voice and sounds that may be passed on",
      "needs": "nothing",
      "size": "small",
@@ -302,7 +302,7 @@
    "name": "New characters, in the owner's order",
    "items": [
     {
-     "id": "S1",
+     "id": "CH-019",
      "title": "Skullomania (Street Fighter EX2 Plus): being built",
      "needs": "ask the owner first",
      "size": "large",
@@ -314,7 +314,7 @@
      "done": "As agreed with the owner."
     },
     {
-     "id": "N2",
+     "id": "CH-020",
      "title": "Wolf",
      "needs": "game: Virtua Fighter 4 Evolution",
      "size": "large",
@@ -327,7 +327,7 @@
      "mac": "part: the reader for the disc and Wolf's model, motions and moves; the build needs Windows"
     },
     {
-     "id": "N3",
+     "id": "CH-021",
      "title": "Aoi",
      "needs": "game: Virtua Fighter 4 Evolution",
      "size": "large",
@@ -340,7 +340,7 @@
      "mac": "part: the move table and what Wolf's readers give; the build needs Windows"
     },
     {
-     "id": "N5",
+     "id": "CH-022",
      "title": "Steve",
      "needs": "game: Tekken 7",
      "size": "large",
@@ -352,7 +352,7 @@
      "done": "Any finished step of the plan."
     },
     {
-     "id": "N6",
+     "id": "CH-023",
      "title": "Another Bloody Roar Extreme fighter",
      "needs": "game: Bloody Roar Extreme",
      "size": "large",
@@ -366,7 +366,7 @@
      "mac": "part: extraction, move table; the build needs Windows"
     },
     {
-     "id": "N7",
+     "id": "CH-024",
      "title": "Ryu or Ken, Street Fighter 4",
      "needs": "game: Street Fighter 4",
      "size": "large",
@@ -378,9 +378,9 @@
      "done": "game.md filled in, then the thin slice."
     },
     {
-     "id": "N8",
+     "id": "CH-025",
      "title": "A 3rd Strike fighter",
-     "needs": "game: Street Fighter III: 3rd Strike",
+     "needs": "game: sfIII (Street Fighter III: 3rd Strike)",
      "size": "large",
      "read": [
       "games/street_fighter_3_third_strike/game.md",
@@ -391,7 +391,7 @@
      "mac": "part: reading sprites and move data, key poses, the 3D body in Blender; the build needs Windows"
     },
     {
-     "id": "N9",
+     "id": "CH-026",
      "title": "Hugo",
      "needs": "ask the owner first",
      "size": "large",
@@ -407,7 +407,7 @@
    "name": "Everything else",
    "items": [
     {
-     "id": "Q1",
+     "id": "CT-007",
      "title": "Play and tick the test checklists",
      "needs": "QA package",
      "size": "small",
@@ -419,7 +419,7 @@
      "done": "Sent with 'Send results.cmd'."
     },
     {
-     "id": "Q2",
+     "id": "CT-012",
      "title": "More combos for the six fighters",
      "needs": "engine",
      "size": "small",
@@ -431,7 +431,7 @@
      "done": "Inputs, damage and hits in the fighter's combo file; each played twice with the same result."
     },
     {
-     "id": "Q3",
+     "id": "CT-002",
      "title": "Rebuild a fighter on a fresh PC by following the README",
      "needs": "game: Bloody Roar Extreme, KOF Maximum Impact or Project Justice",
      "size": "medium",
@@ -445,7 +445,7 @@
      "mac": "part: only the extraction, from the disc image to models, clips and tables"
     },
     {
-     "id": "Q5",
+     "id": "CT-003",
      "title": "Training Dummy: play it in the editor",
      "needs": "engine (no game, no QA package)",
      "size": "small",
@@ -457,7 +457,7 @@
      "done": "A list of what works and what doesn't, or the repair."
     },
     {
-     "id": "Q6",
+     "id": "CT-004",
      "title": "Training Dummy: throw, launcher and getting-up kicks of its own",
      "needs": "engine (no game, no QA package)",
      "size": "medium",
@@ -470,7 +470,7 @@
      "done": "The drills appear by themselves (they are left out while a move is missing), and each is shown in the simulator."
     },
     {
-     "id": "U1",
+     "id": "CT-011",
      "title": "A finished theme for menus, title screen and fight bars",
      "needs": "ask the owner first",
      "size": "medium",
@@ -483,14 +483,14 @@
      "mac": "part: pictures and fonts; making and checking the theme needs Windows"
     },
     {
-     "id": "U2",
+     "id": "CT-001",
      "title": "Prototype a character: pick a fighter's moves by looking at clips",
      "needs": "ask the owner first",
      "size": "large",
      "read": [
       "_shared/prototype_a_character.md"
      ],
-     "task": "Concept only so far. First step: the trial with Paul (six slots, three clips each, a page that saves the picks). Building a fighter from the picks needs J1.",
+     "task": "Prototype components 1-5 are implemented and pass their automated checks: clip index, suggestions, tuning, picker server and picker page. The Paul trial (six slots, three clips each, a page that saves the picks) and building a fighter from the picks still need CT-008 plus manual browser/editor checks.",
      "done": "Somebody picks moves in the page, runs one command, and plays the rough fighter in the editor.",
      "mac": "part: the page and the suggestion rules; pictures of Paul's clips and the build need Windows"
     }

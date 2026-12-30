@@ -1,0 +1,94 @@
+# Project Tickets
+
+Simple project tracker. Keep one row per task.
+
+**Statuses:** `TODO` · `IN PROGRESS` · `BLOCKED` · `DONE`
+
+## Creator Toolbox
+
+| ID | Task | Status | Done when |
+|---|---|---|---|
+| CT-001 | Prototype picker to playable fighter build | IN PROGRESS | `prototype.json` builds an editor-openable fighter |
+| CT-002 | Clean-PC/no-AI acceptance run | TODO | `_shared/fresh_user_no_assets_test.md` rows 1–12 are recorded |
+| CT-003 | Training Dummy editor validation | TODO | All drills pass in the editor |
+| CT-004 | Training Dummy own throws, launcher, and getting-up kicks | TODO | All requested dummy behaviors are editor-tested |
+| CT-005 | Full 819-result regression | BLOCKED | Full post-change run completes without memory blocking |
+| CT-006 | Complete Game Blueprints | IN PROGRESS | Blueprint contract passes for all priority games |
+| CT-007 | Editor checklist | TODO | Checklist is completed and saved |
+| CT-008 | Jessica full no-assets fighter | IN PROGRESS | Full move set builds and passes fresh-copy testing |
+| CT-009 | Jessica legal movement clips | TODO | Every clip has an accepted source/license |
+| CT-010 | Jessica legal voice and sound assets | TODO | Every sound has an accepted source/license |
+| CT-011 | Finished UI theme | TODO | Menus, title screen, fonts, logo, and fight bars are editor-verified |
+| CT-012 | More combos for the six fighters | TODO | Required combo list is tested and recorded |
+
+## Characters
+
+| ID | Character | Task | Status |
+|---|---|---|---|
+| CH-001 | Paul | Face and facial motion | TODO |
+| CH-002 | Paul | Heat wall setup | TODO |
+| CH-003 | Paul | Dummy side/back/back-turned throws | TODO |
+| CH-004 | Paul | Back-turned tech trap | TODO |
+| CH-005 | Paul | Tekken 3 red gi | TODO |
+| CH-006 | Alice | Triple Somersault final hit | TODO |
+| CH-007 | Alice | Combo failures | TODO |
+| CH-008 | Alice | Wall strength | BLOCKED |
+| CH-009 | Alice | Face, hair, fingers, clothes | TODO |
+| CH-010 | Terry | Cap, hair, and jacket motion | TODO |
+| CH-011 | Terry | Fire effects | TODO |
+| CH-012 | Donald | Apple detonation | TODO |
+| CH-013 | Zaki | Charged fan attacks | TODO |
+| CH-014 | Zaki | Visible fan during fan attacks | TODO |
+| CH-015 | Zaki | Tardy Counter damage | TODO |
+| CH-016 | Powered Akira | Aim the air Skull Slice | TODO |
+| CH-017 | Zaki / Powered Akira | Hands | TODO |
+| CH-018 | Zaki / Powered Akira | Original combos | TODO |
+| CH-019 | Skullomania | Finish FightingEngine build | TODO |
+| CH-020 | Wolf | First Virtua Fighter 4 Evolution slice | TODO |
+| CH-021 | Aoi | Build after shared VF4E readers | TODO |
+| CH-022 | Steve | Begin after toolbox gate | TODO |
+| CH-023 | New Bloody Roar fighter | Begin after toolbox gate | TODO |
+| CH-024 | Ryu or Ken | Street Fighter 4 fighter | TODO |
+| CH-025 | Street Fighter III fighter | Begin after toolbox gate | TODO |
+| CH-026 | Hugo | Begin after toolbox gate | TODO |
+| CH-027 | Virtua Fighter 4 Evolution | Remaining game research | DONE |
+
+## Stages
+
+| ID | Stage | Task | Status |
+|---|---|---|---|
+| ST-001 | Dojo | Verify walls, breaks, railing, drop, camera, reset | TODO |
+| ST-002 | Existing stages | Build and editor-test every current stage | TODO |
+| ST-003 | Stage interactions | Test splats, ring-outs, floor changes, and resets | TODO |
+| ST-004 | Stage assets | Replace stand-ins and record licenses | TODO |
+| ST-005 | Stage documentation | Add dimensions, boundaries, build commands, and QA notes | TODO |
+
+## Completed
+
+| ID | Task | Evidence |
+|---|---|---|
+| DONE-001 | Prototype picker tasks 1–5 | Automated checks passed |
+| DONE-002 | `pipeline prototype <name>` routing | Invalid-name and sample fallback checks passed |
+| DONE-003 | Prototype local server/API | HTML and API returned HTTP 200 |
+| DONE-004 | Training Dummy drill diagnostics | Focused tests passed |
+| DONE-005 | Training Dummy low-parry states | Focused test passed; build lint clean |
+| DONE-006 | Free Training Dummy build | `lint: 0 errors, 0 warnings` |
+| DONE-007 | Jessica bounded FightMan slice | Build and `test_j1.py` passed |
+| DONE-008 | CT-007 simulator throw report | Unit tests passed |
+| DONE-009 | CT-002 fresh-user preflight documentation | Run sheet and checks added |
+| DONE-010 | Game Blueprint audit packages | KOF, Bloody Roar Extreme, SFIII, and SFIV audits added |
+| DONE-011 | Local-source permission documentation | Source and provenance rules documented |
+| DONE-012 | Python/unit validation | 7/7 discovered tests passed |
+| DONE-013 | Virtua Fighter 4 Evolution rules | Rules documented and checked |
+| DONE-014 | Lei-Fei stance table | Stance table documented |
+| DONE-015 | Donald move names | Names documented |
+| DONE-016 | Terry hit slow motion check | Checked and documented |
+| DONE-017 | Zaki fan research | Checked and documented |
+| DONE-018 | Additional combo research | Checked and documented |
+
+## How to update
+
+- Change only the ticket row involved.
+- Move completed work to `DONE` only after its stated evidence exists.
+- Use `BLOCKED` when the next step requires the user, editor, clean machine, legal decision, or unavailable source data.
+- Add a short evidence note to the `Completed` table when closing a ticket.

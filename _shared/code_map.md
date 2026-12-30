@@ -6,6 +6,7 @@ split in advance.
 | Tool | Belongs to | Note |
 |---|---|---|
 | `pipeline.py`, `pipeline.cmd` | any | Steps, their state and commands. Steps: `_shared/steps.json`, Paul `games/tekken8/steps.json`; paths: `characters/<name>/recipe.json` |
+| `pipeline.py prototype <name>` | any | Starts `_shared/prototyper/picker_server.py` against the real indexed clips or tracked sample data |
 | `games/fighter_maker/tools/` | Fighter Maker (PlayStation) | Extraction from the disc image; guide `EXTRACT.md`. Needs Pillow in Blender's Python; previews use `bre_preview.py` |
 | `games/street_fighter_ex2_plus/tools/` | Street Fighter EX2 Plus (PlayStation) | Voice, shared sounds, motions and move data of a fighter; guide `EXTRACT.md` |
 | `games/kof_maximum_impact/tools/` | KOF: Maximum Impact (PlayStation 2) | Extraction from the disc image; guide `EXTRACT.md`; `kofmi_extract.py` runs all steps, `kofmi_pieces.py` = moving hair and cloth, `kofmi_voices.py` = which move says what. Tested in full for Terry only |
@@ -78,6 +79,7 @@ split in advance.
 | `05_generate/tools/select_frames.py` | any | Repairs the select screen of a match pack with more than seven portraits |
 | `07_test/players_guide/` | the six fighters of QA 3 | Player's Guide as PDF: `guide_text.py` (words), `build_guide.py`, `layout.py`, `copy_form.py` (form for writing the words by hand) |
 | `_shared/tools/items.py` | any | `pipeline items`: open items anybody can take, from `_shared/open_items.json` |
+| `_shared/TICKETS.md` | any | Simple project ticket tracker: priorities, statuses, acceptance conditions and completed work |
 | `07_test/tools/check_system.py` | any (Windows) | `pipeline system`: hardware, number of engines, test plan, time per area |
 | `07_test/tools/regression.py` | **mixed** | The runner: any. The cases: Paul, Alice, Terry in the file; everyone else in `characters/<name>/tests.txt` |
 

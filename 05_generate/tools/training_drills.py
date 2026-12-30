@@ -1,4 +1,4 @@
-"""Defence drills for the Tekken training dummy: it attacks by itself, so one person can practise defending in the editor.
+"""Defence drills for both training dummies: it attacks by itself, so one person can practise defending in the editor.
 
 While you play the other fighter: H = next drill, Y = the one before, T = off (keys of controls.json; engine buttons 14, 16, 15).
 The name of the drill stands on the dummy's side of the screen. Every match starts with the drills off; then the dummy is unchanged.
@@ -34,7 +34,11 @@ DRILLS = [
     ("SIDESTEPS YOUR ATTACK", [("sidestep_left", NOW + " && dr_pick % 2 == 0"), ("sidestep_right", NOW + " && dr_pick % 2 == 1")]),
     ("STAYS CROUCHED", [("movement_set_crouch_start", "dr_wait >= 0")]),
 ]
-number = lambda name: 1 + next(i for i, d in enumerate(DRILLS) if d[0].startswith(name))
+# Replace drills 6 and 7 and omit the hopkick (8) on the sample fighter.
+FREE_DRILLS = DRILLS[:5] + [
+    ("THROWS: BREAK WITH 1 OR 2", [("dummy_throw", DUE)]),
+    ("LAUNCHER: BLOCK OR TECH", [("dummy_launcher", DUE)]),
+] + DRILLS[8:]
 STANDS = {"opponent": {"not": {"stance": ["lying", "airborne"]}}}
 ALWAYS = {"directions": list(range(1, 10))}
 
@@ -44,11 +48,21 @@ def _load(folder, rule):
     return p, json.load(open(p, encoding="utf-8"))
 
 
-def _stay_down(block):
+def diagnose(folder, free=False):
+    """Return requested, generated and skipped drills instead of silently hiding missing states."""
+    rows = FREE_DRILLS if free else DRILLS
+    known = {f.split(".")[0] for d in ("attacks", "states", "commands")
+             for f in os.listdir(os.path.join(folder, d))}
+    skipped = [{"name": name, "missing": sorted({state for state, _ in starts if state not in known})}
+               for name, starts in rows if any(state not in known for state, _ in starts)]
+    return {"requested": len(rows), "generated": len(rows) - len(skipped), "skipped": skipped}
+
+
+def _stay_down(block, crouch):
     """The crouch's own ways to stand up without input wait while the crouching drill runs."""
     if G.block_target(block) != "idle" and "crouch_end" not in G.block_target(block):
         return block
-    test = "dr_no != %d" % number("STAYS")
+    test = "dr_no != %d" % crouch
     m = re.search(r"(?m)^when = (\{.*\})", block)
     when = json.loads(m.group(1)) if m else {}
     when["test"] = " && ".join(x for x in (when.get("test"), test) if x)
@@ -56,11 +70,16 @@ def _stay_down(block):
     return block[:m.start()] + line + block[m.end():] if m else re.sub(r"(?m)^(execute = .*)$", lambda x: x.group(1) + "\n" + line, block, count=1)
 
 
-def apply(folder):
-    global DRILLS                                           # drills with a move this dummy doesn't have are left out
+def apply(folder, free=False):
+    rows = FREE_DRILLS if free else DRILLS
+    report = diagnose(folder, free=free)
+    if report["skipped"]:
+        print("Skipped defence drills:", "; ".join("%s (missing %s)" % (d["name"], ", ".join(d["missing"]))
+                                                     for d in report["skipped"]))
     known = {f.split(".")[0] for d in ("attacks", "states", "commands") for f in os.listdir(os.path.join(folder, d))}
-    DRILLS = [d for d in DRILLS if all(state in known for state, _ in d[1])]
-    n = len(DRILLS) + 1
+    drills = [d for d in rows if all(state in known for state, _ in d[1])]
+    number = lambda name: 1 + next(i for i, d in enumerate(drills) if d[0].startswith(name))
+    n = len(drills) + 1
     p, d = _load(folder, "13-functions.ferules")
     pressed = "bit(opponent.buttons, %d)"
     d["data"]["functions"]["drills"] = {
@@ -78,7 +97,7 @@ def apply(folder):
 
     frames = G.state_frames(folder, "idle")
     routes = []
-    for i, (_, starts) in enumerate(DRILLS):
+    for i, (_, starts) in enumerate(drills):
         own = "dr_no == %d && " % (i + 1)
         near = {} if "crouch" in starts[0][0] or NOW in starts[0][1] else {"maximum_distance": CLOSE}
         routes += [F.route(state, 1, frames, ALWAYS, dict(STANDS, test=own + test, **near)) for state, test in starts]
@@ -91,7 +110,7 @@ def apply(folder):
     F.edit_commands(folder, "nj_p", first=[F.route("nj_pp", 1, 16, ALWAYS, {"test": "dr_no == %d" % number("STRING")}, 11)])
     for state in ("movement_set_crouch_start", "movement_set_crouch"):
         old = G.existing_command_blocks(open(os.path.join(folder, "commands", state + ".fecmd"), encoding="utf-8").read())
-        F.edit_commands(folder, state, first=[_stay_down(b) for b in old], drop=lambda b: True)
+        F.edit_commands(folder, state, first=[_stay_down(b, number("STAYS")) for b in old], drop=lambda b: True)
 
     # what stands on the screen, on the dummy's side
     ops = []
@@ -102,7 +121,7 @@ def apply(folder):
             ops.append({"op": "event", "event": {"when": {"test": "dr_side == %d && %s" % (side, test)}, "controller": dict(c, id=name)}})
         draw("drill_back", "health > 0", type="DrawRect", pos=[x, 116], size=[400, 58], color=[0.05, 0.05, 0.08], strength=0.75)
         draw("drill_keys", "health > 0", type="DrawText", pos=[x + 8, 148], size=[384, 20], text="H: next   Y: back   T: off", color=[0.7, 0.7, 0.75])
-        for i, text in enumerate(["DEFENCE DRILLS OFF"] + ["%d  %s" % (i + 1, r[0]) for i, r in enumerate(DRILLS)]):
+        for i, text in enumerate(["DEFENCE DRILLS OFF"] + ["%d  %s" % (i + 1, r[0]) for i, r in enumerate(drills)]):
             draw("drill_name", "dr_no == %d" % i, type="DrawText", pos=[x + 8, 121], size=[384, 24], text=text, color=[1.0, 0.75, 0.2] if i else [0.55, 0.55, 0.6])
     p, d = _load(folder, "03-actor_callbacks.ferules")
     next(r for r in d["data"]["actor_callbacks"] if r["slot"] == 9)["sequence"][1:1] = ops

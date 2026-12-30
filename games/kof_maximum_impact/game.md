@@ -1,12 +1,33 @@
 # KOF: Maximum Impact: sources, formats and tools
 
-Terry is being ported (`characters/terry/`). Rules of the game: `system_mechanics.md`. **To extract a fighter: `EXTRACT.md`.**
+Terry is being ported (`characters/terry/`).
+
+> **Start here — extract Terry**
+>
+> Follow the [extraction guide](EXTRACT.md) for setup. From `games/kof_maximum_impact/tools/`, run
+>
+> ```powershell
+> python kofmi_extract.py GAME.iso OUTPUT_FOLDER te
+> ```
+>
+> Replace `GAME.iso` with the path to your own US PS2 disc image and `OUTPUT_FOLDER` with the destination folder. Quote paths containing spaces. `te` selects Terry.
+>
+> Expect `SUMMARY.txt`, animation clips and move tables in the output folder. The extractor continues after failed steps. Check `SUMMARY.txt` for failures before using the results with the [system mechanics](system_mechanics.md).
 Marks: **P** proven from the bytes, **L** likely, **?** unknown.
 
 ## The game
 - PlayStation 2, USA, SLUS-20923, 60 fps (P). RenderWare 3 (P). 3D, one against one. 20 fighters.
 - Buttons: LP, HP, LK, HK, and a taunt. L and R sidestep.
 - The program keeps the names of its functions and tables (P). Nothing met so far is encrypted.
+
+## Input notation
+
+- `LP` / `HP` mean light / heavy punch. `LK` / `HK` mean light / heavy kick.
+- `f` is forward in the direction the fighter faces, `b` is back, `d` is down and `df` is the down-forward diagonal.
+- `+` means together. Press `LP+LK` simultaneously or hold down-forward and press light punch for `df+LP`.
+- A space separates successive inputs. Tap forward twice for `f f` or back twice for `b b`.
+
+The double-tap interval, tolerance for staggered button presses and early-input buffer duration are unknown.
 
 ## Where the data is
 | What | File | Format | Tool (`tools/`) | State |

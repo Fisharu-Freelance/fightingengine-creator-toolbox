@@ -1,6 +1,6 @@
 # Virtua Fighter 4 Evolution (US PS2, SLUS-20616) system mechanics
 
-N1 covers Wolf, Aoi and Lei-Fei. These are source findings for an import. No disc tables, PS2 measurements, simulator runs or editor tests were available for this pass.
+DONE-013 covers Wolf, Aoi and Lei-Fei. These are source findings for an import. No disc tables, PS2 measurements, simulator runs or editor tests were available for this pass.
 
 ## Evidence and notation
 

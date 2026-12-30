@@ -286,6 +286,9 @@ def t5():
         need(a in h or b in h, "no " + a)
     for a in ("/api/data", "/api/warn", "/api/save"):
         need(a in h, "never asks " + a)
+    need("confirm('Load saved picks for ' + name" in h, "no confirmation before replacing current picks")
+    need("statusLine.textContent = 'Loaded ' + name" in h, "accepting the load does not report Loaded status")
+    need("checkedName = name" in h, "loaded name is not marked as checked")
     need(not re.search(r"(?:https?:)?//(?!127\.0\.0\.1|localhost|www\.w3\.org)[a-z0-9-]+\.[a-z]{2,}", h), "names an address outside the server")
     need(not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write", h), "uses innerHTML or the like: use textContent")
     need("beforeunload" in h, "no question when leaving with unsaved changes")

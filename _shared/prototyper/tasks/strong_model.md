@@ -21,5 +21,5 @@ Look at every one: facing right, feet on the floor, the hit on the frame the ind
 **Then stop:** the owner picks six moves for a fighter and says whether this way of choosing feels right.
 
 ## 9. Build
-`prototype.json` -> `characters/<name>/moves.csv` and `recipe.json` -> `build_character.py`. Needs J1. Clips of another skeleton need the motion library
+`prototype.json` -> `characters/<name>/moves.csv` and `recipe.json` -> `build_character.py`. Needs CT-008. Clips of another skeleton need the motion library
 (`games/fighter_maker/prototyping.md`, section 5). `tune` is applied here: moving the hit frame means playing the clip faster or slower up to the hit.

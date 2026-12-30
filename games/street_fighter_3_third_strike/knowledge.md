@@ -1,4 +1,4 @@
-# Street Fighter III: 3rd Strike knowledge: data facts and symptom → cause → fix
+# sfIII (Street Fighter III: 3rd Strike) knowledge: data facts and symptom → cause → fix
 
 Only what comes from this game's data or rules. Engine facts go in `KNOWLEDGE.md`.
 

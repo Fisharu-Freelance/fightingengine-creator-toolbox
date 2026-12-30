@@ -2,7 +2,7 @@
 
 This test answers: can a person with a clean computer and no game files, extracted assets, character model, existing FightingEngine project, or AI assistant create and test something useful by following the repository instructions?
 
-It is separate from Q3. Q3 tests importing a fighter from a game the user owns. This test covers the Creator Toolbox's no-game-assets path and is the acceptance test for J1, the Training Dummy, and the first U2 prototype slice.
+It is separate from CT-002. CT-002 tests importing a fighter from a game the user owns. This test covers the Creator Toolbox's no-game-assets path and is the acceptance test for CT-008, the Training Dummy, and the first CT-001 prototype slice.
 
 ## Clean test conditions
 
@@ -48,7 +48,7 @@ Record the command, observed result, and evidence path for every row. Do not mar
 
 ## No-AI acceptance
 
-The no-AI workflow is technically functional only if a tester who can copy commands but cannot program can complete rows 1–7 from the three starting documents, without asking what a command means or where the next step is. Rows 8–11 are the stronger Creator Toolbox acceptance test and remain blocked until J1 and U2 exist.
+The no-AI workflow is technically functional only if a tester who can copy commands but cannot program can complete rows 1–7 from the three starting documents, without asking what a command means or where the next step is. Rows 8–11 are the stronger Creator Toolbox acceptance test and remain blocked until CT-008 and CT-001 exist.
 
 Report both results separately:
 
@@ -71,7 +71,7 @@ For every failure, record the exact command, the first incorrect output, the exp
 
 ## Current expected stopping point
 
-The repository can currently test the toolchain and Training Dummy path. The complete no-assets character path is not yet proven: J1 must make the KOF-like rules work on the sample/FightMan body without KOF files, and U2 must provide the picker-to-`prototype.json` build path. Do not report the no-assets pipeline as complete until rows 8–11 pass on a clean machine.
+The repository can currently test the toolchain and Training Dummy path. The complete no-assets character path is not yet proven: CT-008 must make the KOF-like rules work on the sample/FightMan body without KOF files, and CT-001 must provide the picker-to-`prototype.json` build path. Do not report the no-assets pipeline as complete until rows 8–11 pass on a clean machine.
 
 ## Related contracts
 
