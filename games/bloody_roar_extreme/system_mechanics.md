@@ -175,6 +175,12 @@ Folder `Bloody_Roar_Extreme_Markdown_Reference` (local only). It holds no damage
 
 Alice's command moves, dash and run attacks in it are all in our table. Her 236G, 64P and air throw are missing there.
 
-## 9. Open
-The strength of the walls; the second value of the push pair (few moves use it). Read from the program but not seen in the running game: push, launch height, scaling,
+## 9. Wall durability gap
+
+The original wall strength and the original wear-per-hit number are still **unknown**. The stage code identifies per-segment strength and wear, but the extracted stage files containing those values were not available in the repository worktree for this pass. The `wall_per_damage = 5` value used by `games/bloody_roar_extreme/tools/bre_system.py` is an engine default/invention, not a measured Bloody Roar value. The generic FightingEngine convention of 100 for a normal wall and 200 for a hard wall is also not evidence about Bloody Roar's stages.
+
+The missing values must be read from the original stage files under the local, gitignored extracted data (`01_extract/raw/bloody_roar_extreme/stages`, including `stage_04.glb` and `stage_07`) or verified against the original game. Until then, do not label the current wear formula as faithful to the original. The current implementation remains a provisional approximation: `wall_break.per_damage` and `wall_damage` in `bre_system.py`.
+
+## 10. Open
+The strength of the walls and the original wear-per-hit factor; the second value of the push pair (few moves use it). Read from the program but not seen in the running game: push, launch height, scaling,
 gauge amounts, turn rates, cancels.
