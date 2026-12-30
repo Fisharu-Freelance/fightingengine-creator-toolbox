@@ -5,7 +5,7 @@ Written 29 December 2026, after QA 3.2. Order of the work; what each item means 
 
 This project is primarily a reliable Creator Toolbox for other people to implement their own assets and ideas in FightingEngine easily. The roster is primarily a functional test suite and a set of fast, accurate plug-and-play examples; it is not the project's main product. Until the practical Creator Toolbox priorities below are finished, do not spend time on unrelated fighter additions, game research, polish, or experiments. An item may proceed only if it directly improves another person's ability to create, build, test, customize, or share a FightingEngine project.
 
-The gate closes when the fresh-PC workflow, complete and accessible Game Blueprints, Training Dummy validation, editor checklist path, move-picker prototype, reusable legal prototype assets, and UI customization are usable and documented. Game Blueprints come before prototype build work: the prototyper must be able to consume a game's controls and mechanics without rediscovering them.
+The gate closes when the fresh-PC workflow, complete and accessible Game Blueprints, a manually verified no-AI workflow, Training Dummy validation, editor checklist path, move-picker prototype, reusable legal prototype assets, and UI customization are usable and documented. The run sheet is `_shared/fresh_user_no_assets_test.md`. Game Blueprints come before prototype build work: the prototyper must be able to consume a game's controls and mechanics without rediscovering them.
 
 **Rules for the order:** faults the user finds come first; then the six fighters looking 100 % right, Paul before everybody; then new fighters.
 

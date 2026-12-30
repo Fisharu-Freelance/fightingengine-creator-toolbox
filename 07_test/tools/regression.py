@@ -646,6 +646,11 @@ if __name__ == "__main__":
     if smoke:
         smoke_names = set(smoke_cases(smoke_name))
         old = [x for x in old if x.split(" | ")[0] in smoke_names]
+        # The manifest is deliberately grouped by behavior, while BASE keeps
+        # the full-suite order. Compare smoke results by case name so a
+        # subset run does not report a false diff solely because of ordering.
+        old.sort()
+        now.sort()
     else:
         old = [x for x in old if only in x.split(" | ")[0]]
     diff = [x for x in difflib.unified_diff(old, now, lineterm="", n=0) if x[:1] in "+-" and x[:3] not in ("+++", "---")]
