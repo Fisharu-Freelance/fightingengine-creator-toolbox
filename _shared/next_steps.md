@@ -4,7 +4,7 @@ Written 29 December 2026, after QA 3.2. Order of the work; what each item means 
 **Rules for the order:** faults the user finds come first; then the six fighters looking 100 % right, Paul before everybody; then new fighters.
 
 ## 0. Until the usage reset (2 January 2027, 19:00 UTC)
-- User: plays QA 3.2 and ticks the checklists (Q1). Names Donald's moves (O1). Frees room on drive E: (7 GB left; a build or package needs more).
+- User: plays QA 3.2 and ticks the checklists (Q1). Frees room on drive E: (7 GB left; a build or package needs more). ~~Names Donald's moves (O1)~~ done 30 Dec.
 - Claude: only small answers.
 
 ## 1. QA 3.3: faults and loose ends

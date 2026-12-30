@@ -195,19 +195,7 @@
      "task": "The explosion has no picture of its own. Draw or generate an ORIGINAL one with a script; no picture from a game.",
      "done": "The script is in the pull request, the picture itself is not; tell in the text how it looks in the editor.",
      "mac": "part: the script that draws the explosion; seeing it in the game needs Windows"
-    },
-    {
-     "id": "O1",
-     "title": "Donald: names of the moves he borrowed",
-     "needs": "nothing",
-     "size": "small",
-     "read": [
-      "characters/donald/plan.md"
-     ],
-     "task": "His moves come from other 2D games. The table 'Source moves' in plan.md names four things so far; 15 rows still say 'open', for example the side kick, the scorpion kick, the slide on the hands and the air moves. Name them.",
-     "done": "Rows in the table 'Source moves' with a link or the reason you are sure.",
-     "mac": "yes"
-    }
+     }
    ]
   },
   {
