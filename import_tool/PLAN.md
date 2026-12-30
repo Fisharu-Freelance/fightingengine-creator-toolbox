@@ -21,7 +21,7 @@ The program does not create fighters, stages or art. It only imports work that s
 
 ## 2. Non-goals (first version)
 
-- No extraction from commercial games, no decryption, no game files in this repository (`.gitignore` already covers game assets).
+- No game files or access credentials in this repository (`.gitignore` already covers game assets). Extraction and decryption, when needed, happen locally with user-authorized material.
 - No editing of fighter moves, states or stage geometry. Import only.
 - No online features (0.1.0 has none).
 - No installer that downloads anything. The user supplies the files.
@@ -155,7 +155,7 @@ Run the Phase 1 functions against every fixture. Expected results are written ne
 
 - Do not call a result "works" from a file check alone. The user tests by hand in the **editor** (Play Match Pack) and in the **game**. Report what was tested and by whom.
 - After any change to the tool: run its test harness, and list every changed line in the summary.
-- Do not commit game assets, keys or extracted files. Copy changed files into a git clone before any push (the working folder is not a clone).
+- Do not commit game assets, credentials, decryption material or extracted files. Copy changed files into a git clone before any push (the working folder is not a clone).
 
 ## 11. Decisions (user-confirmed 2026-12-27)
 

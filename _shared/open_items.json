@@ -380,7 +380,7 @@
     {
      "id": "N8",
      "title": "A 3rd Strike fighter",
-     "needs": "game: Street Fighter III: 3rd Strike",
+     "needs": "game: sfIII (Street Fighter III: 3rd Strike)",
      "size": "large",
      "read": [
       "games/street_fighter_3_third_strike/game.md",
@@ -490,7 +490,7 @@
      "read": [
       "_shared/prototype_a_character.md"
      ],
-     "task": "Concept only so far. First step: the trial with Paul (six slots, three clips each, a page that saves the picks). Building a fighter from the picks needs J1.",
+     "task": "Prototype components 1-5 are implemented and pass their automated checks: clip index, suggestions, tuning, picker server and picker page. The Paul trial (six slots, three clips each, a page that saves the picks) and building a fighter from the picks still need J1 plus manual browser/editor checks.",
      "done": "Somebody picks moves in the page, runs one command, and plays the rough fighter in the editor.",
      "mac": "part: the page and the suggestion rules; pictures of Paul's clips and the build need Windows"
     }

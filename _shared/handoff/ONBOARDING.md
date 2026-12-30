@@ -45,7 +45,7 @@ Current work and open tasks: `.\pipeline items`. Choose one item whose requireme
 - The owner tests by hand in the **editor**, not in the main game, and only after everything works in the simulator.
 - Built projects are never edited by hand: change the source, build again.
 - Every step must also be possible for a person without an assistant. Update the documents while working and keep them short.
-- Ask before downloading anything, and before deleting something you didn't make. No decryption, no AES keys, no typing of passwords.
+- Ask before downloading anything, and before deleting something you didn't make. Keep passwords, credentials and decryption material local; never record or commit them.
 - The repository is public: no game files, engine files, `.blend` files or personal data in it. `.gitignore` covers the usual places; still read `git status` before each commit.
 
 ## Two things that cost us hours
