@@ -1,5 +1,5 @@
 # Jessica: plan for an original fighter
-Written 29 December 2026. Nothing is built yet. The user's wish: a muscular woman with long red hair tied up, an outfit inspired by The King of Fighters, 2D gameplay in a 3D environment like Donald and Terry, a move list that borrows heavily from KOF.
+Written 29 December 2026. See [J1 build and checks](README.md) for the FightMan prototype. The user's wish: a muscular woman with long red hair tied up, an outfit inspired by The King of Fighters, 2D gameplay in a 3D environment like Donald and Terry, a move list that borrows heavily from KOF.
 
 **Goal:** the first complete fighter made only from our own material, so that she can lie in the repository, playable, and anybody may use and change her. That decides every choice below: **we take over how KOF plays, never its files, motions, sounds, names, logos or a costume of one of its characters.**
 
