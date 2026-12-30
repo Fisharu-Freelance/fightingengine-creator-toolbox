@@ -12,11 +12,22 @@ and tuning ranges. It prints selected moves in slot order with tuned values over
 indexed hit frame and damage percentage. Unknown values remain null. Partial selections are
 allowed. Run `python _shared/prototyper/test_check_picks.py` for isolated sample checks.
 
+For selected clips, the check compares known source frames before applying tuning.
+They must be positive whole numbers with `hit_frame <= hit_end <= frames`.
+Indexed damage percentages must be finite numbers or null. Missing timing or unresolved
+damage produces a note on stderr. A changed hit frame also produces a retiming note
+when the original frame is known. Neither note invalidates the save. A tuned start
+can exceed the original length because the motion still needs retiming.
+
 ## Remaining build and editor gate
 
 There is no prototype build command yet. The picker still needs a conversion to a recipe,
 move table and compatible local motions and skeleton. The sample index contains invented
-references. Once conversion exists, run `python 05_generate/tools/build_character.py characters/<name>/recipe.json --check`,
+references. A clip ID does not identify a compatible motion file or skeleton.
+The index reduces hit segments to a limb category and records only the outer hit
+frames. Recover the actual hit bone or boxes and individual active windows before
+writing attacks. Map slots to target inputs separately from source inputs.
+Once conversion exists, run `python 05_generate/tools/build_character.py characters/<name>/recipe.json --check`,
 then build without `--check` using a dedicated test project name (the generator replaces its output).
 Record the build and lint result separately.
 

@@ -30,7 +30,51 @@ class PickCheck(unittest.TestCase):
         result = subprocess.run([sys.executable, "pipeline.py", "prototype", "jessica", "check"],
                                 cwd=self.root, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0 if success else 1, result)
+        self.stderr = result.stderr
         return result.stdout if success else result.stderr
+
+    def rows(self):
+        return [json.loads(line) for line in self.check().splitlines() if line.startswith("{")]
+
+    def change_jab(self, **fields):
+        path = self.sample / "clips.json"
+        index = json.loads(path.read_bytes())
+        jab = next(c for c in index["clips"] if c["id"] == "testa/Jab")
+        jab.update(fields)
+        path.write_text(json.dumps(index))
+
+    def test_source_errors_before_tuning(self):
+        self.saved["picks"]["stand_lp"]["tune"] = {"hit_frame": 5, "damage_percent": 3}
+        self.path.write_text(json.dumps(self.saved))
+        for start, end, frames, damage, message in [
+            (True, 8, 10, 3, "positive integer"),
+            (1, 0, 10, 3, "positive integer"),
+            (9, 8, 10, 3, "hit_frame <="),
+            (9, None, 8, 3, "hit_frame <="),
+            (8, 10, 9, 3, "hit_frame <="),
+            (8, 8, 8, float("nan"), "finite number"),
+            (8, 8, 8, False, "finite number"),
+        ]:
+            with self.subTest(start=start, end=end, frames=frames, damage=damage):
+                self.change_jab(hit_frame=start, hit_end=end, frames=frames, damage_percent=damage)
+                self.assertIn(message, self.check(False))
+                self.assertIn("stand_lp (testa/Jab)", self.stderr)
+
+    def test_unknowns_and_retiming(self):
+        jab = self.saved["picks"]["stand_lp"]
+        self.saved["picks"] = {"stand_lp": jab}
+        self.path.write_text(json.dumps(self.saved))
+        self.change_jab(hit_frame=None, hit_end=None, frames=None, damage_percent=None)
+        row, = self.rows()
+        self.assertIsNone(row["hit_frame"])
+        self.assertIsNone(row["damage_percent"])
+        self.assertIn("unknown hit_frame, hit_end, frames, damage_percent", self.stderr)
+        jab["tune"] = {"hit_frame": 20, "damage_percent": 0}
+        self.path.write_text(json.dumps(self.saved))
+        self.change_jab(hit_frame=8, hit_end=8, frames=8)
+        self.assertEqual(self.rows()[0]["hit_frame"], 20)
+        self.assertIn("retiming required from frame 8 to 20", self.stderr)
+        self.assertNotIn("unknown", self.stderr)
 
     def test_selection(self):
         picks = self.saved["picks"]
