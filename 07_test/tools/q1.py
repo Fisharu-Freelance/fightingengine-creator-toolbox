@@ -1,4 +1,4 @@
-"""CT-007 simulator comparisons only. See 07_test/qa/CT-007.md for editor follow-up."""
+"""Focused throw comparisons. See WORKFLOW.md and the QA4 matrix for editor follow-up."""
 from collections import Counter
 from pathlib import Path
 
