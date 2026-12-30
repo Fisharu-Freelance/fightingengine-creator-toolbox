@@ -17,7 +17,8 @@
     pipeline system                   looks at this PC and says how to test on it (--measure, --apply, --engines N)
     pipeline table [name]             writes characters/<name>/remake.md: sources, files, settings, moves; every build does it by itself
     pipeline dummy                    builds a training dummy that needs no game files: Projects/TrainingDummy, with defence drills
-    pipeline prototype <name>         starts the local move-picker page for characters/<name>/prototype.json
+    pipeline prototype <name>         starts the local move picker and prints its save location
+    pipeline prototype <name> check   resolves saved picks against the active index without building
     pipeline backup                   second copy of the whole project on another drive (--to FOLDER the first time, --check, --hook CLONE)
     pipeline checklist                opens the test checklists; every mark is saved in characters/<name>/test_results.json
     pipeline fresh-check              checks files for the no-game run (_shared/fresh_user_no_assets_test.md)
@@ -88,15 +89,18 @@ def fresh_check():
 
 
 def prototype(a):
-    """Start the local picker using a real index when available, otherwise its tracked sample data."""
-    if len(a) != 1 or not re.fullmatch(r"[a-z][a-z0-9_]{0,39}", a[0]):
-        raise SystemExit("use: pipeline prototype <name> (small letters, digits and _; 1-40 characters)")
+    """Open or check picks using the local index when available, otherwise the sample."""
+    if not a or a[1:] not in ([], ["check"]) or not re.fullmatch(r"[a-z][a-z0-9_]{0,39}", a[0]):
+        raise SystemExit("use: pipeline prototype <name> [check] (small letters, digits and _; 1-40 characters)")
     name = a[0]
     real = os.path.join(PIPE, "01_extract", "raw", "prototyper")
     sample = os.path.join(PIPE, "_shared", "prototyper", "sample")
     work = real if os.path.isfile(os.path.join(real, "clips.json")) else sample
+    print("Picker data:", os.path.relpath(work, PIPE), flush=True)
+    if len(a) == 2:
+        script = os.path.join(PIPE, "_shared", "prototyper", "check_picks.py")
+        return subprocess.run([sys.executable, script, work, name]).returncode
     os.makedirs(os.path.join(work, name), exist_ok=True)
-    print("Picker data:", os.path.relpath(work, PIPE))
     print("Save location:", os.path.relpath(os.path.join(work, name, "prototype.json"), PIPE))
     return subprocess.run([sys.executable, os.path.join(PIPE, "_shared", "prototyper", "picker_server.py"), work]).returncode
 
@@ -256,7 +260,7 @@ def main(a):
         return subprocess.run([sys.executable, os.path.join(PIPE, "07_test", "tools", "submit.py")] + a[1:]).returncode
     if a[0] == "ui":
         return subprocess.run([sys.executable, os.path.join(PIPE, "05_generate", "tools", "ui_theme.py")] + a[1:]).returncode
-    if a[0] == "prototype" and len(a) == 2:
+    if a[0] == "prototype":
         return prototype(a[1:])
     if a[0] == "backup":
         return subprocess.run([sys.executable, os.path.join(PIPE, "_shared", "tools", "backup.py")] + a[1:]).returncode

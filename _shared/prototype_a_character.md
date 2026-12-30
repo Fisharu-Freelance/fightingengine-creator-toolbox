@@ -1,4 +1,33 @@
-# Prototype a character (concept, nothing built yet)
+# Prototype a character
+
+## Current picker and static check
+
+Run `python pipeline.py prototype <name>`, save under that name in the page, then run
+`python pipeline.py prototype <name> check`. Both commands use `01_extract/raw/prototyper` when
+it contains `clips.json`, otherwise `_shared/prototyper/sample`. The save is
+`<data folder>/<name>/prototype.json`. Changing indexes also changes which save is checked.
+
+The check requires at least one pick and validates the saved name, slot and clip references,
+and tuning ranges. It prints selected moves in slot order with tuned values overlaid on
+indexed hit frame and damage percentage. Unknown values remain null. Partial selections are
+allowed. Run `python _shared/prototyper/test_check_picks.py` for isolated sample checks.
+
+## Remaining build and editor gate
+
+There is no prototype build command yet. The picker still needs a conversion to a recipe,
+move table and compatible local motions and skeleton. The sample index contains invented
+references. Once conversion exists, run `python 05_generate/tools/build_character.py characters/<name>/recipe.json --check`,
+then build without `--check` using a dedicated test project name (the generator replaces its output).
+Record the build and lint result separately.
+
+In the FightingEngine editor, open `Projects/<sheet.project>`, verify the intended fighter loads
+without missing resources, start a test fight and trigger each selected trial move with its
+mapped input. Compare the motion and hit timing against the checked picks. Change one pick,
+save, rebuild and reopen to verify the replacement. Record the project, revision, inputs,
+expected and observed moves and any load errors. Static checks and simulator runs cannot
+establish this result.
+
+## Target workflow
 
 A page where you put a new fighter together by looking, not by filling in tables. For every button you see
 two or three clips, pick one, and the pipeline builds a rough fighter that you can play in the editor.
