@@ -110,6 +110,8 @@ Simple project tracker. Keep one row per task.
 | DONE-036 | VF4 MRG extraction boundary | Added a synthetic nested disc/CVM inventory test and clarified the MRG evidence/stopping checklist; MRG layout and compression remain unverified, so fighter import stays blocked |
 | DONE-037 | Repeatable combo simulator coverage | Recorded 15 matching two-play simulator cases for Paul, Donald, Zaki, and Powered Akira, including new Paul and Donald routes; editor confirmation and full regression remain pending |
 | DONE-038 | QA4 worksheet preflight validation | Added fail-closed validation for the blank 17-row worksheet, matrix mappings, required columns, stop conditions, empty IDs, and `NOT RUN` defaults; human acceptance remains pending |
+| DONE-039 | Prototype handoff readiness check | Added `pipeline prototype <name> handoff`, a read-only fail-closed report for missing motion files, skeleton, hit geometry, active windows, input mappings, and source fields; no recipe or editor result is fabricated |
+| DONE-040 | Tekken 7 blueprint boundary | Added an explicit blocked Tekken 7/Steve route card, evidence checklist, blueprint index entry, and route regression; platform, release, reader, and source format remain unknown |
 
 ## How to update
 

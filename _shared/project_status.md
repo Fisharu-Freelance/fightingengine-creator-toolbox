@@ -66,3 +66,7 @@ CT-017 now has a synthetic nested ISO/CVM inventory regression and an explicit M
 CT-012 now records 15 repeatable two-play simulator cases across Paul, Donald, Zaki, and Powered Akira. Candidate routes that dropped hits were excluded. These are simulator results only; editor confirmation and full regression remain pending.
 
 CT-002/CT-013 now has a repository preflight validator for the blank public QA4 worksheet. It checks all 17 ordered rows, matrix mappings, required columns, stop conditions, empty result IDs, and `NOT RUN` defaults. The validator establishes worksheet integrity only; manual, editor, clean-machine, and legal gates remain not run.
+
+CT-001/CT-008 now has a read-only `python pipeline.py prototype jessica handoff` check. It fails closed when format 1 lacks motion files, a compatible skeleton, hit geometry/active windows, target inputs, or source fields. Jessica remains blocked for recipe generation and editor playability; no source data was invented.
+
+CT-006 now includes a blocked Tekken 7/Steve route card and regression coverage. The repository has no verified Tekken 7 platform/release/source format or reader, so the route has zero extraction steps and explicit stop conditions rather than invented commands.
