@@ -18,6 +18,38 @@ Names are clues only. An ISO alone cannot identify the console, and several form
 use the PAK extension. Verify the game version and runtime in the game's guide.
 Exit 0 means the scan finished, even with missing tools. Invalid inputs exit 2.
 
+## Optional private evidence for the export step
+
+Use only files you are authorized to inspect. Before writing anything, confirm that
+you have permission for private local use. From the project root, adapt this example
+to your own files and enter your own truthful statement.
+
+~~~powershell
+python 01_extract/provenance.py D:\Evidence\demo.json --input disc D:\Sources\demo.iso --statement "I created this demo and authorize local testing." --platform PC --release "Demo 1" --tool Reader 2.0 --output D:\Work\raw --confirm-local-use
+~~~
+
+Repeat --input LABEL FILE for each file, --tool NAME VERSION for each tool and
+--output PATH for each output location. Use short unique labels without directories.
+The helper reads files in blocks and records only labels and SHA-256 digests for
+inputs. Outputs are recorded as supplied, without checking whether they exist.
+Choose a new file outside the checkout and source folders. Keep it on private
+local storage, outside sync folders, Git and shared evidence archives.
+
+**By hand**, make the same local-use decision first. Run
+~~~powershell
+Get-FileHash -LiteralPath D:\Sources\demo.iso -Algorithm SHA256
+~~~
+for every input. In a private note record confirmation, your ownership or permission
+statement, platform, title and release, each label with its hash, each tool with
+its version and each local output path. Read versions from the tools' About screens.
+Checkpoint hashes include paths and cannot substitute for individual file hashes.
+
+Never enter credentials, keys, personal details or source contents in arguments or
+notes. Arguments can remain in shell history. The helper rejects some common secret
+patterns but cannot identify arbitrary secrets. Review all fields yourself.
+This record grants no redistribution rights. The human authorization review and
+per-asset license checks in _shared/qa4_creator_toolbox_import.md still apply.
+
 **Process**
 1. The user exports the files with the tools named in `game.md`, into `raw/<game>/<name>/`. Keep the folder structure of the export.
 2. `python build_manifest.py raw/<game>/<name>` lists and sorts them (mesh, anim, texture, material, audio, data, ui).
