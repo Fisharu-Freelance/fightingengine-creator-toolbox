@@ -29,7 +29,7 @@ It checks your programs and lists the characters. The rest:
 | `.\pipeline run alice build` | runs one step that is a command |
 | `.\pipeline system` | looks at your PC and says how to test on it |
 
-`status` is always the way back in. `x` is done, `~` means one of the inputs is newer than the result, `?` is a step only you can judge.
+`status` is always the way back in. `x` is done, `~` means one of the inputs is newer than the result, `?` is a step only you can judge. For the project-wide work queue and completed-task history, see [`TICKETS.md`](TICKETS.md).
 
 ## The path for any game
 | Step | Who | What |

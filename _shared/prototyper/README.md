@@ -1,5 +1,5 @@
 # Character prototyper: small tasks for a cheap model
-Written 29 December 2026. Splits the trial of `_shared/prototype_a_character.md` (item U2) into five small tasks for a cheap model and four for a stronger one.
+Written 29 December 2026. Splits the trial of `_shared/prototype_a_character.md` (item CT-001) into five small tasks for a cheap model and four for a stronger one.
 This folder stands alone: invented sample data, no game files. A cheap model needs nothing outside it.
 
 ## Order

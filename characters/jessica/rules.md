@@ -1,6 +1,6 @@
 # Jessica's combat rules without game files
 
-Design targets for [the move list and test combos](plan.md). See [J1 simulator results](README.md). Give the training opponent the same defensive rules.
+Design targets for [the move list and test combos](plan.md). See [CT-008 simulator results](README.md). Give the training opponent the same defensive rules.
 
 ## Evidence read 2026-12-30
 

@@ -1,7 +1,7 @@
-# Jessica J1 | FightMan prototype
+# Jessica CT-008 | FightMan prototype
 
-See [J2 motion and J3 audio intake](sounds.md) for local asset targets,
-rights checks and planned bindings. J1 still uses the installed sample.
+See [CT-009 motion and CT-010 audio intake](sounds.md) for local asset targets,
+rights checks and planned bindings. CT-008 still uses the installed sample.
 
 Step 2 of [the plan](plan.md). From the repository root with FightingEngine
 and its Characters/FightMan sample installed, run the following in PowerShell.
@@ -24,7 +24,7 @@ holding past the four-frame takeoff. Tap forward, neutral, forward and hold
 to run, release to stop. At one stock try down, down-forward, forward twice
 with 2 on the last forward for Tidal Break.
 
-J1 overlays FightMan. Its other commands, gauge and defenses remain.
+CT-008 overlays FightMan. Its other commands, gauge and defenses remain.
 The new power gauge starts at zero, caps at 300, adds 10 on hit and 5 on
 Rush entry, and charges 100 on super entry. Exact meter display and gains
 need editor review. First-hit bonus and victim gain are deferred.

@@ -1,4 +1,4 @@
-"""Q1 simulator comparisons only. See 07_test/qa/Q1.md for editor follow-up."""
+"""CT-007 simulator comparisons only. See 07_test/qa/CT-007.md for editor follow-up."""
 from collections import Counter
 from pathlib import Path
 

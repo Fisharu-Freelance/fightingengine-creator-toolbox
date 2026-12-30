@@ -21,10 +21,10 @@ Names in `code font` are the functions or tables: `kofmi_read.py GAME.iso NAME` 
 | Counter hit | damage x1.5, only while the victim is in a `counter` window of a move. Terry has them on specials and supers, not on normals |
 | Chip damage | own value per move: normals 0, Terry's specials 2 to 4 per hit, Buster Wolf 6. Chip does not KO |
 | Hit stop | 4 frames (`HITSTOP_COUNT`) |
-| Hit slow motion | Requires attack byte 9 >= 2 and KO task inactive. No qualifying Terry records. See T3 below |
+| Hit slow motion | Requires attack byte 9 >= 2 and KO task inactive. No qualifying Terry records. See DONE-016 below |
 | Juggle limit | none found. Scaling and reset (below) do that job |
 
-### T3. Terry and hit slow motion
+### DONE-016. Terry and hit slow motion
 
 **No Terry move qualifies from its stored data.** On the US PS2 disc, part 0 of `03teatk0.pak` has 180 records of 16 bytes each.
 Every byte at offset 9 is 1. This covers all 71 scripted hit spans (68 distinct attack indices) and all seven
@@ -212,7 +212,7 @@ Built = in `tools/kofmi_system.py` and played in the simulator with Terry.
 | Invincible parts | whole body, and single limbs (`hurt_windows`: the body without them) | built |
 | Sidewalk (loops 15 and 16), wall bounce | hold LP+LK, L or R; engine's own wall reaction | built, works in the simulator (29 December) |
 | Wall stagger on the ground | reaction route `near_wall`, motion 184 (26 frames, 1.24 m forward), free from 20, first 5 hits of a combo; "near" is the engine's 0.65 m instead of 0.2 s | built, works in the simulator (29 December) |
-| Hit slow motion | Off for Terry | T3 above. All stored values fall below the trigger. Live check pending |
+| Hit slow motion | Off for Terry | DONE-016 above. All stored values fall below the trigger. Live check pending |
 | Guard already held stays valid on a cross-up; guard only while the opponent attacks | - | not tried |
 | Counter hit only in windows | he himself takes 1.5 times the damage in the window (variable `window`), whoever hits him | built, 6 becomes 9 |
 

@@ -1,11 +1,11 @@
-# Jessica J2 motions and J3 sounds
+# Jessica CT-009 motions and CT-010 sounds
 
 [assets.json](assets.json) lists proposed local filenames under motion/ and
 audio/. Motion values are UAL1 search hints from [the clip table](clip_table.md).
 Null means no selected candidate. Audio values are briefs for an adult woman
 performer and original effects. No audio source, author or license is known.
 No slot has verified rights. The header-only [sources.csv](sources.csv) records
-zero files. Neither file changes [J1](build.py).
+zero files. Neither file changes [CT-008](build.py).
 
 ## Intake by hand (plan steps 5 and 8)
 
@@ -53,7 +53,7 @@ for the template. Append `"$HOME/JessicaAssets/sources.csv"` for a private ledge
 This checks structure only. Manually match each file to its evidence and hashes.
 Missing, rejected, pending or mismatched files stay out of the build.
 
-## J2 handoff
+## CT-009 handoff
 
 In Blender select the verified action, identify the source rest pose and map
 bones to the intended rig. Bake at 60 fps, remove duplicate travel already
@@ -68,22 +68,22 @@ A converter and tested retarget map are still needed.
 | idle, walk_forward, walk_back | Inspect idle and movement_set_walk_forward / movement_set_walk_back in the installed sample. Preserve start and stop transitions. |
 | run | j_run, 34-frame loop with existing travel |
 | jump_start, jump_air, jump_land | j_takeoff (4 frames), j_hop and j_jump (40-frame states with physics), movement_set_jump_land |
-| roll_forward, roll_back | Reserve for future directional states per rules.md (30/35 frames). J1 has no Jessica roll routes. |
+| roll_forward, roll_back | Reserve for future directional states per rules.md (30/35 frames). CT-008 has no Jessica roll routes. |
 
 First preview one walk in the editor. For a future builder change, register
 retargeted poses and replace only the corresponding character.feanim state
-blocks after state() has appended the J1 blocks and before G.lint. Preserve
+blocks after state() has appended the CT-008 blocks and before G.lint. Preserve
 commands, travel and gravity. Keep FightMan locally for missing bindings.
 Leave absent rolls disabled. Never infer a backward clip from a forward one.
 
-## J3 handoff
+## CT-010 handoff
 
 Trim silence, check for clipping and export each take as 16-bit PCM WAV.
 Audition in the editor as a sound bank. For later automation use a clean
 folder containing only reviewed WAVs since [voices.apply](../../05_generate/tools/voices.py)
 imports every WAV there. Call before lint with out, conf, empty moves and
 grabs lists, and the private root. Set conf.folder to audio if clean.
-Use conf.states because J1 writes attacks under states/. Proposed entries
+Use conf.states because CT-008 writes attacks under states/. Proposed entries
 use stems and one-based frames, two frames before first activity.
 
 | State | Timeline |
@@ -101,8 +101,8 @@ exist retain sample impacts. Skip the audio override on incomplete banks or
 unverified bindings. The helper replaces state sound sections and changes
 attack and pain rules, so compare existing cues first. Never ship sample data.
 
-After implementation rebuild from source using [J1 checks](README.md), require
+After implementation rebuild from source using [CT-008 checks](README.md), require
 zero lint errors, run regression separately and review differences before
 acceptance. Check run release, tap/hold, landing and sound timing in the editor.
-J3 still needs 12 actual item records with first-party evidence. Count public
+CT-010 still needs 12 actual item records with first-party evidence. Count public
 domain alternatives separately from the CC0 goal.

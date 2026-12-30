@@ -1,4 +1,4 @@
-﻿# U2 verification
+﻿# CT-001 verification
 
 Inspected all five task briefs and their implementations in `_shared/prototyper`. All automated checks passed. Each PowerShell block starts at the worktree root.
 

@@ -75,6 +75,7 @@ What the tools can't judge: how it looks, sounds and feels. That needs players.
 | Start a new character or a new game | [_shared/new_character.md](_shared/new_character.md) |
 | Take an open item, alone or with your AI assistant | `.\pipeline items`, [CONTRIBUTE_WITH_CLAUDE.md](CONTRIBUTE_WITH_CLAUDE.md) |
 | See what comes next | [_shared/next_steps.md](_shared/next_steps.md) |
+| Track work, blockers and completed tasks | [_shared/TICKETS.md](_shared/TICKETS.md) |
 | Find out why something doesn't work | [KNOWLEDGE.md](KNOWLEDGE.md), then `games/<game>/` |
 | Know which tool does what | [_shared/code_map.md](_shared/code_map.md) |
 

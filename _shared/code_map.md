@@ -79,6 +79,7 @@ split in advance.
 | `05_generate/tools/select_frames.py` | any | Repairs the select screen of a match pack with more than seven portraits |
 | `07_test/players_guide/` | the six fighters of QA 3 | Player's Guide as PDF: `guide_text.py` (words), `build_guide.py`, `layout.py`, `copy_form.py` (form for writing the words by hand) |
 | `_shared/tools/items.py` | any | `pipeline items`: open items anybody can take, from `_shared/open_items.json` |
+| `_shared/TICKETS.md` | any | Simple project ticket tracker: priorities, statuses, acceptance conditions and completed work |
 | `07_test/tools/check_system.py` | any (Windows) | `pipeline system`: hardware, number of engines, test plan, time per area |
 | `07_test/tools/regression.py` | **mixed** | The runner: any. The cases: Paul, Alice, Terry in the file; everyone else in `characters/<name>/tests.txt` |
 
