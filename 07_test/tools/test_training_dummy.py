@@ -1,6 +1,7 @@
 """Run after pipeline dummy. Both fighters use the free project."""
 import os
 from itertools import groupby
+from pathlib import Path
 import sys
 import unittest
 
@@ -9,6 +10,28 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "05_generate", "tools"))
 import simulate
 import training_drills
+
+
+class EditorChecklistTest(unittest.TestCase):
+    def test_free_drill_rows(self):
+        checklist = Path(__file__).resolve().parents[1] / "qa" / "CT-003-004.md"
+        lines = checklist.read_text(encoding="utf-8").splitlines()
+        header = "| # | Drill name | What to try and observe | Result |"
+        self.assertIn(header, lines)
+        start = lines.index(header) + 1
+        self.assertEqual("|---|---|---|---|", lines[start])
+        rows = lines[start + 1:]
+        rows = rows[:rows.index("")] if "" in rows else rows
+        self.assertEqual(len(training_drills.FREE_DRILLS), len(rows))
+        for number, (name, _) in enumerate(training_drills.FREE_DRILLS, 1):
+            with self.subTest(drill=number, name=name):
+                row = rows[number - 1].strip()
+                self.assertTrue(row.startswith("|") and row.endswith("|"), row)
+                cells = [cell.strip() for cell in row[1:-1].split("|")]
+                self.assertEqual(4, len(cells), row)
+                self.assertEqual([str(number), name], cells[:2])
+                self.assertTrue(cells[2], "Missing editor instructions")
+                # The result stays blank until someone plays the drill.
 
 
 class TrainingDummyTest(unittest.TestCase):
