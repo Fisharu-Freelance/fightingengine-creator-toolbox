@@ -21,9 +21,6 @@ Simple project tracker. Keep one row per task.
 | CT-011 | Finished UI theme | TODO | Menus, title screen, fonts, logo, and fight bars are editor-verified |
 | CT-012 | More combos for the six fighters | TODO | Required combo list is tested and recorded |
 | CT-013 | QA4 fresh-install release candidate | IN PROGRESS | Automated RC is merged; fresh-install, new-game onboarding, fresh-owned-asset, rebuild, safety, and editor evidence still need a human record in the QA4 matrix |
-| CT-014 | No-AI import planner and route cards | DONE | `pipeline route`, `pipeline import`, route-card tests, and documented blocked-route behavior pass |
-| CT-015 | Offline tool doctor and provenance manifest | DONE | Tool availability and local provenance helpers pass synthetic and strict extraction tests |
-| CT-016 | No-AI/low-AI user guide | DONE | `_shared/ai_assisted_import.md` documents references, checkpoints, blocked routes, and private-use boundaries |
 | CT-017 | Parallel Virtua Fighter 4 character lanes | IN PROGRESS | Wolf's character-local four-motion slice is prepared; Aoi and Lei-Fei lanes remain in progress, while shared VF4 extraction/mechanics and editor validation remain blocked |
 
 ## Characters
@@ -56,7 +53,6 @@ Simple project tracker. Keep one row per task.
 | CH-024 | Ryu or Ken | Street Fighter 4 fighter | TODO |
 | CH-025 | Street Fighter III fighter | Begin after toolbox gate | TODO |
 | CH-026 | Hugo | Begin after toolbox gate | TODO |
-| CH-027 | Virtua Fighter 4 Evolution | Remaining game research | DONE |
 
 ## Stages
 
