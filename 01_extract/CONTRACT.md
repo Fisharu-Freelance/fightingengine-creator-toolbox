@@ -14,3 +14,13 @@ Never write into the game's folder. Extraction may use user-supplied access or d
 **Outputs:** `raw/<game>/<name>/` with `manifest.json` and `missing.md` (local only).
 
 **Check:** body mesh, skeleton, animations, textures and sound are present, or `game.md` says where else they come from.
+
+## Practice without game files
+From the repository root, run `python -B -m unittest discover -s 07_test/unit -p test_glb_import.py -v`.
+The `test_intake_to_spec` example writes intake notes, a three-joint rig, a motion and one CSV move
+in a temporary folder. It checks two manifest runs, normalizes the motion and checks the resulting
+61-frame move with the move-table reader. Python removes the folder afterward.
+
+Expect missing animation, texture and audio warnings in the temporary report. The manifest counts
+both GLBs as meshes and the CSV as other. The motion is inside a GLB, and the example omits
+geometry, textures and sound. It stops before Blender or editor import.
