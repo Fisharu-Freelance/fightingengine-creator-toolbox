@@ -62,7 +62,7 @@ Most faults are found before a person has to play. All of this runs on your PC w
 | **Send results** `.\pipeline submit` | Shows what would be sent; nothing leaves your PC without `--send` |
 | **Submission check** | Refuses game files, engine files, credentials and personal data, on your PC and again in every pull request |
 
-**It looks after your computer.** `.\pipeline system` measures your PC and sets how many engines run at once. Before a long run it checks memory, disk space and battery and stops if your PC isn't up to it; during the run it waits when memory gets short.
+Run `.\pipeline system` for a hardware report and suggested engine count. Timing with `--measure` requires a built Paul and saves local settings.
 
 What the tools can't judge: how it looks, sounds and feels. That needs players.
 
@@ -79,10 +79,16 @@ What the tools can't judge: how it looks, sounds and feels. That needs players.
 | Know which tool does what | [_shared/code_map.md](_shared/code_map.md) |
 
 ## Try it without any game
+Start with the [no-assets run sheet](_shared/fresh_user_no_assets_test.md). Use Windows PowerShell in the repository root and FightingEngine 0.1.0 with its bundled Python and Characters/FightMan sample. No Blender or game export is needed for this route.
+
 ```powershell
+.\pipeline
+.\pipeline fresh-check
+.\pipeline system
 .\pipeline dummy
 ```
-builds the **Training Dummy** in a few seconds: FightingEngine's sample fighter with four attack buttons, techs and eleven defence drills (H next, Y back, T off). Drill 6 throws (1+3 or 2+4). Break with either punch alone within 20 frames. Drill 7 launches (df+2). While down, press 3 for a low kick or 4 for a mid kick. Run `python 07_test/tools/test_training_dummy.py` after building for a simulator check. Check animation transitions and the drill display separately in the editor. It uses nothing from any game, so it is the place to try the tools, and a base for your own experiments. Our code for it is MIT; FightingEngine's own files follow [its license](https://fightingengine.com). Play it with `07_test/tools/simulate.py` or open `Projects/TrainingDummy` in the editor.
+
+Stop on missing setup files. The builder replaces a marked TrainingDummy under the engine's Projects folder. Look for `errors: 0`, then follow the run sheet for the simulator command, eleven editor drills and checklist save test. FightingEngine's sample remains subject to [its license](https://fightingengine.com).
 
 ## Remake the fighters from scratch
 The repository holds the tools, settings and move tables, but no game files or access credentials. With your own copy of a game, and any access material you are authorized to use kept locally, you make the missing files again. Nobody here gives out games or disc images.
@@ -96,7 +102,16 @@ The repository holds the tools, settings and move tables, but no game files or a
 | A 3D modelling program or a generator such as [Meshy](https://www.meshy.ai) | models that no game file gives | Donald, stages |
 | [Git](https://git-scm.com), [GitHub CLI](https://cli.github.com) | optional: send changes back | - |
 
-Type `.\pipeline` in this folder: it lists what is missing. FightingEngine is looked for in `%LOCALAPPDATA%\Programs\FightingEngine\0.1.0`; set `FE_DIR` if yours is elsewhere.
+In PowerShell at the repository root, set up the bundled interpreter for the commands below. For a custom install, replace the default path with the folder containing Editor.exe.
+
+```powershell
+if (!$env:FE_DIR) { $env:FE_DIR = "$env:LOCALAPPDATA\Programs\FightingEngine\0.1.0" }
+$py = "$env:FE_DIR\Runtime\python\python.exe"
+.\pipeline
+.\pipeline system
+```
+
+For Q3, run `.\pipeline items Q3` and save a copy of the chosen fighter's remake.md outside the checkout **before building**. Compare extracted counts to that copy since the build rewrites the page. Record each command and first failure on a separate fresh PC through extraction, Blender, import and build.
 
 ### 2. Game files
 Put the results where the table says; the settings of each fighter (`recipe.json`) look there. Every fighter also has one page with the exact paths, how many files a complete set has, the settings and the move tables: [Paul](characters/paul/remake.md), [Alice](characters/alice/remake.md), [Terry](characters/terry/remake.md), [Zaki](characters/zaki/remake.md), [Powered Akira](characters/powered_akira/remake.md), [Donald](characters/donald/remake.md). The pipeline writes this page (`remake.md`) after every build, for new fighters too.
@@ -120,7 +135,7 @@ Put the results where the table says; the settings of each fighter (`recipe.json
 & $py games/project_justice/tools/pj_sound.py "D:\path\to\(Track 3).bin" 22 01_extract/raw/project_justice/zaki/voice
 & $py games/project_justice/tools/pj_table.py zaki
 ```
-The last command makes `clips_moves/` and a first `moves.csv`. It overwrites our finished table: put `characters/zaki/moves.csv` back afterwards.
+Before running the last command, copy the finished moves.csv from the chosen character folder outside the checkout. The command creates clips_moves/ and overwrites moves.csv. Restore your saved table before building.
 
 **Donald:** a MUGEN character is drawn, so the sprites give key poses, timing and boxes but no 3D body. You supply `donald_body.glb`, `skeleton.json` and motions, and the props `apple_bomb.glb`, `giant_fry.glb` and `hamburger.glb`. Ours were modelled for this project and use another game's body and motions as a base; they are not included.
 

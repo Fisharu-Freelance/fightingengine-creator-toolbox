@@ -15,7 +15,8 @@
     pipeline table [name]             writes characters/<name>/remake.md: sources, files, settings, moves; every build does it by itself
     pipeline dummy                    builds a training dummy that needs no game files: Projects/TrainingDummy, with defence drills
     pipeline backup                   second copy of the whole project on another drive (--to FOLDER the first time, --check, --hook CLONE)
-    pipeline checklist                opens the test checklists; every mark is saved in characters/<name>/test_results.json
+    pipeline checklist                serves local checklist links; marks go in characters/<name>/test_results.json
+    pipeline fresh-check              checks files for the no-game run (_shared/fresh_user_no_assets_test.md)
 
 On Windows type  .\\pipeline  in PowerShell in this folder; it finds the right Python by itself. Guide: _shared/by_hand.md
 Steps come from the .json file named under "steps" in characters/<name>/recipe.json.
@@ -60,6 +61,26 @@ def check():
         rows.append(("Python packages numpy and Pillow", False, "start this with .\\pipeline, which uses FightingEngine's own Python"))
     for name, ok, hint in rows:
         print("  [%s] %s%s" % ("ok" if ok else "--", name, "" if ok else ": " + hint))
+
+
+def fresh_check():
+    """Read-only file inventory. Existing projects cannot prove a clean run."""
+    missing = 0
+    for base, files in (
+        (FE, ("Editor.exe", "Runtime/python/python.exe", "Runtime/bin/check_match_playback.exe",
+              "Characters/FightMan/character.json", "Characters/FightMan/character.fedef",
+              "Characters/FightMan/fighter.json", "Characters/FightMan/internal/rules/01-_info.ferules")),
+        (PIPE, ("05_generate/tools/build_dummy.py", "07_test/tools/test_training_dummy.py",
+                "07_test/tools/simulate.py", "07_test/tools/check_system.py", "07_test/tools/checklist.py",
+                "characters/paul/test_checklist.html", "_shared/fresh_user_no_assets_test.md")),
+    ):
+        for name in files:
+            if not os.path.isfile(os.path.join(base, name)):
+                print("Missing:", os.path.join(base, name))
+                missing += 1
+    print("Setup files missing:", missing)
+    print("File check only. Follow _shared/fresh_user_no_assets_test.md for build and editor checks.")
+    return int(bool(missing))
 
 
 def names():
@@ -223,6 +244,8 @@ def main(a):
         return subprocess.run([sys.executable, os.path.join(PIPE, "07_test", "tools", "check_system.py")] + a[1:]).returncode
     if a[0] == "table":
         return subprocess.run([sys.executable, os.path.join(PIPE, "_shared", "tools", "remake_table.py")] + a[1:]).returncode
+    if a == ["fresh-check"]:
+        return fresh_check()
     if a == ["dummy"]:
         return subprocess.run([sys.executable, os.path.join(PIPE, "05_generate", "tools", "build_dummy.py"), "--free"]).returncode
     if a == ["checklist"]:

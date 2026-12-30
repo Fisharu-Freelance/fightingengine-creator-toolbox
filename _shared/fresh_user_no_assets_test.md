@@ -13,7 +13,7 @@ Use a new Windows user account or a clean machine snapshot. Do not copy any of t
 - prior `characters/<name>/prototype.json`, test results, or local settings;
 - a second checkout with hidden helper files that the test could accidentally use.
 
-The tester may install the required tools: FightingEngine 0.1.0, Blender and the documented add-ons. Record exact versions and paths. The repository itself is the only project input. The tester must not ask an AI assistant to interpret instructions, repair files, choose values, or run hidden commands. A second run may use an assistant, but it is a different test and must not be mixed with the no-AI result.
+Install FightingEngine 0.1.0 including Characters/FightMan, the editor and bundled runtime. Use a writable installation and checkout, a local browser and PowerShell. Record versions, paths and repository revision privately. No separate Python, Blender or game is required here. Keep any assisted run separate.
 
 ## No-AI rule
 
@@ -31,31 +31,29 @@ They may follow links named by those documents when a step directs them to a con
 
 Record the command, observed result, and evidence path for every row. Do not mark a row passed because a command exited successfully: inspect the generated files and open the result in the editor.
 
-| # | Action | Pass condition | Evidence |
-|---|---|---|---|
-| 1 | Copy/clone the repository to a new folder and open a terminal there | The documented Windows entry command starts without a pre-existing character or project | terminal capture |
-| 2 | Run `.\\pipeline` | It identifies required programs, prints the guide path, and does not require game files or hidden configuration | terminal capture |
-| 3 | Run `.\\pipeline system --measure` | It prints a safe engine-count/test plan and does not modify the machine unless `--apply` is used | terminal capture; before/after file list |
-| 4 | Run `.\\pipeline dummy` | `Projects/TrainingDummy` is generated from repository/sample data only; no game asset path is requested | generated project path |
-| 5 | Open Training Dummy in the FightingEngine editor | It loads, starts a match, moves, guards, is hit, falls, gets up, and resets a round | screenshots/video and notes |
-| 6 | Run all Training Dummy drills | The tester can trigger the documented inputs and see a meaningful result for each drill; missing behavior is recorded, not silently skipped | checklist with one result per drill |
-| 7 | Run `.\\pipeline checklist` | A new tester can find the checklist, understand what is being tested, and save results without programming | saved result file and screenshot |
-| 8 | Follow `_shared/prototype_a_character.md` through the six-slot Paul picker trial, using only repository-legal/reference data | The picker can show clips by reference, explain source/license restrictions, and save a valid prototype selection without copying game assets into the repository | `prototype.json`, source/licence report |
-| 9 | Build the saved prototype with the documented command | A rough fighter project is generated without KOF/Tekken/Bloody Roar files; build errors identify the exact missing input | generated project, build log |
-| 10 | Open the prototype in the editor | The fighter is playable with at least idle, walk, one jab, one launcher, and one special/super; borrowed behavior is listed | screenshots/video and `borrowed.md` |
-| 11 | Delete the generated project and repeat from the saved source files | Rebuild gives the same result and does not depend on stale generated files | clean rebuild log |
-| 12 | Run the relevant smoke/regression checks | The result is recorded as simulator-only or editor-confirmed; no claim of manual success is made from simulation alone | command output and checklist |
+1. Open the new folder containing pipeline.cmd in Explorer, type `powershell` in its address bar and press Enter. Keep this window for all commands. For a custom install substitute the folder containing Editor.exe below. Check the Projects folder there for previous builds before proceeding.
+
+   ```powershell
+   if (!$env:FE_DIR) { $env:FE_DIR = "$env:LOCALAPPDATA\Programs\FightingEngine\0.1.0" }
+   $py = "$env:FE_DIR\Runtime\python\python.exe"
+   & $py --version
+   ```
+
+2. Run `.\pipeline` and check the guide path and engine entry. Blender and add-on warnings are irrelevant here. Run `.\pipeline fresh-check` and expect `Setup files missing: 0`. Stop on missing files. This checks selected paths only, without verifying permissions, versions or cleanliness.
+3. Run `.\pipeline system`. Save the engine count and plan. Record any missing suite data such as the generated Dojo stage. Skip the timing suggestion. `--measure` needs Projects/Paul and saves timings.
+4. Close the editor. Run `.\pipeline dummy`. Expect `errors: 0` and inspect the printed Projects/TrainingDummy folder for character.fedef. Rebuilding replaces the marked folder.
+5. Open TrainingDummy in the engine editor and test against another TrainingDummy. Check movement, guard, taking a hit, falling, rising and round reset. Record video or screenshots. Check Test > Controls for directions and buttons (1/2/3/4 default to D/F/C/V).
+6. Stay close and tap H once per drill, Y to go back and T to stop. Log the display and actual response separately for each number. Wait between attacks. Expect 1 jab, 2 elbow, 3 low kick, 4 mixed heights, 5 jab then straight, 6 throw (try breaking with either punch), 7 launcher (try blocking), 8 repeated jabs, 9 counterattack when you attack, 10 sidestep when you attack, 11 crouch. While down try 3 for low and 4 for mid. Save these editor notes separately and close the editor.
+7. Run `.\pipeline checklist`. Leave it running and open http://127.0.0.1:8765/paul in a browser. Enter “Save test only” in a notes field without grading a move. Wait for save, reload and verify the note and `characters/paul/test_results.json`. Stop with Ctrl+C. This tests persistence only. There is no dummy checklist page. Keep the test file local.
+8. Run `& $py _shared/prototyper/check.py all` and save each task result. Stop the creation branch on missing components. Even five passes require a separate browser trial of the six slots, source/licence review and saved prototype.json described in [the picker plan](prototype_a_character.md).
+9. Require a documented builder consuming that selection without game files. Save its command, log and project path. Mark blocked if unavailable.
+10. In the editor verify idle, walk, jab, launcher and one special or super. Save footage and the borrowed moves list.
+11. Close the editor, move only the generated prototype project aside and repeat step 9 from saved inputs. Compare moves and borrowed sources.
+12. Independently after step 4, with editor and other tests closed, run `& $py 07_test/tools/test_training_dummy.py`. Save the output. Expect one unittest ending in OK covering throw, break, launcher, manual launcher and both rising kicks. Label it simulator-only. Full roster regression requires additional built projects and stages.
 
 ## No-AI acceptance
 
-The no-AI workflow is technically functional only if a tester who can copy commands but cannot program can complete rows 1–7 from the three starting documents, without asking what a command means or where the next step is. Rows 8–11 are the stronger Creator Toolbox acceptance test and remain blocked until J1 and U2 exist.
-
-Report both results separately:
-
-- **No-AI setup/tooling:** rows 1–7, pass or fail.
-- **No-AI character creation:** rows 8–11, pass or fail or blocked by a named missing tool.
-
-Do not convert a failure into a pass by giving the tester an answer during the run. Repair the guide or tool, reset the clean environment, and repeat the same run.
+Report setup and tooling (1–7), character creation (8–11) and simulator (12) separately. Record pass, failure or the exact blocker and unrun steps. After a repair reset the environment before repeating.
 
 ## What counts as a failure
 
@@ -71,7 +69,7 @@ For every failure, record the exact command, the first incorrect output, the exp
 
 ## Current expected stopping point
 
-The repository can currently test the toolchain and Training Dummy path. The complete no-assets character path is not yet proven: J1 must make the KOF-like rules work on the sample/FightMan body without KOF files, and U2 must provide the picker-to-`prototype.json` build path. Do not report the no-assets pipeline as complete until rows 8–11 pass on a clean machine.
+Jessica has a separate FightMan prototype. Run `& $py characters/jessica/build.py` for that optional example with the editor closed. It replaces a marked Projects/Jessica. It does not consume picker selections. This checkout lacks tune.py, picker_server.py and picker.html under _shared/prototyper and has no documented selection-to-project command. Prior verification notes alone cannot establish availability. Clean no-AI and editor results still require a human run.
 
 ## Related contracts
 

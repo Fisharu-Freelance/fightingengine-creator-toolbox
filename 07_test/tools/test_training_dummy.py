@@ -1,7 +1,10 @@
 """Run after pipeline dummy. Both fighters use the free project."""
 import os
+import sys
 import unittest
 
+# FightingEngine's embedded Python omits the script directory.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import simulate
 
 

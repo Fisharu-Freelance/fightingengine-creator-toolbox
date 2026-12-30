@@ -4,7 +4,9 @@ For a person who can copy commands into a window and use a spreadsheet, but does
 The result is a **reasonable first version**: your fighter's model and own moves, playable in the FightingEngine editor, with everything
 you don't have yet borrowed. Fine-tuning comes afterwards, by playing.
 
-## What you need
+For a first try without game files, follow the [no-assets run sheet](fresh_user_no_assets_test.md) instead of the import steps below. It uses the engine sample and bundled Python.
+
+## What you need for a game import
 | Program | For |
 |---|---|
 | FightingEngine 0.1.0 | the engine, its editor and the Python that runs the scripts (nothing to install for Python) |
@@ -86,7 +88,7 @@ Do this once per game, best with the game's default player 1 character: bring th
 Then run its `dummy` step. The dummy is a copy, so later changes to the fighter don't change it. Its rules are those built into that project.
 
 ## Testing on your PC
-Do this once, before the first test, and again after you changed the PC:
+On a fresh installation run `.\pipeline system` for a plan. Missing generated stages can prevent a test count. Only after building Paul, with the editor closed and no other tests running, time the engine with
 
 ```powershell
 .\pipeline system --measure
@@ -97,7 +99,7 @@ It reads the processor, memory and drives, starts the engine twice to time it, a
 - one of three plans: FULL (all tests after each batch), AREA FIRST (only what you touched, all of it before you share), SMALL STEPS (one engine; all of it over night),
 - how long each area takes here, and what would help, such as a test copy on an SSD (`.\pipeline system --apply` sets that up).
 
-It changes nothing on the PC unless you add `--apply` or `--engines 2`. If the PC is slow while tests run, use `--engines` with a smaller number.
+Measurement saves timings in `07_test/system.json`. The separate `--apply` option can set up a test copy and `--engines 2` saves a concurrency limit.
 What it cannot judge is how the fighter feels: that is played by hand in the editor, with no tests running.
 
 ## Paul from Tekken 8
