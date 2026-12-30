@@ -13,6 +13,7 @@ Needs the Python that comes with FightingEngine (it has Pillow). By hand: the se
 import configparser
 import difflib
 import json
+import math
 import os
 import re
 import shutil
@@ -200,9 +201,16 @@ def check(name, quiet=False):
                 bad.append("theme.ini: %s needs three numbers from 0 to 255, like 255, 240, 25" % key)
         for key in ("logo_box", "logo_middle"):
             try:
-                numbers(c.get("title", key, fallback="1, 1") or "1, 1", 2)
+                value = c.get("title", key, fallback="")
+                if not value:
+                    continue
+                pair = numbers(value, 2)
+                if not all(map(math.isfinite, pair)):
+                    raise ValueError
+                if key == "logo_box" and min(pair) <= 0:
+                    bad.append("theme.ini: logo_box width and height must be positive")
             except ValueError:
-                bad.append("theme.ini: %s needs two numbers" % key)
+                bad.append("theme.ini: %s needs two finite numbers" % key)
     except configparser.Error as e:
         bad.append("theme.ini: %s" % str(e).replace("\n", " "))
     if not quiet or bad:
