@@ -29,7 +29,7 @@ Skip what is done already. Say in one line what you did; ask only where it says 
 
 ## For Claude: the project in one minute
 **Goal:** anyone with their own copy of a game can bring a fighter from it into FightingEngine, by hand with scripts and a guide, or with an assistant.
-Playable, in testing (QA 3.2): Paul (Tekken 8), Alice (Bloody Roar Extreme), Terry (KOF: Maximum Impact), Donald (MUGEN), Zaki and Powered Akira (Project Justice). Next: Skullomania (Street Fighter EX2 Plus, Fighter Maker) and Jessica, an original fighter. Everything open: `.\pipeline items`.
+Current work and open tasks: `.\pipeline items`. Choose one item whose requirements you can meet.
 
 | Question | Where |
 |---|---|
