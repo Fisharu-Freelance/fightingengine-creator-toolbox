@@ -1,34 +1,26 @@
-# Street Fighter IV: sources, formats and tools
+# Street Fighter IV fighter research
 
-Prepared, nothing researched yet. Write "unknown" where you don't know, and how you found out what you do know.
+Sources checked 2026-12-30. This is a documentation and source review. No game files or exports were tested.
 
-## The game
-- Title, platform, version, engine:
-- Where it is installed:
-- Frame rate, health, number of attack buttons, notation used here:
-- 3D or 2D, one against one or teams:
+## Which release and fighter?
 
-## Where the data is
-| What | File or folder | Format | Tool that reads it | State (works / partly / unknown) |
-|---|---|---|---|---|
-| Model, skeleton, weights | | | | |
-| Animations | | | | |
-| Hand and face poses | | | | |
-| Textures, materials | | | | |
-| Sound: voice, hits | | | | |
-| Moves: frames, damage, hitboxes | | | | |
-| Links between moves | | | | |
-| Throws (both fighters) | | | | |
+Start with **Ultra Street Fighter IV on Windows PC** if available. Record the installed edition, patch, selected character version, costume and install path before comparing data. All are unknown locally. The model tool names Super and Ultra. Its description does not establish support for original SFIV or console packages.
 
-What is encrypted, and what the user has to do themselves (this pipeline supplies no keys and decrypts nothing):
+For a one-on-one fighter with a 3D rig, keep the six attacks LP/MP/HP and LK/MK/HK ([notation and GPL-2.0 dataset](https://github.com/jpgnotgif/usf4-frame-data)). Choose **Ryu** for a smaller first multi-hit test after the four basic clips. The [Ryu table](https://github.com/jpgnotgif/usf4-frame-data/blob/master/usf4/csv/ryu.csv) splits hard punch Shoryuken into two damage entries. The [Ken table](https://github.com/jpgnotgif/usf4-frame-data/blob/master/usf4/csv/ken.csv) lists three and flags cancels on the first two hits. Ken is a useful first choice if testing those cancels and Target Combo 1 is the priority. Neither table proves a rig exports better. The owner chooses.
 
-## Space and scale
-- Units, up axis, forward axis, handedness:
-- Root bone, bones that carry travel, helper bones that need merging:
+## What the tools read
 
-## Frame data
-- Source and its license:
-- How its numbers count (does start-up include the first active frame?):
+| Local input | Reader and evidence | Remaining work |
+|---|---|---|
+| Model under `battle/chara`, mesh and rig in `.emo` | [Barnacle USF4 Character Extractor](https://github.com/Barnacle/USF4-Character-Extractor) ([MIT](https://github.com/Barnacle/USF4-Character-Extractor/blob/master/LICENSE)) exports rigged SMD | Check weights, bind pose, costume parts and scale in Blender. |
+| Adjacent `.ema` motion banks | [Extractor Blender guide](https://github.com/Barnacle/USF4-Character-Extractor/wiki/Exporting-models-and-animations-to-Blender) exports animation SMD | Exclude camera clips. Verify skeleton match, fingers, face and root travel per clip. |
+| `_01.col.emb` or `.obj.emb` | [Extractor file selection](https://github.com/Barnacle/USF4-Character-Extractor/blob/master/main/main.h) and README document texture lookup and DDS output | Check each palette and rebuild materials. Shader equivalence and sound banks are unknown. |
+| BAC action scripts and BCM commands | [SSF4AE RainbowLib](https://github.com/dantarion/ssf4ae-tools/tree/master/RainbowTool/RainbowLib) has [BAC](https://github.com/dantarion/ssf4ae-tools/tree/master/RainbowTool/RainbowLib/BAC) animation, hitbox, hurtbox and cancel commands and [BCM](https://github.com/dantarion/ssf4ae-tools/tree/master/RainbowTool/RainbowLib/BCM) motions, charge, moves and cancel lists | Arcade Edition research lead only. No licence identified. Do not vendor. Ultra compatibility, file locations, complete damage semantics and paired throw mapping unverified. |
+| Ultra CSV or JSON tables above | Read CSV in a spreadsheet for timing, damage, stun, meter and cancel hints | Patch and startup convention unverified. No per-frame box coordinates or complete input windows in those CSVs. |
 
-## Rules that differ from the engine
-List them here in one line each; details go in `system_mechanics.md` once you build them.
+## By hand
+
+1. Use only readable files from an owned installation. Keep originals unchanged and exports private. Stop at protected or missing inputs. No protected package handling is provided.
+2. Open the EMO with EMA and texture companions present. Export the rig and one idle first. Import both with an SMD importer as in the guide. If bones disagree, test the guide's Replace skeleton option and recheck the rest pose. Record import settings. Determine axes, handedness, units and travel bone by comparing stance height and a forward walk against gameplay. These values are unknown.
+3. Repeat for walk, jab and launcher. Save a Blender-readable weighted model, convert DDS to PNG and sample transforms into one 60 fps JSON per clip per [normalization](../../02_normalize/CONTRACT.md). The [manifest](../../01_extract/build_manifest.py) inventories files. There is no dedicated EMO/EMA, SMD motion or BAC/BCM converter here. A new reader or manual transcription is required.
+4. Record the first input, first and last active frames, recovery and first actionable frame separately from hitstop. Compare hit, block and whiff. Verify health, native timing, Focus cancels, meter and both throw participants on the selected build before encoding them. Leave unresolved values null. Use [one-based inclusive spec frames](../../_shared/spec_format.md) and the [two-attack editor test](../../_shared/new_character.md) before expanding costumes or moves.
