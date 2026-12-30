@@ -52,5 +52,6 @@ Browser session: `http://localhost:8766/`, served by `picker_server.py` from the
 
 Still unverified:
 
-- Reload, enter the same name, accept the load prompt and compare picks.
 - Check keyboard operation, layout at 1000 px, clip filters, missing pictures and the unsaved changes prompt.
+
+The saved-pick load was then tested in the preview pane: entering `jessica` opened `Load saved picks for jessica?`; clicking **OK** changed the status to `Loaded jessica` and restored `6 of 19 slots`.
