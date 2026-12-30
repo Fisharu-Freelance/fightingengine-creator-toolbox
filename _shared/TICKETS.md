@@ -108,6 +108,7 @@ Simple project tracker. Keep one row per task.
 | DONE-034 | Jessica asset provenance validator | Added separate reviewed-coverage checks for movement and audio ledgers, with documented exit codes and limits; all 21 records remain missing pending genuine source and rights evidence |
 | DONE-035 | UI theme validation and acceptance handoff | Added finite logo geometry validation, six deterministic tests, and an asset provenance/build/editor acceptance checklist; finished theme assets and editor evidence remain pending |
 | DONE-036 | VF4 MRG extraction boundary | Added a synthetic nested disc/CVM inventory test and clarified the MRG evidence/stopping checklist; MRG layout and compression remain unverified, so fighter import stays blocked |
+| DONE-037 | Repeatable combo simulator coverage | Recorded 15 matching two-play simulator cases for Paul, Donald, Zaki, and Powered Akira, including new Paul and Donald routes; editor confirmation and full regression remain pending |
 
 ## How to update
 

@@ -62,3 +62,5 @@ CT-009/CT-010 now have deterministic Jessica asset-ledger checks that distinguis
 CT-011 now rejects non-finite logo coordinates and non-positive logo dimensions, with deterministic tests and a handoff checklist for asset provenance, build validation, and editor acceptance. No finished theme assets or licensing evidence are present, and editor verification remains pending.
 
 CT-017 now has a synthetic nested ISO/CVM inventory regression and an explicit MRG feasibility checklist. The repository still lacks a verified MRG member layout and MRG_GZ compression specification; no decoder assumptions or fighter-playability claims were added.
+
+CT-012 now records 15 repeatable two-play simulator cases across Paul, Donald, Zaki, and Powered Akira. Candidate routes that dropped hits were excluded. These are simulator results only; editor confirmation and full regression remain pending.
