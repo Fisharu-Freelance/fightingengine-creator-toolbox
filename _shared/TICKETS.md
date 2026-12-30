@@ -97,6 +97,7 @@ Simple project tracker. Keep one row per task.
 | DONE-023 | Wolf character-local slice package | Wolf's intake, move table, recipe target height, plan, and editor checklist merged on `dev`; missing VF4E source data remains explicitly recorded |
 | DONE-024 | Aoi character-local slice package | Aoi's intake, inactive thin-slice moves, recipe height, controls, plan, and editor checklist merged on `dev`; reversal data remains explicitly unverified |
 | DONE-025 | Lei-Fei character-local slice package | Lei-Fei's stance table, disabled move candidates, provisional aliases, plan, and editor checklist merged on `dev`; stance transitions remain explicitly unverified |
+| DONE-026 | SFIII/SFIV route-card coverage | Added repository-backed `unknown` route cards and planner-block tests for Street Fighter III: 3rd Strike and Street Fighter IV; extraction and weighted-rig gaps remain explicit |
 
 ## How to update
 
