@@ -5,10 +5,18 @@ import unittest
 
 # FightingEngine's embedded Python omits the script directory.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "05_generate", "tools"))
 import simulate
+import training_drills
 
 
 class TrainingDummyTest(unittest.TestCase):
+    def test_free_drill_manifest_has_no_silent_skips(self):
+        report = training_drills.diagnose(os.path.join(simulate.FE, "Projects", "TrainingDummy"), free=True)
+        self.assertEqual(len(training_drills.FREE_DRILLS), report["requested"])
+        self.assertEqual(report["requested"], report["generated"])
+        self.assertEqual([], report["skipped"])
+
     def test_sample_moves(self):
         project = os.path.join(simulate.FE, "Projects", "TrainingDummy", "character.fedef")
         next_drill = "H:2 n:2 "

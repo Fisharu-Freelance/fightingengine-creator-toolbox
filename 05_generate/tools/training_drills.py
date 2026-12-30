@@ -48,6 +48,16 @@ def _load(folder, rule):
     return p, json.load(open(p, encoding="utf-8"))
 
 
+def diagnose(folder, free=False):
+    """Return requested, generated and skipped drills instead of silently hiding missing states."""
+    rows = FREE_DRILLS if free else DRILLS
+    known = {f.split(".")[0] for d in ("attacks", "states", "commands")
+             for f in os.listdir(os.path.join(folder, d))}
+    skipped = [{"name": name, "missing": sorted({state for state, _ in starts if state not in known})}
+               for name, starts in rows if any(state not in known for state, _ in starts)]
+    return {"requested": len(rows), "generated": len(rows) - len(skipped), "skipped": skipped}
+
+
 def _stay_down(block, crouch):
     """The crouch's own ways to stand up without input wait while the crouching drill runs."""
     if G.block_target(block) != "idle" and "crouch_end" not in G.block_target(block):
@@ -62,6 +72,10 @@ def _stay_down(block, crouch):
 
 def apply(folder, free=False):
     rows = FREE_DRILLS if free else DRILLS
+    report = diagnose(folder, free=free)
+    if report["skipped"]:
+        print("Skipped defence drills:", "; ".join("%s (missing %s)" % (d["name"], ", ".join(d["missing"]))
+                                                     for d in report["skipped"]))
     known = {f.split(".")[0] for d in ("attacks", "states", "commands") for f in os.listdir(os.path.join(folder, d))}
     drills = [d for d in rows if all(state in known for state, _ in d[1])]
     number = lambda name: 1 + next(i for i, d in enumerate(drills) if d[0].startswith(name))
