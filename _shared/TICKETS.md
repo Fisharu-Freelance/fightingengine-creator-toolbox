@@ -104,6 +104,7 @@ Simple project tracker. Keep one row per task.
 | DONE-030 | Prototype timing and handoff validation | Extended the prototype checker to reject inconsistent timing and invalid damage, report missing handoff data, and flag retiming; recipe conversion remains blocked by missing motion, skeleton, geometry, and mappings |
 | DONE-031 | QA4 evidence worksheet | Added the 17-row CT-002/CT-013 evidence worksheet with matrix mapping, provenance records, evidence classifications, stop conditions, and retry procedures; all human gates remain not run |
 | DONE-032 | Alice throw-break editor checklist | Added eight individually recordable CT-007 checks for normal and command throws, correct/incorrect break inputs, no-input baselines, and both facing directions; human observations remain pending |
+| DONE-033 | KOF/Bloody Roar throw-break documentation | Distinguished native throw-break rules from engine settings and added repository-backed boundary/editor checks for Terry and Alice; runtime boundaries remain unverified |
 
 ## How to update
 

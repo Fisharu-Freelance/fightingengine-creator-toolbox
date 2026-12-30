@@ -54,3 +54,5 @@ CT-001/CT-008 prototype validation now rejects inconsistent source timing and in
 QA4 now has a private evidence worksheet covering all 17 fresh-install runbook rows and the release-matrix entries, linked from the runbook. It distinguishes automated output from human observations and keeps manual, editor, clean-machine, fresh-source, rebuild, and legal gates at `NOT RUN` until evidence exists.
 
 CT-007 now has eight individually recordable Alice editor checks for normal and command throw breaks, including wrong-input and no-input baselines in both facing directions. The checklist is prepared; human editor observations remain pending.
+
+CT-006 now documents KOF Maximum Impact and Bloody Roar Extreme throw-break rules separately from engine settings, with boundary probes and editor checks. Effective windows, throw range, invulnerability, and timeout behavior remain runtime/editor questions.
