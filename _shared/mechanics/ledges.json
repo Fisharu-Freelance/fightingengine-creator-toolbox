@@ -1,0 +1,16 @@
+{
+  "id": "ledges",
+  "title": "Ledges",
+  "what": "Allow falls from ledges.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "tekken_floor.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses ledge logic."
+}

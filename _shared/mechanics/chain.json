@@ -1,0 +1,33 @@
+{
+  "id": "chain",
+  "title": "Chain weapon",
+  "what": "Swing a chain from the hand during attacks.",
+  "block": "chain",
+  "defaults": {
+    "bone": "R_Hand",
+    "elbow": "R_Forearm",
+    "attacks": {
+      "zaki_1101_b3": [
+        17,
+        19,
+        0,
+        1.0
+      ]
+    }
+  },
+  "settings": [
+    {
+      "name": "chain",
+      "type": "object",
+      "range": "unknown",
+      "meaning": "Hand bone, elbow and clip intervals with angle and length in metres."
+    }
+  ],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "build_character.py",
+    "example": "zaki"
+  },
+  "state": "recipe setting"
+}

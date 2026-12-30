@@ -1,0 +1,16 @@
+{
+  "id": "wall_break",
+  "title": "Wall break",
+  "what": "Choose which hits break walls.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "gen_fe.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses mechanics file key wall_break."
+}

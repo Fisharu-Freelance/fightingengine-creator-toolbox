@@ -1,0 +1,89 @@
+{
+  "id": "anti_air",
+  "title": "Anti-air",
+  "what": "Give a move special properties against jump attacks.",
+  "block": "anti_air",
+  "defaults": {
+    "move": "a_148",
+    "kind": "generic",
+    "on": true,
+    "cross_up": false,
+    "protect_from": 6,
+    "reach": 0.2,
+    "launch": [
+      5.0,
+      0.4,
+      17.6
+    ],
+    "reaction": "br_relaunch",
+    "follow_ups": [
+      70,
+      50,
+      40,
+      30
+    ]
+  },
+  "settings": [
+    {
+      "name": "move",
+      "type": "string",
+      "range": "unknown",
+      "meaning": "Attack state"
+    },
+    {
+      "name": "kind",
+      "type": "string",
+      "range": "unknown",
+      "meaning": "Generic or designated"
+    },
+    {
+      "name": "on",
+      "type": "boolean",
+      "range": "unknown",
+      "meaning": "Enable this attack"
+    },
+    {
+      "name": "cross_up",
+      "type": "boolean",
+      "range": "unknown",
+      "meaning": "Protect from behind"
+    },
+    {
+      "name": "protect_from",
+      "type": "integer",
+      "range": "unknown",
+      "meaning": "First protected frame"
+    },
+    {
+      "name": "reach",
+      "type": "number",
+      "range": "unknown",
+      "meaning": "Extra metres"
+    },
+    {
+      "name": "launch",
+      "type": "array",
+      "range": "unknown",
+      "meaning": "Up, away and gravity"
+    },
+    {
+      "name": "reaction",
+      "type": "string",
+      "range": "unknown",
+      "meaning": "Airborne hit reaction"
+    },
+    {
+      "name": "follow_ups",
+      "type": "array",
+      "range": "unknown",
+      "meaning": "Damage percentages after launch"
+    }
+  ],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "anti_air.py",
+    "example": "alice"
+  },
+  "state": "recipe setting"
+}

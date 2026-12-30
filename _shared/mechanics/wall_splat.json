@@ -1,0 +1,16 @@
+{
+  "id": "wall_splat",
+  "title": "Wall splat",
+  "what": "Pin opponents against walls.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "tekken_wall.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses wall clips and heights."
+}

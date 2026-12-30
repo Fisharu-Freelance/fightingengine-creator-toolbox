@@ -1,0 +1,22 @@
+{
+  "id": "air_jump",
+  "title": "Double jump",
+  "what": "Press up in the air to jump again.",
+  "block": "air_jump",
+  "defaults": true,
+  "settings": [
+    {
+      "name": "air_jump",
+      "type": "boolean",
+      "range": "unknown",
+      "meaning": "Allow one extra jump."
+    }
+  ],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "shots.py",
+    "example": "donald"
+  },
+  "state": "recipe setting"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "guard_cancel",
+  "title": "Guard cancel",
+  "what": "Attack during guard stun.",
+  "block": "guard_cancel",
+  "defaults": {
+    "specials": true,
+    "moves": [
+      "f+2"
+    ],
+    "delay": 4
+  },
+  "settings": [
+    {
+      "name": "specials",
+      "type": "boolean",
+      "range": "unknown",
+      "meaning": "Allow special moves"
+    },
+    {
+      "name": "moves",
+      "type": "array",
+      "range": "unknown",
+      "meaning": "Allowed inputs"
+    },
+    {
+      "name": "delay",
+      "type": "integer",
+      "range": "unknown",
+      "meaning": "Frames before attacking"
+    }
+  ],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "build_character.py",
+    "example": "zaki"
+  },
+  "state": "recipe setting"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "br_sum",
+  "title": "Br sum",
+  "what": "Scale hits by damage so far.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "bre_system.py",
+    "example": "alice"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses Alice system logic."
+}

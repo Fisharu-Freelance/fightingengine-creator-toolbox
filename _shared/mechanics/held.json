@@ -1,0 +1,47 @@
+{
+  "id": "held",
+  "title": "Held props",
+  "what": "Attach a prop to a bone during selected frames.",
+  "block": "held",
+  "defaults": {
+    "giant_fry": {
+      "glb": "01_extract/raw/donald/props/giant_fry.glb",
+      "bone": "r_hand",
+      "turn": [
+        0,
+        0,
+        -90
+      ],
+      "shift": [
+        0.07,
+        0,
+        0
+      ],
+      "clips": {
+        "dn_fwd_b_fries_sword": [
+          1,
+          47
+        ],
+        "dn_air_b_fries": [
+          1,
+          29
+        ]
+      }
+    }
+  },
+  "settings": [
+    {
+      "name": "held",
+      "type": "object",
+      "range": "unknown",
+      "meaning": "Map prop names to glb, bone, turn, shift and clip frame intervals."
+    }
+  ],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "held.py",
+    "example": "donald"
+  },
+  "state": "recipe setting"
+}

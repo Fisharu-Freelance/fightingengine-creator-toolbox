@@ -1,0 +1,16 @@
+{
+  "id": "relaunch",
+  "title": "Relaunch",
+  "what": "Launch airborne opponents again.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "gen_fe.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses mechanics file key relaunch."
+}

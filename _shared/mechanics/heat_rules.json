@@ -1,0 +1,16 @@
+{
+  "id": "heat_rules",
+  "title": "Heat rules",
+  "what": "Enter a timed power mode.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "tekken_heat.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses mechanics file key heat_rules."
+}

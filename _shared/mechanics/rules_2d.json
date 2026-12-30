@@ -1,0 +1,33 @@
+{
+  "id": "rules_2d",
+  "title": "2D move rules",
+  "what": "Set aiming, guard and freeze rules for system moves.",
+  "block": "rules_2d",
+  "defaults": {
+    "k_272": {
+      "rules": "line",
+      "level": "any",
+      "freeze": "30@2"
+    },
+    "k_240": {
+      "rules": "ground"
+    }
+  },
+  "settings": [
+    {
+      "name": "rules_2d",
+      "type": "object",
+      "range": "unknown",
+      "meaning": "Map state names to rules (ground, line or air), level and freeze frames."
+    }
+  ],
+  "needs": [
+    "system"
+  ],
+  "conflicts": [],
+  "source": {
+    "tool": "rules_2d.py",
+    "example": "unknown"
+  },
+  "state": "recipe setting"
+}

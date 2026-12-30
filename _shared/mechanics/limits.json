@@ -1,0 +1,24 @@
+{
+  "id": "limits",
+  "title": "Combo limits",
+  "what": "Knock down the opponent after a move lands too many times in one combo.",
+  "block": "limits",
+  "defaults": {
+    "d,df,f+1": 2
+  },
+  "settings": [
+    {
+      "name": "limits",
+      "type": "object",
+      "range": "unknown",
+      "meaning": "Map inputs to allowed hit counts."
+    }
+  ],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "combo_limit.py",
+    "example": "donald"
+  },
+  "state": "recipe setting"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "tailspin",
+  "title": "Tailspin",
+  "what": "Spin airborne opponents.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "tekken_tailspin.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses mechanics file key tailspin."
+}

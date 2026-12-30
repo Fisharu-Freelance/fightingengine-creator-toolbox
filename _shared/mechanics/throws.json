@@ -1,0 +1,62 @@
+{
+  "id": "throws",
+  "title": "Throws",
+  "what": "Grab the opponent and play a paired throw animation.",
+  "block": "throws",
+  "defaults": [
+    {
+      "grab": "dn_throw",
+      "active": [
+        2,
+        3
+      ],
+      "reach": 0.9,
+      "close": true,
+      "break": 20,
+      "inputs": [
+        "f+4",
+        "b+4",
+        "1+3",
+        "2+4"
+      ],
+      "name": "Throw",
+      "ways": [
+        {
+          "side": "front",
+          "thrower": "dn_throw",
+          "victim": "dn_thrown",
+          "meet": 54,
+          "damage": 100,
+          "at": 18,
+          "ends": "down",
+          "break": 20
+        },
+        {
+          "side": "back",
+          "thrower": "dn_throw",
+          "victim": "dn_thrown",
+          "meet": 54,
+          "damage": 100,
+          "at": 18,
+          "ends": "down",
+          "break": 0
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "name": "throws",
+      "type": "array",
+      "range": "unknown",
+      "meaning": "List throws with inputs, grab clip, active frames, reach and ways for each side."
+    }
+  ],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "throws.py",
+    "example": "donald"
+  },
+  "state": "recipe setting"
+}

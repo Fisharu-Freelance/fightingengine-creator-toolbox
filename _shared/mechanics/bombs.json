@@ -1,0 +1,30 @@
+{
+  "id": "bombs",
+  "title": "Delayed bombs",
+  "what": "Make a projectile explode after landing.",
+  "block": "bombs",
+  "defaults": {
+    "d,db,b+2": {
+      "rest": 6,
+      "wait": 295,
+      "radius": 0.9,
+      "damage": 120,
+      "touch": 10
+    }
+  },
+  "settings": [
+    {
+      "name": "bombs",
+      "type": "object",
+      "range": "unknown",
+      "meaning": "Map shot inputs to rest and wait frames, radius in metres, damage and touch damage."
+    }
+  ],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "shots.py",
+    "example": "donald"
+  },
+  "state": "recipe setting"
+}

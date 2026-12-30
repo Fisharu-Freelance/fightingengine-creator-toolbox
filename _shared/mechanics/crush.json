@@ -1,0 +1,16 @@
+{
+  "id": "crush",
+  "title": "Crush",
+  "what": "Avoid high or low attacks on selected frames.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "gen_fe.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses spec body frames."
+}

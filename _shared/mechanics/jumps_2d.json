@@ -1,0 +1,22 @@
+{
+  "id": "jumps_2d",
+  "title": "2D jumps",
+  "what": "Mark jumps for opposing anti-air attacks.",
+  "block": "jumps_2d",
+  "defaults": true,
+  "settings": [
+    {
+      "name": "jumps_2d",
+      "type": "boolean",
+      "range": "unknown",
+      "meaning": "Enable the jumper gauge."
+    }
+  ],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "anti_air.py",
+    "example": "donald"
+  },
+  "state": "recipe setting"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "floor_hits",
+  "title": "Floor hits",
+  "what": "Turn grounded opponents on impact.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "tekken_floor.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses mechanics file key floor_hits."
+}

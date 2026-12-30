@@ -1,0 +1,16 @@
+{
+  "id": "damage_size",
+  "title": "Damage size",
+  "what": "Adjust damage between games.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "_shared/fairness/",
+    "example": "unknown"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses game damage rules."
+}

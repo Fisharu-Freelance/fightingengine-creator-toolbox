@@ -1,0 +1,31 @@
+{
+  "id": "throw_break",
+  "title": "Throw break buttons",
+  "what": "Choose which buttons escape throws.",
+  "block": "throw_break",
+  "defaults": {
+    "1": "1",
+    "2": "2"
+  },
+  "settings": [
+    {
+      "name": "1",
+      "type": "string",
+      "range": "unknown",
+      "meaning": "First escape button"
+    },
+    {
+      "name": "2",
+      "type": "string",
+      "range": "unknown",
+      "meaning": "Second escape button"
+    }
+  ],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "build_character.py",
+    "example": "donald"
+  },
+  "state": "recipe setting"
+}

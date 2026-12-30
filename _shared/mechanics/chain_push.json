@@ -1,0 +1,33 @@
+{
+  "id": "chain_push",
+  "title": "Chain pushback",
+  "what": "Reduce pushback so later hits can reach.",
+  "block": "chain_push",
+  "defaults": {
+    "paths": [
+      "d,db,b"
+    ],
+    "speed": 0.012
+  },
+  "settings": [
+    {
+      "name": "paths",
+      "type": "array",
+      "range": "unknown",
+      "meaning": "Input paths"
+    },
+    {
+      "name": "speed",
+      "type": "number",
+      "range": "unknown",
+      "meaning": "Push speed"
+    }
+  ],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "build_character.py",
+    "example": "powered_akira"
+  },
+  "state": "recipe setting"
+}
