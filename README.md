@@ -4,7 +4,7 @@ Take a fighter from a game you own and make him playable in [FightingEngine](htt
 
 ## Current project focus: The Creator Toolbox
 
-Until the practical Creator Toolbox priorities are finished, work on unrelated fighters, research, polish, and experiments is deferred. Only work that directly helps another person create, build, test, customize, or share a FightingEngine project should proceed. The active priority list is in [_shared/next_steps.md](_shared/next_steps.md); the key work is the fresh-PC workflow, Training Dummy, editor checklists, the move-picker prototype, reusable legal assets, and UI customization.
+This project is primarily a reliable set of tools that lets other people implement their own assets and ideas in FightingEngine easily. The character roster exists primarily as a test suite: each fighter exposes engine and pipeline gaps, while also serving people who want to plug in a character as accurately and quickly as possible. Until the practical Creator Toolbox priorities are finished, work on unrelated fighter additions, research, polish, and experiments is deferred. The active priority list is in [_shared/next_steps.md](_shared/next_steps.md); the key work is the fresh-PC workflow, Training Dummy, editor checklists, the move-picker prototype, reusable legal assets, and UI customization.
 
 **[Check out the QA Branch](../../tree/qa/latest) for the latest fixes and features in development!**
 

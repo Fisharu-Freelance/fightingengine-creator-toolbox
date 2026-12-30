@@ -1,6 +1,6 @@
 # Map for agents
 
-Goal: anyone with a game's files can turn one of its fighters into a FightingEngine character, by hand or with AI. `README.md` has the stages and the layers.
+Goal: build a reliable Creator Toolbox so anyone with their own assets or game's files can implement ideas in FightingEngine easily, by hand or with AI. The roster is primarily a functional test suite and plug-and-play reference set for finding gaps and proving accurate, fast character imports. `README.md` has the stages and the layers.
 
 ## What to load
 | Task | Load | Leave out |

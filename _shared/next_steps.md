@@ -3,7 +3,7 @@ Written 29 December 2026, after QA 3.2. Order of the work; what each item means 
 
 ## Governing priority: The Creator Toolbox
 
-Until the practical Creator Toolbox priorities below are finished, do not spend time on unrelated fighter additions, game research, polish, or experiments. An item may proceed only if it directly improves another person's ability to create, build, test, customize, or share a FightingEngine project.
+This project is primarily a reliable Creator Toolbox for other people to implement their own assets and ideas in FightingEngine easily. The roster is primarily a functional test suite and a set of fast, accurate plug-and-play examples; it is not the project's main product. Until the practical Creator Toolbox priorities below are finished, do not spend time on unrelated fighter additions, game research, polish, or experiments. An item may proceed only if it directly improves another person's ability to create, build, test, customize, or share a FightingEngine project.
 
 The gate closes when the fresh-PC workflow, Training Dummy validation, editor checklist path, move-picker prototype, reusable legal prototype assets, and UI customization are usable and documented.
 
