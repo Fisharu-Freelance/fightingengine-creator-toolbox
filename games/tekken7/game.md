@@ -1,34 +1,37 @@
-# Tekken 7: sources, formats and tools
+# Tekken 7 fighter research
 
-Prepared, nothing researched yet. Write "unknown" where you don't know, and how you found out what you do know.
+## Extraction status
 
-## The game
-- Title, platform, version, engine:
-- Where it is installed:
-- Frame rate, health, number of attack buttons, notation used here:
-- 3D or 2D, one against one or teams:
+**Blocked.** [Candidates](../CANDIDATES.md) puts Steve first. His
+[plan](../../characters/steve/plan.md) proposes trying the Tekken 8 readers
+on one clip and one move. Compatibility is unknown. His
+[intake](../../characters/steve/intake.md) records no fighter code or source
+files yet. The [route card](route.json) therefore accepts no input and
+provides no extraction steps.
 
-## Where the data is
-| What | File or folder | Format | Tool that reads it | State (works / partly / unknown) |
-|---|---|---|---|---|
-| Model, skeleton, weights | | | | |
-| Animations | | | | |
-| Hand and face poses | | | | |
-| Textures, materials | | | | |
-| Sound: voice, hits | | | | |
-| Moves: frames, damage, hitboxes | | | | |
-| Links between moves | | | | |
-| Throws (both fighters) | | | | |
+From the repository root, run `python pipeline.py route tekken7`.
+Expect Steve, unknown input, this guide and `BLOCKED` (exit 1).
+This checks the catalogue only.
 
-What is encrypted, and what the user has to do themselves (keep authorized access material local and out of the repository):
+## Reader check (planned, untested)
 
-## Space and scale
-- Units, up axis, forward axis, handedness:
-- Root bone, bones that carry travel, helper bones that need merging:
+1. Record the platform, edition, patch, engine version and container format
+   for one authorized copy. Identify Steve's internal code and the source
+   records for one attack and its clip. Stop if the release, format or
+   fighter identity remains uncertain. Keep files and exports private.
+2. Record the reader version and check that the move references the same
+   clip you preview on Steve's skeleton. Compare the pose sequence and
+   travel with the attack in the same build. Record any missing joints,
+   timing differences or unresolved references.
+3. Compare the input, first active frame and damage on a normal hit against
+   that build. Record the frame counting convention and any discrepancies
+   in the intake. A mismatch or missing measurement leaves that field open.
+   A match covers only this sample. The [two-move comparison](../CANDIDATES.md#advice)
+   still needs a second attack.
 
-## Frame data
-- Source and its license:
-- How its numbers count (does start-up include the first active frame?):
+## Open points
 
-## Rules that differ from the engine
-List them here in one line each; details go in `system_mechanics.md` once you build them.
+Platform, release, source formats, reader support and output paths remain
+unknown. The [mechanics checklist](system_mechanics.md) still needs sources
+for controls, guard, stance transitions, Rage and frame timing before build
+mapping. Do not inherit Paul's settings from Tekken 8.

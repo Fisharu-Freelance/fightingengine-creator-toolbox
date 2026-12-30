@@ -35,12 +35,15 @@ class RouteTests(unittest.TestCase):
     def test_research_routes_stay_blocked(self):
         source = self.base / "sample.emo"
         source.write_bytes(b"synthetic")
-        for game, release, kind in (
+        for game, scope, kind in (
+                ("tekken7", "Steve", "unknown"),
                 ("street_fighter_3_third_strike", "sfiii3nr1", "unknown"),
                 ("street_fighter_4", "Ultra Street Fighter IV", ".emo")):
             with self.subTest(game=game):
                 plan = self.cli(1, "route", game)
-                for detail in (f"{game} [unknown]", release, f"Input: {kind}",
+                card = json.loads((ROOT / "games" / game / "route.json").read_text(encoding="utf-8"))
+                self.assertEqual(card["steps"], [])
+                for detail in (f"{game} [unknown]", scope, f"Input: {kind}",
                                f"Guide: games/{game}/game.md", "BLOCKED"):
                     self.assertIn(detail, plan)
                 result = self.cli(1, "import", game, source)

@@ -105,11 +105,11 @@
       "entry": "game.md",
       "platform_release": "unknown",
       "source_format": "unknown",
-      "extraction_route": "unknown",
+      "extraction_route": "game.md",
       "controls_rules": "unknown",
       "move_data_mapping": "unknown",
-      "tests": "unknown",
-      "unknowns": "unknown"
+      "tests": "game.md",
+      "unknowns": "game.md"
     },
     "tekken8": {
       "entry": "game.md",
