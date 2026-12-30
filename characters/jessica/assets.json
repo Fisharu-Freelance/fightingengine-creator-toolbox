@@ -1,0 +1,27 @@
+{
+  "motion": {
+    "idle.json": null,
+    "walk_forward.json": "Walk_Loop",
+    "walk_back.json": null,
+    "run.json": "Jog_Fwd_Loop",
+    "jump_start.json": "Jump_Start",
+    "jump_air.json": "Jump_Loop",
+    "jump_land.json": "Jump_Land",
+    "roll_forward.json": "Roll",
+    "roll_back.json": null
+  },
+  "audio": {
+    "voice_light.wav": "Short adult woman exertion for light_punch",
+    "voice_heavy.wav": "Stronger exertion for heavy_punch",
+    "voice_rush.wav": "Charge shout for harbor_light and harbor_heavy",
+    "voice_super.wav": "Long shout for tidal_break",
+    "voice_hurt.wav": "Brief light pain",
+    "voice_hurt_heavy.wav": "Heavy pain",
+    "voice_ko.wav": "Knockout cry",
+    "voice_win.wav": "Victory cheer",
+    "swing_light.wav": "Quick glove swish",
+    "swing_heavy.wav": "Broad arm sweep",
+    "hit_light.wav": "Dry light contact",
+    "hit_heavy.wav": "Deep heavy contact"
+  }
+}
