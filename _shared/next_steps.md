@@ -20,13 +20,14 @@ The gate closes when the fresh-PC workflow, complete and accessible Game Bluepri
 4. Small ones: CH-006 Alice's last somersault hit, CH-015 Tardy Counter damage, CH-012 Donald's apple.
 5. Combos that don't connect: CH-007 Alice, then Zaki and Akira (original routes), CT-012.
 
-## 2. QA 4: the six look right
-1. CH-001 Paul's face: one clip first. It decides how faces are done for everybody.
-2. CH-005 Paul's red gi from Tekken 3.
-3. CH-014 Zaki's fan, CH-017 hands of Zaki and Akira.
-4. CH-009 Alice's fingers, face, hair, clothes.
-5. CH-010 Terry's cap, hair and jacket; CH-011 his blasts.
-6. Moves still missing: CH-013 charged fans, CH-016 aimed Skull Slice, CH-003 the dummy's side and back throws.
+## 2. QA 4: fresh-install Creator Toolbox release candidate
+1. Start from a clean Windows user or snapshot and a fresh checkout; record versions and machine capacity.
+2. Run the repository preflight, `.\\pipeline`, and `.\\pipeline system --measure` without applying settings.
+3. Build and manually open the Training Dummy, then run the documented checklist and label simulator/editor evidence separately.
+4. Use one legally owned, fresh source asset set through the selected game's extract, normalize, spec, build, and editor path.
+5. Delete generated output and rebuild from retained source/spec inputs; record any difference.
+6. Run the prototype/no-assets path, relevant regression checks, and the submission safety dry run.
+7. Close QA4 only when every matrix row has evidence and no manual, clean-machine, editor, or legal gate is blocked.
 
 ## 2b. Jessica, our own fighter
 The free test fighter: KOF-like rules, nothing from a game. Plan and open questions: `characters/jessica/plan.md`. First step: the KOF rules on FightMan's body without game files. Proposed place: after section 1; the user decides.
@@ -53,7 +54,7 @@ Choices when the time comes: (a) match pack on itch.io or GitHub Releases, (b) t
 
 ## Current high-priority state
 
-- **Creator Toolbox gate:** all work below is prioritized over unrelated character work. The practical sequence is CT-002, Game Blueprints, CT-003/CT-004, CT-007, CT-008/CT-009/CT-010, CT-001, then CT-011. CT-001 tasks 1–5 now pass their automated checks; manual browser verification is still open. CT-004 is implemented and simulator-verified: the free Training Dummy now has throw, launcher and getting-up-kick drills; editor verification is still open. CT-008 now has a FightMan-based Jessica thin slice with buttons, Harbor Rush, hop, run and a bounded Tidal Break; simulator checks pass, while editor verification and the full three-punch super remain open. Blueprint audits exist for KOF Maximum Impact, Bloody Roar Extreme, sfIII, and Street Fighter IV; documentation gap closure is in progress. Work on other open items only when it unblocks one of these. Blueprint work must cover controls, health/damage, guard, throws, meters/forms, movement/reactions, match rules, move data, source/tool mapping, tests, and explicit unknowns.
+- **Creator Toolbox gate:** QA4 is now the release-candidate campaign and takes priority over unrelated character work. The practical sequence is CT-013's clean-machine run, fresh owned-asset import, rebuild, safety, and editor evidence; then any failures feed CT-002, Game Blueprints, CT-003/CT-004, CT-007, CT-008/CT-009/CT-010, CT-001, and CT-011. The QA4 documents are `_shared/qa4_fresh_install_runbook.md`, `_shared/qa4_creator_toolbox_import.md`, and `_shared/qa4_release_candidate_matrix.md`. The repository preflight is static only; manual, clean-machine, editor, and legal gates remain open until the owner runs them. Work on other open items only when it unblocks QA4. Blueprint work must cover controls, health/damage, guard, throws, meters/forms, movement/reactions, match rules, move data, source/tool mapping, tests, and explicit unknowns.
 - **Paul:** CH-001 face work is the highest visual priority; CH-004, CH-002 and CH-003 are the next engine checks after the smoke baseline is stable. The full Paul regression has 597 unchanged results. The curated smoke CLI bug was fixed in `258b365`; the corrected smoke run is in progress.
 - **Alice:** CH-006 has a documented suspected string-table mismatch but still needs an engine/editor confirmation; CH-008 remains unresolved because the original wall-strength values are not available in the repository's extracted data.
 - **Terry:** CH-010 is documented as an unresolved `PlayerItemTaskProcCap` gap; CH-011 remains the next independent Terry implementation/research item.

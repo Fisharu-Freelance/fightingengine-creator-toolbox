@@ -9,7 +9,7 @@ Simple project tracker. Keep one row per task.
 | ID | Task | Status | Done when |
 |---|---|---|---|
 | CT-001 | Prototype picker to playable fighter build | IN PROGRESS | `prototype.json` builds an editor-openable fighter |
-| CT-002 | Clean-PC/no-AI acceptance run | TODO | `_shared/fresh_user_no_assets_test.md` rows 1–12 are recorded |
+| CT-002 | Clean-PC/no-AI acceptance run | IN PROGRESS | `_shared/fresh_user_no_assets_test.md` rows 1–12 are recorded |
 | CT-003 | Training Dummy editor validation | TODO | All drills pass in the editor |
 | CT-004 | Training Dummy own throws, launcher, and getting-up kicks | TODO | All requested dummy behaviors are editor-tested |
 | CT-005 | Full 819-result regression | BLOCKED | Full post-change run completes without memory blocking |
@@ -20,6 +20,7 @@ Simple project tracker. Keep one row per task.
 | CT-010 | Jessica legal voice and sound assets | TODO | Every sound has an accepted source/license |
 | CT-011 | Finished UI theme | TODO | Menus, title screen, fonts, logo, and fight bars are editor-verified |
 | CT-012 | More combos for the six fighters | TODO | Required combo list is tested and recorded |
+| CT-013 | QA4 fresh-install release candidate | IN PROGRESS | Fresh-install, fresh-owned-asset, rebuild, safety, and editor evidence are recorded in the QA4 matrix |
 
 ## Characters
 
