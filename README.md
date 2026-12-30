@@ -42,7 +42,7 @@ This project is a source-and-documentation pipeline. It does not include Fightin
 
 On systems where the Windows command wrapper is unavailable, use the equivalent Python command shown by the relevant guide. For a system-capacity plan, run `.\pipeline system --measure` without `--apply` first.
 
-For a clean, no-assets acceptance run, use [`_shared/fresh_user_no_assets_test.md`](_shared/fresh_user_no_assets_test.md). For the QA4 fresh-install and new-game workflow, use [`_shared/qa4_fresh_install_runbook.md`](_shared/qa4_fresh_install_runbook.md) and [`_shared/qa4_creator_toolbox_import.md`](_shared/qa4_creator_toolbox_import.md).
+For acceptance work, use the concise QA4 runbook [`_shared/qa4_fresh_install_runbook.md`](_shared/qa4_fresh_install_runbook.md) and the fresh-source guide [`_shared/qa4_creator_toolbox_import.md`](_shared/qa4_creator_toolbox_import.md). The older no-assets run sheet remains only as a compatibility reference for the preflight tool.
 
 ## Repository map
 

@@ -14,10 +14,9 @@ Do not upload game files, extracted assets, engine files, generated projects, cr
 ## Public tester workflow
 
 1. Fork `Fisharu-Freelance/fightingengine-creator-toolbox`, or clone it if you only need to test.
-2. Download the current QA package when testing the roster. Use the package's `START_HERE.html`.
-3. For the no-assets/no-AI workflow, start with `README.md`, `_shared/by_hand.md`, and `_shared/fresh_user_no_assets_test.md` only.
-4. Record the exact commit/package version and environment.
-5. Submit manual results through the issue form. Do not claim editor success from simulator output.
+2. For release-candidate acceptance, start with `_shared/qa4_fresh_install_runbook.md` and `_shared/qa4_creator_toolbox_import.md`.
+3. Record the exact commit and environment.
+4. Submit manual results through the issue form. Do not claim editor success from simulator output.
 
 ## Contributor workflow
 

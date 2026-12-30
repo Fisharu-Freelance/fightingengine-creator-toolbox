@@ -16,7 +16,6 @@ Goal: build a reliable Creator Toolbox so anyone with their own assets or game's
 | Title screen, fonts, logos, menus, fight UI, portraits | `_shared/ui_customisation.md` | character files |
 | Which game or fighter to import next | `games/CANDIDATES.md`, `characters/donald/plan.md` | |
 | Somebody wants to help with an open item | `CONTRIBUTE_WITH_CLAUDE.md`, then `python pipeline.py items <id>` | everything the item does not name |
-| Give work to a second computer or account | `_shared/handoff/` | |
 | Fighters of different games in one match, breakable walls | `_shared/cross_game_rules.md` | character files |
 | Throw breaks (one rule for all); keys and the original layouts | `_shared/throw_breaks.md`, `_shared/controls.md` | - |
 | What comes next, in order | `_shared/next_steps.md` | `_shared/open_items.json` |

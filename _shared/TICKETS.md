@@ -9,7 +9,7 @@ Simple project tracker. Keep one row per task.
 | ID | Task | Status | Done when |
 |---|---|---|---|
 | CT-001 | Prototype picker to playable fighter build | IN PROGRESS | `prototype.json` builds an editor-openable fighter |
-| CT-002 | Clean-PC/no-AI acceptance run | IN PROGRESS | `_shared/fresh_user_no_assets_test.md` rows 1–12 are recorded |
+| CT-002 | Clean-PC/no-AI acceptance run | IN PROGRESS | `_shared/qa4_fresh_install_runbook.md` rows 1–17 are recorded |
 | CT-003 | Training Dummy editor validation | TODO | All drills pass in the editor |
 | CT-004 | Training Dummy own throws, launcher, and getting-up kicks | TODO | All requested dummy behaviors are editor-tested |
 | CT-005 | Full 819-result regression | BLOCKED | Full post-change run completes without memory blocking |
