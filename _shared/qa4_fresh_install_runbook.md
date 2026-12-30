@@ -28,6 +28,8 @@ This document is a test procedure, not a claim that any gate has passed.
 
 ## Run sheet
 
+Copy the [CT-002 / CT-013 evidence worksheet](../07_test/qa/CT-013.md) outside the checkout for each attempt. It maps these row numbers to the release matrix and separates command output from human observations.
+
 Run from the repository root in PowerShell. Save terminal output under an external evidence folder, never under the repository.
 
 | # | Gate | Command/action | Hard pass condition | Evidence |
