@@ -1,5 +1,9 @@
 # Bloody Roar Extreme: the game's rules, and how to build them
 
+[Source guide](game.md) | [Extraction](EXTRACT.md) | [Damage settings](damage_rules.json) | [Reusable mechanics](../../_shared/mechanics_catalogue.md) | [Blueprint review gate](../../_shared/game_blueprints.md#review-gate)
+
+**Proposed editor check (unrun).** Start with an undamaged wall. Record the stage, segment, move and hit that breaks the wall in the original game. Reset and repeat in the editor. A matching break count for one move cannot establish both wall strength and wear per hit.
+
 Goal (user): copy the original game's rules as closely as FightingEngine allows. None of it is Tekken's:
 don't reuse Paul's Heat, bound, neutral guard or damage scaling.
 

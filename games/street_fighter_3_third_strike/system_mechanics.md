@@ -1,5 +1,9 @@
 # Street Fighter III: 3rd Strike: the game's rules, and how to build them
 
+[Source guide](game.md) | [Reusable mechanics](../../_shared/mechanics_catalogue.md) | [Blueprint review gate](../../_shared/game_blueprints.md#review-gate)
+
+**Proposed editor check (unrun).** On the revision in the source guide, save an FBNeo input replay for a successful parry and a failed attempt with only the input timing changed. Record the input and contact frames for each trial. Reproduce both timings in the editor and compare the resulting states.
+
 Fill this in before the first character is built. Goal: the original rules as closely as FightingEngine allows. Don't take over another game's rules.
 Look in the game's own files first (menu and help texts, tables, scripts), then in guides. Example: `games/bloody_roar_extreme/system_mechanics.md`.
 

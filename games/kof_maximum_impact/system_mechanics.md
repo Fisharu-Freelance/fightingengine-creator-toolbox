@@ -1,5 +1,9 @@
 # KOF: Maximum Impact: system mechanics
 
+[Source guide](game.md) | [Extraction](EXTRACT.md) | [Damage settings](damage_rules.json) | [Reusable mechanics](../../_shared/mechanics_catalogue.md) | [Blueprint review gate](../../_shared/game_blueprints.md#review-gate)
+
+**Proposed editor check (unrun).** For the cross-up in section 8, record the direction held before the side change and the guard result on contact. Repeat with the direction switched after the side change. Compare both trials in the original game and editor at the same attack timing.
+
 Every rule of the game itself. One fighter's own moves: `characters/<name>/`.
 
 **Sources.** Unless a line says otherwise, a number was read from the game's program or a fighter's files (disc SLUS-20923), with the tools in `tools/`.

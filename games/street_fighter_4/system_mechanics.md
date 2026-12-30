@@ -1,5 +1,9 @@
 # Street Fighter IV: the game's rules, and how to build them
 
+[Source guide](game.md) | [Reusable mechanics](../../_shared/mechanics_catalogue.md) | [Blueprint review gate](../../_shared/game_blueprints.md#review-gate)
+
+**Proposed editor check (unrun).** For a multi-hit move from the source guide, record the edition, patch and fighter version. Attempt the same cancel at each hit separately and record which follow-up starts, if any. Compare each trial in the editor before applying a cancel flag to the whole move.
+
 Fill this in before the first character is built. Goal: the original rules as closely as FightingEngine allows. Don't take over another game's rules.
 Look in the game's own files first (menu and help texts, tables, scripts), then in guides. Example: `games/bloody_roar_extreme/system_mechanics.md`.
 
