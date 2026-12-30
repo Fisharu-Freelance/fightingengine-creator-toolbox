@@ -64,3 +64,5 @@ CT-011 now rejects non-finite logo coordinates and non-positive logo dimensions,
 CT-017 now has a synthetic nested ISO/CVM inventory regression and an explicit MRG feasibility checklist. The repository still lacks a verified MRG member layout and MRG_GZ compression specification; no decoder assumptions or fighter-playability claims were added.
 
 CT-012 now records 15 repeatable two-play simulator cases across Paul, Donald, Zaki, and Powered Akira. Candidate routes that dropped hits were excluded. These are simulator results only; editor confirmation and full regression remain pending.
+
+CT-002/CT-013 now has a repository preflight validator for the blank public QA4 worksheet. It checks all 17 ordered rows, matrix mappings, required columns, stop conditions, empty result IDs, and `NOT RUN` defaults. The validator establishes worksheet integrity only; manual, editor, clean-machine, and legal gates remain not run.
