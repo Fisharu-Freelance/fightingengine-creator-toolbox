@@ -2,6 +2,7 @@
 
     python regression.py            compare with 07_test/baseline.txt and print every line that changed (about ten minutes)
     python regression.py --only "dummy tech"     only the tests with that in their name
+    python regression.py --smoke paul            run Paul's curated fast regression subset
     python regression.py --accept   store the last full run (last_run.txt) as the baseline without running it again; refused if Paul was rebuilt since
     python regression.py --save     store the current results as the new baseline, after checking the changes are intended
 
@@ -481,9 +482,60 @@ def own_lists():
                 yield {"%s %s" % (c, n): v for n, _, v in rows}, 0.6, (sheet, "fightman")
 
 
-def report(only=""):
+# A character suite longer than this must provide its own truncated smoke manifest
+# of no more than len(PAUL_SMOKE) cases, covering the same behavior classes.
+PAUL_SMOKE = (
+    # Inputs and representative move paths.
+    "paul floor 3", "paul floor d+4", "paul floor u,3", "paul special d+1,4,2",
+    "paul special heat smash", "paul special jump uf hold", "paul special FCdf2,2",
+    "paul tech list T1 df+1~b~u, Deathfist", "paul tech list T3 2, wr2 buffered",
+    "paul buffer after a jab, df+2 7 early", "paul buffer block, 1+3 12 early",
+    # Launch, grounded follow-ups, bound and tailspin.
+    "paul grounded DPD.4", "paul grounded 2 misses", "paul bound launch, db+2",
+    "paul bound d+1+2, db+2 (refused)", "paul tailspin bound, DPD.1, wr2",
+    "paul tailspin DPD.1 v crouch", "paul carry df+2, db+2",
+    # Walls and stage transitions.
+    "paul wall qcf+2", "paul wall qcf+2 blocked", "paul wall d+1+2 splats",
+    "paul resplat only once per combo", "paul break 1+2 breaks", "paul break qcf+2 starts Heat, then breaks",
+    "paul break hard wall twice", "paul break railing, follow down",
+    # Defence and hit-level behavior.
+    "paul guard 1 v idle", "paul guard d+4 v crouch", "paul crush d/b+4 v jab",
+    "paul crush u/f+4 v low", "paul armour b+1+2 v jab", "paul crouch v throw",
+    "paul parry, combo", "paul level db+1 v low parry", "paul low parry then df+2 when he stands, qcf+1",
+    # Movement and positional behavior.
+    "paul clean qcf+2 near", "paul clean qcf+2 far", "paul clean qcf+2 far, Heat Dash",
+    "paul long run slide", "paul long run slide, run too short", "paul tween uf, 4 after 3",
+    "paul off the wall b,b,ub", "paul turned no input", "paul turned d held",
+    # Throws, reversals, wake-up and special resources.
+    "paul throw rule break at 19", "paul throw rule counter, break at 13",
+    "paul takedown escape", "paul takedown escape too late", "paul reversal b+1+3 v jab",
+    "paul kick-up throw, nothing", "paul air burst df+2,4, then df+4",
+    "paul heat engager f+2", "paul heat dash qcf+2", "paul heat smash blocked",
+    "paul rage chip in Rage",
+)
+
+
+def paul_smoke_cases():
+    """Stable, representative Paul cases for fast post-edit verification."""
+    return list(PAUL_SMOKE)
+
+
+def paul_smoke_suites():
+    """Return the smoke cases with the original opponent and stage metadata."""
+    catalog = {}
+    for tests, half, who, *cage in suites():
+        for name, inputs in tests.items():
+            catalog[name] = ({name: inputs}, half, who, *cage)
+    missing = [name for name in PAUL_SMOKE if name not in catalog]
+    if missing:
+        raise KeyError("Paul smoke cases missing from suites: " + ", ".join(missing))
+    return [catalog[name] for name in PAUL_SMOKE]
+
+
+def report(only="", smoke=False):
     lines = []
-    todo = [({k: v for k, v in t.items() if only in k}, half, who, *cage) for t, half, who, *cage in [*suites(), *own_lists()]]
+    source = paul_smoke_suites() if smoke else [*suites(), *own_lists()]
+    todo = [({k: v for k, v in t.items() if only in k}, half, who, *cage) for t, half, who, *cage in source]
     todo = [x for x in todo if x[0]]
     with ThreadPoolExecutor(3) as ex:                               # three suites at once; simulate.py limits the engine processes to what fits in memory
         done = list(ex.map(lambda x: M.run(x[0], x[1], p2=M.opponent(x[2][1] if isinstance(x[2], tuple) else x[2]), **({"p1": x[2][0]} if isinstance(x[2], tuple) else {}), **({"stage": x[4] if x[4:] else M.CAGE, "shift": x[3]} if x[3:] else {})), todo))
@@ -498,7 +550,13 @@ def report(only=""):
 
 if __name__ == "__main__":
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else ""
-    stray = [x for x in sys.argv[1:] if x not in ("--only", "--save", "--accept", "--anyway") and x != only]
+    smoke = "--smoke" in sys.argv
+    smoke_name = sys.argv[sys.argv.index("--smoke") + 1] if smoke and sys.argv.index("--smoke") + 1 < len(sys.argv) else ""
+    if smoke and smoke_name != "paul":
+        raise SystemExit("--smoke accepts only: paul")
+    if smoke and only:
+        raise SystemExit("--smoke cannot be combined with --only")
+    stray = [x for x in sys.argv[1:] if x not in ("--only", "--smoke", "--save", "--accept", "--anyway") and x not in (only, smoke_name)]
     if stray:
         raise SystemExit("unknown: %s (part of the suite: --only TEXT)" % " ".join(stray))
     if "--accept" in sys.argv:
@@ -508,23 +566,27 @@ if __name__ == "__main__":
         open(BASE, "w", encoding="utf-8", newline="\n").write(text)
         print("accepted %d results" % len(text.splitlines()))
         raise SystemExit
-    stop, note = M.preflight(full=not only)
+    stop, note = M.preflight(full=not only and not smoke)
     print("\n".join("This PC: " + x for x in note), flush=True)
     if stop and "--anyway" not in sys.argv:
         raise SystemExit("Not started, to protect this PC:\n  " + "\n  ".join(stop) + "\nIf you are sure: the same command with --anyway (the memory is still watched during the run).")
     began = time.time()
-    now = report(only)
-    if not only:
+    now = report(only, smoke=smoke)
+    if not only and not smoke:
         M.save_settings(dict(M.settings(), full_seconds=round(time.time() - began), full_engines=M.LIMIT))       # for: pipeline system
         open(LAST, "w", encoding="utf-8", newline="\n").write("\n".join(now) + "\n")
     if "--save" in sys.argv:
-        if only:
+        if only or smoke:
             raise SystemExit("--save needs the full run")
         open(BASE, "w", encoding="utf-8", newline="\n").write("\n".join(now) + "\n")
         print("saved %d results" % len(now))
         raise SystemExit
     old = open(BASE, encoding="utf-8").read().splitlines()
-    old = [x for x in old if only in x.split(" | ")[0]]
+    if smoke:
+        smoke_names = set(paul_smoke_cases())
+        old = [x for x in old if x.split(" | ")[0] in smoke_names]
+    else:
+        old = [x for x in old if only in x.split(" | ")[0]]
     diff = [x for x in difflib.unified_diff(old, now, lineterm="", n=0) if x[:1] in "+-" and x[:3] not in ("+++", "---")]
     print("\n".join(diff) if diff else "no changes in %d results" % len(now))
     raise SystemExit(1 if diff else 0)
