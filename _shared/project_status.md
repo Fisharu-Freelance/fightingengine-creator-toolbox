@@ -52,3 +52,5 @@ CT-012 now includes two deterministic Alice combo replay cases with exact editor
 CT-001/CT-008 prototype validation now rejects inconsistent source timing and invalid damage, reports missing motion/skeleton/geometry/input handoff data, and flags required retiming. Jessica recipe conversion remains blocked; no source facts or editor results were invented.
 
 QA4 now has a private evidence worksheet covering all 17 fresh-install runbook rows and the release-matrix entries, linked from the runbook. It distinguishes automated output from human observations and keeps manual, editor, clean-machine, fresh-source, rebuild, and legal gates at `NOT RUN` until evidence exists.
+
+CT-007 now has eight individually recordable Alice editor checks for normal and command throw breaks, including wrong-input and no-input baselines in both facing directions. The checklist is prepared; human editor observations remain pending.
