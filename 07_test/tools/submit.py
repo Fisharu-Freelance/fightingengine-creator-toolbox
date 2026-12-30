@@ -19,7 +19,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_submission  # noqa: E402
 
-REPO = os.environ.get("SUBMIT_REPO", "Fisharu-Freelance/fightingengine-character-pipeline-v1")
+REPO = os.environ.get("SUBMIT_REPO", "Fisharu-Freelance/fightingengine-creator-toolbox")
 URL = os.environ.get("SUBMIT_URL", "https://github.com/%s.git" % REPO)              # another address (a folder) only for trying this out
 TRIAL = "SUBMIT_URL" in os.environ
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
