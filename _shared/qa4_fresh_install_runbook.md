@@ -38,18 +38,25 @@ Run from the repository root in PowerShell. Save terminal output under an extern
 | 4 | Repository preflight | `python 07_test/tools/qa4_preflight.py` | Repository-side prerequisites pass; manual and editor gates are explicitly reported as pending | report |
 | 5 | No-assets baseline | `.\pipeline dummy` | Training Dummy is generated from tracked/sample inputs only and opens in the editor | build log and editor capture |
 | 6 | Fresh source intake | Follow `_shared/qa4_creator_toolbox_import.md` for one authorized source | Source is recorded locally; no proprietary file enters Git or evidence archive | provenance record and manifest path outside repo |
-| 7 | Extract | Follow the selected `games/<game>/EXTRACT.md` or `game.md`; run the named extractor and `python 01_extract/build_manifest.py <raw-folder>` | Required source files are present or the manifest names each missing item; the game's folder is untouched | command log and local manifest |
-| 8 | Normalize | Run the selected game's documented normalizer; inspect model, first clips, textures, and audio locally | Outputs satisfy Stage 2's check and remain outside the repository | local output inventory and inspection notes |
-| 9 | Spec | Run the selected game's documented spec builder; verify source links and null unknowns | Every included move has a source, clip, startup, and level, or an explicit unresolved note | spec review |
-| 10 | Generate | Run the character's documented `model`, `rig`, `import`, and `build` steps; close the editor before import | Build ends with `errors: 0`; generated project is outside the repository and contains no hidden dependency | build log and project inventory |
-| 11 | Editor import | Open the generated project in FightingEngine | Editor validation and move-link checks pass; idle, walk, jab, launcher, and one special can be played | screenshots/video and checklist |
-| 12 | Clean rebuild | Delete the generated project; rebuild from the repository plus the locally retained source/spec inputs | Rebuild is reproducible and does not depend on stale generated files | deletion log and second build log |
-| 13 | Test package | Run the relevant simulator/regression checks, then `.\pipeline checklist` | Automated output is labeled simulator-only; editor results are recorded separately | command output and saved checklist |
-| 14 | Submission safety | Run the repository submission check or `.\pipeline submit` without `--send` | Report contains no game files, engine files, credentials, or personal data | dry-run output |
+| 7 | New-game entry | Create/review `games/<game>/game.md`; record source format, platform/release, tools, outputs, rules, controls, unknowns, and local-only boundaries | A new user can understand the game route without borrowing another game's undocumented assumptions | game guide review |
+| 8 | New-game extraction route | Create/review `games/<game>/EXTRACT.md` or the equivalent game guide; mark any unverified command `TODO` | Extractor, raw output, manifest, and missing-data behavior are explicit; no invented command is used | guide + command log |
+| 9 | New-game format and blueprint | Record reader/format notes and check `_shared/game_blueprints.md` coverage | Controls, rules, move data, source mapping, tests, and explicit unknowns are covered before character generation | blueprint review |
+| 10 | Extract | Follow the new-game guide; run only its named extractor and `python 01_extract/build_manifest.py <raw-folder>` when documented | Required source files are present or the manifest names each missing item; the game's folder is untouched | command log and local manifest |
+| 11 | Normalize | Run the new game's documented normalizer; inspect model, first clips, textures, and audio locally | Outputs satisfy Stage 2's check and remain outside the repository | local output inventory and inspection notes |
+| 12 | Spec | Run the new game's documented spec builder; verify source links and null unknowns | Every included move has a source, clip, startup, and level, or an explicit unresolved note | spec review |
+| 13 | Generate | Run the character's documented `model`, `rig`, `import`, and `build` steps; close the editor before import | Build ends with `errors: 0`; generated project is outside the repository and contains no hidden dependency | build log and project inventory |
+| 14 | Editor import | Open the generated project in FightingEngine | Editor validation and move-link checks pass; idle, walk, jab, launcher, and one special can be played | screenshots/video and checklist |
+| 15 | Clean rebuild | Delete the generated project; rebuild from the repository plus the locally retained source/spec inputs | Rebuild is reproducible and does not depend on stale generated files | deletion log and second build log |
+| 16 | Test package | Run the relevant simulator/regression checks, then `.\pipeline checklist` | Automated output is labeled simulator-only; editor results are recorded separately | command output and saved checklist |
+| 17 | Submission safety | Run the repository submission check or `.\pipeline submit` without `--send` | Report contains no game files, engine files, credentials, or personal data | dry-run output |
 
 ## Failure handling
 
 Stop at the first failed hard gate. Record the command, first incorrect output, expected output, environment, and smallest proposed repair. Reset to the clean snapshot and repeat after a repair. Do not edit the guide during the failed run and then call the same run a pass.
+
+## New-game rule
+
+The first character from an unscanned game is also a toolbox-extension test. Do not start character generation until the game entry, extraction route, format notes, blueprint coverage, source mapping, and unknowns are documented. A game-specific command that has not been verified on the fresh source must be marked `TODO`, not presented as a working route.
 
 ## Ticket mapping
 

@@ -11,6 +11,7 @@ REQUIRED = (
     "_shared/qa4_fresh_install_runbook.md",
     "_shared/qa4_creator_toolbox_import.md",
     "_shared/qa4_release_candidate_matrix.md",
+    "_shared/game_blueprints.md",
     "01_extract/CONTRACT.md",
     "02_normalize/CONTRACT.md",
     "03_spec/CONTRACT.md",
@@ -39,6 +40,9 @@ def check(root=ROOT):
                 errors.append("runbook does not name command: " + command)
         if "manual" not in text.lower() or "editor" not in text.lower():
             errors.append("runbook must label manual/editor gates")
+        for phrase in ("new-game entry", "new-game extraction route", "new-game format and blueprint"):
+            if phrase not in text.lower():
+                errors.append("runbook does not name new-game gate: " + phrase)
     for path in (root / "_shared").glob("qa4_*.md"):
         for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if PROHIBITED.search(line) and "prohibited" not in line.lower():

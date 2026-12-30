@@ -9,6 +9,18 @@ This is the fresh-source half of QA4. It proves that a new user can take one leg
 3. Make an external evidence folder outside the checkout. Store manifests, logs, screenshots, and hashes there; redact usernames and private paths before sharing.
 4. Begin with a new character folder or an existing documented sample only when the guide says so. Do not reuse a prior generated project.
 
+## New-game onboarding
+
+When the source game has not been scanned before, QA4 tests the game adapter before it tests the fighter. Complete these repository-side artifacts first:
+
+1. Add `games/<game>/game.md` with the platform/release, source format, tools, output locations, controls, rules, local-only boundaries, and known unknowns.
+2. Add `games/<game>/EXTRACT.md` or document the equivalent extraction route in `game.md`. Name the extractor, raw output, manifest step, missing-data behavior, and legal/provenance boundary. Any unverified command is `TODO` until it runs on the fresh source.
+3. Record format/reader notes and compare the game against `_shared/game_blueprints.md`. Cover controls, health/damage, guard, throws, meters/forms, movement/reactions, match rules, move data, source/tool mapping, tests, and explicit unknowns.
+4. Use one representative fighter as the first adapter test. Do not add a broad roster until the representative model, clips, move data, and first editor slice work.
+5. Preserve the failed first attempt and its evidence. A passing helper or parser is not proof that the complete new-game route works.
+
+The new-game gate passes only when a clean user can follow the game guide without undocumented assumptions, the raw manifest names available/missing source files, normalization and spec generation are reproducible, and the first generated character reaches editor validation.
+
 ## Acceptance flow
 
 | Gate | Repository reference | Action | Pass condition | Evidence class |
