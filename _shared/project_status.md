@@ -56,3 +56,5 @@ QA4 now has a private evidence worksheet covering all 17 fresh-install runbook r
 CT-007 now has eight individually recordable Alice editor checks for normal and command throw breaks, including wrong-input and no-input baselines in both facing directions. The checklist is prepared; human editor observations remain pending.
 
 CT-006 now documents KOF Maximum Impact and Bloody Roar Extreme throw-break rules separately from engine settings, with boundary probes and editor checks. Effective windows, throw range, invulnerability, and timeout behavior remain runtime/editor questions.
+
+CT-009/CT-010 now have deterministic Jessica asset-ledger checks that distinguish missing, pending, rejected, duplicate, and reviewed records for movement and audio independently. The validator passes its structural cases, but all 9 movement and 12 audio records still require genuine source and rights evidence; no media or licensing claims were added.
