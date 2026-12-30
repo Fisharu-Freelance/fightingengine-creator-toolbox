@@ -55,5 +55,41 @@ Nothing in a fighter's own files is encrypted or compressed.
 - Active frames, level and limb come from the game's own scripts (P). Power is damage/stun (P, from the program). Rules and formulas: `system_mechanics.md`. Push and launch come from one more value per move (P; formulas read by hand).
 - Frames count from 1; checked against the Mizuumi wiki, whose pages the user saved in `Reference Material/Bloody Roar Extreme/` (local only, don't copy them into the repo).
 
+## Tool handoff
+
+[make_table.py](tools/make_table.py) writes five tables in the character folder (here, `characters/alice/`).
+The [bre_system.py](tools/bre_system.py) docstring names four as inputs to the build.
+
+| File or recipe field | Role in the build |
+|---|---|
+| `moves.csv` | Move IDs, inputs, active frames and flags, including `command` and `g` for cancels |
+| `strings.csv` | `after`, `input` and `move` link attacks. Counting from frame 1, `until` is the last frame for the button and `starts` is when the next move begins |
+| `throws.csv` | Throw data for the builder |
+| `voices.csv` | Voice calls for the builder |
+| `effects.csv` | Output of `make_table.py`. The builder docstring does not specify whether it reads this file |
+| `recipe.json` / `sheet.system` | Set to `games/bloody_roar_extreme/tools/bre_system.py` so `05_generate/tools/build_character.py` calls the game's builder |
+| `recipe.json` / `sheet.bre` | Game-specific settings read by `bre_system.py` |
+
+[Section 6](system_mechanics.md#6-movement-falling-stage) counts `press_until` and `next_starts` from the end of the active frames.
+The exact conversion to `until` and `starts` is unverified here.
+
+## Checks
+
+Run both commands from the repository root.
+
+[check_moves.py](tools/check_moves.py) needs a built Alice and the FightingEngine simulator.
+It reports which moves and strings the inputs produce at a distance. Add `--hit 0.9` to check damage and opponent reactions in the simulator.
+
+```sh
+python games/bloody_roar_extreme/tools/check_moves.py characters/alice/recipe.json
+```
+
+[compare_wiki.py](tools/compare_wiki.py) needs Alice's move table and a local copy of her wiki frame data as a Markdown table.
+Replace `<page>.md` with the saved page path. The report lists discrepancies, moves found on only one side and wiki notes.
+
+```sh
+python games/bloody_roar_extreme/tools/compare_wiki.py characters/alice/moves.csv "<page>.md"
+```
+
 ## Rules
 Light and heavy guard, beast gauge, Hyper Beast, damage and stun: `system_mechanics.md`.
