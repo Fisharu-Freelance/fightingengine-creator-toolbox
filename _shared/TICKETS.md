@@ -113,6 +113,8 @@ Simple project tracker. Keep one row per task.
 | DONE-039 | Prototype handoff readiness check | Added `pipeline prototype <name> handoff`, a read-only fail-closed report for missing motion files, skeleton, hit geometry, active windows, input mappings, and source fields; no recipe or editor result is fabricated |
 | DONE-040 | Tekken 7 blueprint boundary | Added an explicit blocked Tekken 7/Steve route card, evidence checklist, blueprint index entry, and route regression; platform, release, reader, and source format remain unknown |
 | DONE-041 | Training Dummy editor checklist validator | Added deterministic validation for all 11 CT-003/CT-004 checklist rows against the free drill manifest, including names, numbering, duplicates, instructions, and result fields; editor verification remains pending |
+| DONE-042 | Remaining blueprint route boundaries | Added explicit blocked route cards and coverage tests for Tekken 3 and Virtua Fighter 5; neither game has a verified extraction route |
+| DONE-043 | Combo mirror-result consistency test | Added offline validation for all 15 Paul, Donald, Zaki, and Powered Akira mirror entries against their existing combo schema, minimum hits, and finite damage values; simulator/editor evidence remains limited as documented |
 
 ## How to update
 

@@ -72,3 +72,7 @@ CT-001/CT-008 now has a read-only `python pipeline.py prototype jessica handoff`
 CT-006 now includes a blocked Tekken 7/Steve route card and regression coverage. The repository has no verified Tekken 7 platform/release/source format or reader, so the route has zero extraction steps and explicit stop conditions rather than invented commands.
 
 CT-003/CT-004 now validates all 11 Training Dummy editor checklist rows against the free drill manifest and rejects missing/duplicate/misnamed rows, wrong numbering, blank instructions, or missing result cells. The check is deterministic preparation only; editor verification remains outstanding. The full regression inventory still cannot load because `07_test/stages/Dojo/stage.json` is missing.
+
+CT-006 now also has explicit blocked route cards for Tekken 3 and Virtua Fighter 5. Both routes accept no source input and have no extraction steps because their reader/format evidence is missing; route coverage tests enforce that they remain visibly blocked.
+
+CT-012 now has an offline consistency test for all 15 recorded mirror entries across Paul, Donald, Zaki, and Powered Akira. It verifies each route reference, input string, positive minimum hit count, finite damage, and recorded hit minimum. It does not independently prove simulator replay or editor behavior.
