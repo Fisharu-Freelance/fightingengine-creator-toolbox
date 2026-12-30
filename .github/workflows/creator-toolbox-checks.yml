@@ -26,7 +26,6 @@ jobs:
 
       - name: Run policy tests
         run: |
-          python3 07_test/tools/test_regression_smoke.py
           python3 07_test/tools/test_check_submission.py
 
       - name: Check documentation links and whitespace
@@ -35,5 +34,6 @@ jobs:
 
       - name: State coverage boundary
         run: |
-          echo "This job checks Python policy tests, syntax, and whitespace."
-          echo "It does not replace Blender, FightingEngine editor, GPU, or manual QA testing."
+          echo "This job checks public-repository policy tests, syntax, and whitespace."
+          echo "The Paul/Dummy smoke manifest needs local stage data that is intentionally not in the public repository."
+          echo "It does not replace smoke execution with the local engine files, Blender, FightingEngine editor, GPU, or manual QA testing."
