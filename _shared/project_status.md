@@ -46,3 +46,5 @@ Game Blueprint coverage now also includes explicit unknown route cards for Stree
 CT-001 now has a deterministic `pipeline prototype jessica check` command that validates saved picks against the active clip index. The remaining prototype gate is conversion into a recipe, move table, compatible motions, and skeleton, followed by editor validation.
 
 CT-003 and CT-004 now have deterministic drill/throw/kick checks and a documented 11-drill editor checklist. They remain open until the required hands-on editor validation is recorded.
+
+CT-012 now includes two deterministic Alice combo replay cases with exact editor checks, plus corrected Terry combo labels. The standard regression runner still stops on the missing Dojo stage file; the focused Alice simulator cases passed independently, and editor confirmation remains pending.
