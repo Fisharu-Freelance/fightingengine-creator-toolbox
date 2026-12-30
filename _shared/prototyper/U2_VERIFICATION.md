@@ -45,6 +45,7 @@ Browser session: `http://localhost:8766/`, served by `picker_server.py` from the
 - Opened the picker and confirmed the six trial slots were visible by default.
 - Entered `jessica` and clicked **Save my picks**.
 - Confirmed the page reported `Saved .../_shared/prototyper/sample/jessica/prototype.json` and `6 of 19 slots`.
+- The sample has no picture files; the server returned 404s and the page fell back to clip titles as intended.
 
 Still unverified:
 
