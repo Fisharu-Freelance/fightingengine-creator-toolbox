@@ -58,3 +58,7 @@ CT-007 now has eight individually recordable Alice editor checks for normal and 
 CT-006 now documents KOF Maximum Impact and Bloody Roar Extreme throw-break rules separately from engine settings, with boundary probes and editor checks. Effective windows, throw range, invulnerability, and timeout behavior remain runtime/editor questions.
 
 CT-009/CT-010 now have deterministic Jessica asset-ledger checks that distinguish missing, pending, rejected, duplicate, and reviewed records for movement and audio independently. The validator passes its structural cases, but all 9 movement and 12 audio records still require genuine source and rights evidence; no media or licensing claims were added.
+
+CT-011 now rejects non-finite logo coordinates and non-positive logo dimensions, with deterministic tests and a handoff checklist for asset provenance, build validation, and editor acceptance. No finished theme assets or licensing evidence are present, and editor verification remains pending.
+
+CT-017 now has a synthetic nested ISO/CVM inventory regression and an explicit MRG feasibility checklist. The repository still lacks a verified MRG member layout and MRG_GZ compression specification; no decoder assumptions or fighter-playability claims were added.

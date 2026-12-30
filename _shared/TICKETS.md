@@ -106,6 +106,8 @@ Simple project tracker. Keep one row per task.
 | DONE-032 | Alice throw-break editor checklist | Added eight individually recordable CT-007 checks for normal and command throws, correct/incorrect break inputs, no-input baselines, and both facing directions; human observations remain pending |
 | DONE-033 | KOF/Bloody Roar throw-break documentation | Distinguished native throw-break rules from engine settings and added repository-backed boundary/editor checks for Terry and Alice; runtime boundaries remain unverified |
 | DONE-034 | Jessica asset provenance validator | Added separate reviewed-coverage checks for movement and audio ledgers, with documented exit codes and limits; all 21 records remain missing pending genuine source and rights evidence |
+| DONE-035 | UI theme validation and acceptance handoff | Added finite logo geometry validation, six deterministic tests, and an asset provenance/build/editor acceptance checklist; finished theme assets and editor evidence remain pending |
+| DONE-036 | VF4 MRG extraction boundary | Added a synthetic nested disc/CVM inventory test and clarified the MRG evidence/stopping checklist; MRG layout and compression remain unverified, so fighter import stays blocked |
 
 ## How to update
 
