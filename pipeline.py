@@ -2,6 +2,8 @@
 
     pipeline                          checks the programs you need and lists the characters
     pipeline diagnose <source>        check local source names and extraction tools without extracting
+    pipeline route [game]             list routes or show one manual extraction card
+    pipeline import <game> <source>   diagnose and plan only, without extracting
     pipeline new <name> <game>        starts a character: makes characters/<name>/ from the template
     pipeline status <name>            which steps are done, and what to do next
     pipeline show <name> <step>       what one step does, with its exact command
@@ -258,6 +260,8 @@ def main(a):
         return prototype(a[1:])
     if a[0] == "backup":
         return subprocess.run([sys.executable, os.path.join(PIPE, "_shared", "tools", "backup.py")] + a[1:]).returncode
+    if a[0] in ("route", "import"):
+        return subprocess.run([sys.executable, "-B", os.path.join(PIPE, "01_extract", "routes.py")] + a).returncode
     if a[0] == "diagnose":
         return subprocess.run([sys.executable, os.path.join(PIPE, "01_extract", "diagnose.py")] + a[1:]).returncode
     if a[0] == "system":

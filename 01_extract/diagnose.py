@@ -27,6 +27,14 @@ def files(source):
                 yield path
 
 
+def disc_platforms(path):
+    if path.suffix.lower() not in (".iso", ".bin", ".cue", ".chd"):
+        return set()
+    tags = {"ps2": "PlayStation 2", "ps1": "PlayStation", "psx": "PlayStation",
+            "xbox": "Xbox", "dreamcast": "Dreamcast"}
+    return {tags[word] for word in re.split("[^a-z0-9]+", path.name.lower()) if word in tags}
+
+
 def diagnose(source):
     types, platforms, tools, advice = set(), set(), set(), set()
     extensions = set()
@@ -38,11 +46,7 @@ def diagnose(source):
         extensions.add(ext)
         if ext in (".utoc", ".ucas"):
             pairs.add((path.parent, path.stem.lower(), ext))
-        if ext in (".iso", ".bin", ".cue", ".chd"):
-            for tag, platform in (("ps2", "PlayStation 2"), ("ps1", "PlayStation"),
-                                  ("psx", "PlayStation"), ("xbox", "Xbox")):
-                if re.search(r"(?<![a-z0-9])" + tag + r"(?![a-z0-9])", name):
-                    platforms.add(platform)
+        platforms.update(disc_platforms(path))
         if name == "default.xbe":
             types.add("Xbox disc files")
             platforms.add("Xbox")

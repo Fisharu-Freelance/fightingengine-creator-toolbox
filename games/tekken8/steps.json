@@ -5,6 +5,7 @@
    "id": "export",
    "title": "Export the model, textures and sounds with FModel",
    "how": [
+    "Review the partial route with python pipeline.py route tekken8 before this manual export.",
     "You need your own copy of the game and FModel, which you set up yourself. Keep any authorized access material local; do not commit it.",
     "Which folders and which export settings: games/tekken8/game.md, 'Extraction', and characters/{name}/intake.md, 'Model parts'.",
     "Keep the folder structure of the export. Put it at {assets} or change \"vars\" in {recipe}."

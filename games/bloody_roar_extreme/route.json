@@ -1,0 +1,19 @@
+{
+  "platform": "Xbox",
+  "status": "verified",
+  "scope": "European disc, Alice (ali)",
+  "input": ".iso",
+  "tools": "PowerShell, FightingEngine Python with numpy and Pillow",
+  "steps": [
+    "@$py =",
+    "@$tools =",
+    "$iso = $source",
+    "@$out =",
+    "@& $py --version",
+    "@Test-Path",
+    "@& $py \"$tools\\bre_disc",
+    "@& $py \"$tools\\extract_character"
+  ],
+  "outputs": "$out/ali/SUMMARY.txt, preview/, human and beast GLBs and clips, voice/, moves/moves.csv",
+  "stop": "ali absent from list, FAILED entries or broken preview poses"
+}

@@ -1,0 +1,10 @@
+{
+  "platform": "unknown",
+  "status": "unknown",
+  "scope": "TODO platform, release and tested sample",
+  "input": "unknown",
+  "tools": "TODO runtime, dependencies and extractor",
+  "steps": [],
+  "outputs": "TODO private output paths",
+  "stop": "TODO first unsupported step or failed check"
+}

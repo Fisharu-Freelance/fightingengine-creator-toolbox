@@ -1,0 +1,13 @@
+{
+  "platform": "Windows",
+  "status": "partial",
+  "scope": "Steam PC, Paul (grf), separate asset and motion sources",
+  "input": "folder",
+  "tools": "FModel, vgmstream, Polaris_TKDataModEditor",
+  "steps": [
+    "Use FModel GAME_UE5_LATEST with local mappings. Export grf _msl meshes and shared skeleton per guide.",
+    "Use the guide's offline Practice P1 procedure for moves and animations."
+  ],
+  "outputs": "Mesh exports and TK8_<Chara>/moveset.motbin, .anmbin, .stllstb, .mvl",
+  "stop": "missing skeleton or motion pools. Common hit sounds remain separate"
+}

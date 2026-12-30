@@ -1,0 +1,12 @@
+{
+  "platform": "PlayStation 2",
+  "status": "partial",
+  "scope": "USA SLUS-20616, disc inventory only",
+  "input": ".iso",
+  "tools": "Python 3",
+  "steps": [
+    "python games/virtua_fighter_4_evolution/tools/vf4_disc.py $source"
+  ],
+  "outputs": "Disc listing (5749 files)",
+  "stop": "listing differs. Stop at MRG containers, fighter decoding unknown"
+}

@@ -1,0 +1,15 @@
+{
+  "platform": "PlayStation",
+  "status": "verified",
+  "scope": "USA Track 1, 2352-byte sectors, SKULLO only",
+  "input": ".bin",
+  "tools": "PowerShell, Blender Python with numpy and Pillow",
+  "steps": [
+    "@$py =",
+    "@& $py -m pip",
+    "$image = $source",
+    "@& $py games\\fighter_maker\\tools\\fm_extract"
+  ],
+  "outputs": "01_extract/raw/fighter_maker/skullomania/preview/contact_sheet.png, GLBs, clips/, moves/, sounds/",
+  "stop": "costume 1 differs from 848 triangles, missing 21 basic or 34 strike clips or broken contact sheet"
+}

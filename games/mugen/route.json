@@ -1,0 +1,12 @@
+{
+  "platform": "MUGEN",
+  "status": "partial",
+  "scope": "Unpacked character with .def, data reader only",
+  "input": "folder",
+  "tools": "Python 3",
+  "steps": [
+    "python games/mugen/tools/mugen_read.py $source \"<private-output.json>\""
+  ],
+  "outputs": "Character data JSON",
+  "stop": "missing .def or unreadable states. No automatic 3D conversion"
+}

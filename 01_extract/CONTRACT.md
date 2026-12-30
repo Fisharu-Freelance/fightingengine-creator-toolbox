@@ -5,6 +5,11 @@ One job: get the character's files out of the game, unchanged.
 
 **Optional source check** from the project root
 
+For the complete [manual planning flow](../_shared/by_hand.md#plan-an-import-without-ai),
+run `python pipeline.py route`, then `python pipeline.py import <game> <source>`.
+The planner includes diagnosis and blocks when no verified extraction route matches.
+For diagnosis alone use the commands below.
+
 ```powershell
 python pipeline.py diagnose "D:\My Games\Content"
 python pipeline.py diagnose "D:\Disc images\Game (PS2).iso"
