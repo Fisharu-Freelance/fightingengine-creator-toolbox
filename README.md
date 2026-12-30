@@ -82,7 +82,7 @@ What the tools can't judge: how it looks, sounds and feels. That needs players.
 ```powershell
 .\pipeline dummy
 ```
-builds the **Training Dummy** in a few seconds: FightingEngine's sample fighter with four attack buttons, techs and nine defence drills (H next, Y back, T off). It uses nothing from any game, so it is the place to try the tools, and a base for your own experiments. Our code for it is MIT; FightingEngine's own files follow [its license](https://fightingengine.com). Play it with `07_test/tools/simulate.py` or open `Projects/TrainingDummy` in the editor.
+builds the **Training Dummy** in a few seconds: FightingEngine's sample fighter with four attack buttons, techs and eleven defence drills (H next, Y back, T off). Drill 6 throws (1+3 or 2+4). Break with either punch alone within 20 frames. Drill 7 launches (df+2). While down, press 3 for a low kick or 4 for a mid kick. Run `python 07_test/tools/test_training_dummy.py` after building for a simulator check. Check animation transitions and the drill display separately in the editor. It uses nothing from any game, so it is the place to try the tools, and a base for your own experiments. Our code for it is MIT; FightingEngine's own files follow [its license](https://fightingengine.com). Play it with `07_test/tools/simulate.py` or open `Projects/TrainingDummy` in the editor.
 
 ## Remake the fighters from scratch
 The repository holds the tools, settings and move tables, but no game files. With your own copy of a game you make the missing files again. Nobody here gives out games, disc images or keys.

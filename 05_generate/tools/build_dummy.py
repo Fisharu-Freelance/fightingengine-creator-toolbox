@@ -2,7 +2,7 @@
 
     python build_dummy.py            -> Projects/TekkenDummy (deleted and rebuilt each time; FightMan is not touched)
     python build_dummy.py --free     -> Projects/TrainingDummy: needs no game at all. FightMan's own body, moves and motions with four attack
-                                        buttons, techs and the defence drills; no throws, launcher or getting-up kicks.  Also: pipeline dummy
+                                        buttons, techs and the defence drills; sample throw, launcher and getting-up kicks.  Also: pipeline dummy
 
 Tekken clips come from the user's own export (02_normalize/anim_floor, anim_moves, anim_throws; never in the repo) and
 play through a motion library with Paul's skeleton, retargeted by the engine. Make the floor clips once with
@@ -17,7 +17,6 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import add_clips as A          # noqa: E402
 import assemble_project           # noqa: E402
 import gen_fe as G             # noqa: E402
 import rebuild_paul as R       # noqa: E402
@@ -36,6 +35,8 @@ THROWS = {"p_thrmvlb2_00": ("V_pljn", 35), "p_thrmvrb2_00": ("asagao", 35)}
 
 def library(states, folder=None):
     """Motion library folder: Paul's skeleton (no mesh), its A pose, and one .fepose per clip."""
+    import add_clips as A
+
     folder = folder or OUT
     out = os.path.join(folder, "motion", LIB)
     os.makedirs(out)
@@ -67,7 +68,7 @@ def library(states, folder=None):
     return frames
 
 
-def standing_routes(blk):
+def standing_routes(blk, free=False):
     """Tekken-button routes to put in front of one of FightMan's own, with the same window."""
     get = lambda k: int(re.search(r"(?m)^%s = (\d+)" % k, blk).group(1))
     target, a, b, ex = G.block_target(blk), get("start"), get("end"), get("execute")
@@ -77,9 +78,11 @@ def standing_routes(blk):
     lying = {"back_turned": False, "opponent_stance": ["lying"], "maximum_distance": 2.5}
     r = lambda t, i, when=w: F.route(t, a, b, i, when, ex)
     if target == "nj_p":
-        return [r("p_thrmvlb2_00", both(LP | LK)), r("p_thrmvrb2_00", both(RP | RK)),
-                r("nj_stomp", one(RK, [1, 2, 3]), lying),
-                r("p_co_jprk00f", one(RK, [9])), r("p_pl_t_srpf", one(RP, [3])),
+        left, right = ("dummy_throw", "dummy_throw") if free else ("p_thrmvlb2_00", "p_thrmvrb2_00")
+        launch = [r("dummy_launcher", one(RP, [3]))] if free else [
+            r("p_co_jprk00f", one(RK, [9])), r("p_pl_t_srpf", one(RP, [3]))]
+        return [r(left, both(LP | LK)), r(right, both(RP | RK)),
+                r("nj_stomp", one(RK, [1, 2, 3]), lying), *launch,
                 r("elbow", one(LP, [3, 6])), r("elbow", one(RP, [6])),
                 r("low_kick16", one(RK, [2])), r("nj_2k", one(RK, [1])), r("lk_low", one(LK, [1, 2, 3])),
                 r("side_kick", one(RK, [3, 4])), r("side_kick", one(LK)),
@@ -155,18 +158,55 @@ def add_basics(folder, more_clips=(), own=lambda cmd_file: []):
     return frames
 
 
+def sample_moves(folder):
+    """Use the sample's own colliders, travel and motion bindings."""
+    from tekken_defence import throw_breaks
+
+    def attack(source, name, edits):
+        text = open(os.path.join(folder, "attacks", source + ".festate"), encoding="utf-8").read()
+        text = text.replace("[State %s]" % source, "[State %s]" % name)
+        for field, value in edits.items():
+            text = re.sub(r"(?m)^%s = .*" % field, field + " = " + value, text)
+        F.put_state(folder, "attacks", name, text)
+        F.put_clip(folder, name, F.clip_block(folder, source))
+
+    attack("ws_kick", "dummy_launcher", {k: "launch" for k in
+           ("reaction", "counter_reaction", "crouch_reaction", "crouch_counter_reaction")})
+    grab = dict(attacker="dummy_push", victim="knockdown", anchor="attacker",
+                directions=list(range(1, 10)), distance=0.85, maximum_distance=1.2, damage=12, damage_frame=22)
+    attack("nj_p", "dummy_throw", {"level": "unblockable", "targets": '["standing"]',
+           "damage": "0\nthrow_needs_hit = false\nthrow = " + G.jdump(grab)})
+    F.put_state(folder, "states", "dummy_push", G.HEADER_STATE +
+                "[State dummy_push]\nframes = 36\nnext = idle\nfree = false\npush = true\nfloor_support = true\n")
+    F.put_clip(folder, "dummy_push", F.clip_block(folder, "elbow"))
+    labels = throw_breaks(folder, {"frames": 20, "recovery": 16, "buttons": {"dummy_push": "1 or 2"}})
+    labels.update(dummy_throw="Throw (1+3 or 2+4)", dummy_push="Push", dummy_launcher="Launcher (df+2)")
+
+    for source, name, label in (("low_kick16", "dummy_low", "Get up low (3)"),
+                                        ("ws_kick", "dummy_mid", "Get up mid (4)")):
+        attack(source, name, {})
+        labels[name] = label
+    # FightMan's numbered reaction filenames don't match the state names.
+    # The initial floor window lasts 40 frames, followed by a 300-frame hold.
+    for down in F.FACE_UP[1:] + F.FACE_DOWN:
+        for state, frames in ((down, 40), (down + "_hold", 300)):
+            F.edit_commands(folder, state, first=[F.route("dummy_low", 1, frames, one(LK)),
+                                                 F.route("dummy_mid", 1, frames, one(RK))])
+    return labels
+
+
 def add_free_basics(folder):
     """The dummy without game files: FightMan's own moves on four buttons, techs, falling off a stage. Nothing here comes from a game's files."""
     for f in sorted(x for x in os.listdir(os.path.join(folder, "commands")) if x.endswith(".fecmd")):
-        new = [r for b in G.existing_command_blocks(open(os.path.join(folder, "commands", f), encoding="utf-8").read()) for r in standing_routes(b)]
-        new = [r for r in new if not G.block_target(r).startswith("p_")]
+        new = [r for b in G.existing_command_blocks(open(os.path.join(folder, "commands", f), encoding="utf-8").read()) for r in standing_routes(b, free=True)]
         if new:
             F.edit_commands(folder, f[:-6], first=new)
     bt = {"back_turned": False}
     F.edit_commands(folder, "nj_p", first=[F.route("nj_pp", 1, 16, one(RP), bt, 11), F.route("nj_pp", 1, 16, one(LP), bt, 11)])
     F.edit_commands(folder, "nj_pp", first=[F.route("high_kick", 1, 18, one(RK), bt, 13), F.route("nj_pppp", 1, 18, one(LP), bt, 13)])
     F.edit_commands(folder, "movement_set_crouch", first=[F.route("low_kick16", 1, 89, one(RK, [1, 2, 3]), bt), F.route("lk_low", 1, 89, one(LK, [1, 2, 3]), bt)])
-    labels = F.add_ledges(folder) or {}
+    labels = sample_moves(folder)
+    labels.update(F.add_ledges(folder) or {})
     F.add_techs(folder)
     labels.update(tech_back="Tech in place", tech_prone_back="Tech in place (face down)")
     F.set_labels(folder, labels)
@@ -199,7 +239,7 @@ def main(free=False):
         fair = R._load("fairness", os.path.join(R.PIPE, "_shared", "fairness", "fairness.py"))
         fair.apply(OUT, fair.fighter("tekken8", "dummy"))
         add_basics(OUT)
-    training_drills.apply(OUT)
+    training_drills.apply(OUT, free=free)
     for base, _, files in os.walk(OUT):                          # gen_fe's safety copies are pointless in a rebuilt folder
         for f in files:
             if f.endswith(".bak"):
