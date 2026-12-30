@@ -1,6 +1,12 @@
 # Next steps
 Written 29 December 2026, after QA 3.2. Order of the work; what each item means is in `open_items.json` (same ids), what a fighter lacks in its `edit_list.md`. Take the first unfinished line. Cross it out here when it is done.
 
+## Governing priority: The Creator Toolbox
+
+Until the practical Creator Toolbox priorities below are finished, do not spend time on unrelated fighter additions, game research, polish, or experiments. An item may proceed only if it directly improves another person's ability to create, build, test, customize, or share a FightingEngine project.
+
+The gate closes when the fresh-PC workflow, Training Dummy validation, editor checklist path, move-picker prototype, reusable legal prototype assets, and UI customization are usable and documented.
+
 **Rules for the order:** faults the user finds come first; then the six fighters looking 100 % right, Paul before everybody; then new fighters.
 
 ## 0. Until the usage reset (2 January 2027, 19:00 UTC)
@@ -47,6 +53,7 @@ Choices when the time comes: (a) match pack on itch.io or GitHub Releases, (b) t
 
 ## Current high-priority state
 
+- **Creator Toolbox gate:** all work below is prioritized over unrelated character work. The practical sequence is Q3, Q5/Q6, Q1, J1/J2/J3, U2, then U1. Work on other open items only when it unblocks one of these.
 - **Paul:** P1 face work is the highest visual priority; P4, P2 and P3 are the next engine checks after the smoke baseline is stable. The full Paul regression has 597 unchanged results. The curated smoke CLI bug was fixed in `258b365`; the corrected smoke run is in progress.
 - **Alice:** A2 has a documented suspected string-table mismatch but still needs an engine/editor confirmation; A3 remains unresolved because the original wall-strength values are not available in the repository's extracted data.
 - **Terry:** T1 is documented as an unresolved `PlayerItemTaskProcCap` gap; T2 remains the next independent Terry implementation/research item.
