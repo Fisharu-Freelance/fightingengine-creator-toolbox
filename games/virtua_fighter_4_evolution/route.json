@@ -7,6 +7,6 @@
   "steps": [
     "python games/virtua_fighter_4_evolution/tools/vf4_disc.py $source"
   ],
-  "outputs": "Disc listing (5749 files)",
-  "stop": "listing differs. Stop at MRG containers, fighter decoding unknown"
+  "outputs": "Size and path listing (5749 files including nested entries). Check VF4FILES.CVM against format.md.",
+  "stop": "release, count or candidate paths differ. Stop at opaque .MRG_GZ and .MRG files even on a match. Packing and member layout are unknown."
 }

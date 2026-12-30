@@ -9,6 +9,43 @@ Read so far (28 December 2026): the disc. Nothing is protected: the `.CVM` files
 | `MOTMRG_<name>.MRG`, `MOTHEAD_CMN.BIN` | motions: WLF Wolf, AOI Aoi, LEI Lei-Fei |
 | `OTHER/CMTRCC_<name>.BIN` | unknown; one per fighter |
 
+## CT-017 shared extraction checklist
+
+Run `python pipeline.py route virtua_fighter_4_evolution` from the repository
+root. Expect a partial plan and exit 1. The planner blocks fighter import.
+The following checks separate inventory evidence from decoder evidence.
+
+1. Check the release independently. Compare the full, unfiltered listing
+   with the recorded count above. Look under `VF4FILES.CVM:/` for the
+   following names. A count alone cannot identify the release.
+
+   | Intake | Body candidate | Motion candidate |
+   |---|---|---|
+   | [Wolf](../../characters/wolf/intake.md) | `CH_WOL/CH_*.MRG_GZ` | `MOTMRG_WLF.MRG` |
+   | [Aoi](../../characters/aoi/intake.md) | `CH_AOI/CH_*.MRG_GZ` | `MOTMRG_AOI.MRG` |
+   | [Lei-Fei](../../characters/lei_fei/intake.md) | `CH_BOZ/CH_*.MRG_GZ` | `MOTMRG_LEI.MRG` |
+
+   Check for `MOTHEAD_CMN.BIN` separately. TEXT filters by case-insensitive
+   substring, so use e.g. `CH_BOZ/` without a wildcard. Stop on a mismatch.
+   Even on a match, `Disc.read` only reads a file extent. `--to` copies
+   those bytes unchanged. No fighter export follows from this listing.
+2. Before implementing unpacking, obtain a documented specification or
+   independently verified examples for each suffix. Establish whether a
+   wrapper exists, its boundaries, compression method and output length
+   checks. The suffix alone cannot establish gzip or a shared layout.
+3. Establish how members are located and delimited, including byte order,
+   offset base, lengths and padding. Require synthetic examples with known
+   member bytes and rejection tests for truncated and out-of-range records.
+4. Before promoting the route, verify costume parts, textures, weighted
+   mesh and skeleton together. Match a motion to that rig and verify bone
+   order, timing and root movement. Account for audio and review the
+   [stage 1 manifest and missing report](../../01_extract/CONTRACT.md).
+   Record evidence separately for each fighter. Keep source files private.
+
+Run `python -B -m unittest discover -s 07_test/tools -p test_routes.py -v`
+for a synthetic check of the planner, nested listing and unchanged copy.
+The test supplies arbitrary bytes and exercises no MRG interpretation.
+
 ## Rules from the US manual
 Pages as pictures: `01_extract/raw/virtua_fighter_4_evolution/manual/p00.jpg` to `p55.jpg` (picture number = page + 1). Complete move lists: Wolf p29-30, Aoi p43-44, Lei-Fei p45-46. It names no anti-air and gives no damage, frames or health number.
 

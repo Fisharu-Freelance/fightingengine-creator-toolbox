@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -45,6 +46,51 @@ class RouteTests(unittest.TestCase):
                 result = self.cli(1, "import", game, source)
                 reason = "source does not match" if kind == "unknown" else "no verified fighter"
                 self.assertIn(f"BLOCKED: {reason}", result)
+
+    def test_vf4_inventory_stops_at_opaque_files(self):
+        # Minimal fields consumed by vf4_disc, with two sectors before the inner ISO.
+        sector = 2048
+        image = bytearray(43 * sector)
+
+        def volume(base, entries):
+            descriptor = (base + 16) * sector
+            image[descriptor:descriptor + 7] = b"\x01CD001\x01"
+            struct.pack_into("<I4xI", image, descriptor + 158, 18, sector)
+            pos = (base + 18) * sector
+            for name, start, size in entries:
+                record = bytearray(33 + len(name) + (len(name) % 2 == 0))
+                record[0] = len(record)
+                struct.pack_into("<I4xI", record, 2, start, size)
+                record[32] = len(name)
+                record[33:33 + len(name)] = name
+                image[pos:pos + len(record)] = record
+                pos += len(record)
+
+        body, motion = b"\x00opaque\xff", b"test"
+        volume(0, [(b"VF4FILES.CVM;1", 20, 23 * sector)])
+        volume(22, [(b"CH_TEST.MRG_GZ;1", 19, len(body)),
+                    (b"MOTMRG_TEST.MRG;1", 20, len(motion))])
+        image[41 * sector:41 * sector + len(body)] = body
+        image[42 * sector:42 * sector + len(motion)] = motion
+        source = self.base / "sample.iso"
+        source.write_bytes(image)
+        game = "virtua_fighter_4_evolution"
+        plan = self.cli(1, "import", game, source)
+        for detail in ("[partial]", "SLUS-20616", "5749", ".MRG_GZ", "BLOCKED"):
+            self.assertIn(detail, plan)
+        self.assertEqual(list(self.base.iterdir()), [source])
+
+        reader = ROOT / "games" / game / "tools" / "vf4_disc.py"
+        listing = self.cli(0, source, "mrg", script=reader)
+        self.assertEqual([line.split() for line in listing.splitlines()], [
+            ["8", "/VF4FILES.CVM:/CH_TEST.MRG_GZ"],
+            ["4", "/VF4FILES.CVM:/MOTMRG_TEST.MRG"]])
+        out = self.base / "copy"
+        self.cli(0, source, "mrg_gz", "--to", out, script=reader)
+        copied = out / "VF4FILES.CVM" / "CH_TEST.MRG_GZ"
+        self.assertEqual([p for p in out.rglob("*") if p.is_file()], [copied])
+        self.assertEqual(copied.read_bytes(), body)
+        self.assertEqual(source.read_bytes(), image)
 
     def test_manual_only(self):
         source = self.base / "dummy (PS2) $test.ISO"
