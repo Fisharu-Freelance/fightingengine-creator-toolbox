@@ -4,7 +4,7 @@ Sources checked 2026-12-30. This is a source review. No game, emulator or export
 
 ## Which release?
 
-Use one arcade revision throughout. The [MAME CPS-3 driver](https://github.com/mamedev/mame/blob/master/src/mame/capcom/cps3.cpp) identifies `sfiii3nr1` as Japan 990512, NO CD. [Grouflon's training script](https://github.com/Grouflon/3rd_training_lua) targets Japan 990512 on Fightcade and keeps a separate data directory for that set. Do not mix observations with another revision, a console port or 4rd Strike. Record the local path, emulator version and fighter chosen by the owner. These are unknown.
+Use one arcade revision throughout. The [MAME CPS-3 driver](https://github.com/mamedev/mame/blob/master/src/mame/capcom/cps3.cpp) identifies `sfiii3nr1` as Japan 990512, NO CD. [Grouflon's training script](https://github.com/Grouflon/3rd_training_lua) targets Japan 990512 on Fightcade and keeps a separate data directory for that set. Do not mix observations with another revision, a console port or 4rd Strike. Record the local path, emulator version and fighter chosen by the owner. These are unknown. See [system mechanics](system_mechanics.md) for rule checks and the evidence still needed.
 
 ## What the tools read
 
