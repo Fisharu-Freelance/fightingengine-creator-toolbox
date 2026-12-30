@@ -1,0 +1,16 @@
+{
+  "id": "recovery",
+  "title": "Recovery",
+  "what": "Set recovery and stun per move.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "tekken_recovery.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses mechanics file key recovery."
+}

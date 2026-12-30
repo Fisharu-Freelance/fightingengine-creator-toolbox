@@ -1,0 +1,16 @@
+{
+  "id": "guard_button",
+  "title": "Guard button",
+  "what": "Use a button for timed guard.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "unknown",
+    "example": "alice"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses guard fields."
+}

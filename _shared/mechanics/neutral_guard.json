@@ -1,0 +1,16 @@
+{
+  "id": "neutral_guard",
+  "title": "Neutral guard",
+  "what": "Guard without a button.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "tekken_floor.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses guard logic."
+}

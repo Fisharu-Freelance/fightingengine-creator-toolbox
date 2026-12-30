@@ -1,0 +1,16 @@
+{
+  "id": "input_buffer",
+  "title": "Input buffer",
+  "what": "Accept early inputs after hits or blocks.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "tekken_input.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses mechanics file key input_buffer."
+}

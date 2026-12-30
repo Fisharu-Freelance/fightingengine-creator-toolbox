@@ -1,0 +1,16 @@
+{
+  "id": "tornado",
+  "title": "Tornado",
+  "what": "Allow one tornado per combo.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "tekken_bound.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses move tornado flag."
+}

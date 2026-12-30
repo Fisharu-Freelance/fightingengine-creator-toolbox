@@ -1,0 +1,16 @@
+{
+  "id": "wakeup",
+  "title": "Wakeup",
+  "what": "Choose how to get up.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "tekken_floor.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses clips and inputs."
+}

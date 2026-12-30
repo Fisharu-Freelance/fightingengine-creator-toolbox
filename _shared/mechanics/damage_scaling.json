@@ -1,0 +1,16 @@
+{
+  "id": "damage_scaling",
+  "title": "Damage scaling",
+  "what": "Scale damage during combos.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "tekken_damage.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses mechanics file key damage_scaling."
+}

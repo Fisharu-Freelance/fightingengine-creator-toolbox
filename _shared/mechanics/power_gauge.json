@@ -1,0 +1,52 @@
+{
+  "id": "power_gauge",
+  "title": "Power gauge",
+  "what": "Earn power by attacking or taking damage.",
+  "block": "power",
+  "defaults": {
+    "bars": 5,
+    "start": 3,
+    "dealt": 1.0,
+    "taken": 1.5,
+    "whiff": 3
+  },
+  "settings": [
+    {
+      "name": "bars",
+      "type": "integer",
+      "range": "unknown",
+      "meaning": "Capacity in bars"
+    },
+    {
+      "name": "start",
+      "type": "integer",
+      "range": "unknown",
+      "meaning": "Bars at round start"
+    },
+    {
+      "name": "dealt",
+      "type": "number",
+      "range": "unknown",
+      "meaning": "Hundredths of a bar per percent dealt"
+    },
+    {
+      "name": "taken",
+      "type": "number",
+      "range": "unknown",
+      "meaning": "Hundredths of a bar per percent lost"
+    },
+    {
+      "name": "whiff",
+      "type": "integer",
+      "range": "unknown",
+      "meaning": "Hundredths of a bar per attack started"
+    }
+  ],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "supers.py",
+    "example": "donald"
+  },
+  "state": "recipe setting"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "shot",
+  "title": "Shot",
+  "what": "Fire a projectile.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "shots.py",
+    "example": "donald"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses moves.csv shot column."
+}

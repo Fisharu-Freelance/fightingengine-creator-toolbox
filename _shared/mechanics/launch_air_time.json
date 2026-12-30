@@ -1,0 +1,16 @@
+{
+  "id": "launch_air_time",
+  "title": "Launch air time",
+  "what": "Set air time per launcher.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "tekken_launch.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses mechanics file key launch_air_time."
+}

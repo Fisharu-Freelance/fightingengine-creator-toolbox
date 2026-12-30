@@ -1,0 +1,16 @@
+{
+  "id": "resplat",
+  "title": "Resplat",
+  "what": "Allow a second wall splat.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "gen_fe.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses mechanics file key resplat."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "power_crush",
+  "title": "Power crush",
+  "what": "Absorb hits while attacking.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "tekken_defence.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses mechanics file key power_crush."
+}

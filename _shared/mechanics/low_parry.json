@@ -1,0 +1,16 @@
+{
+  "id": "low_parry",
+  "title": "Low parry",
+  "what": "Deflect low attacks.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "tekken_defence.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses mechanics file key low_parry."
+}

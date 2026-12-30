@@ -1,0 +1,16 @@
+{
+  "id": "splat_first",
+  "title": "Splat first",
+  "what": "Apply wall splat before tornado.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "gen_fe.py",
+    "example": "paul"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses move tornado flag."
+}

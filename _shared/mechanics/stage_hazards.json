@@ -1,0 +1,16 @@
+{
+  "id": "stage_hazards",
+  "title": "Stage hazards",
+  "what": "Add breakable walls and ledges.",
+  "block": null,
+  "defaults": null,
+  "settings": [],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "build_dojo.py",
+    "example": "unknown"
+  },
+  "state": "needs code",
+  "reason": "No sheet switch documented. Uses stage settings."
+}

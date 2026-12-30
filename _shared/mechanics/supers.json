@@ -1,0 +1,27 @@
+{
+  "id": "supers",
+  "title": "Super moves",
+  "what": "Spend power to perform special attacks.",
+  "block": "supers",
+  "defaults": {
+    "d,df,f,d,df,f+1": 1,
+    "air d,df,f,d,df,f+1": 1
+  },
+  "settings": [
+    {
+      "name": "supers",
+      "type": "object",
+      "range": "unknown",
+      "meaning": "Map move inputs to bar costs, prefix jump inputs with air and a space."
+    }
+  ],
+  "needs": [
+    "power"
+  ],
+  "conflicts": [],
+  "source": {
+    "tool": "supers.py",
+    "example": "donald"
+  },
+  "state": "recipe setting"
+}

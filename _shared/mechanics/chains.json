@@ -1,0 +1,41 @@
+{
+  "id": "chains",
+  "title": "Attack chains",
+  "what": "Link moves after a hit or block.",
+  "block": "chains",
+  "defaults": [
+    {
+      "from": [
+        "1",
+        "2",
+        "3"
+      ],
+      "up": true
+    },
+    {
+      "from": [
+        "1",
+        "2"
+      ],
+      "to": [
+        "d,df,f+1"
+      ],
+      "jump": true
+    }
+  ],
+  "settings": [
+    {
+      "name": "chains",
+      "type": "array",
+      "range": "unknown",
+      "meaning": "List source inputs under from and targets under to, or use up for later inputs."
+    }
+  ],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "build_character.py",
+    "example": "donald"
+  },
+  "state": "recipe setting"
+}

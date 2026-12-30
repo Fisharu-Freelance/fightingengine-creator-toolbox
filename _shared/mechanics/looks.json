@@ -1,0 +1,33 @@
+{
+  "id": "looks",
+  "title": "Projectile models",
+  "what": "Choose a model for each projectile.",
+  "block": "looks",
+  "defaults": {
+    "hamburger": {
+      "glb": "01_extract/raw/donald/props/hamburger.glb",
+      "spin": 8,
+      "moves": [
+        "d,df,f+3",
+        "b,db,d,df,f+4",
+        "air d,df,f+3",
+        "air d,df,f,d,df,f+2"
+      ]
+    }
+  },
+  "settings": [
+    {
+      "name": "looks",
+      "type": "object",
+      "range": "unknown",
+      "meaning": "Map names to glb, spin in degrees per frame and move inputs."
+    }
+  ],
+  "needs": [],
+  "conflicts": [],
+  "source": {
+    "tool": "build_character.py",
+    "example": "donald"
+  },
+  "state": "recipe setting"
+}
