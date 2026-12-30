@@ -36,6 +36,12 @@ class BlueprintTests(unittest.TestCase):
                    if p.is_dir() and not p.name.startswith(("_", "."))}
         self.assertEqual(set(self.index["games"]), folders)
 
+    def test_route_coverage(self):
+        for game, row in self.index["games"].items():
+            with self.subTest(game=game):
+                self.assertTrue((GAMES / game / "route.json").is_file())
+                self.assertIn(row["extraction_route"], {"EXTRACT.md", "format.md", "game.md"})
+
     def test_references(self):
         fields = {"entry", "platform_release", "source_format", "extraction_route",
                   "controls_rules", "move_data_mapping", "tests", "unknowns"}

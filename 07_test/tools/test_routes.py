@@ -28,7 +28,8 @@ class RouteTests(unittest.TestCase):
         listing = self.cli(0, "route").splitlines()
         self.assertEqual(listing, sorted(listing))
         self.assertIn("fighter_maker verified", listing)
-        self.assertIn("tekken7 unknown", listing)
+        for game in ("tekken3", "tekken7", "virtua_fighter_5"):
+            self.assertIn(f"{game} unknown", listing)
         self.assertNotIn("_template", " ".join(listing))
         self.assertIn("fm_extract.py", self.cli(0, "route", "fighter_maker"))
 
@@ -36,6 +37,8 @@ class RouteTests(unittest.TestCase):
         source = self.base / "sample.emo"
         source.write_bytes(b"synthetic")
         for game, scope, kind in (
+                ("tekken3", "Disc and model layout", "unknown"),
+                ("virtua_fighter_5", "Release and source format unknown", "unknown"),
                 ("tekken7", "Steve", "unknown"),
                 ("street_fighter_3_third_strike", "sfiii3nr1", "unknown"),
                 ("street_fighter_4", "Ultra Street Fighter IV", ".emo")):
