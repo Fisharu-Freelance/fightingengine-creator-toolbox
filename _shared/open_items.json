@@ -1,5 +1,5 @@
 {
- "_about": "Open items other people can take. Shown by `pipeline items`. Order inside a group = priority; Paul is the baseline and goes first. State: 29 December 2026, version QA 3.2. Before new fighters: the six we have, looking 100 % right (faces, hands, hair, clothes, everything they fight with visible). needs: nothing | engine (FightingEngine 0.1.0 and the QA package) | game: <name> (your own copy) | QA package. The owner removes an item when its pull request is merged. mac: yes | part: <what> = can be done on a Mac; no entry = needs Windows.",
+ "_about": "Open items other people can take. Shown by `pipeline items`. Order inside a group = priority; Paul is the baseline and goes first. State: 30 December 2026, version QA 3.2. Before new fighters: the six we have, looking 100 % right (faces, hands, hair, clothes, everything they fight with visible). needs: nothing | engine (FightingEngine 0.1.0 and the QA package) | game: <name> (your own copy) | QA package. The owner removes an item when its pull request is merged. mac: yes | part: <what> = can be done on a Mac; no entry = needs Windows.",
  "groups": [
   {
    "name": "Paul",
@@ -127,19 +127,6 @@
    "name": "Terry",
    "items": [
     {
-     "id": "T3",
-     "title": "Research: Terry's slow motion after some hits",
-     "needs": "nothing",
-     "size": "small",
-     "read": [
-      "games/kof_maximum_impact/system_mechanics.md",
-      "characters/terry/edit_list.md"
-     ],
-     "task": "The game slows down after some hits. The files don't tell which. Find out from guides or from your own recordings. An AI helper of the owner looks at this on 30 December 2026: ask in an issue before you start.",
-     "done": "List of the moves and the length in frames, with the source.",
-     "mac": "yes"
-    },
-    {
      "id": "T1",
      "title": "Terry: cap falls off, motion of hair and jacket",
      "needs": "game: KOF Maximum Impact",
@@ -182,20 +169,7 @@
      ],
      "task": "The apple bomb should explode when anyone hits it, as in the original.",
      "done": "A test in characters/donald/tests.txt that shows it, and the old Donald tests give the same results."
-    },
-    {
-     "id": "O3",
-     "title": "A picture for the explosion of Donald's apple",
-     "needs": "engine",
-     "size": "small",
-     "read": [
-      "characters/donald/edit_list.md",
-      "_shared/2d_style_moves.md"
-     ],
-     "task": "The explosion has no picture of its own. Draw or generate an ORIGINAL one with a script; no picture from a game.",
-     "done": "The script is in the pull request, the picture itself is not; tell in the text how it looks in the editor.",
-     "mac": "part: the script that draws the explosion; seeing it in the game needs Windows"
-     }
+    }
    ]
   },
   {
@@ -213,20 +187,6 @@
      "task": "Their hands don't move. Does the game store hand shapes, and where?",
      "done": "The finding in games/project_justice/, and a reader if there is something to read.",
      "mac": "part: find and read the hand shapes; seeing them in the engine needs Windows"
-    },
-    {
-     "id": "Z6",
-     "title": "Research: damage curve and health of Project Justice",
-     "needs": "nothing",
-     "size": "small",
-     "read": [
-      "characters/zaki/README.md",
-      "_shared/fairness/README.md",
-      "games/_template/system_mechanics.md"
-     ],
-     "task": "How does damage shrink during a combo, and how many hits knock out? Needed so that Zaki's and Akira's damage is no longer provisional. An AI helper of the owner looks at this on 30 December 2026: ask in an issue before you start.",
-     "done": "Numbers with a source for each, in games/project_justice/system_mechanics.md (new, from the template). Unknown stays 'unknown'.",
-     "mac": "yes"
     },
     {
      "id": "Z1",
@@ -354,19 +314,6 @@
      "done": "As agreed with the owner."
     },
     {
-     "id": "N1",
-     "title": "Virtua Fighter 4 Evolution: rules of the game",
-     "needs": "nothing",
-     "size": "medium",
-     "read": [
-      "games/virtua_fighter_4_evolution/format.md",
-      "games/_template/system_mechanics.md"
-     ],
-     "task": "Write system_mechanics.md for the game: guard, throw escapes, evade, health, combo rules, falling, getting up. All three fighters need it. An AI helper of the owner looks at this on 30 December 2026: ask in an issue before you start.",
-     "done": "Every rule with a number and a source; what is unknown says so.",
-     "mac": "yes"
-    },
-    {
      "id": "N2",
      "title": "Wolf",
      "needs": "game: Virtua Fighter 4 Evolution",
@@ -391,19 +338,6 @@
      "task": "After Wolf's readers.",
      "done": "Any finished step of the plan.",
      "mac": "part: the move table and what Wolf's readers give; the build needs Windows"
-    },
-    {
-     "id": "N4",
-     "title": "Lei-Fei",
-     "needs": "game: Virtua Fighter 4 Evolution",
-     "size": "large",
-     "read": [
-      "characters/lei_fei/plan.md",
-      "_shared/new_character.md"
-     ],
-     "task": "After Wolf's readers. A table of his stances helps already and needs no game.",
-     "done": "Any finished step of the plan.",
-     "mac": "part: the table of his stances (needs no game); the build needs Windows"
     },
     {
      "id": "N5",
@@ -466,20 +400,6 @@
      ],
      "task": "The owner picks the form: 3rd Strike's sprites or Street Fighter X Tekken's model.",
      "done": "Any finished step of the plan."
-    },
-    {
-     "id": "N10",
-     "title": "Research: tools and formats for a Street Fighter 4 and a 3rd Strike fighter",
-     "needs": "nothing",
-     "size": "medium",
-     "read": [
-      "games/CANDIDATES.md",
-      "games/street_fighter_4/game.md",
-      "games/street_fighter_3_third_strike/game.md"
-     ],
-     "task": "Which open tools read models or sprites, motions and move data, and from which release? Compare Ryu and Ken as first choice for Street Fighter 4. An AI helper of the owner looks at this on 30 December 2026: ask in an issue before you start.",
-     "done": "Both game.md files filled in: tool, licence, what it reads, what is missing, each with a link.",
-     "mac": "yes"
     }
    ]
   },
@@ -523,18 +443,6 @@
      "task": "The guides were read through once and repaired, and five fighters build in a copy without Paul's files. Nobody has yet gone the whole way on another computer: extract, Blender, build. Do it with one fighter exactly as the README says, and repair what is unclear or wrong.",
      "done": "The build ends with 'errors: 0' and the counts match the fighter's remake.md; every place where you got stuck is repaired in the guide.",
      "mac": "part: only the extraction, from the disc image to models, clips and tables"
-    },
-    {
-     "id": "Q4",
-     "title": "Tests for the submission check",
-     "needs": "nothing",
-     "size": "small",
-     "read": [
-      "07_test/tools/check_submission.py"
-     ],
-     "task": "Make harmless made-up files (motion-like numbers, a key-like string, a normal guide) and see that each is judged rightly. Report or repair gaps. Never use real game data. An AI helper of the owner looks at this on 30 December 2026: ask in an issue before you start.",
-     "done": "A small test script that runs with plain Python and passes; the check still accepts the whole repository.",
-     "mac": "yes"
     },
     {
      "id": "Q5",

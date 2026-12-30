@@ -11,7 +11,7 @@ Written 29 December 2026, after QA 3.2. Order of the work; what each item means 
 1. Everything the user finds in QA 3.2.
 2. ~~Throw breaks from the side, crouching and in the air~~ done 29 Dec (air throws were faulty, repaired in QA 3.2; look at them). Zaki's chain in the air: look at it.
 3. Paul: counter-hit d+1+2 into a second one; P4 trap after a tech; P2 Heat wall setup.
-4. Small ones: A2 Alice's last somersault hit, Z3 Tardy Counter damage, O2 + O3 Donald's apple, Z6 damage of Project Justice.
+4. Small ones: A2 Alice's last somersault hit, Z3 Tardy Counter damage, O2 Donald's apple.
 5. Combos that don't connect: A1 Alice, then Zaki and Akira (original routes), Q2.
 
 ## 2. QA 4: the six look right
@@ -33,7 +33,7 @@ A page to pick a new fighter's moves from clips, then one command for a rough pl
 Built by the other Claude (S1). Joins the package when his own list is done; he may come before or after QA 4.
 
 ## 4. Virtua Fighter 4 Evolution
-N1 rules of the game, N2 Wolf (one thin slice first), then N3 Aoi and N4 Lei-Fei with the same readers.
+~~N1 rules of the game~~ done; N2 Wolf (one thin slice first), then N3 Aoi and N4 Lei-Fei with the same readers. N4's stance table is in `characters/lei_fei/stances.md`; the character build still waits for Wolf's readers.
 
 ## 5. Later, the user picks
 N6 another Bloody Roar fighter (cheapest, the readers exist), N5 Steve, N10 research, then N7 Ryu or Ken, N8 a 3rd Strike fighter, N9 Hugo.
@@ -43,4 +43,12 @@ FightingEngine's license (1.0): games, match packs, characters and stages may be
 Choices when the time comes: (a) match pack on itch.io or GitHub Releases, (b) the same with an own page (GitHub Pages) for guide, pictures and news, (c) ask FightingEngine for permission to include the player. Decide first: original fighters and stages, or permission of the owners. Hosting doesn't solve the question of rights.
 
 ## In between, good for free Hermes models or helpers
-N1, N10, T3, Z6, Q4, J3, N4 (table of stances only): queued, run by themselves on 30 Dec 10:45 local time; Q3 answered 29 Dec, first repairs made. Check every result before use.
+~~N1, N10, T3, Z6, Q4, N4 (table of stances only)~~ completed and checked. J3 remains queued; Q3 was answered 29 Dec with first repairs made. Check every result before use.
+
+## Current high-priority state
+
+- **Paul:** P1 face work is the highest visual priority; P4, P2 and P3 are the next engine checks after the smoke baseline is stable. The full Paul regression has 597 unchanged results. The curated smoke CLI bug was fixed in `258b365`; the corrected smoke run is in progress.
+- **Alice:** A2 has a documented suspected string-table mismatch but still needs an engine/editor confirmation; A3 remains unresolved because the original wall-strength values are not available in the repository's extracted data.
+- **Terry:** T1 is documented as an unresolved `PlayerItemTaskProcCap` gap; T2 remains the next independent Terry implementation/research item.
+- **New characters:** N2 Wolf is the next VF4E build; N3 Aoi and the rest of Lei-Fei wait for the shared readers.
+- **Hands-on QA:** Q1 and Q5 require the user's editor testing and cannot be closed by simulator output alone.
