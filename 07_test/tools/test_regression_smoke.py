@@ -57,6 +57,10 @@ def test_paul_smoke_suites_preserve_metadata_and_only_select_paul():
     assert all(name.startswith("paul ") for name in selected)
 
 
+def test_long_character_suites_have_a_truncated_smoke_manifest():
+    assert regression.smoke_manifest_gaps() == {}
+
+
 if __name__ == "__main__":
     tests = [value for name, value in globals().items() if name.startswith("test_")]
     for test in tests:

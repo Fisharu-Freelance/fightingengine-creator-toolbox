@@ -3,6 +3,7 @@
     python regression.py            compare with 07_test/baseline.txt and print every line that changed (about ten minutes)
     python regression.py --only "dummy tech"     only the tests with that in their name
     python regression.py --smoke paul            run Paul's curated fast regression subset
+    python regression.py --smoke dummy           run Dummy's curated fast regression subset
     python regression.py --accept   store the last full run (last_run.txt) as the baseline without running it again; refused if Paul was rebuilt since
     python regression.py --save     store the current results as the new baseline, after checking the changes are intended
 
@@ -514,27 +515,87 @@ PAUL_SMOKE = (
     "paul rage chip in Rage",
 )
 
+DUMMY_SMOKE = (
+    "dummy drill 1", "dummy drill 3 parried", "dummy drill 1 armour",
+    "dummy drill 6 broken", "dummy drill 6 up again", "dummy drill 7 walking",
+    "dummy drill 8 punished", "dummy drill 10 v 4", "dummy drill 11 v uf+2",
+    "dummy drill 12 off", "dummy floor none", "dummy floor 3", "dummy floor u",
+    "dummy floor u,3", "dummy floor f+3", "dummy floor b+4", "dummy floor hold d",
+    "dummy tech u", "dummy tech f", "dummy tech b", "dummy face down 3",
+    "dummy face down tech u", "dummy 1", "dummy 1 v walking", "dummy 1,2",
+    "dummy 1,2,1 v walking", "dummy 1,2,4", "dummy 2 v walking", "dummy 3",
+    "dummy 3 v walking", "dummy 4", "dummy 4 v walking", "dummy df+1",
+    "dummy df+1 v walking", "dummy df+2", "dummy f+2 v walking", "dummy d+3",
+    "dummy d+3 v walking", "dummy d+4", "dummy d+4 v walking", "dummy db+4",
+    "dummy df+4 v walking", "dummy b+4", "dummy b+4 v walking", "dummy uf+4",
+    "dummy uf+4 v walking", "dummy ws4", "dummy ws4 v walking", "dummy 1+3",
+    "dummy 1+3 v walking", "dummy 2+4",
+)
+
 
 def paul_smoke_cases():
     """Stable, representative Paul cases for fast post-edit verification."""
     return list(PAUL_SMOKE)
 
 
-def paul_smoke_suites():
+def dummy_smoke_cases():
+    """Stable, representative Dummy cases for fast post-edit verification."""
+    return list(DUMMY_SMOKE)
+
+
+def smoke_cases(character):
+    manifests = {"paul": PAUL_SMOKE, "dummy": DUMMY_SMOKE}
+    try:
+        return list(manifests[character])
+    except KeyError:
+        raise ValueError("unknown smoke character: " + character) from None
+
+
+def smoke_suites(character):
     """Return the smoke cases with the original opponent and stage metadata."""
+    manifest = smoke_cases(character)
     catalog = {}
     for tests, half, who, *cage in suites():
         for name, inputs in tests.items():
             catalog[name] = ({name: inputs}, half, who, *cage)
-    missing = [name for name in PAUL_SMOKE if name not in catalog]
+    missing = [name for name in manifest if name not in catalog]
     if missing:
-        raise KeyError("Paul smoke cases missing from suites: " + ", ".join(missing))
-    return [catalog[name] for name in PAUL_SMOKE]
+        raise KeyError(character.title() + " smoke cases missing from suites: " + ", ".join(missing))
+    return [catalog[name] for name in manifest]
 
 
-def report(only="", smoke=False):
+def paul_smoke_suites():
+    return smoke_suites("paul")
+
+
+def dummy_smoke_suites():
+    return smoke_suites("dummy")
+
+
+def character_case_counts():
+    """Count generated cases by character name for smoke-suite enforcement."""
+    counts = {}
+    for tests, *_ in suites():
+        for name in tests:
+            character = name.split(" ", 1)[0]
+            counts[character] = counts.get(character, 0) + 1
+    return counts
+
+
+def smoke_manifest_gaps():
+    """Return characters needing a smoke manifest under the Paul-size rule."""
+    manifests = {"paul": paul_smoke_cases(), "dummy": dummy_smoke_cases()}
+    limit = len(PAUL_SMOKE)
+    return {
+        character: count
+        for character, count in character_case_counts().items()
+        if count > limit and character not in manifests
+    }
+
+
+def report(only="", smoke=""):
     lines = []
-    source = paul_smoke_suites() if smoke else [*suites(), *own_lists()]
+    source = smoke_suites(smoke) if smoke else [*suites(), *own_lists()]
     todo = [({k: v for k, v in t.items() if only in k}, half, who, *cage) for t, half, who, *cage in source]
     todo = [x for x in todo if x[0]]
     with ThreadPoolExecutor(3) as ex:                               # three suites at once; simulate.py limits the engine processes to what fits in memory
@@ -552,8 +613,8 @@ if __name__ == "__main__":
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else ""
     smoke = "--smoke" in sys.argv
     smoke_name = sys.argv[sys.argv.index("--smoke") + 1] if smoke and sys.argv.index("--smoke") + 1 < len(sys.argv) else ""
-    if smoke and smoke_name != "paul":
-        raise SystemExit("--smoke accepts only: paul")
+    if smoke and smoke_name not in ("paul", "dummy"):
+        raise SystemExit("--smoke accepts only: paul or dummy")
     if smoke and only:
         raise SystemExit("--smoke cannot be combined with --only")
     stray = [x for x in sys.argv[1:] if x not in ("--only", "--smoke", "--save", "--accept", "--anyway") and x not in (only, smoke_name)]
@@ -583,7 +644,7 @@ if __name__ == "__main__":
         raise SystemExit
     old = open(BASE, encoding="utf-8").read().splitlines()
     if smoke:
-        smoke_names = set(paul_smoke_cases())
+        smoke_names = set(smoke_cases(smoke_name))
         old = [x for x in old if x.split(" | ")[0] in smoke_names]
     else:
         old = [x for x in old if only in x.split(" | ")[0]]
