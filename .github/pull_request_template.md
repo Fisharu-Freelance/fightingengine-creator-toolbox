@@ -7,6 +7,13 @@
 - [ ] Documentation
 - [ ] Character/stage used as a test or plug-and-play reference
 
+## Promotion
+
+- Target branch: `dev` / `qa` / `main`
+- [ ] New work targets `dev`
+- [ ] Release candidate targets `qa`
+- [ ] Tested QA candidate targets `main`
+
 ## Summary
 
 ## Creator Toolbox impact
