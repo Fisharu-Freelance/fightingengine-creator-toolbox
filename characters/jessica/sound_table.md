@@ -16,6 +16,9 @@
 | swing | [Swing fist heavy](https://riclmbr.itch.io/melee-combat-sound-effects-pack-100-sword-punch-impact-sfx) | Riclmbr | CC0 |
 | KO | [Body fall ground](https://riclmbr.itch.io/melee-combat-sound-effects-pack-100-sword-punch-impact-sfx) | Riclmbr | CC0 |
 
-Volonda's recording counts once. For Jessica's adult voice, audition the woman's attack cries for shouts, the reactions to blows for hurt and the jubilation for a win. The page identifies the voice as a woman and gives no performer age. For a KO, time the body fall to ground contact.
+## Source check, 30 December 2026
 
-Riclmbr lists each effect in a paid pack. The pack page specifies CC0 1.0 and Freesound lists Creative Commons 0. Selections are based on those pages. No audio was downloaded or auditioned.
+All 13 candidates use CC0 under [the sound sourcing rule](plan.md#4-where-everything-comes-from). None relies on another licence or written consent. No audio was downloaded or auditioned.
+
+- **Volonda (1 recording).** Freesound displays “Creative Commons 0” beneath the comments. The description mentions giving and taking blows, supporting shout and hurt. The “jubilation” tag suggests a possible win cry. Audition all three uses for Jessica's adult voice. The page gives no performer age.
+- **Riclmbr (12 effects).** The paid pack's licence heading specifies CC0 1.0 for the pack. Its “Blunt & Punches” list names all three light hits, five heavy hits and the KO ground impact. “Swings & Whooshes” names all three swings. Time the KO effect to ground contact.
