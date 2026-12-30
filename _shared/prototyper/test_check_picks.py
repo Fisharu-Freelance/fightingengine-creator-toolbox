@@ -26,10 +26,13 @@ class PickCheck(unittest.TestCase):
         self.path = self.sample / "jessica" / "prototype.json"
         self.saved = json.loads(self.path.read_bytes())
 
-    def check(self, success=True):
-        result = subprocess.run([sys.executable, "pipeline.py", "prototype", "jessica", "check"],
+    def check(self, success=True, mode="check"):
+        result = subprocess.run([sys.executable, "pipeline.py", "prototype", "jessica", mode],
                                 cwd=self.root, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0 if success else 1, result)
+        if mode == "handoff":
+            self.assertNotIn("Static pick check passed", result.stdout)
+            self.assertNotIn("{", result.stdout)
         self.stderr = result.stderr
         return result.stdout if success else result.stderr
 
@@ -42,6 +45,30 @@ class PickCheck(unittest.TestCase):
         jab = next(c for c in index["clips"] if c["id"] == "testa/Jab")
         jab.update(fields)
         path.write_text(json.dumps(index))
+
+    def test_handoff_sample(self):
+        before = {p: p.read_bytes() for p in self.sample.rglob("*") if p.is_file()}
+        report = self.check(False, "handoff")
+        self.assertEqual(report, self.check(False, "handoff"))
+        self.assertEqual(before, {p: p.read_bytes() for p in self.sample.rglob("*") if p.is_file()})
+        self.assertFalse((self.root / "characters").exists())
+        self.assertIn("air_lp (testa/AirPA): unknown source input", report)
+        self.assertIn("super (testa/Final): unknown damage_percent", report)
+        self.assertIn("17 selected", report)
+
+    def test_complete_index_timing_and_source_input_do_not_authorize_generation(self):
+        self.saved["picks"] = {"stand_lp": self.saved["picks"]["stand_lp"]}
+        self.path.write_text(json.dumps(self.saved))
+        report = self.check(False, "handoff")
+        self.assertNotIn("unknown", report)
+        for gap in ("motion files", "skeleton", "bone or boxes", "active windows", "target input"):
+            self.assertIn(gap, report)
+        self.change_jab(hit_end=None, input=" ")
+        report = self.check(False, "handoff")
+        self.assertIn("unknown hit_end", report)
+        self.assertIn("unknown source input", report)
+        self.change_jab(hit_end=0)
+        self.assertIn("positive integer", self.check(False, "handoff"))
 
     def test_source_errors_before_tuning(self):
         self.saved["picks"]["stand_lp"]["tune"] = {"hit_frame": 5, "damage_percent": 3}

@@ -19,6 +19,7 @@
     pipeline dummy                    builds a training dummy that needs no game files: Projects/TrainingDummy, with defence drills
     pipeline prototype <name>         starts the local move picker and prints its save location
     pipeline prototype <name> check   resolves saved picks against the active index without building
+    pipeline prototype <name> handoff reports blockers for recipe and move generation
     pipeline backup                   second copy of the whole project on another drive (--to FOLDER the first time, --check, --hook CLONE)
     pipeline checklist                opens the test checklists; every mark is saved in characters/<name>/test_results.json
     pipeline fresh-check              checks files for the no-game run (_shared/fresh_user_no_assets_test.md)
@@ -90,8 +91,8 @@ def fresh_check():
 
 def prototype(a):
     """Open or check picks using the local index when available, otherwise the sample."""
-    if not a or a[1:] not in ([], ["check"]) or not re.fullmatch(r"[a-z][a-z0-9_]{0,39}", a[0]):
-        raise SystemExit("use: pipeline prototype <name> [check] (small letters, digits and _; 1-40 characters)")
+    if not a or a[1:] not in ([], ["check"], ["handoff"]) or not re.fullmatch(r"[a-z][a-z0-9_]{0,39}", a[0]):
+        raise SystemExit("use: pipeline prototype <name> [check|handoff] (small letters, digits and _; 1-40 characters)")
     name = a[0]
     real = os.path.join(PIPE, "01_extract", "raw", "prototyper")
     sample = os.path.join(PIPE, "_shared", "prototyper", "sample")
@@ -99,7 +100,7 @@ def prototype(a):
     print("Picker data:", os.path.relpath(work, PIPE), flush=True)
     if len(a) == 2:
         script = os.path.join(PIPE, "_shared", "prototyper", "check_picks.py")
-        return subprocess.run([sys.executable, script, work, name]).returncode
+        return subprocess.run([sys.executable, script, work, name, a[1]]).returncode
     os.makedirs(os.path.join(work, name), exist_ok=True)
     print("Save location:", os.path.relpath(os.path.join(work, name, "prototype.json"), PIPE))
     return subprocess.run([sys.executable, os.path.join(PIPE, "_shared", "prototyper", "picker_server.py"), work]).returncode

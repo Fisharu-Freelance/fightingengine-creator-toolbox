@@ -40,7 +40,7 @@ def check_source(slot, clip, tune):
     return notes
 
 
-def resolve(work, name, notes=None):
+def resolve(work, name, notes=None, *, handoff=False):
     slots = read_json(Path(__file__).with_name("slots.json"))
     saved = read_json(work / name / "prototype.json")
     index = read_json(work / "clips.json")
@@ -60,6 +60,7 @@ def resolve(work, name, notes=None):
     if saved["name"] != name:
         raise ValueError(f"Saved name must match {name}.")
     rows = []
+    blockers = []
     for slot in slots["slots"]:
         key = slot["id"]
         pick = saved["picks"].get(key)
@@ -67,22 +68,39 @@ def resolve(work, name, notes=None):
             continue
         clip = clips[pick["clip"]]
         issues = check_source(key, clip, pick["tune"])
-        if notes is not None:
+        if handoff:
+            source_input = clip.get("input")
+            if not isinstance(source_input, str) or not source_input.strip():
+                issues.append(f"{key} ({clip['id']}): unknown source input.")
+            blockers.extend(issues)
+        elif notes is not None:
             notes.extend(issues)
         values = {field: clip.get(field) for field in ("hit_frame", "damage_percent")}
         values.update(pick["tune"])
         rows.append({"slot": key, "clip": clip["id"], **values})
     if not rows:
         raise ValueError("Select at least one move before checking picks.")
+    if handoff:
+        # Format 1 has no verified join from picks to generator inputs.
+        # Unknown JSON extensions cannot establish these bindings.
+        blockers.extend([
+            f"Handoff blocked for {len(rows)} selected slot(s). Format 1 lacks:",
+            "  local motion files bound to clip IDs (recipe clips)",
+            "  a compatible recipe skeleton",
+            "  hit geometry (bone or boxes) and individual active windows",
+            "  target input mappings for slots",
+        ])
+        raise ValueError("\n".join(blockers))
     return rows
 
 
 if __name__ == "__main__":
+    handoff = sys.argv[3:] == ["handoff"]
+    notes = []
     try:
-        notes = []
-        rows = resolve(Path(sys.argv[1]), sys.argv[2], notes)
+        rows = resolve(Path(sys.argv[1]), sys.argv[2], notes, handoff=handoff)
     except (OSError, ValueError) as error:
-        sys.exit(f"Static pick check failed: {error}")
+        sys.exit(str(error) if handoff else f"Static pick check failed: {error}")
     for note in notes:
         print("Move handoff:", note, file=sys.stderr)
     for row in rows:
