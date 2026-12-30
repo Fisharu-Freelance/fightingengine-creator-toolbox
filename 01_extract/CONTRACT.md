@@ -29,7 +29,6 @@ Never write into the game's folder. Extraction may use user-supplied access or d
 **Outputs:** `raw/<game>/<name>/` with `manifest.json` and `missing.md` (local only).
 
 **Check:** body mesh, skeleton, animations, textures and sound are present, or `game.md` says where else they come from.
-
 ## Practice without game files
 From the repository root, run `python -B -m unittest discover -s 07_test/unit -p test_glb_import.py -v`.
 The `test_intake_to_spec` example writes intake notes, a three-joint rig, a motion and one CSV move
@@ -39,3 +38,46 @@ in a temporary folder. It checks two manifest runs, normalizes the motion and ch
 Expect missing animation, texture and audio warnings in the temporary report. The manifest counts
 both GLBs as meshes and the CSV as other. The motion is inside a GLB, and the example omits
 geometry, textures and sound. It stops before Blender or editor import.
+
+## Optional checkpoints for stages 1 through 3
+
+From the repository root, after the local export, run this example twice.
+The second run verifies both reports and skips the command if everything matches.
+
+```powershell
+python 01_extract/checkpoint.py extract --input raw/demo/fighter --input 01_extract/build_manifest.py --output raw/demo/fighter/manifest.json --output raw/demo/fighter/missing.md -- python 01_extract/build_manifest.py raw/demo/fighter
+```
+
+Use only files you have permission to process and trusted local commands.
+Keep exports, reports, checkpoints and access material private. Never write into
+the installed game or put secrets in command arguments. The wrapper stores
+aggregate SHA-256 fingerprints, counts, sizes and status, without file contents,
+file names, command text or captured logs. Child commands still print normally.
+
+- Choose extract, normalize or spec. Repeat --input for every dependency,
+  including scripts, helper modules, configuration and upstream results.
+  Repeat --output for every required result. A declared output inside an input
+  tree is excluded from that input. Use separate source and destination files.
+  Keep caches and unrelated files outside scanned trees. Use ordinary local
+  files and folders without links.
+- Run sequentially in contract order and stop on any failure. Use one writer
+  and one command per stage per working directory. For multiple passes editing
+  the same spec, wrap a driver that runs all passes and propagates errors.
+  Each .checkpoints/<stage>.json holds only the latest attempt for that stage.
+  Switching fighters in the same directory can cause extra runs.
+- Resume by repeating the sequence from the beginning. Only a complete record
+  matching command, inputs and outputs skips work. Use --force before the
+  separator after environment or external data changes. A failed record gives
+  the phase and, for a nonzero command, exit code. A running record may mean an
+  interruption. Ensure the old process has stopped before retrying.
+- Commands must safely regenerate their outputs and fail on incomplete work.
+  Inspect and move aside partial results before retrying if necessary. The
+  wrapper neither rolls back writes nor detects a successful command leaving
+  stale files. Still review missing.md and each contract's checks.
+
+**By hand** run the command after -- directly. Keep a private checklist of
+the command version, input and output paths, sizes and SHA-256 values
+(Get-FileHash for each file, including files in subfolders). Mark running
+before starting, failed on errors and complete only after a zero exit,
+unchanged inputs and verified outputs. Repeat in order, skipping only matching
+complete entries. If unsure, regenerate from the last known good inputs.
