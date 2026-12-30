@@ -53,6 +53,19 @@ for the template. Append `"$HOME/JessicaAssets/sources.csv"` for a private ledge
 This checks structure only. Manually match each file to its evidence and hashes.
 Missing, rejected, pending or mismatched files stay out of the build.
 
+To check coverage for CT-009 and CT-010 independently, run these from the root.
+
+```powershell
+python -B characters/jessica/test_assets.py "$HOME/JessicaAssets/sources.csv" --require-reviewed motion
+python -B characters/jessica/test_assets.py "$HOME/JessicaAssets/sources.csv" --require-reviewed audio
+```
+
+Use `--require-reviewed all` for both. The checker validates the whole ledger
+first (exit 2 on invalid input). It then lists missing, pending and rejected
+targets in the selected scope (exit 1 if any remain). Exit 0 means every
+selected target has a structurally valid reviewed row. The checker reads no
+media or evidence. Candidate tables alone never count as records.
+
 ## CT-009 handoff
 
 In Blender select the verified action, identify the source rest pose and map
