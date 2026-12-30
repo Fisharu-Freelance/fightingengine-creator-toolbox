@@ -76,3 +76,5 @@ CT-003/CT-004 now validates all 11 Training Dummy editor checklist rows against 
 CT-006 now also has explicit blocked route cards for Tekken 3 and Virtua Fighter 5. Both routes accept no source input and have no extraction steps because their reader/format evidence is missing; route coverage tests enforce that they remain visibly blocked.
 
 CT-012 now has an offline consistency test for all 15 recorded mirror entries across Paul, Donald, Zaki, and Powered Akira. It verifies each route reference, input string, positive minimum hit count, finite damage, and recorded hit minimum. It does not independently prove simulator replay or editor behavior.
+
+CT-007 now has an offline validator for HTML checklist row identities, required fields, saved evidence states, and explicit unverified output. It correctly fails Paul’s checklist because of duplicate `O9` and an undisplayed `AA1` row; the other five checklists pass structural validation. Editor testing remains `NOT RUN`.

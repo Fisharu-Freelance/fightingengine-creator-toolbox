@@ -115,6 +115,7 @@ Simple project tracker. Keep one row per task.
 | DONE-041 | Training Dummy editor checklist validator | Added deterministic validation for all 11 CT-003/CT-004 checklist rows against the free drill manifest, including names, numbering, duplicates, instructions, and result fields; editor verification remains pending |
 | DONE-042 | Remaining blueprint route boundaries | Added explicit blocked route cards and coverage tests for Tekken 3 and Virtua Fighter 5; neither game has a verified extraction route |
 | DONE-043 | Combo mirror-result consistency test | Added offline validation for all 15 Paul, Donald, Zaki, and Powered Akira mirror entries against their existing combo schema, minimum hits, and finite damage values; simulator/editor evidence remains limited as documented |
+| DONE-044 | Editor checklist evidence validator | Added offline validation for checklist row identities, required fields, saved evidence states, and explicit `NOT RUN`/unverified output; Paul still fails with duplicate `O9` and undisplayed `AA1`, while the other five checklists pass |
 
 ## How to update
 
