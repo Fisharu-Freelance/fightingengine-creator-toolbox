@@ -3,7 +3,8 @@
 [assets.json](assets.json) lists proposed local filenames under motion/ and
 audio/. Motion values are UAL1 search hints from [the clip table](clip_table.md).
 Null means no selected candidate. Audio values are briefs for an adult woman
-performer and original effects. No audio source, author or license is known.
+performer and original effects. The [sound table](sound_table.md) lists 13
+candidates with source and licence notes. None is assigned to a reviewed slot.
 No slot has verified rights. The header-only [sources.csv](sources.csv) records
 zero files. Neither file changes [CT-008](build.py).
 
@@ -65,6 +66,12 @@ first (exit 2 on invalid input). It then lists missing, pending and rejected
 targets in the selected scope (exit 1 if any remain). Exit 0 means every
 selected target has a structurally valid reviewed row. The checker reads no
 media or evidence. Candidate tables alone never count as records.
+
+For a repeatable STATIC check, run `python -B characters/jessica/test_provenance.py`.
+The header-only template passes format validation but fails coverage for all
+9 motion and 12 audio slots. A reviewed field containing only a placeholder
+such as `N/A`, `pending` or `-` fails validation. Explain any inapplicable
+consent requirement in the rights field. Record the LEGAL decision separately.
 
 ## CT-009 handoff
 

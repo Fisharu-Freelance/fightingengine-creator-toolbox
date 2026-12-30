@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 
 HERE = Path(__file__).resolve().parent
+PLACEHOLDERS = {"", "unknown", "null", "tbd", "n/a", "none", "pending", "todo", "-", "?"}
 FIELDS = ("target,status,source,author,original,source_sha256,license,evidence,"
           "reviewed_on,reviewer,rights,changes,target_sha256").split(",")
 SLOTS = {
@@ -55,7 +56,7 @@ def check(ledger, require_reviewed=None):
             if row["status"] != "reviewed" or row["license"] not in ("CC0-1.0", "public-domain"):
                 raise ValueError(f"bad status or license for {target}")
             missing = [key for key, value in row.items()
-                       if value.strip().lower() in ("", "unknown", "null", "tbd")]
+                       if value.strip().lower() in PLACEHOLDERS]
             if missing:
                 raise ValueError(f"incomplete review for {target}: {', '.join(missing)}")
             date.fromisoformat(row["reviewed_on"])
