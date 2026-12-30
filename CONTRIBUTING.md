@@ -1,32 +1,63 @@
-# Send test results or changes
+# Contributing to the Creator Toolbox
 
-You need a free GitHub account, [Git](https://git-scm.com) and [GitHub's program gh](https://cli.github.com). With Claude Code, say "send my results" and it does the rest, asking you before anything is sent.
-**A pull request is public from the first second, and closing it doesn't delete it.** So never send game files, built fighters, models, sounds or pictures from a game. The command below refuses them before anything leaves your computer.
+This repository is public so people can test the Creator Toolbox, report gaps, improve Game Blueprints, and contribute safe changes. The roster is a functional test suite and plug-and-play reference set; the main product is the workflow and tools.
 
-## Test results from a QA package
-Open PowerShell in the package's folder:
+## Choose the right contribution
+
+- **Manual QA result:** use the `Manual QA result` issue form. Include the commit or QA package, environment, exact test scope, and pass/fail/blocked result.
+- **Bug:** use the `Bug report` issue form. Include exact reproduction steps and evidence.
+- **Game Blueprint gap:** open an issue describing the game, rule, source, and missing implementation mapping before adding a guess.
+- **Documentation or tool change:** make a small pull request for one subject.
+
+Do not upload game files, extracted assets, engine files, generated projects, credentials, or personal data. Public pull requests remain visible after they close.
+
+## Public tester workflow
+
+1. Fork `fisharu/fightingengine-character-pipeline-v1`, or clone it if you only need to test.
+2. Download the current QA package when testing the roster. Use the package's `START_HERE.html`.
+3. For the no-assets/no-AI workflow, start with `README.md`, `_shared/by_hand.md`, and `_shared/fresh_user_no_assets_test.md` only.
+4. Record the exact commit/package version and environment.
+5. Submit manual results through the issue form. Do not claim editor success from simulator output.
+
+## Contributor workflow
+
 ```powershell
-.\Send results.cmd YourName
+git clone https://github.com/fisharu/fightingengine-character-pipeline-v1.git
+git checkout -b docs/short-description
+# edit one subject
+git diff --check
+python 07_test/tools/test_check_submission.py
+python 07_test/tools/test_regression_smoke.py
+git add <explicit-files>
+git commit -m "docs: describe <subject>"
+git push -u origin HEAD
 ```
-It shows what would be sent. Everybody can see the name; it needn't be your real one. If the list is right:
-```powershell
-.\Send results.cmd YourName --send
-```
-The first time you must sign in once: `gh auth login`. No account? Send the owner your marks and notes in a message instead.
 
-## Take an open item, with or without an AI assistant
-`.\pipeline items` lists them. How to let your Claude do one: [CONTRIBUTE_WITH_CLAUDE.md](CONTRIBUTE_WITH_CLAUDE.md).
+Open a pull request against `main`. The PR must state:
 
-## Changed scripts or guides
-In your clone of this repository:
-```powershell
-.\pipeline submit changes "What you changed"
-```
-Then the same with `--send` at the end. It makes a copy (fork) of the project in your account when you have no write access, one clean commit without your private email address, and the pull request.
+- what changed and why;
+- what was tested and whether it was simulator-only, editor-tested, or documentation-only;
+- which Game Blueprint, character, or Creator Toolbox workflow it affects;
+- whether any manual testing remains;
+- that no prohibited assets or private data are included.
 
-- Small and one subject at a time. Say what you tested; the full regression runs on the owner's computer before merging.
-- Change sources, not built projects: [AGENTS.md](AGENTS.md) shows what is where. New symptoms go into [KNOWLEDGE.md](KNOWLEDGE.md).
-- `.github/`, pictures and files over 300 KB: ask the owner in an issue.
+Contributors do not push directly to `main`. Maintainers review the diff, check the automated checks, confirm the file-safety check, and merge only after the evidence is sufficient.
 
-## What happens then
-GitHub checks the files again; for your first pull request the owner may have to start that. Then the owner reads it, asks or merges. Nothing changes before that.
+## Maintainer workflow
+
+- Triage issues with `bug`, `qa`, `blueprint`, `creator-toolbox`, and `needs-triage` labels.
+- Move accepted work into a small issue with a clear acceptance condition.
+- Ask contributors to use branches and pull requests; do not merge unrelated subjects together.
+- Run the editor/manual checks on the maintainer's machine for anything that changes behavior, visuals, sounds, controls, or stages.
+- Keep `main` releasable. Heavy engine regression and editor QA stay outside GitHub Actions unless a runner can verify them honestly.
+- Record unresolved behavior in `KNOWLEDGE.md`, the relevant Game Blueprint, or the character `edit_list.md`; never fill a gap with an unsupported guess.
+
+## Organization access
+
+The project can be administered through the `Fisharu-Freelance` GitHub organization. Give people the lowest access they need:
+
+- public testers: no repository write access; issues and pull requests are enough;
+- recurring contributors: organization member or repository collaborator with `write` only after they have a clear contribution role;
+- maintainers: organization `maintain` or `admin` only for people managing releases/settings.
+
+Invitations and access changes are made by the organization owner, not by a pull request. Re-check membership and repository permissions after every change.

@@ -1,0 +1,39 @@
+name: creator-toolbox-checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  creator-toolbox-checks:
+    name: Creator Toolbox checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check Python syntax
+        run: |
+          python3 -m py_compile 07_test/tools/regression.py
+          python3 -m py_compile 07_test/tools/test_regression_smoke.py
+          python3 -m py_compile 07_test/tools/test_check_submission.py
+
+      - name: Run policy tests
+        run: |
+          python3 07_test/tools/test_regression_smoke.py
+          python3 07_test/tools/test_check_submission.py
+
+      - name: Check documentation links and whitespace
+        run: |
+          git diff --check "${{ github.event.before }}" "${{ github.sha }}" || git diff --check
+
+      - name: State coverage boundary
+        run: |
+          echo "This job checks Python policy tests, syntax, and whitespace."
+          echo "It does not replace Blender, FightingEngine editor, GPU, or manual QA testing."

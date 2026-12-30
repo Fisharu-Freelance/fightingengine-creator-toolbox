@@ -1,7 +1,33 @@
-**What is this?** (test results / a fix / a guide)
+## Change type
 
-**What did you see or change?**
+- [ ] Manual QA result
+- [ ] Bug fix
+- [ ] Creator Toolbox tool
+- [ ] Game Blueprint
+- [ ] Documentation
+- [ ] Character/stage used as a test or plug-and-play reference
 
-**How was it tested?** (simulator, editor, match pack, not at all)
+## Summary
 
-- [ ] No game files, built fighters, engine files or personal data in here. Everybody can read a pull request, also after it is closed.
+## Creator Toolbox impact
+
+Which workflow does this improve? Fresh user, no-AI, no-assets, Game Blueprint, Training Dummy, editor QA, prototyper, UI customization, or plug-and-play character import.
+
+## Testing
+
+- Commands/checks:
+- Simulator result:
+- Editor/manual result:
+- Environment/package/commit:
+- Manual testing still required:
+
+## Files and safety
+
+- [ ] No game files, extracted assets, built fighters, engine files, credentials, or personal data are included.
+- [ ] Generated projects and temporary outputs are excluded.
+- [ ] The change is limited to one subject.
+- [ ] Unknown game behavior is marked `unknown` rather than guessed.
+
+## Reviewer notes
+
+<!-- Call out any Game Blueprint sections, manual QA evidence, or migration steps a reviewer must inspect. -->
