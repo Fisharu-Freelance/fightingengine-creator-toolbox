@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "output_stages": [
+    "01_extract/CONTRACT.md",
+    "02_normalize/CONTRACT.md",
+    "03_spec/CONTRACT.md",
+    "04_blender/CONTRACT.md",
+    "05_generate/CONTRACT.md",
+    "06_mechanics/CONTRACT.md",
+    "07_test/CONTRACT.md"
+  ],
+  "provenance_boundary": "_shared/game_blueprints.md#provenance-boundary",
+  "games": {
+    "bloody_roar_extreme": {
+      "entry": "game.md",
+      "platform_release": "game.md",
+      "source_format": "game.md",
+      "extraction_route": "EXTRACT.md",
+      "controls_rules": "system_mechanics.md",
+      "move_data_mapping": "system_mechanics.md",
+      "tests": "system_mechanics.md",
+      "unknowns": "system_mechanics.md"
+    },
+    "fighter_maker": {
+      "entry": "game.md",
+      "platform_release": "game.md",
+      "source_format": "game.md",
+      "extraction_route": "EXTRACT.md",
+      "controls_rules": "system_mechanics.md",
+      "move_data_mapping": "system_mechanics.md",
+      "tests": "system_mechanics.md",
+      "unknowns": "system_mechanics.md"
+    },
+    "kof_maximum_impact": {
+      "entry": "game.md",
+      "platform_release": "game.md",
+      "source_format": "game.md",
+      "extraction_route": "EXTRACT.md",
+      "controls_rules": "system_mechanics.md",
+      "move_data_mapping": "system_mechanics.md",
+      "tests": "system_mechanics.md",
+      "unknowns": "system_mechanics.md"
+    },
+    "mugen": {
+      "entry": "format.md",
+      "platform_release": "unknown",
+      "source_format": "format.md",
+      "extraction_route": "format.md",
+      "controls_rules": "format.md",
+      "move_data_mapping": "format.md",
+      "tests": "unknown",
+      "unknowns": "format.md"
+    },
+    "project_justice": {
+      "entry": "format.md",
+      "platform_release": "format.md",
+      "source_format": "format.md",
+      "extraction_route": "format.md",
+      "controls_rules": "system_mechanics.md",
+      "move_data_mapping": "format.md",
+      "tests": "system_mechanics.md",
+      "unknowns": "system_mechanics.md"
+    },
+    "street_fighter_3_third_strike": {
+      "entry": "game.md",
+      "platform_release": "game.md",
+      "source_format": "game.md",
+      "extraction_route": "game.md",
+      "controls_rules": "system_mechanics.md",
+      "move_data_mapping": "system_mechanics.md",
+      "tests": "system_mechanics.md",
+      "unknowns": "system_mechanics.md"
+    },
+    "street_fighter_4": {
+      "entry": "game.md",
+      "platform_release": "game.md",
+      "source_format": "game.md",
+      "extraction_route": "game.md",
+      "controls_rules": "system_mechanics.md",
+      "move_data_mapping": "system_mechanics.md",
+      "tests": "system_mechanics.md",
+      "unknowns": "system_mechanics.md"
+    },
+    "street_fighter_ex2_plus": {
+      "entry": "game.md",
+      "platform_release": "game.md",
+      "source_format": "game.md",
+      "extraction_route": "EXTRACT.md",
+      "controls_rules": "system_mechanics.md",
+      "move_data_mapping": "system_mechanics.md",
+      "tests": "system_mechanics.md",
+      "unknowns": "system_mechanics.md"
+    },
+    "tekken3": {
+      "entry": "format.md",
+      "platform_release": "format.md",
+      "source_format": "format.md",
+      "extraction_route": "unknown",
+      "controls_rules": "unknown",
+      "move_data_mapping": "unknown",
+      "tests": "unknown",
+      "unknowns": "format.md"
+    },
+    "tekken7": {
+      "entry": "game.md",
+      "platform_release": "unknown",
+      "source_format": "unknown",
+      "extraction_route": "unknown",
+      "controls_rules": "unknown",
+      "move_data_mapping": "unknown",
+      "tests": "unknown",
+      "unknowns": "unknown"
+    },
+    "tekken8": {
+      "entry": "game.md",
+      "platform_release": "game.md",
+      "source_format": "game.md",
+      "extraction_route": "game.md",
+      "controls_rules": "system_mechanics.md",
+      "move_data_mapping": "system_mechanics.md",
+      "tests": "system_mechanics.md",
+      "unknowns": "system_mechanics.md"
+    },
+    "virtua_fighter_4_evolution": {
+      "entry": "format.md",
+      "platform_release": "format.md",
+      "source_format": "format.md",
+      "extraction_route": "format.md",
+      "controls_rules": "system_mechanics.md",
+      "move_data_mapping": "system_mechanics.md",
+      "tests": "system_mechanics.md",
+      "unknowns": "system_mechanics.md"
+    },
+    "virtua_fighter_5": {
+      "entry": "damage_rules.json",
+      "platform_release": "unknown",
+      "source_format": "unknown",
+      "extraction_route": "unknown",
+      "controls_rules": "unknown",
+      "move_data_mapping": "unknown",
+      "tests": "unknown",
+      "unknowns": "unknown"
+    }
+  }
+}
