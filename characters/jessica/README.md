@@ -1,5 +1,8 @@
 # Jessica J1 | FightMan prototype
 
+See [J2 motion and J3 audio intake](sounds.md) for local asset targets,
+rights checks and planned bindings. J1 still uses the installed sample.
+
 Step 2 of [the plan](plan.md). From the repository root with FightingEngine
 and its Characters/FightMan sample installed, run the following in PowerShell.
 The builder replaces only a marked Projects/Jessica. Keep edits in source.
