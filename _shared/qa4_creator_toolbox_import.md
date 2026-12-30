@@ -2,6 +2,8 @@
 
 This is the fresh-source half of QA4. It proves that a new user can take one legally owned source set, keep it local, and use the repository's documented tools to produce a reproducible FightingEngine project. It does not authorize redistribution of game files or extracted assets.
 
+For a plain-language no-AI or low-AI workflow, start with [`_shared/ai_assisted_import.md`](ai_assisted_import.md). It explains saved reference pages, human checkpoints, blocked routes, and the optional role of an assistant.
+
 ## Source boundary
 
 1. Choose one game with a repository extraction guide and a source the tester is authorized to inspect.
