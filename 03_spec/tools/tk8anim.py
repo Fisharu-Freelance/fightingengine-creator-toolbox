@@ -2,7 +2,7 @@
 
 Ported from Polaris_TKDataModEditor (src/moveset/preview/PanmParser.cpp,
 src/moveset/data/AnmbinData.cpp). Works on files the editor extracted from
-the running game; it does no decryption.
+the running game; any decryption or access step remains local to the user's setup.
 
     python tk8anim.py moveset.anmbin --list
     python tk8anim.py moveset.anmbin --dump 0 --out anim0.json

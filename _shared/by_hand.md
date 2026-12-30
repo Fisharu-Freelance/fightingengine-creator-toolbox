@@ -29,7 +29,7 @@ It checks your programs and lists the characters. The rest:
 | `.\pipeline run alice build` | runs one step that is a command |
 | `.\pipeline system` | looks at your PC and says how to test on it |
 
-`status` is always the way back in. `x` is done, `~` means one of the inputs is newer than the result, `?` is a step only you can judge.
+`status` is always the way back in. `x` is done, `~` means one of the inputs is newer than the result, `?` is a step only you can judge. For the project-wide work queue and completed-task history, see [`TICKETS.md`](TICKETS.md).
 
 ## The path for any game
 | Step | Who | What |
@@ -42,6 +42,7 @@ It checks your programs and lists the characters. The rest:
 | `build` | command | the playable project |
 | `looks` | command, optional | pictures of the borrowed motions (hits, falls, crouch) on your fighter |
 | `dummy` | command, optional | a training dummy with this game's rules |
+| `prototype` | command, optional | local move-picker; saves `prototype.json` under the selected data folder |
 | `play`, `hand` | you | try it in the editor, write down what is wrong. Tests that repeat by themselves: `characters/<name>/tests.txt` (`new_character.md`) |
 
 **Begin small:** idle, walk, one jab, one launcher. Take these through all steps. Problems with size, bone direction and colors show here.
@@ -84,6 +85,9 @@ Keep the original buttons. Write them, and every difference, into `characters/<n
 ### Optional: a training dummy for the game
 Do this once per game, best with the game's default player 1 character: bring that one in first with a small table (jab, string, low, launcher).
 Then run its `dummy` step. The dummy is a copy, so later changes to the fighter don't change it. Its rules are those built into that project.
+
+### Optional: choose moves before building
+Run `python pipeline.py prototype <name>`. The local picker uses the real indexed clips when `01_extract/raw/prototyper/clips.json` exists; otherwise it uses the tracked sample clips. Save the picks from the page, then keep the resulting `prototype.json` with the source data. This step chooses moves only; it does not claim that clips have been retargeted or that the fighter has passed editor testing.
 
 ## Testing on your PC
 Do this once, before the first test, and again after you changed the PC:

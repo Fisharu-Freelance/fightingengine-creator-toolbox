@@ -1,7 +1,6 @@
 # Jessica's combat rules without game files
 
-Design targets for [the move list and test combos](plan.md). Jessica has no
-simulator results yet. Give the training opponent the same defensive rules.
+Design targets for [the move list and test combos](plan.md). See [CT-008 simulator results](README.md). Give the training opponent the same defensive rules.
 
 ## Evidence read 2026-12-30
 
@@ -89,7 +88,7 @@ roughly 75% full-power midscreen target and test for easy round-start ring-outs.
   combo hits. Maximum Impact checks impact within 0.2 seconds and counts wall
   staggers. Use native air wall bounce. These are adapter approximations.
 * Use FightMan locally as a stand-in with engine hit, reset and launch reactions.
-  Author timing, travel and effects independently. Removing Terry clip dependencies
+  Author timing, travel and effects independently. Adapting the full rules without Terry clips
   remains implementation work. Ship no extracted tables, clips or engine assets.
 * In a copy without game files test 1 and 2 separately, both Harbor Rush
   strengths on hit/block/miss, tap versus held up, run release and Tidal Break

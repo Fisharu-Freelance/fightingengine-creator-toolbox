@@ -28,7 +28,9 @@ Z_UP = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)        # game (Y up) 
 
 
 def bone_name(n):
-    if re.match(r"\d\d_", n):
+    # The root prefix is a two-digit hexadecimal archive id (Leona uses 0e_le,
+    # while some fighters use decimal-looking prefixes such as 00_te).
+    if re.match(r"[0-9a-fA-F]{2}_", n):
         return "Root"
     n = (n.split("Bip01")[-1].strip() or "Bip01").replace("ForeArm", "Forearm")      # Terry's second costume writes it with a capital A
     for a, b in JAPANESE.items():

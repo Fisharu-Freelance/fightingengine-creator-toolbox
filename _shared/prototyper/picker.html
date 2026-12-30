@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Move picker · Creator Toolbox</title>
+<style>
+* { box-sizing:border-box }
+body, dialog { background:#10151c; color:#edf2fa; font:15px/1.45 system-ui; color-scheme:dark; accent-color:#72e7c5 }
+body { max-width:1200px; margin:auto; padding:2rem 3% }
+h1,h2,p { margin:0 0 .65rem }
+h2 { font-size:1.15rem }
+small,.value,#count { color:#72e7c5; font-weight:700 }
+fieldset,section,dialog { margin:0; padding:1rem; border:1px solid #374554; border-radius:14px; background:#19212c }
+section { margin-top:1rem }
+.flex,fieldset { display:flex; flex-wrap:wrap; gap:.8rem; align-items:center }
+fieldset { align-items:end; min-width:0 }
+fieldset label:last-of-type { padding:.55rem 0 }
+input,select,button { font:inherit; max-width:100%; border:1px solid #64758a; border-radius:8px; background:#10151c; padding:.55rem }
+input:not([type=checkbox]),select { display:block; margin-top:.25rem }
+button { cursor:pointer; font-weight:600 }
+button:hover { background:#2b394a }
+button:disabled { opacity:.6 }
+:focus-visible { outline:3px solid #ffcb70; outline-offset:3px }
+#save { background:#72e7c5; color:#10151c; margin-left:auto; padding-inline:1.3rem }
+#status,.warnings { white-space:pre-line; overflow-wrap:anywhere; color:#ffcf89 }
+#status { margin:.7rem 0; min-height:1.45em }
+.grid { display:grid; gap:.8rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); align-items:start }
+.card { width:100%; display:grid; gap:.35rem; text-align:left; overflow-wrap:anywhere; font-weight:400 }
+[aria-pressed=true] { border:3px solid #72e7c5; padding:calc(.55rem - 2px) }
+.preview { background:#414852; height:96px; display:grid; place-items:center; overflow:hidden; border-radius:5px; color:white }
+img { width:100%; height:96px; object-fit:contain }
+.track { height:6px; background:#536073; overflow:hidden; border-radius:3px }
+.track span { display:block; height:100%; background:#ffb65c }
+.tune { padding:.65rem .25rem 0; font-size:.9rem }
+input[type=range] { width:100%; margin:0 0 .45rem; padding:0 }
+.value { float:right }
+.actions { margin-top:.85rem }
+dialog { margin:auto; width:min(96%,1050px); max-height:90vh }
+dialog::backdrop { background:#05090dcc }
+#results { margin-top:1rem; max-height:60vh; overflow:auto; padding:.45rem }
+</style>
+<header>
+<small>CREATOR TOOLBOX</small>
+<h1>Move picker</h1>
+<fieldset id="settings" disabled aria-label="Prototype settings">
+  <label>Name <input id="name" required maxlength="40" pattern="[a-z][a-z0-9_]{0,39}" placeholder="e.g. jessica"
+    title="Start with a lowercase letter. Use lowercase letters, digits and underscores only."></label>
+  <label>Play style <select id="style">
+    <option value="all_round">All round</option><option value="rushdown">Rushdown</option>
+    <option value="grappler">Grappler</option><option value="long_range">Long range</option>
+  </select></label>
+  <label>Weight <select id="weight">
+    <option>light</option><option selected>normal</option><option>heavy</option>
+  </select></label>
+  <label><input type="checkbox" id="trial" checked> Only the six trial slots</label>
+  <button id="save">Save my picks</button>
+</fieldset>
+<div role="status" id="status">Loading clips…</div>
+<div class="flex"><span id="count"></span>Orange marks active frames. Saving includes hidden slots.</div>
+</header>
+<main></main>
+<dialog aria-labelledby="heading">
+  <h2 id="heading"></h2>
+  <div class="flex">
+    <label>Level <select id="level"><option value="">All levels</option></select></label>
+    <label>Slowest hit frame <input id="limit" type="number" min="1" placeholder="Any"></label>
+    <button id="close">Close</button>
+  </div>
+  <div id="results" class="grid"></div>
+</dialog>
+<script>
+'use strict';
+const $ = selector => document.querySelector(selector);
+const main = $('main'), dialog = $('dialog'), settings = $('#settings');
+const player = $('#name'), style = $('#style'), weight = $('#weight'), trial = $('#trial');
+const statusLine = $('#status'), level = $('#level'), limit = $('#limit');
+let slots, clips, suggestions, currentStyle, browsing;
+let picks = {}, locked = new Set(), dirty = false, lookupTimer, checkedName = '';
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+async function request(url, body) {
+  const response = await fetch(url, body && {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+  });
+  if (!response.ok && !response.headers.get('content-type')?.includes('application/json'))
+    throw Error('Request failed (' + response.status + '). Check the picker server.');
+  const data = await response.json();
+  if (!response.ok) throw Error(data.problems?.join('\n') || 'Request failed');
+  return data;
+}
+
+function changed() {
+  dirty = true;
+  statusLine.textContent = 'Unsaved changes';
+}
+
+window.addEventListener('beforeunload', event => {
+  if (dirty) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+});
+
+function card(clip, suggested, picked, choose) {
+  const button = element('button', null, 'card');
+  button.dataset.clip = clip.id;
+  button.setAttribute('aria-pressed', picked);
+  button.onclick = choose;
+  const title = clip.name || clip.id;
+  const preview = element('span', title, 'preview');
+  preview.setAttribute('aria-hidden', 'true');
+  const img = element('img');
+  img.alt = '';
+  img.loading = 'lazy';
+  img.onerror = () => preview.textContent = title;
+  img.src = '/pictures/' + clip.id.split('/').map(encodeURIComponent).join('/') + '.webp';
+  preview.replaceChildren(img);
+  const track = element('span', null, 'track');
+  const {frames, hit_frame:first, hit_end:last, damage_percent:damage} = clip;
+  if (frames && first && last) {
+    const active = element('span');
+    active.style.marginLeft = (first - 1) / frames * 100 + '%';
+    active.style.width = (last - first + 1) / frames * 100 + '%';
+    track.append(active);
+    track.title = 'Active frames ' + first + '–' + last + ' of ' + frames;
+    track.setAttribute('role', 'img');
+    track.setAttribute('aria-label', track.title);
+  }
+  const marks = [suggested && 'Suggested', picked && 'Picked'].filter(Boolean);
+  button.append(preview, element('strong', title),
+    element('span', 'Hit ' + (first ?? 'not set') + ' · ' + (clip.level ?? 'not set') +
+      ' · ' + (damage == null ? 'damage not set' : damage + '%')), track,
+    element('small', marks.join(' · ') || clip.character));
+  return button;
+}
+
+const ranges = [
+  ['hit_frame', 'Hit frame', 1, 120, 1],
+  ['damage_percent', 'Damage', 0, 100, .1, '%'],
+  ['reach', 'Reach', .5, 1.5, .01, '×'],
+  ['on_block', 'Advantage on block', -40, 20, 1]
+];
+
+function tuning(slot, pick, row) {
+  const panel = element('div', null, 'tune');
+  const messages = element('div', null, 'warnings');
+  messages.setAttribute('role', 'status');
+  let timer, revision = 0;
+  function warn() {
+    clearTimeout(timer);
+    const version = ++revision;
+    messages.textContent = '';
+    timer = setTimeout(async () => {
+      if (!panel.isConnected) return;
+      try {
+        const data = await request('/api/warn', {slot:slot.id, clip:pick.clip, tune:pick.tune});
+        if (version === revision) messages.textContent = data.warnings.join('\n');
+      } catch (error) {
+        if (version === revision) messages.textContent = error.message;
+      }
+    }, 200);
+  }
+
+  const clip = clips.get(pick.clip);
+  for (const [key, title, min, max, step, unit = ''] of ranges) {
+    const label = element('label', title);
+    const output = element('span', null, 'value');
+    const input = element('input');
+    Object.assign(input, {type:'range', min, max, step, name:key});
+    input.setAttribute('aria-label', title);
+    const base = key === 'reach' ? 1 : clip[key];
+    const initial = pick.tune[key] ?? base;
+    input.value = initial ?? 0;
+    function display(value) {
+      output.textContent = value == null ? 'not set' : value + unit;
+      input.setAttribute('aria-valuetext', output.textContent);
+    }
+    display(initial);
+    input.oninput = () => {
+      const value = input.valueAsNumber;
+      if (value === base) delete pick.tune[key];
+      else pick.tune[key] = value;
+      locked.add(slot.id);
+      display(value);
+      changed();
+      warn();
+    };
+    label.append(output, input);
+    panel.append(label);
+  }
+  const reset = element('button', 'Reset');
+  reset.onclick = () => {
+    pick.tune = {};
+    changed();
+    renderRow(row, slot);
+    row.querySelector('.tune button').focus();
+  };
+  panel.append(reset, messages);
+  if (Object.keys(pick.tune).length) warn();
+  return panel;
+}
+
+function chooseClip(row, slot, id) {
+  const old = picks[slot.id];
+  if (old?.clip !== id) {
+    picks[slot.id] = id == null ? null : {
+      clip:id, suggested:id === suggestions[slot.id][0], tune:{}
+    };
+  }
+  locked.add(slot.id);
+  changed();
+  renderRow(row, slot);
+  row.querySelector('[aria-pressed=true]').focus();
+}
+
+function renderRow(row, slot) {
+  const pick = picks[slot.id];
+  const ids = new Set(suggestions[slot.id]);
+  if (pick) ids.add(pick.clip);
+  const grid = element('div', null, 'grid');
+  for (const id of ids) {
+    const column = element('div');
+    const picked = pick?.clip === id;
+    column.append(card(clips.get(id), id === suggestions[slot.id][0], picked,
+      () => chooseClip(row, slot, id)));
+    if (picked) column.append(tuning(slot, pick, row));
+    grid.append(column);
+  }
+  const actions = element('div', null, 'flex actions');
+  const every = element('button', 'Every clip');
+  every.onclick = () => {
+    browsing = {slot, row};
+    $('#heading').textContent = 'Every clip · ' + slot.label;
+    level.value = limit.value = '';
+    filterClips();
+    dialog.showModal();
+  };
+  const nothing = element('button', pick ? 'Nothing' : 'Nothing · Picked');
+  nothing.setAttribute('aria-pressed', !pick);
+  nothing.onclick = () => chooseClip(row, slot, null);
+  actions.append(every, nothing);
+  row.replaceChildren(element('h2', slot.label), grid, actions);
+}
+
+function render() {
+  main.replaceChildren();
+  for (const slot of slots) {
+    if (trial.checked && !slot.trial) continue;
+    const row = element('section');
+    row.dataset.slot = slot.id;
+    row.setAttribute('aria-label', slot.label);
+    renderRow(row, slot);
+    main.append(row);
+  }
+  $('#count').textContent = main.childElementCount + ' of ' + slots.length + ' slots';
+}
+
+function filterClips() {
+  const {slot, row} = browsing;
+  const results = $('#results');
+  results.replaceChildren();
+  results.scrollTop = 0;
+  for (const clip of clips.values()) {
+    if (level.value && level.value !== (clip.level ?? 'not set')) continue;
+    if (limit.value && (clip.hit_frame == null || clip.hit_frame > limit.valueAsNumber)) continue;
+    results.append(card(clip, clip.id === suggestions[slot.id][0],
+      clip.id === picks[slot.id]?.clip, () => {
+        dialog.close();
+        chooseClip(row, slot, clip.id);
+      }));
+  }
+  if (!results.childElementCount) results.textContent = 'No clips match these filters.';
+}
+level.onchange = limit.oninput = filterClips;
+$('#close').onclick = () => dialog.close();
+dialog.onclose = () => $('#results').replaceChildren();
+trial.onchange = render;
+weight.onchange = changed;
+
+function applyStyle(next, data) {
+  currentStyle = style.value = next;
+  suggestions = data.suggestions;
+  for (const {id} of slots) {
+    const clip = suggestions[id][0];
+    if (!locked.has(id)) picks[id] = clip ? {clip, suggested:true, tune:{}} : null;
+    else if (picks[id]) picks[id].suggested = picks[id].clip === clip;
+  }
+  render();
+}
+
+async function busy(action) {
+  const focus = document.activeElement;
+  settings.disabled = main.inert = true;
+  try {
+    await action();
+  } catch (error) {
+    style.value = currentStyle;
+    statusLine.textContent = error.message;
+  } finally {
+    settings.disabled = main.inert = false;
+    focus.focus();
+  }
+}
+
+style.onchange = () => busy(async () => {
+  const next = style.value;
+  applyStyle(next, await request('/api/data?style=' + next));
+  changed();
+});
+
+async function offerLoad(background = false) {
+  const name = player.value;
+  if (!player.validity.valid || checkedName === name) return;
+  const {saved} = await request('/api/data?name=' + encodeURIComponent(name));
+  if (background && (settings.disabled || name !== player.value || checkedName === name)) return;
+  if (saved && confirm('Load saved picks for ' + name + '? This replaces your current picks and settings.')) {
+    if (background) return busy(() => loadSaved(saved));
+    await loadSaved(saved);
+    return true;
+  }
+  checkedName = name;
+}
+
+async function loadSaved(saved) {
+  const name = saved.name;
+  const data = await request('/api/data?style=' + encodeURIComponent(saved.style));
+  if (Object.values(saved.picks).some(p => p && !clips.has(p.clip)))
+    throw Error('Saved picks include clips missing from this folder.');
+  picks = saved.picks;
+  locked = new Set(Object.keys(picks));
+  weight.value = saved.weight;
+  applyStyle(saved.style, data);
+  dirty = false;
+  statusLine.textContent = 'Loaded ' + name;
+  checkedName = name;
+}
+
+player.oninput = () => {
+  changed();
+  checkedName = '';
+  clearTimeout(lookupTimer);
+  lookupTimer = setTimeout(() => {
+    if (!settings.disabled && player.validity.valid) offerLoad(true).catch(error => statusLine.textContent = error.message);
+  }, 500);
+};
+
+$('#save').onclick = () => {
+  if (!player.reportValidity()) return;
+  busy(async () => {
+    if (await offerLoad()) return;
+    const data = await request('/api/save', {
+      format:1, name:player.value, style:style.value, weight:weight.value, picks
+    });
+    dirty = false;
+    statusLine.textContent = 'Saved ' + data.saved;
+  });
+};
+
+async function start() {
+  const data = await request('/api/data');
+  slots = data.slots.slots;
+  clips = new Map(data.clips.map(clip => [clip.id, clip]));
+  const levels = new Set(data.clips.map(clip => clip.level ?? 'not set'));
+  for (const value of levels) level.append(element('option', value));
+  applyStyle('all_round', data);
+  settings.disabled = false;
+  statusLine.textContent = 'Choose a clip to adjust its timing and damage.';
+}
+start().catch(error => statusLine.textContent = error.message);
+</script>
+</html>

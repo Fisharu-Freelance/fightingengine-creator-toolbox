@@ -14,8 +14,10 @@
     pipeline system                   looks at this PC and says how to test on it (--measure, --apply, --engines N)
     pipeline table [name]             writes characters/<name>/remake.md: sources, files, settings, moves; every build does it by itself
     pipeline dummy                    builds a training dummy that needs no game files: Projects/TrainingDummy, with defence drills
+    pipeline prototype <name>         starts the local move-picker page for characters/<name>/prototype.json
     pipeline backup                   second copy of the whole project on another drive (--to FOLDER the first time, --check, --hook CLONE)
     pipeline checklist                opens the test checklists; every mark is saved in characters/<name>/test_results.json
+    pipeline fresh-check              checks files for the no-game run (_shared/fresh_user_no_assets_test.md)
 
 On Windows type  .\\pipeline  in PowerShell in this folder; it finds the right Python by itself. Guide: _shared/by_hand.md
 Steps come from the .json file named under "steps" in characters/<name>/recipe.json.
@@ -60,6 +62,40 @@ def check():
         rows.append(("Python packages numpy and Pillow", False, "start this with .\\pipeline, which uses FightingEngine's own Python"))
     for name, ok, hint in rows:
         print("  [%s] %s%s" % ("ok" if ok else "--", name, "" if ok else ": " + hint))
+
+
+def fresh_check():
+    """Read-only file inventory. Existing projects cannot prove a clean run."""
+    missing = 0
+    for base, files_to_check in (
+        (FE, ("Editor.exe", "Runtime/python/python.exe", "Runtime/bin/check_match_playback.exe",
+              "Characters/FightMan/character.json", "Characters/FightMan/character.fedef",
+              "Characters/FightMan/fighter.json", "Characters/FightMan/internal/rules/01-_info.ferules")),
+        (PIPE, ("05_generate/tools/build_dummy.py", "07_test/tools/test_training_dummy.py",
+                "07_test/tools/simulate.py", "07_test/tools/check_system.py", "07_test/tools/checklist.py",
+                "characters/paul/test_checklist.html", "_shared/fresh_user_no_assets_test.md")),
+    ):
+        for name in files_to_check:
+            if not os.path.isfile(os.path.join(base, name)):
+                print("Missing:", os.path.join(base, name))
+                missing += 1
+    print("Setup files missing:", missing)
+    print("File check only. Follow _shared/fresh_user_no_assets_test.md for build and editor checks.")
+    return int(bool(missing))
+
+
+def prototype(a):
+    """Start the local picker using a real index when available, otherwise its tracked sample data."""
+    if len(a) != 1 or not re.fullmatch(r"[a-z][a-z0-9_]{0,39}", a[0]):
+        raise SystemExit("use: pipeline prototype <name> (small letters, digits and _; 1-40 characters)")
+    name = a[0]
+    real = os.path.join(PIPE, "01_extract", "raw", "prototyper")
+    sample = os.path.join(PIPE, "_shared", "prototyper", "sample")
+    work = real if os.path.isfile(os.path.join(real, "clips.json")) else sample
+    os.makedirs(os.path.join(work, name), exist_ok=True)
+    print("Picker data:", os.path.relpath(work, PIPE))
+    print("Save location:", os.path.relpath(os.path.join(work, name, "prototype.json"), PIPE))
+    return subprocess.run([sys.executable, os.path.join(PIPE, "_shared", "prototyper", "picker_server.py"), work]).returncode
 
 
 def names():
@@ -217,12 +253,16 @@ def main(a):
         return subprocess.run([sys.executable, os.path.join(PIPE, "07_test", "tools", "submit.py")] + a[1:]).returncode
     if a[0] == "ui":
         return subprocess.run([sys.executable, os.path.join(PIPE, "05_generate", "tools", "ui_theme.py")] + a[1:]).returncode
+    if a[0] == "prototype" and len(a) == 2:
+        return prototype(a[1:])
     if a[0] == "backup":
         return subprocess.run([sys.executable, os.path.join(PIPE, "_shared", "tools", "backup.py")] + a[1:]).returncode
     if a[0] == "system":
         return subprocess.run([sys.executable, os.path.join(PIPE, "07_test", "tools", "check_system.py")] + a[1:]).returncode
     if a[0] == "table":
         return subprocess.run([sys.executable, os.path.join(PIPE, "_shared", "tools", "remake_table.py")] + a[1:]).returncode
+    if a == ["fresh-check"]:
+        return fresh_check()
     if a == ["dummy"]:
         return subprocess.run([sys.executable, os.path.join(PIPE, "05_generate", "tools", "build_dummy.py"), "--free"]).returncode
     if a == ["checklist"]:

@@ -30,11 +30,11 @@ throw, three specials, one super. 19 in all.
 | Clips in the page | - | small looping pictures of each clip, all on the same plain body |
 | Page that saves to disk | `07_test/tools/checklist.py` does this for the checklists | the picker page itself |
 | Suggestions | move data of the built fighters | a rule per slot and play style; plain rules, no AI needed |
-| Rough fighter out of tables | the table rules `build_character.py` uses, `build_dummy.py --free` | building without any game's files = open item J1 |
+| Rough fighter out of tables | the table rules `build_character.py` uses, `build_dummy.py --free` | building without any game's files = open item CT-008 |
 | Checks | simulator, lint, fairness | - |
 
 **Licences:** clips out of a game stay on the computer of the person who has the game. What the repo ships is FightMan's
-moves by reference and clips whose licence allows it (item J2). The index names the source of every clip, and the page
+moves by reference and clips whose licence allows it (item CT-009). The index names the source of every clip, and the page
 shows which picks have to be replaced before a fighter can be published.
 
 ## Order
@@ -43,7 +43,7 @@ Split into small tasks for a cheap model, each with a test, and four for a stron
 
 1. **Trial with Paul**, the baseline: index and pictures for six slots with three clips each from his own moves,
    the page, `prototype.json`. No build yet. Decides whether picking this way feels right.
-2. **Build:** `prototype.json` to a playable project, FightMan's body. Needs J1.
+2. **Build:** `prototype.json` to a playable project, FightMan's body. Needs CT-008.
 3. **Jessica is the first real use:** her play style and slots from `characters/jessica/plan.md`.
 4. Sliders and warnings, then the whole library, then a section in the guide.
 

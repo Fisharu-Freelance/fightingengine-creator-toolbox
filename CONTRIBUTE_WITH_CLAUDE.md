@@ -5,7 +5,7 @@ Only the owner merges; nobody can change `main` directly.
 
 ## You
 1. Install [Git](https://git-scm.com) and [GitHub's program gh](https://cli.github.com), then sign in once: `gh auth login`. Some items also need FightingEngine 0.1.0, the QA package or your own copy of a game; the list says so. The QA package is under [Releases](https://github.com/fisharu/fightingengine-fighters-and-stages/releases).
-   Nothing but Claude? Take an item that needs "nothing". Only the engine? Q5 and Q6 need neither a game nor the package.
+   Nothing but Claude? Take an item that needs "nothing". Only the engine? CT-003 and CT-004 need neither a game nor the package.
 2. Open Claude Code in an empty folder and paste:
 
 ```

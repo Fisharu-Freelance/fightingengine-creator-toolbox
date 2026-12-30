@@ -37,7 +37,7 @@ def value(text, key):
     return re.sub(r"\s;.*", "", m.group(1)).strip() if m else None       # FightMan's files have comments behind values
 
 
-def low_parry(folder, frames):
+def low_parry(folder, frames, bound=True, armour=True):
     """d/f catches a low in its first `frames` frames and puts the attacker in the bound, which spends the combo's bound.
 
     d/f gets its own two crouch states, so plain d still blocks lows; they don't block, because a block would come before the parry.
@@ -49,12 +49,16 @@ def low_parry(folder, frames):
         F.put_state(folder, "states", name, fields(t, {"frames": str(n), "next": nxt, "loop": "false", "reversals": G.jdump(
             [{"start": 1, "end": n, "target": "tk_low_parry", "victim": "nj_bound", "levels": ["low"]}])}))
         p = os.path.join(folder, "states", name + ".festate")
-        G.write(p, events(open(p, encoding="utf-8").read(), [(PARRYING, dict(NO_BREAK, frames="0, %d" % (n - 1)))]))
+        parry = dict(NO_BREAK, frames="0, %d" % (n - 1))
+        if not armour:
+            parry.pop("gauge_set.armour", None)
+        G.write(p, events(open(p, encoding="utf-8").read(), [(PARRYING, parry)]))
         F.put_clip(folder, name, F.clip_block(folder, src))
         F.edit_commands(folder, name, first=[re.sub(r"(?m)^end = (\d+)", lambda m: "end = %d" % min(int(m[1]), n), b)
                                              for b in G.existing_command_blocks(rd("commands/%s.fecmd" % src))])
+    gauge = "gauge_set.bound = %d\n" % G.BOUND_FRAMES if bound else ""
     F.put_state(folder, "states", "tk_low_parry", G.HEADER_STATE + "; Low parry\n[State tk_low_parry]\nframes = %d\nnext = idle\nfree = false\n" % PARRY_FRAMES
-                + "push = true\nfloor_support = true\nmovement_fallback = stay\n\n[Event 1]\nframe = 1\nclock = state\ngauge_set.bound = %d\nset.parried = \"match.frame\"\nset.air_hits = \"0\"\nsound = reel:guard_1\n" % G.BOUND_FRAMES)
+                + "push = true\nfloor_support = true\nmovement_fallback = stay\n\n[Event 1]\nframe = 1\nclock = state\n%sset.parried = \"match.frame\"\nset.air_hits = \"0\"\nsound = reel:guard_1\n" % gauge)
     F.put_clip(folder, "tk_low_parry", F.clip_block(folder, "guard_crouch_hit"))       # stand-in: no parry clip in the exports
     # from a crouch d/f parries for 10 frames only: the second of the two states
     F.edit_commands(folder, "movement_set_crouch", first=[F.route("tk_parry_crouch2", 1, G.state_frames(folder, "movement_set_crouch"),

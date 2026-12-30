@@ -1,5 +1,9 @@
 # KOF: Maximum Impact: system mechanics
 
+[Source guide](game.md) | [Extraction](EXTRACT.md) | [Damage settings](damage_rules.json) | [Reusable mechanics](../../_shared/mechanics_catalogue.md) | [Blueprint review gate](../../_shared/game_blueprints.md#review-gate)
+
+**Proposed editor check (unrun).** For the cross-up in section 8, record the direction held before the side change and the guard result on contact. Repeat with the direction switched after the side change. Compare both trials in the original game and editor at the same attack timing.
+
 Every rule of the game itself. One fighter's own moves: `characters/<name>/`.
 
 **Sources.** Unless a line says otherwise, a number was read from the game's program or a fighter's files (disc SLUS-20923), with the tools in `tools/`.
@@ -17,10 +21,10 @@ Names in `code font` are the functions or tables: `kofmi_read.py GAME.iso NAME` 
 | Counter hit | damage x1.5, only while the victim is in a `counter` window of a move. Terry has them on specials and supers, not on normals |
 | Chip damage | own value per move: normals 0, Terry's specials 2 to 4 per hit, Buster Wolf 6. Chip does not KO |
 | Hit stop | 4 frames (`HITSTOP_COUNT`) |
-| Hit slow motion | Requires attack byte 9 >= 2 and KO task inactive. No qualifying Terry records. See T3 below |
+| Hit slow motion | Requires attack byte 9 >= 2 and KO task inactive. No qualifying Terry records. See DONE-016 below |
 | Juggle limit | none found. Scaling and reset (below) do that job |
 
-### T3. Terry and hit slow motion
+### DONE-016. Terry and hit slow motion
 
 **No Terry move qualifies from its stored data.** On the US PS2 disc, part 0 of `03teatk0.pak` has 180 records of 16 bytes each.
 Every byte at offset 9 is 1. This covers all 71 scripted hit spans (68 distinct attack indices) and all seven
@@ -208,10 +212,30 @@ Built = in `tools/kofmi_system.py` and played in the simulator with Terry.
 | Invincible parts | whole body, and single limbs (`hurt_windows`: the body without them) | built |
 | Sidewalk (loops 15 and 16), wall bounce | hold LP+LK, L or R; engine's own wall reaction | built, works in the simulator (29 December) |
 | Wall stagger on the ground | reaction route `near_wall`, motion 184 (26 frames, 1.24 m forward), free from 20, first 5 hits of a combo; "near" is the engine's 0.65 m instead of 0.2 s | built, works in the simulator (29 December) |
-| Hit slow motion | Off for Terry | T3 above. All stored values fall below the trigger. Live check pending |
+| Hit slow motion | Off for Terry | DONE-016 above. All stored values fall below the trigger. Live check pending |
 | Guard already held stays valid on a cross-up; guard only while the opponent attacks | - | not tried |
 | Counter hit only in windows | he himself takes 1.5 times the damage in the window (variable `window`), whoever hits him | built, 6 becomes 9 |
 
 ## 9. Order of work and open points
 
-Open: the options for time and rounds; juggle limit; everything marked [?].
+Each unknown blocks only the decision in its row. See the [input notation](game.md#input-notation) for command examples.
+
+| Open point | Affected decision | Closing evidence |
+|---|---|---|
+| Double-tap interval | Recognize runs and backsteps | Space the two taps frame by frame in each direction and record the last accepted and first rejected gaps. |
+| Simultaneous button tolerance | Recognize chords | Vary the gap between buttons in both orders and record where the chord becomes separate attacks. |
+| Early-input buffer duration | Retain queued chain inputs | Move the input earlier one frame at a time before a known chain window and record the acceptance boundary. |
+| Shared throw breaks in the build (sections 3 and 8) | Set the break button and window for each of Terry's HP and HK throws | For each throw, test matching and wrong buttons in the build. Record the last accepted and first rejected frames and compare with section 3. |
+| Cancelling guard lowering | Decide when the defender can act after guard stun | Try actions on successive frames during guard lowering after standing and crouching blocks. Record the first actionable frame for each. |
+| Protection while lying | Decide which hits can connect before wake-up | Record contact and damage from overlapping attacks across prone and get-up frames, with a known connecting hit as a control. |
+| Juggle limit, if any | Decide whether to cap airborne follow-ups | Trace the hit eligibility checks during repeated launches and distinguish any cutoff from air reset or lost contact. |
+| Airborne wall reaction limit | Cap wall bounces per combo | Trace the reaction counter and cutoff on repeated flagged hits at the wall in one airborne combo. |
+| Starting power | Initialize the power gauge | Read both gauges before any action in a new match. |
+| Whole-stock carryover | Set stocks at the next round start | End a round with known whole stocks and compare both gauges before the next round's first action. |
+| Partial-stock reset | Preserve or clear progress toward a stock | Compare exact power values across a round boundary with a partially filled stock. |
+| Round and time options | Map menu choices to option bytes | Change one setting at a time and compare the option bytes with `GameOptionDefault` and the displayed settings. |
+| Clock rate | Convert displayed time to frames | Count elapsed frames over several displayed ticks at a fixed time setting. |
+| Timeout scoring | Award the round when time expires | Record the result with unequal health at timeout, then repeat with the health lead reversed. |
+| Ties | Resolve equal health at timeout | Record the verdict, round count and next round state after an equal-health timeout. |
+| Double KO | Award rounds after simultaneous knockouts | Verify both health totals reach zero on the same frame and record the verdict and round count. |
+| Rematches | Determine post-match choices and reset behavior | Record the available choices after a match and the starting state after selecting a rematch if offered. |

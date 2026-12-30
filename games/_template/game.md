@@ -22,7 +22,7 @@ Copy this folder to `games/<game>/` and fill it in. Write "unknown" where you do
 | Links between moves | | | | |
 | Throws (both fighters) | | | | |
 
-What is encrypted, and what the user has to do themselves (this pipeline supplies no keys and decrypts nothing):
+What is encrypted, and what the user has to do themselves (keep authorized access material local and out of the repository):
 
 ## Space and scale
 - Units, up axis, forward axis, handedness:
