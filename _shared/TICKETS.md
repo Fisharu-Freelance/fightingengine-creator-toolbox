@@ -20,7 +20,7 @@ Simple project tracker. Keep one row per task.
 | CT-010 | Jessica legal voice and sound assets | TODO | Every sound has an accepted source/license |
 | CT-011 | Finished UI theme | TODO | Menus, title screen, fonts, logo, and fight bars are editor-verified |
 | CT-012 | More combos for the six fighters | TODO | Required combo list is tested and recorded |
-| CT-013 | QA4 fresh-install release candidate | IN PROGRESS | Fresh-install, new-game onboarding, fresh-owned-asset, rebuild, safety, and editor evidence are recorded in the QA4 matrix |
+| CT-013 | QA4 fresh-install release candidate | IN PROGRESS | Automated RC is merged; fresh-install, new-game onboarding, fresh-owned-asset, rebuild, safety, and editor evidence still need a human record in the QA4 matrix |
 
 ## Characters
 
@@ -86,6 +86,7 @@ Simple project tracker. Keep one row per task.
 | DONE-016 | Terry hit slow motion check | Checked and documented |
 | DONE-017 | Zaki fan research | Checked and documented |
 | DONE-018 | Additional combo research | Checked and documented |
+| DONE-019 | QA4 automated release-candidate package | PR #5 merged; preflight, 10-test suite, strict ResourceWarning run, compilation, diff checks, and required GitHub checks passed |
 
 ## How to update
 

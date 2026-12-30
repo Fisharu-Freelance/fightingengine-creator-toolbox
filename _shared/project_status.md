@@ -1,0 +1,38 @@
+# Project status
+
+_Last updated: 30 December 2026_
+
+## Release status
+
+The Creator Toolbox QA4 automated release-candidate package is merged into `main` in PR #5. The merged package includes the new-game onboarding runbook, fresh-source import acceptance, QA4 release matrix, repository preflight, and simulator file-handle cleanup.
+
+The automated release-candidate boundary passed:
+
+- QA4 repository preflight;
+- Python unit discovery: 10 tests;
+- strict `ResourceWarning` test run;
+- Python compilation;
+- whitespace checks;
+- GitHub `Creator Toolbox checks`;
+- GitHub `check-files`.
+
+## Open acceptance boundary
+
+QA4 is not a claim that every manual release gate has passed. These require a human with the appropriate local access:
+
+- a fresh Windows user, machine, or clean snapshot;
+- a fresh legally owned source set for a game not already scanned;
+- extraction, normalization, blueprint/spec, generation, and editor validation;
+- clean deletion and rebuild from retained source/spec inputs;
+- provenance and license evidence;
+- editor screenshots or video for behavior that CI and the simulator cannot prove.
+
+Until those records exist, report the project as **automated RC passed; manual QA4 acceptance pending**.
+
+## Branch policy
+
+The public branch model is `dev` → `qa` → `main`. New work starts on `dev`, release candidates are tested on `qa`, and only tested candidates are merged into `main`. See [`WORKFLOW.md`](../WORKFLOW.md).
+
+## Current work
+
+The detailed task tracker is [`TICKETS.md`](TICKETS.md). The highest-priority work remains closing the manual Creator Toolbox acceptance gaps without publishing private game data or claiming simulator-only results as editor confirmation.

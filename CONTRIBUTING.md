@@ -1,6 +1,6 @@
-# Contributing to the Creator Toolbox
+# Contributing to FightingEngine Creator Toolbox
 
-This repository is public so people can test the Creator Toolbox, report gaps, improve Game Blueprints, and contribute safe changes. The roster is a functional test suite and plug-and-play reference set; the main product is the workflow and tools.
+This repository is public so people can test the Creator Toolbox, report gaps, improve Game Blueprints, and contribute safe changes. The roster is a functional test suite and plug-and-play reference set; the main product is the workflow and tools. Read [`WORKFLOW.md`](WORKFLOW.md) for the `dev` → `qa` → `main` promotion path.
 
 ## Choose the right contribution
 
@@ -13,7 +13,7 @@ Do not upload game files, extracted assets, engine files, generated projects, cr
 
 ## Public tester workflow
 
-1. Fork `Fisharu-Freelance/fightingengine-character-pipeline-v1`, or clone it if you only need to test.
+1. Fork `Fisharu-Freelance/fightingengine-creator-toolbox`, or clone it if you only need to test.
 2. Download the current QA package when testing the roster. Use the package's `START_HERE.html`.
 3. For the no-assets/no-AI workflow, start with `README.md`, `_shared/by_hand.md`, and `_shared/fresh_user_no_assets_test.md` only.
 4. Record the exact commit/package version and environment.
@@ -21,8 +21,9 @@ Do not upload game files, extracted assets, engine files, generated projects, cr
 
 ## Contributor workflow
 
-```powershell
-git clone https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1.git
+```text
+git clone https://github.com/Fisharu-Freelance/fightingengine-creator-toolbox.git
+git checkout dev
 git checkout -b docs/short-description
 # edit one subject
 git diff --check
@@ -33,7 +34,7 @@ git commit -m "docs: describe <subject>"
 git push -u origin HEAD
 ```
 
-Open a pull request against `main`. The PR must state:
+Open a pull request against `dev` for normal work. Maintainers promote a coherent, tested slice from `dev` to `qa`, then from `qa` to `main`. The PR must state:
 
 - what changed and why;
 - what was tested and whether it was simulator-only, editor-tested, or documentation-only;
@@ -50,6 +51,7 @@ Contributors do not push directly to `main`. Maintainers review the diff, check 
 - Ask contributors to use branches and pull requests; do not merge unrelated subjects together.
 - Run the editor/manual checks on the maintainer's machine for anything that changes behavior, visuals, sounds, controls, or stages.
 - Keep `main` releasable. Heavy engine regression and editor QA stay outside GitHub Actions unless a runner can verify them honestly.
+- Keep release candidates isolated on `qa`; do not mix new feature work into a candidate under test.
 - Record unresolved behavior in `KNOWLEDGE.md`, the relevant Game Blueprint, or the character `edit_list.md`; never fill a gap with an unsupported guess.
 
 ## Organization access
