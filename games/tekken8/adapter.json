@@ -1,0 +1,11 @@
+{
+  "inputs": "Manual export",
+  "codes": {
+    "paul": "paul"
+  },
+  "tested": [],
+  "python": "manual",
+  "commands": [],
+  "outputs": [],
+  "manual": "Follow games/tekken8/game.md to export move data from the running game separately. Prepare exported motions, then use clips, throws, floor, extra, round and spec."
+}

@@ -1,0 +1,63 @@
+{
+  "inputs": "Dreamcast European Track 3 BIN and fighter number",
+  "codes": {
+    "batsu": "0",
+    "hinata": "1",
+    "kyosuke": "2",
+    "shoma": "3",
+    "natsu": "4",
+    "roberto": "5",
+    "roy": "6",
+    "tiffany": "7",
+    "boman": "8",
+    "edge": "9",
+    "akira": "10",
+    "gan": "11",
+    "hideo": "12",
+    "kyoko": "13",
+    "kurow": "14",
+    "hyo": "15",
+    "powered_akira": "16",
+    "iincyo": "17",
+    "daigo": "18",
+    "hayato": "19",
+    "ran": "20",
+    "nagare": "21",
+    "zaki": "22",
+    "momo": "23",
+    "yurika": "24"
+  },
+  "tested": [
+    "Zaki",
+    "Powered Akira"
+  ],
+  "python": "engine",
+  "commands": [
+    [
+      "{python}",
+      "games/project_justice/tools/pj_extract.py",
+      "{source}",
+      "{code}",
+      "{out}"
+    ],
+    [
+      "{python}",
+      "games/project_justice/tools/pj_sound.py",
+      "{source}",
+      "{code}",
+      "{out}/voice"
+    ],
+    [
+      "{python}",
+      "games/project_justice/tools/pj_table.py",
+      "{fighter}"
+    ]
+  ],
+  "outputs": [
+    "{out}/moves.json",
+    "{out}/voice/",
+    "{out}/clips_moves/",
+    "characters/{fighter}/moves.csv"
+  ],
+  "manual": "Check special move timing and chain hits by hand. Existing move tables are restored."
+}

@@ -1,0 +1,27 @@
+{
+  "inputs": "PS2 USA ISO and two-letter code",
+  "codes": {
+    "terry": "te"
+  },
+  "tested": [
+    "Terry"
+  ],
+  "python": "engine",
+  "commands": [
+    [
+      "{python}",
+      "games/kof_maximum_impact/tools/kofmi_extract.py",
+      "{source}",
+      "{out}",
+      "{code}"
+    ]
+  ],
+  "outputs": [
+    "{out}/SUMMARY.txt",
+    "{out}/moves/moves.csv"
+  ],
+  "manual": "Review SUMMARY.txt. Turn moving clips once with kofmi_turn.py, then run kofmi_table.py and kofmi_chain.py.",
+  "pieces": {
+    "te": "characters/terry/pieces.json"
+  }
+}

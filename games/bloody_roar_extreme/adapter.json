@@ -1,0 +1,43 @@
+{
+  "inputs": "Xbox ISO and three-letter code",
+  "codes": {
+    "ali": "ali",
+    "bak": "bak",
+    "bus": "bus",
+    "chr": "chr",
+    "fan": "fan",
+    "gad": "gad",
+    "gan": "gan",
+    "jen": "jen",
+    "koh": "koh",
+    "lon": "lon",
+    "mar": "mar",
+    "she": "she",
+    "stu": "stu",
+    "uli": "uli",
+    "ura": "ura",
+    "xio": "xio",
+    "yug": "yug",
+    "alice": "ali"
+  },
+  "tested": [
+    "Alice"
+  ],
+  "python": "engine",
+  "commands": [
+    [
+      "{python}",
+      "games/bloody_roar_extreme/tools/extract_character.py",
+      "{source}",
+      "{code}",
+      "{out}"
+    ]
+  ],
+  "outputs": [
+    "{out}/{code}/SUMMARY.txt",
+    "{out}/{code}/clips_human/",
+    "{out}/{code}/clips_beast/",
+    "{out}/{code}/moves/moves.csv"
+  ],
+  "manual": "Use an empty fighter folder. Inspect preview pictures and checked rows, then run make_table.py."
+}

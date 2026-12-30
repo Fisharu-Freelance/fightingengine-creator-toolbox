@@ -1,0 +1,43 @@
+{
+  "inputs": "USA BIN (2352-byte sectors) and hex fighter number",
+  "codes": {
+    "kairi": "00",
+    "hokuto": "01",
+    "nanase": "02",
+    "d_dark": "03",
+    "pullum": "04",
+    "sharon": "05",
+    "skullomania": "06",
+    "shadowgeist": "07",
+    "jack": "08",
+    "guile": "09",
+    "dhalsim": "0A",
+    "garuda": "0B",
+    "ryu": "0C",
+    "ken": "0D",
+    "chun_li": "0E",
+    "zangief": "0F",
+    "blanka": "10",
+    "vega": "11"
+  },
+  "tested": [
+    "Skullomania"
+  ],
+  "python": "blender",
+  "commands": [
+    [
+      "{python}",
+      "games/street_fighter_ex2_plus/tools/ex2_extract.py",
+      "{source}",
+      "{out}",
+      "{code}"
+    ]
+  ],
+  "outputs": [
+    "{out}/sounds/index.csv",
+    "{out}/skeleton.json",
+    "{out}/clips/index.csv",
+    "{out}/moves/moves.csv"
+  ],
+  "manual": "Label sounds in index.csv and supply move names for fighters other than 06."
+}
