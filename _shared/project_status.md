@@ -38,3 +38,5 @@ The public branch model is `dev` → `qa` → `main`. New work starts on `dev`, 
 The detailed task tracker is [`TICKETS.md`](TICKETS.md). The highest-priority work remains closing the manual Creator Toolbox acceptance gaps without publishing private game data or claiming simulator-only results as editor confirmation.
 
 The `dev` branch now includes the read-only no-AI import planner, machine-readable route cards, offline tool doctor, local provenance manifest helper, and no-AI/low-AI user guide. These are automated/documentation gates; they do not replace a fresh-source extraction run or editor validation.
+
+The first parallel Virtua Fighter 4 Evolution character lane is now integrated: Wolf has a character-local four-motion slice package and an explicit editor/source checklist. The package is not playable yet because the MRG decoder, weighted model, skeleton, animation clips, and move data remain unavailable. Aoi and Lei-Fei remain isolated lanes; shared VF4 work stays serialized.
