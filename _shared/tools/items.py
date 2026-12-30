@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-REPO = "fisharu/fightingengine-character-pipeline-v1"
+REPO = "Fisharu-Freelance/fightingengine-character-pipeline-v1"
 
 
 def taken():

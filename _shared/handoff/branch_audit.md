@@ -2,7 +2,7 @@
 
 Audited: 2026-12-30
 
-Repository: `fisharu/fightingengine-character-pipeline-v1`
+Repository: `Fisharu-Freelance/fightingengine-character-pipeline-v1`
 Canonical working tree: `E:\AI Projects\FightingEngine Character Creation Pipeline`
 
 ## Current state

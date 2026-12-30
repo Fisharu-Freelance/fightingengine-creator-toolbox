@@ -6,12 +6,12 @@ They touch different files, so two people can do them at the same time. One conv
 ## On GitHub
 | Page | Link |
 |---|---|
-| The project | [github.com/fisharu/fightingengine-character-pipeline-v1](https://github.com/fisharu/fightingengine-character-pipeline-v1) |
-| The latest test version | [branch qa/latest](https://github.com/fisharu/fightingengine-character-pipeline-v1/tree/qa/latest); frozen ones: `qa/1`, `qa/2`, `qa/3` |
-| This document, always the newest | [ONBOARDING.md](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/_shared/handoff/ONBOARDING.md) |
-| Job 1, Skullomania | [skullomania.md](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/_shared/handoff/skullomania.md), his [folder](https://github.com/fisharu/fightingengine-character-pipeline-v1/tree/main/characters/skullomania), tools for [Fighter Maker](https://github.com/fisharu/fightingengine-character-pipeline-v1/tree/main/games/fighter_maker) and [EX2 Plus](https://github.com/fisharu/fightingengine-character-pipeline-v1/tree/main/games/street_fighter_ex2_plus) |
-| Job 2, UI theme tool | [ui_themes.md](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/_shared/handoff/ui_themes.md), [what can be changed](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/_shared/ui_customisation.md), [ui_theme.py](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/05_generate/tools/ui_theme.py) |
-| Map, guide by hand, known problems | [AGENTS.md](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/AGENTS.md), [by_hand.md](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/_shared/by_hand.md), [KNOWLEDGE.md](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/KNOWLEDGE.md) |
+| The project | [github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1) |
+| The latest test version | [branch qa/latest](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1/tree/qa/latest); frozen ones: `qa/1`, `qa/2`, `qa/3` |
+| This document, always the newest | [ONBOARDING.md](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1/blob/main/_shared/handoff/ONBOARDING.md) |
+| Job 1, Skullomania | [skullomania.md](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1/blob/main/_shared/handoff/skullomania.md), his [folder](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1/tree/main/characters/skullomania), tools for [Fighter Maker](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1/tree/main/games/fighter_maker) and [EX2 Plus](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1/tree/main/games/street_fighter_ex2_plus) |
+| Job 2, UI theme tool | [ui_themes.md](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1/blob/main/_shared/handoff/ui_themes.md), [what can be changed](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1/blob/main/_shared/ui_customisation.md), [ui_theme.py](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1/blob/main/05_generate/tools/ui_theme.py) |
+| Map, guide by hand, known problems | [AGENTS.md](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1/blob/main/AGENTS.md), [by_hand.md](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1/blob/main/_shared/by_hand.md), [KNOWLEDGE.md](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1/blob/main/KNOWLEDGE.md) |
 
 ## For the person
 Unpack the QA package, open its folder in Claude Code and say "I want to work on Skullomania" or "I want to work on the menu themes".
@@ -20,7 +20,7 @@ Claude does the setup and asks before it installs anything. You only install Fig
 ## For Claude: set it up yourself
 Skip what is done already. Say in one line what you did; ask only where it says so.
 1. Check: FightingEngine 0.1.0 (the person installs it from https://fightingengine.com), Git, `gh`; for Skullomania also Blender 4.4 or newer with FightingEngine's add-on ([by_hand.md](../by_hand.md)). Missing? Offer `winget install Git.Git`, `GitHub.cli`, `BlenderFoundation.Blender` and wait for a yes.
-2. Clone `https://github.com/fisharu/fightingengine-character-pipeline-v1.git` (no account needed) outside the QA package.
+2. Clone `https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1.git` (no account needed) outside the QA package.
 3. Copy the **contents** of the package's `Claude work\Copy into the repository` into the clone. `git status` must stay clean afterwards: these files are private.
 4. Skullomania: copy the package's `Projects\TekkenDummy` to `%LOCALAPPDATA%\Programs\FightingEngine\0.1.0\Projects`. One there already? Ask.
 5. Run `.\pipeline` (programs) and `.\pipeline system` (how many engine tests at once), solve what they report.

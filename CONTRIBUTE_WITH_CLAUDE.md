@@ -9,7 +9,7 @@ Only the owner merges; nobody can change `main` directly.
 2. Open Claude Code in an empty folder and paste:
 
 ```
-Clone https://github.com/fisharu/fightingengine-character-pipeline-v1 and open the folder. Read CONTRIBUTE_WITH_CLAUDE.md and follow the part "Claude". Show me the open items that fit what I have, and let me pick one.
+Clone https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1 and open the folder. Read CONTRIBUTE_WITH_CLAUDE.md and follow the part "Claude". Show me the open items that fit what I have, and let me pick one.
 ```
 
 3. Read what Claude shows you before you say yes to sending. A pull request is public at once and stays readable.

@@ -17,7 +17,7 @@ from layout import ART, CSS, PORTRAITS, STAGES as SHOTS, art, burst, grid, keys,
 
 NEW = copy_form.load()                                              # the user's own words, see copy_form.py
 FIGHTERS, STAGES = copy_form.fighters(FIGHTERS, STAGES, NEW)
-REPO = "https://github.com/fisharu/fightingengine-character-pipeline-v1"
+REPO = "https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1"
 LOGO = picture(os.path.join(ART, "logo.png"))
 pages = []
 

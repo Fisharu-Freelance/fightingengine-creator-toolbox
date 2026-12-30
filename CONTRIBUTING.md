@@ -13,7 +13,7 @@ Do not upload game files, extracted assets, engine files, generated projects, cr
 
 ## Public tester workflow
 
-1. Fork `fisharu/fightingengine-character-pipeline-v1`, or clone it if you only need to test.
+1. Fork `Fisharu-Freelance/fightingengine-character-pipeline-v1`, or clone it if you only need to test.
 2. Download the current QA package when testing the roster. Use the package's `START_HERE.html`.
 3. For the no-assets/no-AI workflow, start with `README.md`, `_shared/by_hand.md`, and `_shared/fresh_user_no_assets_test.md` only.
 4. Record the exact commit/package version and environment.
@@ -22,7 +22,7 @@ Do not upload game files, extracted assets, engine files, generated projects, cr
 ## Contributor workflow
 
 ```powershell
-git clone https://github.com/fisharu/fightingengine-character-pipeline-v1.git
+git clone https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1.git
 git checkout -b docs/short-description
 # edit one subject
 git diff --check

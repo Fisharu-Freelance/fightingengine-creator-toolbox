@@ -6,7 +6,7 @@ For a second computer or another account that knows nothing about this project. 
 **Goal:** an artist can turn their own pictures, fonts and sounds into a FightingEngine theme without programming, and one finished theme shows it.
 The tool exists: `05_generate/tools/ui_theme.py` (`.\pipeline ui`). It makes, checks and builds themes; the engine's checker accepts them.
 
-On GitHub: [this brief](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/_shared/handoff/ui_themes.md) · [what can be changed](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/_shared/ui_customisation.md) · [ui_theme.py](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/main/05_generate/tools/ui_theme.py)
+On GitHub: [this brief](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1/blob/main/_shared/handoff/ui_themes.md) · [what can be changed](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1/blob/main/_shared/ui_customisation.md) · [ui_theme.py](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1/blob/main/05_generate/tools/ui_theme.py)
 
 ## Set up the computer
 Claude does it: [ONBOARDING.md](ONBOARDING.md), "set it up yourself". Branch: `ui-themes`.

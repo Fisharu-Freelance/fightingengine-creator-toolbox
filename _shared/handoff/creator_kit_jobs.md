@@ -13,7 +13,7 @@ Read the parts "Rules" and "Shared contract" and that one job, nothing else in t
 ```
 
 ## Rules
-- Work in a git clone, one per job: `git clone https://github.com/fisharu/fightingengine-character-pipeline-v1 "%USERPROFILE%\creator-kit\<job id>"`. The E: folder is not a clone: read it, never write to it.
+- Work in a git clone, one per job: `git clone https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1 "%USERPROFILE%\creator-kit\<job id>"`. The E: folder is not a clone: read it, never write to it.
 - Branch `creator-kit`: check it out from origin; if it does not exist, make it from origin/main. Commit there and push there. Before a push: `git pull --rebase`. Never push to main, never force-push.
 - Read `AGENTS.md` first, then only the files the job names. No subagents.
 - Do not change `05_generate/`, `04_blender/`, `07_test/tools/regression.py`, `_shared/fairness/`, any existing fighter, or `.github/`. The six fighters must build exactly as before.
@@ -86,7 +86,7 @@ Done when: each rule has a passing and a failing test, and a forced failure in t
 
 ## Second opinion (Hermes with Sonnet, or a fresh GPT-5.6 session) - after C6
 ```
-Clone https://github.com/fisharu/fightingengine-character-pipeline-v1, branch creator-kit. Compare it with main. Change nothing.
+Clone https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1, branch creator-kit. Compare it with main. Change nothing.
 Look for: a way a person's edits or files get lost; a rule in _shared/tools/validate.py that disagrees with read_moves in 05_generate/tools/build_character.py; a changed old command in pipeline.py; paths with spaces that break; anything in the diff that comes from a game or names a person.
 Run the unit tests. Report at most 10 findings, worst first, each with file, line, how to make it happen, and the smallest repair. Say what you could not check.
 ```

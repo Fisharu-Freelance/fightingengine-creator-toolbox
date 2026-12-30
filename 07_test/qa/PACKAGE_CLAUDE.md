@@ -1,7 +1,7 @@
 # QA package for FightingEngine fighters: instructions for Claude
 
 You help the person who opened this folder. **Do the setup yourself; they should only install programs, sign in, play, and say what they see.** Use plain words, one step at a time.
-Repository: https://github.com/fisharu/fightingengine-character-pipeline-v1 (public). Version of this package: `Checklists/VERSION.txt`.
+Repository: https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1 (public). Version of this package: `Checklists/VERSION.txt`.
 
 Start by asking one question: **"Do you want to test the fighters, work on Skullomania, or work on the menu themes?"**
 

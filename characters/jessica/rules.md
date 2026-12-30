@@ -7,7 +7,7 @@ simulator results yet. Give the training opponent the same defensive rules.
 
 * [PS2 manual, pp. 10-11](https://www.gamingalexandria.com/ps2/King%20of%20Fighters%20Maximum%20Impact/King%20of%20Fighters%20Maximum%20Impact%20-%20Manual.pdf#page=12)
   describes matching throw buttons, guard exhaustion, counter damage and the one-stock guard counter.
-* [Maximum Impact research](https://github.com/fisharu/fightingengine-character-pipeline-v1/blob/f0ed97d6696d317ebc01ea326985118d092899fe/games/kof_maximum_impact/system_mechanics.md)
+* [Maximum Impact research](https://github.com/Fisharu-Freelance/fightingengine-character-pipeline-v1/blob/f0ed97d6696d317ebc01ea326985118d092899fe/games/kof_maximum_impact/system_mechanics.md)
   supplies the numbered sections below from prior US PS2 SLUS-20923 analysis.
   No disc or runtime recheck here. Use 60 fps, frames from 1 and distances in cm.
 * [Adapter](../../games/kof_maximum_impact/tools/kofmi_system.py) describes Terry's
