@@ -112,6 +112,8 @@ Simple project tracker. Keep one row per task.
 | DONE-042 | Remaining blueprint route boundaries | Added explicit blocked route cards and coverage tests for Tekken 3 and Virtua Fighter 5; neither game has a verified extraction route |
 | DONE-043 | Combo mirror-result consistency test | Added offline validation for all 15 Paul, Donald, Zaki, and Powered Akira mirror entries against their existing combo schema, minimum hits, and finite damage values; simulator/editor evidence remains limited as documented |
 | DONE-044 | Editor checklist evidence validator | Added offline validation for checklist row identities, required fields, saved evidence states, and explicit `NOT RUN`/unverified output; Paul’s `AA1` display defect is corrected, while duplicate `O9` remains blocked pending an authoritative replacement ID |
+| DONE-045 | Complete indexed route coverage audit | Confirmed all 13 indexed games have route cards and guide references; added a deterministic check requiring every unknown route to remain zero-step with an explicit stop condition |
+| DONE-046 | Jessica provenance guard | Strengthened movement/audio ledger validation against placeholder review values and added offline coverage tests; current ledger remains 9 motion records and 12 audio records short of reviewed evidence |
 
 ## How to update
 
