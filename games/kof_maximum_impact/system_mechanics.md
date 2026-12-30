@@ -1,6 +1,12 @@
 # KOF: Maximum Impact: system mechanics
 
-Every rule of the game itself. One fighter's own moves: `characters/<name>/`.
+[Disc and formats](game.md) | [Extraction](EXTRACT.md) | [Implementation notes](knowledge.md) | [Damage settings](damage_rules.json)
+
+## Controls and notation
+
+[Buttons](game.md#the-game) are light/heavy punch (LP/HP), light/heavy kick (LK/HK), taunt and sidesteps L/R.
+Read f/b relative to facing, d/u as down/up and df as down-forward. Spaces separate successive inputs
+(`f f` repeats forward). A plus joins simultaneous inputs. See section 6 for movement and section 2 for guard.
 
 **Sources.** Unless a line says otherwise, a number was read from the game's program or a fighter's files (disc SLUS-20923), with the tools in `tools/`.
 Names in `code font` are the functions or tables: `kofmi_read.py GAME.iso NAME` shows them. Marks: **[computed]** = worked out from those numbers,
@@ -13,7 +19,7 @@ Names in `code font` are the functions or tables: `kofmi_read.py GAME.iso NAME` 
 | Health | 200 |
 | Story mode only: factors by difficulty | damage 0.8 to 1.6, health 0.9 to 1.2 |
 | Combo scaling | 100, 90, 80, 70, then 50%. The step moves on when a hit comes from another attack than the hit before (`player_get_dmg_revise`). In a move with several hits the first hit uses the present step, the others the next one |
-| Rounding | the health left loses its fraction, so every hit is rounded **up** (`player_set_damage`). Checked with a guide's totals: Terry's 11 hits = 62, Maxima's 4 hits = 39 |
+| Rounding | the health left loses its fraction, so every hit is rounded **up** (`player_set_damage`). Reported comparison with a guide (title and passage unknown, recover the cited combo lists before using as independent evidence): Terry's 11 hits = 62, Maxima's 4 hits = 39 |
 | Counter hit | damage x1.5, only while the victim is in a `counter` window of a move. Terry has them on specials and supers, not on normals |
 | Chip damage | own value per move: normals 0, Terry's specials 2 to 4 per hit, Buster Wolf 6. Chip does not KO |
 | Hit stop | 4 frames (`HITSTOP_COUNT`) |
@@ -85,6 +91,10 @@ python -c "from kofmi_moves import *; import sys; d=sys.argv[1]; f=Fighter(Archi
 | Cross-up | the game looks at the posture, not at the side. **Whoever is guarding already keeps blocking an attack that passes over them** |
 
 **Guard gauge:** 15 points. A blocked attack takes 1 (all of Terry's except Buster Wolf: 0). At 0 the guard breaks: 33 frames (animation 360), thrown back 60. The gauge is full again after 300 frames. It belongs to the defender.
+
+The exact disc records for 15, 33 and 300 are unknown here. Trace gauge initialization, `player_gbreak`
+and the refill counter in SLUS_209.23. [The builder](tools/kofmi_system.py) counts from the last block.
+The native refill origin is unknown. Repeat a block partway through refill to distinguish reset from continued counting.
 
 **Waves and geysers** (`Effect03te....`, numbers from the scripts and `shapes.csv`): Power Wave starts 110 cm ahead, 16 cm a frame for 50 frames, a ball of 30 cm at 50 cm height; only one at a time (`terry_run_chk_sp00L`; `_run_chk_` = "may it be done"). Round Wave: a dome 110 cm ahead, 12 frames, low. Geyser: a column that grows to 2.85 m in 12 frames; the Triple Geyser's stand 1.1, 2.6 and 4.1 m ahead. Buster Wolf: if it hits and is not blocked, the explosion follows by itself (animation 315, 60 damage).
 
@@ -199,7 +209,7 @@ Built = in `tools/kofmi_system.py` and played in the simulator with Terry.
 | Guard | FightMan's; the dummy and Terry hold back | built |
 | Guard gauge and break | gauge `guard`, own event with `goto` | built |
 | Guard cancels | own event, condition `guarding`, one stock | built |
-| Throws with same-button break | recipe, `throws` | built |
+| Normal throws with [shared breaks](../../_shared/throw_breaks.md) | `sheet.kof.throws`, see below | built |
 | Three stocks, power for damage taken, first hit of a round | gauge `power` 300, gauge `opening` | built |
 | Chains and cancels after contact | routes with `contact.` conditions; early buttons are remembered | built |
 | Waves, geysers | `[Projectile]` blocks from the recipe's `shots` | built |
@@ -212,6 +222,33 @@ Built = in `tools/kofmi_system.py` and played in the simulator with Terry.
 | Guard already held stays valid on a cross-up; guard only while the opponent attacks | - | not tried |
 | Counter hit only in windows | he himself takes 1.5 times the damage in the window (variable `window`), whoever hits him | built, 6 becomes 9 |
 
+### Move data and build mapping
+
+From `games/kof_maximum_impact/tools/`, substitute the owned disc path for GAME.iso and a private output directory for OUTPUT_FOLDER.
+
+1. Run `python kofmi_extract.py GAME.iso OUTPUT_FOLDER te` for Terry. Check `SUMMARY.txt` for failed steps even if later steps ran. Verify `clips/` and `moves/` before using them.
+2. Check [Terry's recipe](../../characters/terry/recipe.json). Set `sheet.system` to `games/kof_maximum_impact/tools/kofmi_system.py`. Under `sheet.kof`, check prefix, supers, guard_cancel, throws and shots against this fighter.
+3. Preserve hand edits first. `python kofmi_table.py GAME.iso OUTPUT_FOLDER/moves ../../../characters/terry` **overwrites** the generated tables. [Conversion](tools/kofmi_table.py) writes one hit per `attacks.csv` row (anim, start/end, damage, level, reaction, counter_window), `chains.csv` (anim, then, first/last, to, after_contact) and `reactions.csv` (reaction to posture-specific animation, frames and free frame). Only a nonempty shots list generates `shots.csv`. Match its anim, frame and attack_rows.csv row to each recipe entry in order. The builder pairs by position, so check counts too.
+
+The [catalogue](../../_shared/mechanics_catalogue.md) covers damage settings and body protection. Use section 8 for this game's routes and gauges. Its 29 December wall results supersede the builder header's 28 December missing-feature list for simulator coverage only.
+
+### Proposed editor tests (unrun)
+
+| Setup | Expected comparison |
+|---|---|
+| Throw from the front with f+HP, then f+HK. Count from hold frame 1. | Native section 3 predicts matching HP at 16/17 and HK at 10/11 succeed/fail respectively. Swap buttons for failures. Both recipe breaks are 20. The builder uses [BREAK](../../05_generate/tools/throws.py) with the normal selector. Either D or F alone should break without damage, D+F or kick alone should fail. Expect success on 20 and failure on 21 if damage has yet to land. Probe either side of damage onset too. Damage can cut the window short. Record the effective last frame separately for each throw. |
+| Hit Terry with the same unscaled six-damage strike during his counter window and just outside it. | Expect 9 then 6 with identical health, posture and modifiers. Compare launch, stun and displacement with the selected reaction row. |
+| Block an any-level hit standing and crouching, then repeat to depletion. Try a guard cancel with and without stock. | Both postures block. Compare chip and break duration with sections 1-2. Only the funded cancel spends a stock. |
+| Start a fresh round, land the first hit, repeat it and try each super just below and at cost. | Check the one-time bonus and section 4 deltas. Compare projectile hit frames and damage with the paired shot row. |
+| Press a chain button at last and last+1 on hit, block and miss. | Check target and contact requirement against the chain row. Repeat a limb-only strike inside and outside the listed invincibility frames. |
+| Replay section 6 inputs on both sides of the hop threshold, then sidestep, roll and run. Launch near and away from a wall. | Compare clip, travel and first free frame with section 6. Check ground stagger against section 8, then compare air reset, juggle and quick recovery with the posture row. |
+
 ## 9. Order of work and open points
 
-Open: the options for time and rounds; juggle limit; everything marked [?].
+| Unknown | Evidence needed before configuring it |
+|---|---|
+| Double tap, chord tolerance and early buffer | Vary tap spacing, button skew and lead before recovery one frame at a time. Record last acceptance and first rejection in both facings. |
+| Starting power, whole-stock carry and fractional reset | Record both gauges before the first hit and across a round ending with whole and partial stock. |
+| Round options and clock | Change one menu option per dump of GameOptionDefault and time several displayed ticks at each setting. |
+| Timeout scoring, ties, double KO and rematch | Record unequal and equal life at expiry, simultaneous lethal hits and the subsequent result, selection and reset screens. |
+| Juggle limit and remaining [?] entries | Repeat the same launcher with increasing follow-ups until rejection. For each uncertain rule retain the matching program record and a replay isolating that condition. |

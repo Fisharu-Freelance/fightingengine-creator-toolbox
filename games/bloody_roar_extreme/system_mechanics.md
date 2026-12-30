@@ -3,6 +3,15 @@
 Goal (user): copy the original game's rules as closely as FightingEngine allows. None of it is Tekken's:
 don't reuse Paul's Heat, bound, neutral guard or damage scaling.
 
+[Xbox sources](game.md) | [Extraction](EXTRACT.md) | [Damage settings](damage_rules.json) | [Reusable mechanics](../../_shared/mechanics_catalogue.md)
+
+## Controls and notation
+
+Use the [notation key](notation.md). Facing right, 2 is down, 3 down-forward and 6 forward.
+Mirror horizontal directions when facing left. Read 236P as `2 3 6 P` in the move table.
+A plus between buttons means together. Commas separate string inputs. P/K/B/G mean punch, kick, Beast and guard/throw.
+Motion gaps and chord tolerance are unknown. Replay with increasing pauses and button offsets until recognition fails.
+
 **Where a rule comes from**
 - **[code]** read in the program on the European Xbox disc (`default.xbe`; address given) or in a fighter's script. The numbers are the game's. My reading of
   the code is by hand and was not compared with the running game.
@@ -92,7 +101,7 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 |---|---|
 | Sidestep: two buttons of its own, into or out of the screen. 40 frames, 1.5 m for Alice; hold the button (or G + an attack button) to keep walking sideways. G ends it; a dodge is possible during it. Forward or back bends the path | [code] 3a2d0, 3a640, actions 30, 31 |
 | **The broken sidestep:** attacks normally turn towards the opponent, 3 degrees a frame (flag AUTODIR, up to 60 degrees off). In the European version the sidestep sets ENEAUTO on itself for its 40 frames, and then no attacker turns at all. The same script holds the repaired version, used when the region number is 0: same animation, flag not set. This disc sets the region to 2. That 0 is Japan is our conclusion, it fits the wiki | [code] 51fa6, 52051, 7cad1, script test `04117000 64130000`, [wiki] |
-| Cancels, column `cancel` in `moves.csv`. `command`: a command move can come out on the first frame after the active frames (corrected: not when it touches; no test for a hit found). `G`: G stops this special move before its first active frame, then 10 frames of waiting. Some Hyper forms cancel everything (ability 0x10) or everything but specials (0x800); Alice's doesn't. Fits the wiki: Ganesha has it on almost every move | [code] 3aae0, 36940 |
+| Cancels, extracted `moves.csv` column `cancel`. `command`: a command move can come out on the first frame after the active frames (corrected: not when it touches; no test for a hit found). `G`: G stops this special move before its first active frame, then 10 frames of waiting. Some Hyper forms cancel everything (ability 0x10) or everything but specials (0x800); Alice's doesn't. Fits the wiki: Ganesha has it on almost every move | [code] 3aae0, 36940 |
 | Strings: the next button counts from the start of a move until `press_until`; the next move comes out at `next_starts`, always after the active frames. Both count from the end of the active frames, also on a miss, and stand still during the freeze on a hit | [code] 36df0, 36940, 3f5c0 |
 | Walk, dash (66, 44), run (hold), both can be stopped by a dash the other way; crouch walk; running jump; stop jump | [wiki] |
 | Lying down: hold 2 2. Highs and mids miss, lows hurt more; one attack per button; ends by itself | [wiki] |
@@ -104,8 +113,8 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 | Facing away: own attacks, more damage taken; hold G to turn after a hit | [wiki] |
 | Walls consist of segments. Each has its own strength and counts wear. One kind of contact only weakens a segment (it stops one point short), the other breaks it once the wear reaches the strength. A crack shows from half. Through the gap there is a ring out. The strengths are in the stage files, which we haven't read | [code] 6ab60, [wiki] |
 | Wall settings: only in the final round, normal, weak (one hit), none, unbreakable | [code] 6b770, menu texts |
-| Time 20, 40, 60, 90 or endless | [code] |
-| Round 2: health is full again, the beast gauge carries over (user's decision; the guide says both carry over) | user, [guide] |
+| Time 20, 40, 60, 90 or endless | [code] timer locator unknown, verify against the option table and menu |
+| Round 2 target by user decision is full health with Beast carryover. Native behavior unknown. A guide reportedly carries both over. | user, [guide] passage unknown. Compare both bars before and after a nonlethal timeout. See section 7 for the engine reset. |
 
 ## 7. How to build it in FightingEngine
 | Rule | Way | State |
@@ -122,15 +131,15 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 | Push and launch | per move from `moves.csv` | built |
 | Dodge | state with `body_marks` invincible, entered by tapping G; attacks from frame 8 | built |
 | Beast change can't be hit | `body_marks` invincible | built |
-| Hyper Beast during hit stun | hit stun is lent by the attacker and takes no input (`KNOWLEDGE.md`); needs a reader like the throw break | no way found yet; works out of block stun and lying |
+| Hyper Beast during hit stun | attacker reads buttons in selected lent states via `escapes()` | same-game route in section 8, mixed coverage below |
 | Kicks x1.75, stun x2 in the air | set per move while the Hyper gauge runs | built (`air_hyper` route) |
 | Clock stops in Hyper | no setting found | left out |
-| Breakable walls | `arena.walls`, `arena.wall_durability` (one number per wall) and `wall_damage` on each move. Setting: `"wall_break": {"per_damage": 2}` in the character's mechanics file, so every crash wears the wall and harder hits more. 2 is our choice (four hits of 12, two of 25): the original strengths are not read. The cracked look from half strength is not possible, a stage script can't see the wear | built, see section 8 |
+| Breakable walls | `arena.walls`, `arena.wall_durability` (one number per wall) and `wall_damage` on each move. The earlier example of 2 per damage conflicts with Alice's provisional 5. See section 9 for missing native evidence. The cracked look from half strength is not possible, a stage script can't see the wear | built, see section 8 |
 | Air cancel | route to a jump, `landed` and opponent in the air, beast states only | built (`touch` gauge in `bre_system.py`) |
 | Sidestep, repaired version | Alice's attacks get `turn.phases` `{"mode":"track","until_active":true,"rate":3,"budget":180,"cone":120,"lose_evading":false}`. In 24 timings 19 attacks still hit a sidestep; with `lose_evading` true, which is what the broken version does, 9 | works [sim], tried with Paul's moves. In FightingEngine the attacker's move decides this, so Paul's attacks follow Alice by Paul's rules |
 | Sidestep input | two added buttons, as on the original pad; hold = sidewalk | built |
 | Just Defend | from the back dash G goes to a 4-frame state with `reversals = [{"start":1,"end":4,"target":"<block state>","deflect":true,"levels":["high","mid","low"]}]`; the block state adds the gauge | works [sim]: highs, mids and lows blocked with G 3 frames before the hit, no damage; 8 frames before is too early |
-| Command cancel, G cancel | from the `cancel` column: a cancel on contact into the command moves; a route on G until the first active frame | built |
+| Command cancel, G cancel | `moves.csv` flags select `motions()` with execute set to `end` and no explicit contact check, or G through `start - 1` | built, transition boundaries unknown |
 | Gauge carried into round 2 | not possible in 0.1.0: gauges and variables are reset. Instead every round starts with one bar, as the original match does | tested [sim] |
 
 ## 8. Built for Alice
@@ -181,6 +190,39 @@ The original wall strength and the original wear-per-hit number are still **unkn
 
 The missing values must be read from the original stage files under the local, gitignored extracted data (`01_extract/raw/bloody_roar_extreme/stages`, including `stage_04.glb` and `stage_07`) or verified against the original game. Until then, do not label the current wear formula as faithful to the original. The current implementation remains a provisional approximation: `wall_break.per_damage` and `wall_damage` in `bre_system.py`.
 
+## Move data and build mapping
+
+From the repository root after [extraction](EXTRACT.md), run
+`python games/bloody_roar_extreme/tools/make_table.py 01_extract/raw/bloody_roar_extreme/ali characters/alice`.
+[The converter](tools/make_table.py) protects existing tables unless forced. Check these outputs under
+`characters/alice/`. In [recipe.json](../../characters/alice/recipe.json), `sheet.system` selects
+[bre_system.py](tools/bre_system.py) and `sheet.bre` holds fighter settings.
+
+| Source | Builder input and check |
+|---|---|
+| [0000.seq decoding](tools/bre_moves.py), inputs and moves | `moves.csv` uses action id, input, form, clip, start/end, damage, stun, level, more_hits, push and launch. Check each hit by hand. Extracted cancel tokens become lowercase flags including command and g. |
+| String lists | `strings.csv` expands start_actions into after, retains input and maps action to move. press_until and next_starts become until and starts directly. The decoder already adds window_a and max(window_b, 1) respectively to the last active frame. Count from move frame 1. Preserve the end marker for a negative first offset and blanks for unresolved origins. |
+| Paired scripts and clips | `throws.csv` pairs action and clip_file with victim_action and victim_clip_file. Compare both lengths through release. |
+| Script sound calls | `voices.csv` maps action/form/frame to voice. `effects.csv` maps action/frame to kind and number when effects are enabled. |
+
+### Checks from the repository root
+
+With a built Alice and working simulator, run `python games/bloody_roar_extreme/tools/check_moves.py characters/alice/recipe.json`
+for input selection at distance. Append `--hit 0.9` for damage and reactions or `--beast` to repeat in Beast.
+With a private Markdown frame table in the [comparison format](tools/compare_wiki.py), replace PAGE.md in
+`python games/bloody_roar_extreme/tools/compare_wiki.py characters/alice/moves.csv PAGE.md`.
+Expect differences, unmatched moves and notes. Compare page Su + 1 with start.
+
+Proposed boundary tests below are unrun. Record native and editor traces separately.
+
+- Cancel a flagged move on hit, block and miss. Try the last active frame and the next frame, separating freeze from move time. Section 6 predicts the latter for command cancels. Earliest observed transitions remain unknown in all three cases. Test G immediately before and at startup's first active frame.
+- For a front 6G count the grab as frame 1. Section 3 predicts neutral P succeeds on 10 and fails on 11. Try forward+P first then neutral P inside the window. Expect failure after the wrong press. In the editor use the [shared rule](../../_shared/throw_breaks.md) instead. Test D or F alone versus both at 20 and 21 for normals, reversing the chord requirement for commands. Only pre-damage inputs within the window should work.
+- Repeat Hyper Burst with a same-game and a mixed attacker. In [escapes()](tools/bre_system.py), listed standing hit-stun states and other grounded hit states allow Burst, as do flights and spins. Only flights also allow air recovery. The rival check excludes mixed pairs from this route. Other mixed routes, unlisted standing hits and hits on a prone fighter remain unknown. Test lying and block stun independently in each matchup since section 8 reports no matchup split for those cases.
+
 ## 10. Open
-The strength of the walls and the original wear-per-hit factor; the second value of the push pair (few moves use it). Read from the program but not seen in the running game: push, launch height, scaling,
-gauge amounts, turn rates, cancels.
+
+- Throw reach and invulnerability are unknown. Sweep distance for each throw and log immunity flags and the first throwable frame after recovery.
+- Match rules remain open for round count, equal-life timeout, double KO, rematch and training overrides. Record settings and result screens for each case. Locate the timer table and carryover passage cited in section 6.
+- Compare health and gauge deltas for the same string in human, Beast and Hyper forms, then log landing, recovery and turn frames. Repeat against a fresh wall and a worn segment to isolate stage wear.
+
+- Resolve wall strength and wear as described in section 9. For the unknown second push value, compare displacement on moves with and without it at fixed spacing. Push, launch height, scaling, gauge amounts, turn rates and cancels still need native playback checks.
