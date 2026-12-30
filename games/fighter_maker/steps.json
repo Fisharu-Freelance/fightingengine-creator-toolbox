@@ -1,0 +1,37 @@
+{
+ "about": "Fighter Maker (PlayStation): stage 1. When these are done, set \"steps\" in the recipe to _shared/steps.json and go on with step model.",
+ "steps": [
+  {
+   "id": "extract",
+   "title": "Get the fighter out of the game",
+   "how": [
+    "Reads your disc image (path in {recipe}, \"vars\", \"image\") and writes model, textures, clips, moves, sounds and pictures. About one minute.",
+    "Blender's Python needs Pillow once: {blender_py} -m pip install --user pillow",
+    "By hand, one tool at a time: games/fighter_maker/EXTRACT.md."
+   ],
+   "needs": ["{image}"],
+   "makes": ["01_extract/raw/fighter_maker/{name}/SUMMARY.txt", "01_extract/raw/fighter_maker/{name}/preview/contact_sheet.png"],
+   "run": ["{blender_py}", "games/fighter_maker/tools/fm_extract.py", "{image}", "{code}", "{name}", "01_extract/raw/fighter_maker"],
+   "check": "open 01_extract/raw/fighter_maker/{name}/preview/contact_sheet.png: right fighter, right colors, feet on the floor."
+  },
+  {
+   "id": "look",
+   "title": "Look at all motions",
+   "how": [
+    "Open the clips_*.png pictures in 01_extract/raw/fighter_maker/{name}/preview.",
+    "One motion bigger: {blender_py} games/fighter_maker/tools/fm_preview.py 01_extract/raw/fighter_maker/{name} --clip strike_00_jab"
+   ],
+   "needs": ["01_extract/raw/fighter_maker/{name}/SUMMARY.txt"]
+  },
+  {
+   "id": "moves",
+   "title": "Make the move table",
+   "how": [
+    "Copy the rows you want from 01_extract/raw/fighter_maker/{name}/moves/pipeline_moves.csv to characters/{name}/moves.csv.",
+    "WC = while crouching, BT = back to the opponent, R1 = the extra button, H M L = high, mid, low attack. A \"|\" separates several moves that it follows.",
+    "The meaning of all numbers: games/fighter_maker/game.md."
+   ],
+   "makes": ["characters/{name}/moves.csv"]
+  }
+ ]
+}

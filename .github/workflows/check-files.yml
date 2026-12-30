@@ -1,0 +1,37 @@
+# Second net behind `pipeline submit`: refuses game files, personal data and large files in pull requests and in main.
+# Reads only, uses no secrets and never runs code from a pull request: the check comes from main.
+name: check files
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check-files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      REPO_URL: ${{ github.server_url }}/${{ github.repository }}.git
+      NUMBER: ${{ github.event.pull_request.number }}
+      BEFORE: ${{ github.event.before }}
+      AFTER: ${{ github.sha }}
+    steps:
+      - name: Check every new file version
+        run: |
+          set -eu
+          git clone -q "$REPO_URL" repo
+          cd repo
+          cp 07_test/tools/check_submission.py "$RUNNER_TEMP/check.py"
+          if [ -n "$NUMBER" ]; then
+            git fetch -q origin "refs/pull/$NUMBER/head"
+            HEAD_SHA="$(git rev-parse FETCH_HEAD)"
+            BASE_SHA="$(git merge-base origin/main "$HEAD_SHA")"
+            OWNER=""
+          else
+            HEAD_SHA="$AFTER"
+            BASE_SHA="$BEFORE"
+            OWNER="--owner"
+          fi
+          python3 -I "$RUNNER_TEMP/check.py" --commits "$BASE_SHA" "$HEAD_SHA" $OWNER

@@ -1,0 +1,306 @@
+{
+ "rushdown": {
+  "stand_lp": [
+   "testa/Jab",
+   "testa/Cross",
+   "testa/Rise"
+  ],
+  "stand_hp": [
+   "testa/Cross",
+   "testa/Elbow",
+   "testa/Rise"
+  ],
+  "stand_lk": [
+   "testa/Shin",
+   "testa/Round",
+   "testa/Axe"
+  ],
+  "stand_hk": [
+   "testa/Round",
+   "testa/Shin",
+   "testa/Axe"
+  ],
+  "crouch_lp": [
+   "testa/CJab",
+   "testa/CUp"
+  ],
+  "crouch_hp": [
+   "testa/CUp",
+   "testa/CJab"
+  ],
+  "crouch_lk": [
+   "testa/CLow",
+   "testa/CSweep"
+  ],
+  "crouch_hk": [
+   "testa/CSweep",
+   "testa/CLow"
+  ],
+  "air_lp": [
+   "testa/AirPA",
+   "testa/AirPD"
+  ],
+  "air_hp": [
+   "testa/AirPD",
+   "testa/AirPA"
+  ],
+  "air_lk": [
+   "testa/AirK"
+  ],
+  "air_hk": [],
+  "launcher": [
+   "testa/Rise",
+   "testa/CUp"
+  ],
+  "sweep": [],
+  "throw": [
+   "testa/Grab"
+  ],
+  "special_1": [
+   "testa/Palm",
+   "testa/Spin",
+   "testa/Ram"
+  ],
+  "special_2": [
+   "testa/Spin",
+   "testa/Palm",
+   "testa/Ram"
+  ],
+  "special_3": [
+   "testa/Ram",
+   "testa/Spin",
+   "testa/Palm"
+  ],
+  "super": [
+   "testa/Final"
+  ]
+ },
+ "grappler": {
+  "stand_lp": [
+   "testa/Cross",
+   "testa/Jab",
+   "testa/Rise"
+  ],
+  "stand_hp": [
+   "testa/Elbow",
+   "testa/Rise",
+   "testa/Cross"
+  ],
+  "stand_lk": [
+   "testa/Shin",
+   "testa/Round",
+   "testa/Axe"
+  ],
+  "stand_hk": [
+   "testa/Axe",
+   "testa/Round",
+   "testa/Shin"
+  ],
+  "crouch_lp": [
+   "testa/CJab",
+   "testa/CUp"
+  ],
+  "crouch_hp": [
+   "testa/CUp",
+   "testa/CJab"
+  ],
+  "crouch_lk": [
+   "testa/CLow",
+   "testa/CSweep"
+  ],
+  "crouch_hk": [
+   "testa/CSweep",
+   "testa/CLow"
+  ],
+  "air_lp": [
+   "testa/AirPA",
+   "testa/AirPD"
+  ],
+  "air_hp": [
+   "testa/AirPD",
+   "testa/AirPA"
+  ],
+  "air_lk": [
+   "testa/AirK"
+  ],
+  "air_hk": [],
+  "launcher": [
+   "testa/Rise",
+   "testa/CUp"
+  ],
+  "sweep": [],
+  "throw": [
+   "testa/Grab"
+  ],
+  "special_1": [
+   "testa/Spin",
+   "testa/Palm",
+   "testa/Ram"
+  ],
+  "special_2": [
+   "testa/Ram",
+   "testa/Spin",
+   "testa/Palm"
+  ],
+  "special_3": [
+   "testa/Palm",
+   "testa/Ram",
+   "testa/Spin"
+  ],
+  "super": [
+   "testa/Final"
+  ]
+ },
+ "long_range": {
+  "stand_lp": [
+   "testa/Cross",
+   "testa/Rise",
+   "testa/Elbow"
+  ],
+  "stand_hp": [
+   "testa/Elbow",
+   "testa/Rise",
+   "testa/Cross"
+  ],
+  "stand_lk": [
+   "testa/Shin",
+   "testa/Round",
+   "testa/Axe"
+  ],
+  "stand_hk": [
+   "testa/Axe",
+   "testa/Round",
+   "testa/Shin"
+  ],
+  "crouch_lp": [
+   "testa/CUp",
+   "testa/CJab"
+  ],
+  "crouch_hp": [
+   "testa/CJab",
+   "testa/CUp"
+  ],
+  "crouch_lk": [
+   "testa/CLow",
+   "testa/CSweep"
+  ],
+  "crouch_hk": [
+   "testa/CSweep",
+   "testa/CLow"
+  ],
+  "air_lp": [
+   "testa/AirPD",
+   "testa/AirPA"
+  ],
+  "air_hp": [
+   "testa/AirPA",
+   "testa/AirPD"
+  ],
+  "air_lk": [
+   "testa/AirK"
+  ],
+  "air_hk": [],
+  "launcher": [
+   "testa/Rise",
+   "testa/CUp"
+  ],
+  "sweep": [],
+  "throw": [
+   "testa/Grab"
+  ],
+  "special_1": [
+   "testa/Spin",
+   "testa/Palm",
+   "testa/Ram"
+  ],
+  "special_2": [
+   "testa/Ram",
+   "testa/Spin",
+   "testa/Palm"
+  ],
+  "special_3": [
+   "testa/Palm",
+   "testa/Ram",
+   "testa/Spin"
+  ],
+  "super": [
+   "testa/Final"
+  ]
+ },
+ "all_round": {
+  "stand_lp": [
+   "testa/Jab",
+   "testa/Cross",
+   "testa/Rise"
+  ],
+  "stand_hp": [
+   "testa/Elbow",
+   "testa/Rise",
+   "testa/Cross"
+  ],
+  "stand_lk": [
+   "testa/Shin",
+   "testa/Round",
+   "testa/Axe"
+  ],
+  "stand_hk": [
+   "testa/Round",
+   "testa/Axe",
+   "testa/Shin"
+  ],
+  "crouch_lp": [
+   "testa/CJab",
+   "testa/CUp"
+  ],
+  "crouch_hp": [
+   "testa/CUp",
+   "testa/CJab"
+  ],
+  "crouch_lk": [
+   "testa/CLow",
+   "testa/CSweep"
+  ],
+  "crouch_hk": [
+   "testa/CSweep",
+   "testa/CLow"
+  ],
+  "air_lp": [
+   "testa/AirPA",
+   "testa/AirPD"
+  ],
+  "air_hp": [
+   "testa/AirPD",
+   "testa/AirPA"
+  ],
+  "air_lk": [
+   "testa/AirK"
+  ],
+  "air_hk": [],
+  "launcher": [
+   "testa/Rise",
+   "testa/CUp"
+  ],
+  "sweep": [],
+  "throw": [
+   "testa/Grab"
+  ],
+  "special_1": [
+   "testa/Palm",
+   "testa/Spin",
+   "testa/Ram"
+  ],
+  "special_2": [
+   "testa/Spin",
+   "testa/Palm",
+   "testa/Ram"
+  ],
+  "special_3": [
+   "testa/Ram",
+   "testa/Spin",
+   "testa/Palm"
+  ],
+  "super": [
+   "testa/Final"
+  ]
+ }
+}

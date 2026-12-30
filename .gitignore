@@ -1,0 +1,64 @@
+# Extracted game assets and third-party material are not part of this repository
+01_extract/raw/
+02_normalize/anim*/
+02_normalize/**/*.zip
+04_blender/**/*.blend
+04_blender/**/*.blend1
+04_blender/paul_retro_build*/
+04_blender/renders/
+07_test/stages/
+05_generate/audio/
+05_generate/*.zip
+Reference Material/
+Claude outputs/
+QA packages/
+# themes made with pipeline ui
+ui/
+# binary/media types
+*.png
+# our own drawings
+!05_generate/art/*.png
+*.wav
+*.wem
+*.anmbin
+*.motbin
+*.mvl
+*.stllstb
+*.uemodel
+*.usmap
+*.fepose
+*.obj
+*.zip
+# python
+__pycache__/
+*.pyc
+*_pre_routes.py
+# extracted files of other games
+*.glb
+*.dat
+*.mot
+*.seq
+*.xwb
+*.jcv
+*.bin
+*.cue
+*.tmd
+*.tim
+*.aoz
+*.mem
+*.vb
+*.vh
+*.str
+*.da
+*.iso
+*.blend
+*.blend1
+# a tester's own marks
+test_results.json
+.claude/
+.duel*/
+07_test/last_run.txt
+07_test/test_engine.txt
+07_test/system.json
+backup.json
+hermes_jobs/

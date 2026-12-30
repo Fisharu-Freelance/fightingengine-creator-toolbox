@@ -1,0 +1,67 @@
+{
+ "MI_CH_grf_bdu_red_dogi_chestplate": {
+  "base": "T_FE_grf_bdu_red_dogi_chestplate_base.png",
+  "rough": "T_FE_grf_bdu_red_dogi_chestplate_rough.png",
+  "metal": "T_FE_grf_bdu_red_dogi_chestplate_metal.png",
+  "normal": "T_FE_grf_bdu_red_dogi_chestplate_normal.png"
+ },
+ "MI_CH_grf_bdu_red_dogi_bandage": {
+  "base": "T_FE_grf_bdu_red_dogi_bandage_base.png",
+  "rough": "T_FE_grf_bdu_red_dogi_bandage_rough.png",
+  "metal": "T_FE_grf_bdu_red_dogi_bandage_metal.png",
+  "normal": "T_FE_grf_bdu_red_dogi_bandage_normal.png"
+ },
+ "MI_CH_grf_bdu_red_dogi_gloves_obi": {
+  "base": "T_FE_grf_bdu_red_dogi_gloves_obi_base.png",
+  "rough": "T_FE_grf_bdu_red_dogi_gloves_obi_rough.png",
+  "metal": "T_FE_grf_bdu_red_dogi_gloves_obi_metal.png",
+  "normal": "T_FE_grf_bdu_red_dogi_gloves_obi_normal.png"
+ },
+ "MI_CH_grf_bdl_red_dogi_pants": {
+  "base": "T_FE_grf_bdl_red_dogi_pants_base.png",
+  "rough": "T_FE_grf_bdl_red_dogi_pants_rough.png",
+  "metal": "T_FE_grf_bdl_red_dogi_pants_metal.png",
+  "normal": "T_FE_grf_bdl_red_dogi_pants_normal.png"
+ },
+ "MI_CH_grf_bdl_red_dogi_shoes": {
+  "base": "T_FE_grf_bdl_red_dogi_shoes_base.png",
+  "rough": "T_FE_grf_bdl_red_dogi_shoes_rough.png",
+  "metal": "T_FE_grf_bdl_red_dogi_shoes_metal.png",
+  "normal": "T_FE_grf_bdl_red_dogi_shoes_normal.png"
+ },
+ "MI_CH_grf_har_1p_p": {
+  "base": "T_FE_grf_har_1p_p_base.png"
+ },
+ "MI_CH_grf_fah_1p": {
+  "base": "T_FE_grf_fah_1p_base.png"
+ },
+ "MI_CH_grf_eyebrow": {
+  "base": "T_FE_grf_eyebrow_base.png"
+ },
+ "MI_CH_grf_body_skin": {
+  "base": "T_FE_grf_body_skin_base.png",
+  "normal": "T_FE_grf_body_skin_normal.png"
+ },
+ "MI_CH_grf_arm_skin": {
+  "base": "T_FE_grf_arm_skin_base.png"
+ },
+ "MI_CH_grf_hand_skin": {
+  "base": "T_FE_grf_hand_skin_base.png"
+ },
+ "MI_CH_grf_leg_skin": {
+  "base": "T_FE_grf_leg_skin_base.png"
+ },
+ "MI_CH_grf_foot_skin": {
+  "base": "T_FE_grf_foot_skin_base.png"
+ },
+ "MI_CH_grf_face_skin": {
+  "base": "T_FE_grf_face_skin_base.png",
+  "normal": "T_FE_grf_face_skin_normal.png"
+ },
+ "MI_CH_grf_eye_L": {
+  "base": "T_FE_grf_eye_L_base.png"
+ },
+ "MI_CH_grf_eye_R": {
+  "base": "T_FE_grf_eye_R_base.png"
+ }
+}

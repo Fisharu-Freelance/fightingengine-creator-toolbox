@@ -1,0 +1,37 @@
+{
+ "game": "<game>",
+ "name": "<Name>",
+ "steps": "_shared/steps.json",
+ "model": {
+  "name": "<Name>",
+  "parts": [
+   "C:/path/to/body.glb"
+  ],
+  "skeleton": "C:/path/to/skeleton.json",
+  "height": 1.75,
+  "root_scale": 1.0,
+  "clips": [
+   "C:/path/to/clips"
+  ],
+  "out": "04_blender/<name>_built.blend"
+ },
+ "rig": {
+  "forward": "-Y",
+  "pose": "t_pose",
+  "roles": {}
+ },
+ "sheet": {
+  "project": "<Name>",
+  "import": "<Name>-import",
+  "root_bone": "",
+  "moves": "characters/<name>/moves.csv",
+  "clips": [
+   "C:/path/to/clips"
+  ],
+  "skeleton": "C:/path/to/skeleton.json",
+  "root_scale": 0.01,
+  "health": 100,
+  "movement": {},
+  "fill": "paul"
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "_about": "PROVISIONAL. HEALTH AND CURVE ARE NOT CONFIRMED: neither is read from the disc yet. 100 is an assumption (jabs do 3, strong normals 8 to 13, specials up to 18 in the game's own numbers).",
+ "name": "Project Justice (provisional)",
+ "health": 100,
+ "curve": {"kind": "per_hit", "percent": [100]},
+ "reference_is_measured": false,
+ "reference_combos": []
+}

@@ -1,0 +1,405 @@
+{
+ "format": 1,
+ "style_shift": {
+  "rushdown": -2,
+  "grappler": 2,
+  "long_range": 3,
+  "all_round": 0
+ },
+ "slots": [
+  {
+   "id": "stand_lp",
+   "label": "Standing light punch",
+   "trial": true,
+   "target_frame": 10,
+   "must": {
+    "position": [
+     "stand"
+    ],
+    "kind": [
+     "normal"
+    ],
+    "limb": [
+     "arm"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 8,
+    "damage_percent_max": 8
+   },
+   "prefer_damage": "low"
+  },
+  {
+   "id": "stand_hp",
+   "label": "Standing heavy punch",
+   "trial": true,
+   "target_frame": 15,
+   "must": {
+    "position": [
+     "stand"
+    ],
+    "kind": [
+     "normal"
+    ],
+    "limb": [
+     "arm"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 10,
+    "damage_percent_max": 16
+   },
+   "prefer_damage": "high"
+  },
+  {
+   "id": "stand_lk",
+   "label": "Standing light kick",
+   "trial": true,
+   "target_frame": 12,
+   "must": {
+    "position": [
+     "stand"
+    ],
+    "kind": [
+     "normal"
+    ],
+    "limb": [
+     "leg"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 10,
+    "damage_percent_max": 9
+   },
+   "prefer_damage": "low"
+  },
+  {
+   "id": "stand_hk",
+   "label": "Standing heavy kick",
+   "trial": true,
+   "target_frame": 18,
+   "must": {
+    "position": [
+     "stand"
+    ],
+    "kind": [
+     "normal"
+    ],
+    "limb": [
+     "leg"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 12,
+    "damage_percent_max": 18
+   },
+   "prefer_damage": "high"
+  },
+  {
+   "id": "crouch_lp",
+   "label": "Crouching light punch",
+   "trial": false,
+   "target_frame": 10,
+   "must": {
+    "position": [
+     "crouch"
+    ],
+    "kind": [
+     "normal"
+    ],
+    "limb": [
+     "arm"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 8,
+    "damage_percent_max": 8
+   },
+   "prefer_damage": "low"
+  },
+  {
+   "id": "crouch_hp",
+   "label": "Crouching heavy punch",
+   "trial": false,
+   "target_frame": 15,
+   "must": {
+    "position": [
+     "crouch"
+    ],
+    "kind": [
+     "normal"
+    ],
+    "limb": [
+     "arm"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 10,
+    "damage_percent_max": 16
+   },
+   "prefer_damage": "high"
+  },
+  {
+   "id": "crouch_lk",
+   "label": "Crouching light kick",
+   "trial": false,
+   "target_frame": 12,
+   "must": {
+    "position": [
+     "crouch"
+    ],
+    "kind": [
+     "normal"
+    ],
+    "limb": [
+     "leg"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 10,
+    "damage_percent_max": 9
+   },
+   "prefer_damage": "low"
+  },
+  {
+   "id": "crouch_hk",
+   "label": "Crouching heavy kick",
+   "trial": false,
+   "target_frame": 18,
+   "must": {
+    "position": [
+     "crouch"
+    ],
+    "kind": [
+     "normal"
+    ],
+    "limb": [
+     "leg"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 12,
+    "damage_percent_max": 18
+   },
+   "prefer_damage": "high"
+  },
+  {
+   "id": "air_lp",
+   "label": "Jumping light punch",
+   "trial": false,
+   "target_frame": 7,
+   "must": {
+    "position": [
+     "air"
+    ],
+    "kind": [
+     "normal"
+    ],
+    "limb": [
+     "arm"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 5,
+    "damage_percent_max": 8
+   },
+   "prefer_damage": "low"
+  },
+  {
+   "id": "air_hp",
+   "label": "Jumping heavy punch",
+   "trial": false,
+   "target_frame": 12,
+   "must": {
+    "position": [
+     "air"
+    ],
+    "kind": [
+     "normal"
+    ],
+    "limb": [
+     "arm"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 5,
+    "damage_percent_max": 16
+   },
+   "prefer_damage": "high"
+  },
+  {
+   "id": "air_lk",
+   "label": "Jumping light kick",
+   "trial": false,
+   "target_frame": 9,
+   "must": {
+    "position": [
+     "air"
+    ],
+    "kind": [
+     "normal"
+    ],
+    "limb": [
+     "leg"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 5,
+    "damage_percent_max": 9
+   },
+   "prefer_damage": "low"
+  },
+  {
+   "id": "air_hk",
+   "label": "Jumping heavy kick",
+   "trial": false,
+   "target_frame": 15,
+   "must": {
+    "position": [
+     "air"
+    ],
+    "kind": [
+     "normal"
+    ],
+    "limb": [
+     "leg"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 5,
+    "damage_percent_max": 18
+   },
+   "prefer_damage": "high"
+  },
+  {
+   "id": "launcher",
+   "label": "Launcher",
+   "trial": true,
+   "target_frame": 15,
+   "must": {
+    "kind": [
+     "normal",
+     "special"
+    ],
+    "launches": [
+     true
+    ],
+    "position": [
+     "stand",
+     "crouch"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 12,
+    "damage_percent_max": 14
+   },
+   "prefer_damage": "high"
+  },
+  {
+   "id": "sweep",
+   "label": "Sweep",
+   "trial": true,
+   "target_frame": 19,
+   "must": {
+    "kind": [
+     "normal"
+    ],
+    "limb": [
+     "leg"
+    ],
+    "level": [
+     "low"
+    ],
+    "position": [
+     "stand",
+     "crouch"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 15,
+    "damage_percent_max": 12
+   },
+   "prefer_damage": "high"
+  },
+  {
+   "id": "throw",
+   "label": "Throw",
+   "trial": false,
+   "target_frame": 12,
+   "must": {
+    "kind": [
+     "throw"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 5,
+    "damage_percent_max": 22
+   },
+   "prefer_damage": "high"
+  },
+  {
+   "id": "special_1",
+   "label": "Special 1, fast",
+   "trial": false,
+   "target_frame": 13,
+   "must": {
+    "kind": [
+     "special"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 10,
+    "damage_percent_max": 25
+   },
+   "prefer_damage": "high"
+  },
+  {
+   "id": "special_2",
+   "label": "Special 2, medium",
+   "trial": false,
+   "target_frame": 17,
+   "must": {
+    "kind": [
+     "special"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 10,
+    "damage_percent_max": 25
+   },
+   "prefer_damage": "high"
+  },
+  {
+   "id": "special_3",
+   "label": "Special 3, slow",
+   "trial": false,
+   "target_frame": 22,
+   "must": {
+    "kind": [
+     "special"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 10,
+    "damage_percent_max": 28
+   },
+   "prefer_damage": "high"
+  },
+  {
+   "id": "super",
+   "label": "Super",
+   "trial": false,
+   "target_frame": 18,
+   "must": {
+    "kind": [
+     "super"
+    ]
+   },
+   "warn": {
+    "hit_frame_min": 1,
+    "damage_percent_max": 45
+   },
+   "prefer_damage": "high"
+  }
+ ]
+}

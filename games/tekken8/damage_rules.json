@@ -1,0 +1,48 @@
+{
+ "_about": "Input for _shared/fairness/fairness.py. Source: Wavu wiki, Combo page; health: see knowledge.md. Real combos: the user's baseline for Paul; damage per hit from the game's data.",
+ "name": "Tekken 8",
+ "health": 190,
+ "curve": {
+  "kind": "per_hit",
+  "percent": [
+   100,
+   70,
+   50,
+   40,
+   30
+  ]
+ },
+ "reference_is_measured": true,
+ "reference_combos": [
+  {
+   "name": "df+2, db+2, dash, d+4,2,1+2",
+   "hits": [
+    13,
+    21,
+    9,
+    23,
+    26
+   ]
+  },
+  {
+   "name": "df+2, b+1,2, dash, d+4,2,1+2",
+   "hits": [
+    13,
+    10,
+    21,
+    9,
+    23,
+    26
+   ]
+  },
+  {
+   "name": "d+1+2, dash, d+4,2,1+2",
+   "hits": [
+    28,
+    9,
+    23,
+    30
+   ]
+  }
+ ]
+}

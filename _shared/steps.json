@@ -1,0 +1,210 @@
+{
+ "about": "Any game, by way of a move table.",
+ "steps": [
+  {
+   "id": "export",
+   "title": "Get the fighter out of the game",
+   "how": [
+    "Follow the extraction guide of the game: games/{game}/EXTRACT.md if there is one, otherwise the section on extraction in games/{game}/game.md.",
+    "You need: the model with skeleton and weights, textures (PNG), animations (JSON, 60 frames a second), frame data.",
+    "Then write where the files are into {recipe}."
+   ],
+   "check": "idle, walk, one jab and one launcher are there. Bring only these four through all steps first."
+  },
+  {
+   "id": "model",
+   "title": "Build the Blender file",
+   "how": [
+    "Puts all parts on one skeleton, sets the size and adds the animations. Settings: {recipe}, block \"model\"."
+   ],
+   "needs": [
+    "{recipe}"
+   ],
+   "makes": [
+    "{model}"
+   ],
+   "run": [
+    "{blender}",
+    "--factory-startup",
+    "-b",
+    "--python",
+    "04_blender/tools/build_model.py",
+    "--",
+    "{recipe}"
+   ],
+   "check": "open {model} in Blender: no holes, right colors; choose an action and press the space bar."
+  },
+  {
+   "id": "rig",
+   "title": "Make the FightingEngine pack in Blender",
+   "how": [
+    "Tells FightingEngine's add-on which bone is which, tests motions both ways and writes the pack. Blender stays closed.",
+    "It prints the body parts it found. Compare each with the name of the bone. Wrong ones go into {recipe}, block \"rig\": {\"roles\": {\"pelvis\": \"right bone\"}}.",
+    "forward and pose are in the same block; see the first lines of 04_blender/tools/make_pack.py.",
+    "By hand instead: open {model} in Blender, press N, FE tab, and follow 04_blender/CONTRACT.md. Then import that folder in the editor."
+   ],
+   "needs": [
+    "{model}"
+   ],
+   "check": "look at {pack}_check.png: your fighter in the rest pose, with the mannequin's motion, and the mannequin with your motion. Arms and legs bend the right way.",
+   "makes": [
+    "{pack}/pack.json"
+   ],
+   "run": [
+    "{blender}",
+    "-b",
+    "--python",
+    "04_blender/tools/make_pack.py",
+    "--",
+    "{recipe}"
+   ]
+  },
+  {
+   "id": "import",
+   "title": "Import the pack into FightingEngine",
+   "how": [
+    "Calls the editor's own import; the editor stays closed. Makes the project {import}.",
+    "Settings in {recipe}, block \"sheet\": import, root_bone (the bone that moves the fighter over the floor), movement.idle.",
+    "By hand instead: Editor.exe, File > New Character Sheet, choose the folder {pack}. Then write the name of the new project under \"import\"."
+   ],
+   "makes": [
+    "{projects}/{import}/import-report.json"
+   ],
+   "check": "it says: imported.",
+   "needs": [
+    "{pack}/pack.json"
+   ],
+   "run": [
+    "{py}",
+    "04_blender/tools/import_pack.py",
+    "{recipe}"
+   ]
+  },
+  {
+   "id": "table",
+   "title": "Fill in the move table",
+   "how": [
+    "Open characters/{name}/moves.csv in a spreadsheet program. One row per move; the columns are explained in 05_generate/tools/build_character.py.",
+    "Start with the jab and the launcher. Moves you leave out are borrowed from Paul or FightMan.",
+    "Movement, health and the choice \"fill\" are in {recipe}, block \"sheet\".",
+    "The command only checks the table and names every mistake with its line."
+   ],
+   "needs": [
+    "characters/{name}/moves.csv",
+    "{projects}/{import}/import-report.json"
+   ],
+   "run": [
+    "{py}",
+    "05_generate/tools/build_character.py",
+    "{recipe}",
+    "--check"
+   ],
+   "check": "it says: recipe and table are fine."
+  },
+  {
+   "id": "build",
+   "title": "Build the fighter",
+   "how": [
+    "About 20 seconds. Deletes and rebuilds {projects}\\{project}.",
+    "characters/{name}/borrowed.md then lists what still comes from Paul or FightMan."
+   ],
+   "needs": [
+    "characters/{name}/moves.csv",
+    "{projects}/{import}/import-report.json"
+   ],
+   "makes": [
+    "{projects}/{project}/built-by-build_character.txt"
+   ],
+   "run": [
+    "{py}",
+    "05_generate/tools/build_character.py",
+    "{recipe}"
+   ],
+   "check": "the last line says errors: 0."
+  },
+  {
+   "id": "dummy",
+   "title": "Training dummy with this game's rules",
+   "optional": true,
+   "how": [
+    "Only once per game, and best from the game's default player 1 character: bring that one in first, with a small move table.",
+    "If {Name} is that character, the command copies the built project as {game}_dummy."
+   ],
+   "needs": [
+    "{projects}/{project}/character.fedef"
+   ],
+   "makes": [
+    "{projects}/{game}_dummy/built-by-make_dummy.txt"
+   ],
+   "run": [
+    "{py}",
+    "05_generate/tools/make_dummy.py",
+    "{project}",
+    "{game}_dummy"
+   ],
+   "check": "errors: 0; in the editor choose it as the opponent."
+  },
+  {
+   "id": "looks",
+   "title": "Pictures of borrowed motions on your fighter",
+   "optional": true,
+   "how": [
+    "Being hit, launched, lying, crouching and dashing come from FightMan. This shows them on your model, four moments each.",
+    "Other states: add their names to the command."
+   ],
+   "needs": [
+    "{projects}/{project}/character.fedef",
+    "{pack}/pack.json"
+   ],
+   "makes": [
+    "04_blender/renders/{project}_motions.png"
+   ],
+   "run": [
+    "{blender}",
+    "-b",
+    "--python",
+    "04_blender/tools/preview_motions.py",
+    "--",
+    "{recipe}",
+    "hit_high",
+    "upper_launch",
+    "down",
+    "slam_front",
+    "movement_set_crouch",
+    "movement_set_dash_forward"
+   ],
+   "check": "open the picture: nothing twisted, feet and back on the line that marks the floor."
+  },
+  {
+   "id": "play",
+   "title": "Try some inputs without the editor",
+   "optional": true,
+   "how": [
+    "Plays a jab, a throw and a jump kick against the dummy and prints what both fighters did.",
+    "Other inputs: 07_test/tools/simulate.py --help or its first lines."
+   ],
+   "needs": [
+    "{projects}/{project}/character.fedef"
+   ],
+   "run": [
+    "{py}",
+    "07_test/tools/simulate.py",
+    "--player",
+    "{projects}/{project}/character.fedef",
+    "n:14 1:3 n:80"
+   ],
+   "check": "P1 lists one of your moves, P2 a hit reaction, and the health of P2 has gone down."
+  },
+  {
+   "id": "hand",
+   "title": "Test by hand in the editor",
+   "how": [
+    "1. Editor: File > Open (Ctrl+O), {projects}\\{project}\\character.fedef. After every build open it again, even if it is still open.",
+    "2. Test > Validation must show no issues.",
+    "3. Play every move from both sides. Look at the feet on the floor, the reach, the sound, and getting up.",
+    "4. Write what is wrong into characters/{name}/edit_list.md. KNOWLEDGE.md has a table: what you see, why, and what to change."
+   ],
+   "check": "you would call it a playable first version."
+  }
+ ]
+}

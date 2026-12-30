@@ -1,0 +1,31 @@
+{
+ "character": "testa",
+ "game": "sample_game",
+ "health": 200,
+ "spec": "sample/spec.json",
+ "source": "invented for the tests",
+ "licence": "CC0",
+ "publish": true,
+ "sections": {
+  "Standing": {
+   "position": "stand",
+   "kind": "normal"
+  },
+  "Crouching": {
+   "position": "crouch",
+   "kind": "normal"
+  },
+  "Air": {
+   "position": "air",
+   "kind": "normal"
+  },
+  "Arts": {
+   "position": "stand",
+   "kind": "special"
+  },
+  "Finisher": {
+   "position": "stand",
+   "kind": "super"
+  }
+ }
+}

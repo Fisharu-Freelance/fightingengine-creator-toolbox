@@ -1,0 +1,34 @@
+# Street Fighter III: 3rd Strike: sources, formats and tools
+
+Prepared, nothing researched yet. Write "unknown" where you don't know, and how you found out what you do know.
+
+## The game
+- Title, platform, version, engine:
+- Where it is installed:
+- Frame rate, health, number of attack buttons, notation used here:
+- 3D or 2D, one against one or teams:
+
+## Where the data is
+| What | File or folder | Format | Tool that reads it | State (works / partly / unknown) |
+|---|---|---|---|---|
+| Model, skeleton, weights | | | | |
+| Animations | | | | |
+| Hand and face poses | | | | |
+| Textures, materials | | | | |
+| Sound: voice, hits | | | | |
+| Moves: frames, damage, hitboxes | | | | |
+| Links between moves | | | | |
+| Throws (both fighters) | | | | |
+
+What is encrypted, and what the user has to do themselves (this pipeline supplies no keys and decrypts nothing):
+
+## Space and scale
+- Units, up axis, forward axis, handedness:
+- Root bone, bones that carry travel, helper bones that need merging:
+
+## Frame data
+- Source and its license:
+- How its numbers count (does start-up include the first active frame?):
+
+## Rules that differ from the engine
+List them here in one line each; details go in `system_mechanics.md` once you build them.

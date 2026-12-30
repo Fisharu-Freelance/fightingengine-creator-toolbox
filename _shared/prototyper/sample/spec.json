@@ -1,0 +1,725 @@
+{
+ "character": "Testa (invented)",
+ "fps": 60,
+ "states": {
+  "Idle": {
+   "state": "p_idle",
+   "label": "Idle",
+   "section": "Stance",
+   "clip": "Idle",
+   "frames": 60,
+   "next": "idle",
+   "commands": [],
+   "hits": []
+  },
+  "Jab": {
+   "state": "p_jab",
+   "label": "Quick Jab",
+   "section": "Standing",
+   "clip": "Jab",
+   "frames": 30,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      10,
+      11
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "L_Hand",
+       "end_bone": "L_Hand",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 10,
+   "level": "high",
+   "reaction": "hit_high",
+   "wavu": {
+    "input": "1"
+   }
+  },
+  "Jab2": {
+   "state": "p_jab2",
+   "label": "Quick Jab, Cross (2/2)",
+   "section": "Standing",
+   "clip": "Jab2",
+   "frames": 34,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      10,
+      10
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "R_Hand",
+       "end_bone": "R_Hand",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 14,
+   "level": "high",
+   "reaction": "hit_high",
+   "wavu": {
+    "input": "1,2"
+   }
+  },
+  "Cross": {
+   "state": "p_cross",
+   "label": "Cross",
+   "section": "Standing",
+   "clip": "Cross",
+   "frames": 36,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      12,
+      13
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "R_LowerArm",
+       "end_bone": "R_LowerArm",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 18,
+   "level": "high",
+   "reaction": "hit_high",
+   "wavu": {
+    "input": "2"
+   }
+  },
+  "Elbow": {
+   "state": "p_elbow",
+   "label": "Elbow",
+   "section": "Standing",
+   "clip": "Elbow",
+   "frames": 44,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      15,
+      16
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "R_UpperArm",
+       "end_bone": "R_UpperArm",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 26,
+   "level": "mid",
+   "reaction": "hit_mid",
+   "wavu": {
+    "input": "f+2"
+   }
+  },
+  "Shin": {
+   "state": "p_shin",
+   "label": "Shin Kick",
+   "section": "Standing",
+   "clip": "Shin",
+   "frames": 40,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      12,
+      13
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "L_LowerLeg",
+       "end_bone": "L_LowerLeg",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 14,
+   "level": "mid",
+   "reaction": "hit_mid",
+   "wavu": {
+    "input": "3"
+   }
+  },
+  "Round": {
+   "state": "p_round",
+   "label": "Roundhouse (1/2)",
+   "section": "Standing",
+   "clip": "Round",
+   "frames": 52,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      18,
+      20
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "R_Foot",
+       "end_bone": "R_Foot",
+       "radius": 0.12
+      }
+     ]
+    },
+    {
+     "active": [
+      26,
+      28
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "R_Foot",
+       "end_bone": "R_Foot",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 30,
+   "level": "high",
+   "reaction": "knockdown",
+   "wavu": {
+    "input": "4"
+   }
+  },
+  "Axe": {
+   "state": "p_axe",
+   "label": "Axe Kick",
+   "section": "Standing",
+   "clip": "Axe",
+   "frames": 58,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      21,
+      23
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "R_Foot",
+       "end_bone": "R_Foot",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 34,
+   "level": "mid",
+   "reaction": "knockdown",
+   "wavu": {
+    "input": "f+4"
+   }
+  },
+  "Rise": {
+   "state": "p_rise",
+   "label": "Rising Palm",
+   "section": "Standing",
+   "clip": "Rise",
+   "frames": 50,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      15,
+      17
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "R_Hand",
+       "end_bone": "R_Hand",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 24,
+   "level": "mid",
+   "reaction": "upper_launch",
+   "wavu": {
+    "input": "df+2"
+   }
+  },
+  "CJab": {
+   "state": "p_cjab",
+   "label": "Low Jab",
+   "section": "Crouching",
+   "clip": "CJab",
+   "frames": 30,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      10,
+      10
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "L_Hand",
+       "end_bone": "L_Hand",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 8,
+   "level": "low",
+   "reaction": "hit_low",
+   "wavu": {
+    "input": "d+1"
+   }
+  },
+  "CUp": {
+   "state": "p_cup",
+   "label": "Crouching Uppercut",
+   "section": "Crouching",
+   "clip": "CUp",
+   "frames": 48,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      14,
+      16
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "R_Hand",
+       "end_bone": "R_Hand",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 22,
+   "level": "mid",
+   "reaction": "launch",
+   "wavu": {
+    "input": "d+2"
+   }
+  },
+  "CLow": {
+   "state": "p_clow",
+   "label": "Low Tap",
+   "section": "Crouching",
+   "clip": "CLow",
+   "frames": 36,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      13,
+      13
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "L_Foot",
+       "end_bone": "L_Foot",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 10,
+   "level": "low",
+   "reaction": "hit_low",
+   "wavu": {
+    "input": "d+3"
+   }
+  },
+  "CSweep": {
+   "state": "p_csweep",
+   "label": "Wide Sweep",
+   "section": "Crouching",
+   "clip": "CSweep",
+   "frames": 56,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      19,
+      21
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "R_Foot",
+       "end_bone": "R_Foot",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 20,
+   "level": "low",
+   "reaction": "knockdown",
+   "wavu": {
+    "input": "d+4"
+   }
+  },
+  "AirPA": {
+   "state": "p_airpa",
+   "label": "Air Punch up",
+   "section": "Air",
+   "clip": "AirPA",
+   "frames": 34,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      7,
+      8
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "L_Hand",
+       "end_bone": "L_Hand",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 16,
+   "level": "high",
+   "reaction": "hit_mid"
+  },
+  "AirPB": {
+   "state": "p_airpb",
+   "label": "Air Punch forward",
+   "section": "Air",
+   "clip": "AirPB",
+   "frames": 34,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      7,
+      8
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "L_Hand",
+       "end_bone": "L_Hand",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 16,
+   "level": "high",
+   "reaction": "hit_mid"
+  },
+  "AirPC": {
+   "state": "p_airpc",
+   "label": "Air Punch back",
+   "section": "Air",
+   "clip": "AirPC",
+   "frames": 34,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      7,
+      8
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "L_Hand",
+       "end_bone": "L_Hand",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 16,
+   "level": "high",
+   "reaction": "hit_mid"
+  },
+  "AirPD": {
+   "state": "p_airpd",
+   "label": "Air Hammer",
+   "section": "Air",
+   "clip": "AirPD",
+   "frames": 40,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      12,
+      14
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "R_LowerArm",
+       "end_bone": "R_LowerArm",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 24,
+   "level": "high",
+   "reaction": "knockdown"
+  },
+  "AirK": {
+   "state": "p_airk",
+   "label": "Air Kick",
+   "section": "Air",
+   "clip": "AirK",
+   "frames": 42,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      9,
+      11
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "R_Foot",
+       "end_bone": "R_Foot",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 18,
+   "level": "high",
+   "reaction": "hit_mid"
+  },
+  "Grab": {
+   "state": "p_grab",
+   "label": "Shoulder Throw",
+   "section": "Grips",
+   "clip": "Grab",
+   "frames": 50,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      12,
+      13
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "L_Hand",
+       "end_bone": "L_Hand",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 30,
+   "level": "throw",
+   "reaction": "knockdown",
+   "wavu": {
+    "input": "1+3"
+   }
+  },
+  "Palm": {
+   "state": "p_palm",
+   "label": "Fast Palm",
+   "section": "Arts",
+   "clip": "Palm",
+   "frames": 48,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      13,
+      14
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "R_Hand",
+       "end_bone": "R_Hand",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 28,
+   "level": "mid",
+   "reaction": "blowback",
+   "wavu": {
+    "input": "qcf+1"
+   }
+  },
+  "Spin": {
+   "state": "p_spin",
+   "label": "Spin Kick",
+   "section": "Arts",
+   "clip": "Spin",
+   "frames": 60,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      17,
+      22
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "R_LowerLeg",
+       "end_bone": "R_LowerLeg",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 32,
+   "level": "mid",
+   "reaction": "knockdown",
+   "wavu": {
+    "input": "qcb+3"
+   }
+  },
+  "Ram": {
+   "state": "p_ram",
+   "label": "Head Ram",
+   "section": "Arts",
+   "clip": "Ram",
+   "frames": 70,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      24,
+      26
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "Head",
+       "end_bone": "Head",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 36,
+   "level": "mid",
+   "reaction": "blowback",
+   "wavu": {
+    "input": "qcf+1+2"
+   }
+  },
+  "Final": {
+   "state": "p_final",
+   "label": "Final Rush",
+   "section": "Finisher",
+   "clip": "Final",
+   "frames": 120,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      18,
+      20
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "R_Hand",
+       "end_bone": "R_Hand",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": null,
+   "level": "mid",
+   "reaction": "blowback",
+   "wavu": {
+    "input": "qcf,qcf+2"
+   }
+  },
+  "Getup": {
+   "state": "p_getup",
+   "label": "Get-up Kick",
+   "section": "Rising",
+   "clip": "Getup",
+   "frames": 50,
+   "next": "idle",
+   "commands": [],
+   "hits": [
+    {
+     "active": [
+      14,
+      15
+     ],
+     "segments": [
+      {
+       "name": "seg1",
+       "bone": "R_Foot",
+       "end_bone": "R_Foot",
+       "radius": 0.12
+      }
+     ]
+    }
+   ],
+   "damage": 12,
+   "level": "mid",
+   "reaction": "hit_mid"
+  }
+ }
+}
