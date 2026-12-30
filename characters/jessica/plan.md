@@ -17,6 +17,8 @@ Written 29 December 2026. Nothing is built yet. The user's wish: a muscular woma
 | Not allowed | a costume, emblem, pose or colour set that points to one existing character |
 
 ## 2. How she plays
+See [combat rules and checks without game files](rules.md) for step 2.
+
 **Rushdown first (user, 29 December 2026), with one tool of every classic KOF kind.** She wants to be close and stay there: fast run, low quick hops, light attacks that leave her in front, a three-part rush that asks a question at every step. Her weak side is distance: the wave is slow and only controls the floor, and her uppercut and heavy rush are open when guarded.
 
 | KOF kind | Her move |
