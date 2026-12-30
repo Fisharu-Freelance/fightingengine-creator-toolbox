@@ -112,6 +112,7 @@ Simple project tracker. Keep one row per task.
 | DONE-038 | QA4 worksheet preflight validation | Added fail-closed validation for the blank 17-row worksheet, matrix mappings, required columns, stop conditions, empty IDs, and `NOT RUN` defaults; human acceptance remains pending |
 | DONE-039 | Prototype handoff readiness check | Added `pipeline prototype <name> handoff`, a read-only fail-closed report for missing motion files, skeleton, hit geometry, active windows, input mappings, and source fields; no recipe or editor result is fabricated |
 | DONE-040 | Tekken 7 blueprint boundary | Added an explicit blocked Tekken 7/Steve route card, evidence checklist, blueprint index entry, and route regression; platform, release, reader, and source format remain unknown |
+| DONE-041 | Training Dummy editor checklist validator | Added deterministic validation for all 11 CT-003/CT-004 checklist rows against the free drill manifest, including names, numbering, duplicates, instructions, and result fields; editor verification remains pending |
 
 ## How to update
 

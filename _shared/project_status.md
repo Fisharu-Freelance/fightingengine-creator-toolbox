@@ -70,3 +70,5 @@ CT-002/CT-013 now has a repository preflight validator for the blank public QA4 
 CT-001/CT-008 now has a read-only `python pipeline.py prototype jessica handoff` check. It fails closed when format 1 lacks motion files, a compatible skeleton, hit geometry/active windows, target inputs, or source fields. Jessica remains blocked for recipe generation and editor playability; no source data was invented.
 
 CT-006 now includes a blocked Tekken 7/Steve route card and regression coverage. The repository has no verified Tekken 7 platform/release/source format or reader, so the route has zero extraction steps and explicit stop conditions rather than invented commands.
+
+CT-003/CT-004 now validates all 11 Training Dummy editor checklist rows against the free drill manifest and rejects missing/duplicate/misnamed rows, wrong numbering, blank instructions, or missing result cells. The check is deterministic preparation only; editor verification remains outstanding. The full regression inventory still cannot load because `07_test/stages/Dojo/stage.json` is missing.
