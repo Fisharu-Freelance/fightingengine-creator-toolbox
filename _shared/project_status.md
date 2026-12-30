@@ -39,4 +39,4 @@ The detailed task tracker is [`TICKETS.md`](TICKETS.md). The highest-priority wo
 
 The `dev` branch now includes the read-only no-AI import planner, machine-readable route cards, offline tool doctor, local provenance manifest helper, and no-AI/low-AI user guide. These are automated/documentation gates; they do not replace a fresh-source extraction run or editor validation.
 
-The first parallel Virtua Fighter 4 Evolution character lane is now integrated: Wolf has a character-local four-motion slice package and an explicit editor/source checklist. The package is not playable yet because the MRG decoder, weighted model, skeleton, animation clips, and move data remain unavailable. Aoi and Lei-Fei remain isolated lanes; shared VF4 work stays serialized.
+The first parallel Virtua Fighter 4 Evolution character batch is now integrated: Wolf, Aoi, and Lei-Fei each have a character-local thin-slice package and explicit editor/source checklist. None is playable yet because the MRG decoder, weighted models, skeletons, animation clips, and verified move data remain unavailable. Shared VF4 extraction and mechanics work stays serialized.
