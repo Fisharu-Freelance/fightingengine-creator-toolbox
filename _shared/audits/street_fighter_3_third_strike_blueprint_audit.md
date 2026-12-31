@@ -1,5 +1,7 @@
 # sfIII (Street Fighter III: 3rd Strike) blueprint audit
 
+> Historical review. Use revision `485f283` for the cited source lines. See the [technical audit](docs_technical_audit.md) for later changes.
+
 **Review gate open.** The capture guide identifies a revision and a manual workflow. The rules document still asks authors to research the rules. An author cannot yet configure or verify a faithful fighter from these documents alone.
 
 Evidence key (line numbers are one-based)
