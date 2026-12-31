@@ -15,6 +15,7 @@ sys.path.insert(0, str(TOOLS))
 import regression
 
 
+@unittest.skipUnless((ROOT / "03_spec" / "wavu_paul_notes.json").is_file(), "needs the private roster (overlay.py apply)")
 class DojoFallbackTests(unittest.TestCase):
     def setUp(self):
         self.original_dojo = regression.M.DOJO
