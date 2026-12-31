@@ -18,7 +18,7 @@ The reusable toolbox workflow is the product. `characters/` holds the template a
 
 ## Contribute a Game Blueprint
 
-Read the [Game Blueprint contract and review gate](_shared/game_blueprints.md) first. Use the [Game Blueprint Shortlist](games/Game%20Blueprint%20Shortlist.md) to choose or discuss a candidate; its route-status column is a starting point, not proof of completion. Follow [`CONTRIBUTING.md`](CONTRIBUTING.md) to report gaps and submit changes.
+Read the [Game Blueprint contract and review gate](_shared/game_blueprints.md) first. Use the [Game Blueprint Shortlist](games/BLUEPRINT_SHORTLIST.md) to choose or discuss a candidate; its route-status column is a starting point, not proof of completion. Follow [`CONTRIBUTING.md`](CONTRIBUTING.md) to report gaps and submit changes.
 
 ## Current project status
 
