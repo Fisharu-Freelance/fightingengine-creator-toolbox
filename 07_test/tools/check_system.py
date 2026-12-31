@@ -60,14 +60,19 @@ def areas():
     """{area: (test cases, engine starts)} of the regression; the area is what --only takes."""
     import regression
     out = {}
-    for tests, *_ in regression.suites():
-        for name in tests:
-            w = name.split()
-            key = " ".join(w[:2]) if len(w) > 2 and w[1] in ("floor", "tech", "wall", "break", "carry", "grounded", "bound", "tailspin", "combo", "guard", "parry", "heat", "buffer", "special") \
-                else ("dummy" if w[0] == "dummy" else "paul (single moves)")
-            out[key] = out.get(key, 0) + 1
-    starts = {k: min(4, n) for k, n in out.items()}
-    return {k: (n, starts[k]) for k, n in out.items()}, sum(min(M.JOBS, len(t[0])) for t in regression.suites())
+    all_suites = regression.suites()
+    try:
+        for tests, *_ in all_suites:
+            for name in tests:
+                w = name.split()
+                key = " ".join(w[:2]) if len(w) > 2 and w[1] in ("floor", "tech", "wall", "break", "carry", "grounded", "bound", "tailspin", "combo", "guard", "parry", "heat", "buffer", "special") \
+                    else ("dummy" if w[0] == "dummy" else "paul (single moves)")
+                out[key] = out.get(key, 0) + 1
+        starts = {k: min(4, n) for k, n in out.items()}
+        total_starts = sum(min(M.JOBS, len(t[0])) for t in all_suites)
+        return {k: (n, starts[k]) for k, n in out.items()}, total_starts
+    finally:
+        regression.close_suites(all_suites)
 
 
 def measure(conf):
