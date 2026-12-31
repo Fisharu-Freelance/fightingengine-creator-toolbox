@@ -20,7 +20,7 @@ The reusable toolbox workflow is the product. `characters/` holds the template a
 
 - **Repository:** `Fisharu-Freelance/fightingengine-creator-toolbox`
 - **Default branch:** `main`
-- **Branch model:** `dev` → `qa` → `main`
+- **Branch model:** `main`, plus `testers` for public contributions
 - **QA4 automated release candidate:** passed and merged into `main` in PR #5.
 - **Manual QA4 gates:** fresh Windows install, fresh legally owned source import, FightingEngine editor validation, clean rebuild, and provenance evidence still require a human run. They are not claimed from CI or simulator output.
 - **Public CI:** policy checks, Python syntax, and whitespace/file-safety checks run on pull requests and protected release branches.
@@ -64,16 +64,15 @@ Load only the documentation named by [`AGENTS.md`](AGENTS.md) for the task at ha
 
 ## Branch and release workflow
 
-The project uses three long-lived branches:
+The project uses two long-lived branches:
 
-- **`dev`** — all new work starts here, normally through a pull request or a small local change followed by a pull request.
-- **`qa`** — the release-candidate branch. A tested slice is promoted from `dev` to `qa`; QA evidence is recorded here.
-- **`main`** — the public, releasable branch. Only a tested QA release candidate is promoted from `qa`.
+- **`testers`**: where public testers and contributors send pull requests, from a fork. The automated checks must pass.
+- **`main`**: the releasable branch. Every change arrives by pull request and needs the owner's approval.
 
 The normal path is:
 
 ```text
-dev change → PR to dev → PR dev → qa → QA and evidence → PR qa → main
+fork → branch → PR to testers → checks pass → owner promotes testers to main by PR
 ```
 
 Do not push directly to `main`. Keep pull requests focused, run the checks named in the affected contract, and state whether each result is simulator-only, editor-tested, or documentation-only. See [`WORKFLOW.md`](WORKFLOW.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md).

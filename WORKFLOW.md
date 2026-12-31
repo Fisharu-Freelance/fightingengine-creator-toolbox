@@ -1,28 +1,25 @@
 # Development and release workflow
 
-This repository has three long-lived branches. They have different evidence standards and different purposes.
+This repository has two long-lived branches.
 
 ## Branches
 
-| Branch | Purpose | Promotion rule |
+| Branch | Purpose | Rule |
 |---|---|---|
-| `dev` | New implementation, documentation, blueprint, and tool work | Every change starts here. Keep commits focused and use a pull request when practical. |
-| `qa` | Release-candidate integration and QA evidence | Promote a coherent, checked slice from `dev`. Do not add unrelated feature work while a candidate is under test. |
-| `main` | Public, releasable state | Promote only the tested candidate from `qa`. |
+| `testers` | Pull requests from public testers and contributors | Changes arrive by pull request. The automated checks must pass. No approval is required. |
+| `main` | Public, releasable state | Changes arrive by pull request. The owner's approval and the automated checks are required. No force-push, no deletion. |
 
-The repository should contain only these three long-lived branches. Short-lived contributor branches are deleted after their pull request is merged.
+Short-lived branches are deleted after their pull request is merged.
 
-## Standard promotion path
+## Standard path
 
-1. Create a branch from `dev` for a focused change.
-2. Run the relevant local checks and open a pull request into `dev`.
-3. Merge the completed slice into `dev`.
-4. Open a release-candidate pull request from `dev` into `qa`.
-5. Run the release-candidate checks and record results in the applicable QA document. Manual/editor/clean-machine/legal checks must be performed by a person where the matrix requires them.
-6. If the candidate passes, open a pull request from `qa` into `main`.
-7. Merge only the tested candidate into `main`. Delete the temporary feature branch and update the status document.
+1. Fork the repository. Organization membership is not needed.
+2. Create a branch from `testers` for one focused change.
+3. Run the relevant local checks and open a pull request into `testers`.
+4. When the checks pass, the pull request is merged into `testers`.
+5. The owner opens a pull request from `testers` into `main`, records the evidence class of each result, and approves it.
 
-For a small maintenance change that is already on `dev`, the same promotion path still applies. Do not bypass `qa` merely because the diff is small.
+Manual, editor, clean-machine and legal checks must be performed by a person where the QA matrix requires them.
 
 ## Evidence classes
 
@@ -63,7 +60,7 @@ Use the full QA4 documents for release-candidate work:
 
 Before merging a candidate into `main`:
 
-- the PR points to the intended `qa` candidate;
+- the PR comes from `testers` or from a focused branch;
 - required GitHub checks pass;
 - the diff contains no prohibited assets or secrets;
 - the QA record distinguishes automated, simulator, editor, clean-machine, and legal evidence;

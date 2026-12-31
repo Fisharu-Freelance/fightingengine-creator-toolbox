@@ -1,6 +1,6 @@
 # Contributing to FightingEngine Creator Toolbox
 
-This repository is public so people can test the Creator Toolbox, report gaps, improve Game Blueprints, and contribute safe changes. The roster is a functional test suite and plug-and-play reference set; the main product is the workflow and tools. Read [`WORKFLOW.md`](WORKFLOW.md) for the `dev` → `qa` → `main` promotion path.
+This repository is public so people can test the Creator Toolbox, report gaps, improve Game Blueprints, and contribute safe changes. The roster is a functional test suite and plug-and-play reference set; the main product is the workflow and tools. Read [`WORKFLOW.md`](WORKFLOW.md) for the `testers` → `main` promotion path.
 
 ## Choose the right contribution
 
@@ -21,8 +21,9 @@ Do not upload game files, extracted assets, engine files, generated projects, cr
 ## Contributor workflow
 
 ```text
-git clone https://github.com/Fisharu-Freelance/fightingengine-creator-toolbox.git
-git checkout dev
+# fork the repository on GitHub first, then clone your fork
+git clone https://github.com/<your-account>/fightingengine-creator-toolbox.git
+git checkout testers
 git checkout -b docs/short-description
 # edit one subject
 git diff --check
@@ -33,7 +34,7 @@ git commit -m "docs: describe <subject>"
 git push -u origin HEAD
 ```
 
-Open a pull request against `dev` for normal work. Maintainers promote a coherent, tested slice from `dev` to `qa`, then from `qa` to `main`. The PR must state:
+Open a pull request from your fork against `testers`. You do not need to be a member of the organization. The owner promotes a coherent, tested slice from `testers` to `main`. The PR must state:
 
 - what changed and why;
 - what was tested and whether it was simulator-only, editor-tested, or documentation-only;
@@ -50,7 +51,7 @@ Contributors do not push directly to `main`. Maintainers review the diff, check 
 - Ask contributors to use branches and pull requests; do not merge unrelated subjects together.
 - Run the editor/manual checks on the maintainer's machine for anything that changes behavior, visuals, sounds, controls, or stages.
 - Keep `main` releasable. Heavy engine regression and editor QA stay outside GitHub Actions unless a runner can verify them honestly.
-- Keep release candidates isolated on `qa`; do not mix new feature work into a candidate under test.
+- Promote `testers` to `main` by pull request; do not mix new feature work into a candidate under test.
 - Record unresolved behavior in `KNOWLEDGE.md`, the relevant Game Blueprint, or the character `edit_list.md`; never fill a gap with an unsupported guess.
 
 ## Organization access

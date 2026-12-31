@@ -9,10 +9,9 @@
 
 ## Promotion
 
-- Target branch: `dev` / `qa` / `main`
-- [ ] New work targets `dev`
-- [ ] Release candidate targets `qa`
-- [ ] Tested QA candidate targets `main`
+- Target branch: `testers` / `main`
+- [ ] Contribution targets `testers`
+- [ ] Promotion from `testers` targets `main` (owner)
 
 ## Summary
 
