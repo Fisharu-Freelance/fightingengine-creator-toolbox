@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "required": ["root", "counts", "files", "skeleton", "clips", "missing"],
+  "additionalProperties": false,
+  "properties": {
+    "root": {"type": "string"},
+    "counts": {
+      "type": "object",
+      "additionalProperties": {"type": "integer"}
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "type", "size", "sha1"],
+        "additionalProperties": false,
+        "properties": {
+          "path": {"type": "string", "pattern": "^(?!(?:.*\/)?\\.{1,2}(?:/|$))[^/\\\\:]+(?:/[^/\\\\:]+)*$"},
+          "type": {"type": "string"},
+          "size": {"type": "integer"},
+          "sha1": {"type": "string", "pattern": "^[0-9a-f]{40}$"}
+        }
+      }
+    },
+    "skeleton": {"enum": ["skeleton.json", null]},
+    "clips": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^(?!(?:.*\/)?\\.{1,2}(?:/|$))[^/\\\\:]+(?:/[^/\\\\:]+)*$"}
+    },
+    "missing": {
+      "type": "array",
+      "items": {"type": "string", "enum": ["mesh", "anim", "texture", "audio"]}
+    }
+  }
+}
