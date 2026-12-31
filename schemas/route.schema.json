@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FightingEngine game extraction route",
+  "type": "object",
+  "required": ["input", "platform", "scope", "status", "steps", "tools", "outputs", "stop"],
+  "properties": {
+    "input": { "type": "string" },
+    "platform": { "type": "string" },
+    "scope": { "type": "string" },
+    "status": { "type": "string" },
+    "steps": { "type": "array", "items": { "type": "string" } },
+    "tools": { "type": "string" },
+    "outputs": { "type": "string" },
+    "stop": { "type": "string" }
+  },
+  "additionalProperties": true
+}
