@@ -1,6 +1,6 @@
 # Street Fighter IV blueprint audit
 
-> Historical review. Use revision `485f283` for the cited source lines. See the [technical audit](docs_technical_audit.md) for later changes.
+> Historical review. Its source line numbers belong to revision `485f283`, which is not in this repository's history.
 
 **Readiness** — The reviewed pages support initial source research. A new author still lacks the rules, build destinations and tests required by the review gate in `_shared/game_blueprints.md` (lines 50–59).
 

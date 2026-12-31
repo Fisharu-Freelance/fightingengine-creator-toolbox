@@ -1,12 +1,12 @@
 # Tekken 8: historical system-mechanics notes (audit required)
 
-This document is a historical, Paul-oriented working inventory of Tekken 8 rules and engine mappings. Its source inventory and verification labels have not been comprehensively re-audited. “Built” describes a prior simulator/code claim only; user-confirmed hands-on results are tracked in `characters/paul/edit_list.md`. Use the [fresh audit handoff](../../_shared/audits/tekken8_system_mechanics_handoff.md) to restart the rules-to-sources-to-tests crosswalk.
+This document is a historical, Paul-oriented working inventory of Tekken 8 rules and engine mappings. Its source inventory and verification labels have not been comprehensively re-audited. “Built” describes a prior simulator/code claim only; user-confirmed hands-on results are tracked in `characters/paul/edit_list.md`. The audit that replaces it is CT-018 in [`TICKETS.md`](../../_shared/TICKETS.md).
 
 **Sources:** **[wiki]** wavu.wiki, page named (check a number on the page before relying on it); **[sim]** played in the simulator; **[field]** the name is in `combat-fields.json`, not tried;
 **[manual]** the engine manual; **[binary]** only in the engine's error messages. **Unconfirmed** = no good source, or not tested.
 
 ## 1. What is missing
-Historical, incomplete audit snapshot. Its claim of a complete Wavu Mechanics inventory is not verified: the source-page archive and a page-by-page/subpage crosswalk do not exist yet, and several entries mix game rules, Paul implementation, and simulator/editor evidence. Do not use this document alone to claim complete mechanics coverage or import readiness. Start a fresh audit from [`../../_shared/audits/tekken8_system_mechanics_handoff.md`](../../_shared/audits/tekken8_system_mechanics_handoff.md); Paul-specific implementation follow-up remains in `characters/paul/edit_list.md`.
+Historical, incomplete audit snapshot. Its claim of a complete Wavu Mechanics inventory is not verified: the source-page archive and a page-by-page/subpage crosswalk do not exist yet, and several entries mix game rules, Paul implementation, and simulator/editor evidence. Do not use this document alone to claim complete mechanics coverage or import readiness. The new audit is CT-018; Paul-specific implementation follow-up remains in `characters/paul/edit_list.md`.
 
 Everything the sources give a rule for is built for Paul, except:
 1. **Back turned:** leaving the crouching turn with f or b. The generic back-turned u/f+2 is separately specified by Wavu (18 damage, i44~46), but its falling-punch clip/route is not present in the current Paul spec; ordinary standing u/f+2 is a different move and is already built.

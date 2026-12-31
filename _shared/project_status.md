@@ -40,11 +40,18 @@ The public branch model is `testers` → `main`. Public pull requests go to `tes
 
 ## Current work
 
-The detailed task tracker is [`TICKETS.md`](TICKETS.md). The overall release gate remains closing manual Creator Toolbox acceptance gaps without publishing private game data or claiming simulator-only results as editor confirmation. The next focused work session is the Tekken 8 mechanics audit below.
+The detailed task tracker is [`TICKETS.md`](TICKETS.md). The overall release gate remains closing manual Creator Toolbox acceptance gaps without publishing private game data or claiming simulator-only results as editor confirmation. The order of work is in [`next_steps.md`](next_steps.md).
 
-The next focused work session should start fresh on the Tekken 8 system-mechanics audit, not continue Paul's unresolved implementation attempts. The current review snapshot is [`audits/tekken8_system_mechanics_handoff.md`](audits/tekken8_system_mechanics_handoff.md). `games/tekken8/system_mechanics.md` contains substantial mechanics notes but its overview, source inventory, coverage claims and some rows are stale or overstate verification; treat it as a lead list, not a complete audit. No Wavu pages have been archived through Chrome during the interrupted session. Begin by using Chrome's **Save page as → Single page** for the Mechanics-linked pages and relevant subpages, keeping those local references outside the public checkout unless their redistribution rights are confirmed. Then audit against those saved sources, current Tekken game data and FightingEngine's manual, and update the status ledger before implementing anything.
+The Tekken 8 rules audit is CT-018. Until it is done, treat `games/tekken8/system_mechanics.md` as a list of leads: parts of it are stale or overstate what was verified.
 
-The `dev` branch now includes the read-only no-AI import planner, machine-readable route cards, offline tool doctor, local provenance manifest helper, and no-AI/low-AI user guide. These are automated/documentation gates; they do not replace a fresh-source extraction run or editor validation.
+Merged on 31 December 2026, after the baseline run above:
+
+- **Safety net:** `golden.py` compares both public projects with recorded hashes. GitHub runs all six test folders. A made-up game in `fixtures/synthetic/` exercises the stages that need no engine.
+- **Data shapes:** `pipeline validate` checks mechanics, recipes, routes, adapters, manifests and move tables against `schemas/`.
+- **Run history:** `pipeline run` records every attempt, and `pipeline log` shows it.
+- **Agent files:** the context rules are in `AGENTS.md`, `KNOWLEDGE.md` is an index, and tests check their size and every documentation link.
+
+These are Static results, apart from the two golden comparisons, which are Simulator. None of them is an editor or clean-machine result.
 
 ## Engine version baseline (checked 31 December 2026)
 

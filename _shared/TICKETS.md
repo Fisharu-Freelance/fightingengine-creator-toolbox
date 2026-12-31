@@ -22,7 +22,7 @@ Simple project tracker. Keep one row per task.
 | CT-012 | More combos for the six fighters | TODO | Required combo list is tested and recorded |
 | CT-013 | QA4 fresh-install release candidate | BLOCKED | Automated RC is merged; fresh-install, new-game onboarding, fresh-owned-asset, rebuild, safety, and editor evidence still need a human record in the QA4 matrix |
 | CT-017 | Parallel Virtua Fighter 4 character lanes | BLOCKED | Wolf, Aoi and Lei-Fei packages are prepared (DONE-023 through DONE-025). Shared extraction, mechanics and editor validation remain blocked |
-| CT-018 | Audit Tekken 8 system mechanics for character imports | IN PROGRESS | Inventory Wavu's Mechanics-linked rules and relevant subpages; save source pages via Chrome Single page; reconcile each rule with Tekken data, system documentation, implementation, and regression evidence; document gaps and verification class before making fixes. Start fresh from [`handoff`](audits/tekken8_system_mechanics_handoff.md). |
+| CT-018 | Audit Tekken 8 system mechanics for character imports | IN PROGRESS | Inventory Wavu's Mechanics-linked rules and relevant subpages; read pages through the wiki's API into a local folder that is not committed; reconcile each rule with Tekken data, system documentation, implementation, and regression evidence; document gaps and verification class before making fixes. |
 
 ## Characters
 
