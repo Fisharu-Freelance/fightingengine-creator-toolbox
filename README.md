@@ -14,7 +14,7 @@ The repository is not a collection of finished game assets. It provides the cont
 - separates simulator evidence from editor and human confirmation;
 - provides regression, policy, and clean-install checks for contributors and maintainers.
 
-The roster in `characters/` is a functional test suite and a set of plug-and-play examples. The reusable toolbox workflow is the primary product.
+The reusable toolbox workflow is the product. `characters/` holds the template and one no-assets example. A roster made from games you own belongs in a private companion repository; this repository ignores those paths, so its files can sit in your clone without being committed.
 
 ## Current project status
 
@@ -37,7 +37,7 @@ This project is a source-and-documentation pipeline. It does not include Fightin
 4. Run the repository entry point:
 
 ```text
-.pipeline
+.\pipeline
 ```
 
 On systems where the Windows command wrapper is unavailable, use the equivalent Python command shown by the relevant guide. For a system-capacity plan, run `.\pipeline system --measure` without `--apply` first.
@@ -51,11 +51,11 @@ For acceptance work, use the concise QA4 runbook [`_shared/qa4_fresh_install_run
 | `01_extract/` | Read an owned source set and produce extraction data. |
 | `02_normalize/` | Convert extracted data to stable intermediate forms. |
 | `03_spec/` | Define engine-ready behavior and source mappings. |
-| `04_assets/` | Work with permitted, local asset inputs. |
+| `04_blender/` | Normalize permitted, local models in Blender and write the engine pack. |
 | `05_generate/` | Generate FightingEngine projects from specs. |
 | `06_mechanics/` | Shared mechanics and behavior contracts. |
 | `07_test/` | Regression tools, policy checks, QA packages, and test contracts. |
-| `characters/` | Reference fighters, their status, rules, and edit lists. |
+| `characters/` | The fighter template and the no-assets example. Fighters made from games you own stay in your private roster repository. |
 | `games/` | Game-specific blueprints, mechanics, and source notes. |
 | `_shared/` | Public guides, contracts, workflow documents, and project tracking. |
 | `.github/` | Pull-request templates, issue forms, and public CI. |

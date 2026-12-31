@@ -63,3 +63,21 @@ test_results.json
 backup.json
 hermes_jobs/
 .checkpoints/
+
+# Private roster: fighters made from games you own live in a private companion repository
+# and are copied in with its overlay.py. Only the template and the no-assets fighter are public.
+characters/*
+!characters/_template/
+!characters/jessica/
+03_spec/*
+!03_spec/CONTRACT.md
+!03_spec/tools/
+04_blender/*_built_pack/
+04_blender/*.built_by_build_model
+06_mechanics/mechanics_*.json
+_shared/prototyper/source_*.json
+07_test/baseline.txt
+games/LOCAL_SOURCES.md
+games/CANDIDATES.local.md
+Player's Guide/
+Design Bible V1/
