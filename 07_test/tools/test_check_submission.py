@@ -27,6 +27,9 @@ def main():
         ("01_extract/raw/fake/sample.txt", b"made-up local fixture\n", False, "private folder"),
         ("guide.md", ("-----BEGIN " + "PRIVATE KEY" + "-----\nmade-up\n").encode(), False,
          "a password or access key"),
+        (".github/CODEOWNERS", b"* @owner\n", True, None),
+        (".github/CODEOWNERS", b"* @owner\n", False, "not a type of file"),
+        ("CODEOWNERS", b"* @owner\n", True, "not a type of file"),
     ]
     failures = []
     # Public logs should locate the problem without printing the key.

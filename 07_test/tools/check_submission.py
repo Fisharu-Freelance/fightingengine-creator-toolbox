@@ -35,7 +35,7 @@ def problems(name, data, owner=False):
         out.append("is in a private folder")
     if low.startswith("05_generate/art/") and low.endswith(".png") and data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) <= LARGEST:
         return out + ([] if owner else ["is a picture: only the owner adds those"])
-    if os.path.splitext(low)[1] not in TEXT and base not in ALSO and not (owner and low.startswith(".github/") and low.endswith(".yml")):
+    if os.path.splitext(low)[1] not in TEXT and base not in ALSO and not (owner and low.startswith(".github/") and (low.endswith(".yml") or low == ".github/codeowners")):
         return out + ["is not a type of file we take (%s)" % ", ".join(sorted(TEXT))]
     if len(data) > LARGER.get(name, LARGEST):
         out.append("is too large (%d KB, at most %d)" % (len(data) // 1000, LARGER.get(name, LARGEST) // 1000))
