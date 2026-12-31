@@ -41,8 +41,6 @@ import subprocess
 import sys
 import time
 
-from _shared.tools import ledger
-
 PIPE = os.path.dirname(os.path.abspath(__file__))
 FE = os.environ.get("FE_DIR") or os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "FightingEngine", "0.1.0")
 
@@ -211,6 +209,8 @@ def fingerprints(patterns, v):
 
 
 def run_step(step, v):
+    from _shared.tools import ledger
+
     started = time.monotonic()
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     inputs = fingerprints(step.get("needs", []), v)
@@ -293,6 +293,8 @@ def main(a):
                              "%.3f" % r["duration"], (r["version"] or "unknown")[:12]))
         return 0
     if a[0] == "status" and len(a) == 2:
+        from _shared.tools import ledger
+
         steps, v = load(a[1])
         latest = {r["step"]: r for r in ledger.read(v["name"], root=Path(PIPE))}
         nxt = None
@@ -316,6 +318,8 @@ def main(a):
         if not step:
             raise SystemExit("no step %r. Steps: %s" % (a[2], ", ".join(s["id"] for s in steps)))
         if a[0] == "show" or not step.get("run"):
+            from _shared.tools import ledger
+
             record = next((r for r in reversed(ledger.read(v["name"], root=Path(PIPE)))
                            if r["step"] == step["id"]), None)
             show(step, v, state(step, v, record))
