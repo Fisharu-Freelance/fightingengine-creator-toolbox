@@ -12,8 +12,9 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import tk8movelist_map as T  # noqa: E402
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "02_normalize", "tools"))
 from stance_follow import follow  # noqa: E402
+import tk8movelist_map as T  # noqa: E402
 from tk8motbin import _u32, _i32, MOVE_SIZE  # noqa: E402
 import struct  # noqa: E402
 
