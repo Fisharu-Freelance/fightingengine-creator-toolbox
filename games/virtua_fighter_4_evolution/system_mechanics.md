@@ -6,7 +6,7 @@ DONE-013 covers Wolf, Aoi and Lei-Fei. These are source findings for an import. 
 
 Sources accessed 2026-12-30. M documents player-visible rules. G and T are community references for Evolution. Check their timing against the US disc before setting constants.
 
-- M — [Sega PS2 manual, mirrored PDF](https://db.hfsplay.fr/files/2019/09/02/Virtua_Fighter_4_-_Evolution_WpvqV87.pdf), basic controls and actions, Arcade, Training, Options and character lists. See [disc notes](format.md) for direction symbols and US page references.
+- M — [Sega PS2 manual, mirrored PDF](https://db.hfsplay.fr/files/2019/09/02/Virtua_Fighter_4_-_Evolution_WpvqV87.pdf), basic controls and actions, Arcade, Training, Options and character lists. See [manual notes](format.md#rules-from-the-us-manual) for input examples and US page references.
 - G — [VFDC Evolution glossary](https://virtuafighter.com/view.php?file=vf4evo_glossary.php&section=vf4), entries named below. One frame is 1/60 second (Frame).
 - T — [VFDC Evolution counter attack tables](https://virtuafighter.com/view.php?file=vf4evo_counter_tables.php&section=vf4), opening speed classes.
 
