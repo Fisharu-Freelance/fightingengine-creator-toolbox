@@ -4,6 +4,7 @@ Usage: python build_manifest.py raw/tekken8/paul
 Writes <folder>/manifest.json and <folder>/missing.md.
 """
 import hashlib
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -16,6 +17,7 @@ EXT_TYPES = {
     ".json": "data",
 }
 REQUIRED = ["mesh", "anim", "texture", "audio"]
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def classify(p: Path) -> str:
@@ -52,8 +54,25 @@ def main() -> None:
     counts = {}
     for e in entries:
         counts[e["type"]] = counts.get(e["type"], 0) + 1
-    (root / "manifest.json").write_text(json.dumps({"root": str(root), "counts": counts, "files": entries}, indent=2), encoding="utf-8")
-    missing = [k for k in REQUIRED if not counts.get(k)]
+    skeletons = [e["path"] for e in entries if e["path"] == "skeleton.json"]
+    manifest = {
+        "root": str(root),
+        "counts": counts,
+        "files": entries,
+        "skeleton": skeletons[0] if skeletons else None,
+        "clips": [e["path"] for e in entries
+                  if e["type"] == "anim" or (Path(e["path"]).parent == Path("clips")
+                                                and e["path"].lower().endswith(".json"))],
+        "missing": [kind for kind in REQUIRED if not counts.get(kind)],
+    }
+    spec = importlib.util.spec_from_file_location("toolbox_schema", ROOT / "_shared/tools/schema.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    errors = module.validate(manifest, module.read_json(ROOT / "schemas/manifest.schema.json"))
+    if errors:
+        sys.exit("Invalid generated manifest: " + "; ".join(errors))
+    (root / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    missing = manifest["missing"]
     lines = ["# Missing items", ""]
     lines += [f"- No {k} files found" for k in missing] or ["Nothing missing"]
     lines += ["", "## Counts"] + [f"- {k}: {v}" for k, v in sorted(counts.items())]

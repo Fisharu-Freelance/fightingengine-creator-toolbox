@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FightingEngine character recipe",
+  "type": "object",
+  "required": ["game", "name", "model"],
+  "properties": {
+    "game": { "type": "string" },
+    "name": { "type": "string" },
+    "steps": { "type": "string" },
+    "model": {
+      "type": "object",
+      "required": ["name", "parts", "skeleton", "height", "root_scale", "clips", "out"],
+      "properties": {
+        "name": { "type": "string" },
+        "parts": { "type": "array", "items": { "type": "string" } },
+        "skeleton": { "type": "string" },
+        "height": { "type": "number" },
+        "root_scale": { "type": "number" },
+        "clips": { "type": "array", "items": { "type": "string" } },
+        "out": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "rig": {
+      "type": "object",
+      "required": ["forward", "pose", "roles"],
+      "properties": {
+        "forward": { "type": "string" },
+        "pose": { "type": "string" },
+        "roles": { "type": "object" }
+      },
+      "additionalProperties": true
+    },
+    "sheet": {
+      "type": "object",
+      "required": ["project", "import", "root_bone", "moves", "clips", "skeleton", "root_scale", "health", "movement"],
+      "properties": {
+        "project": { "type": "string" },
+        "import": { "type": "string" },
+        "root_bone": { "type": "string" },
+        "moves": { "type": "string" },
+        "clips": { "type": "array", "items": { "type": "string" } },
+        "skeleton": { "type": "string" },
+        "root_scale": { "type": "number" },
+        "health": { "type": "integer" },
+        "movement": { "type": "object" },
+        "fill": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

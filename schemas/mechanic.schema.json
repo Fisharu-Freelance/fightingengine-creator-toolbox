@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FightingEngine shared mechanic catalogue entry",
+  "type": "object",
+  "required": ["id", "title", "what", "state", "block", "defaults", "settings", "needs", "conflicts", "source"],
+  "properties": {
+    "id": { "type": "string" },
+    "title": { "type": "string" },
+    "what": { "type": "string" },
+    "state": { "type": "string" },
+    "block": { "type": ["string", "null"] },
+    "defaults": { "type": ["object", "array", "boolean", "null"] },
+    "settings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "type", "range", "meaning"],
+        "properties": {
+          "name": { "type": "string" },
+          "type": { "type": "string" },
+          "range": { "type": "string" },
+          "meaning": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "needs": { "type": "array", "items": { "type": "string" } },
+    "conflicts": { "type": "array", "items": { "type": "string" } },
+    "source": {
+      "type": "object",
+      "required": ["tool", "example"],
+      "properties": {
+        "tool": { "type": "string" },
+        "example": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "reason": { "type": "string" }
+  },
+  "additionalProperties": true
+}
