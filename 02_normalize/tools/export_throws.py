@@ -22,6 +22,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "games", "tekken8", "adapter"))
 import tk8anim  # noqa: E402
 import tk8movelist_map as T  # noqa: E402
 from export_moves import FINGERS, ROOT_MOTION_BONES, Hands, conv_p, conv_q  # noqa: E402

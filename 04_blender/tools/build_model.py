@@ -24,11 +24,13 @@ import mathutils
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PIPE = os.path.dirname(os.path.dirname(HERE))
+ADAPTER = os.path.join(PIPE, "games", "tekken8", "adapter")
 MARK = "built_by_build_model"
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, name + ".py"))
+    folder = ADAPTER if name in ("tk8_anim_import", "tk8_weights") else HERE
+    spec = importlib.util.spec_from_file_location(name, os.path.join(folder, name + ".py"))
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m

@@ -3,7 +3,7 @@
 e.g. python dump_cancels.py TK8_PAUL kamui-hashes/data.json Pl_lp00F Pl_sway00B"""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "02_normalize", "tools"))
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "games", "tekken8", "adapter"))
 import stance_follow as SF
 import tk8movelist_map as T
 
