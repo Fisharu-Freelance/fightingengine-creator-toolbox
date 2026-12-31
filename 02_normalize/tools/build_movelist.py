@@ -41,7 +41,7 @@ S = [
  ("Deep Dive (DPD)", "Deep Dive punch", "DPD.df+1", "i17", ["Pl_hadoh_3LP"]),
  ("Deep Dive (DPD)", "Quick Pedal Strike", "DPD.df+2,1", "i14,i18", ["Pl_hadoh_3RP", "Pl_hadoh_3RPLP"]),
  ("Deep Dive (DPD)", "Quick Lightning Breaker", "DPD.df+2,3", "i14,i25", ["Pl_hadoh_3RP", "Pl_hadoh_3RPLK"]),
- ("Deep Dive (DPD)", "Bigetsu", "DPD.df+4", "i17", ["Pl_hadoh_3RK"]),
+ ("Deep Dive (DPD)", "Eigetsu", "DPD.df+4", "i17", ["Pl_hadoh_3RK"]),
  ("Deep Dive (DPD)", "Incomplete Somersault", "DPD.df+3+4", "i18", ["Pl_hadoh_3WK"]),
  ("Sway / backsway (SWA)", "Sway", "qcb (d,db,b) / b+3+4", "", ["Pl_sway00B", "Pl_4WK"]),
  ("Sway / backsway (SWA)", "God Hammer Punch", "SWA.1", "i21", ["Pl_Swkawara"]),

@@ -176,7 +176,7 @@ EXTRA_MOVES = {
     "Pl_9rp_3": ("Stance & movement", "Deep Dive (from uf+2)", None, {}), "Pl_6wp_3": ("Stance & movement", "Deep Dive (from f+1+2)", None, {}),
     "Pl_hazlp01cn": ("Stance & movement", "Juggernaut cancel", None, {}), "tekki_cl": ("Stance & movement", "Bulldozer cancel", None, {}),
     "Pl_namatekkican": ("Stance & movement", "Gunba cancel", None, {}), "pol_kawaraE": ("Stance & movement", "Hammer Punch to crouch", None, {}),
-    "Pl_23rp": ("Crouching", "Elbow", "f,F+2", {}), "Pl_Crh3RK": ("Crouching", "Bigetsu", "DPD.df+4", {}),
+    "Pl_23rp": ("Crouching", "Elbow", "f,F+2", {}), "Pl_Crh3RK": ("Crouching", "Eigetsu", "DPD.df+4", {}),
     "Co_syalkF_": ("Crouching", "Crouch side kick", None, {"level": "low", "ground": True, "reaction": "hit_low", "counter_reaction": "hit_low"}),
     "Co_syalk00_": ("Crouching", "Crouch spin kick", None, {"level": "low", "ground": True, "reaction": "hit_low", "counter_reaction": "hit_low"}),
     "Co_syark00_": ("Crouching", "Crouch shin kick", "db+4", {})}
