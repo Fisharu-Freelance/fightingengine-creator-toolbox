@@ -1,0 +1,11 @@
+input,name,clip,start,end,level,damage,bone,from_bone
+1,Ember Tap,bow,5,6,high,3,spark,stem
+2,Carriage Push,bow,8,11,mid,6,spark,stem
+3,Spool Sweep,bow,11,14,low,5,stem,base
+4,Glass Knell,bow,13,16,mid,8,spark,stem
+f+1,Thread Cast,bow,15,19,high,7,spark,stem
+b+2,Stove Hinge,bow,19,22,mid,9,stem,base
+d+3,Cinder Rake,bow,20,23,low,4,stem,base
+df+4,Chimney Lift,bow,22,26,mid,10,spark,stem
+u+1,Paper Canopy,bow,24,30,overhead,6,spark,stem
+"d,df,f+2",Lantern Arc,bow,28,34,mid,13,spark,stem
