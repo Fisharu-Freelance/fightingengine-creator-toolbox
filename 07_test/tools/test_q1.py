@@ -11,6 +11,7 @@ sys.path.insert(0, dirname(abspath(__file__)))
 import q1
 
 
+@unittest.skipUnless((Path(__file__).resolve().parents[1] / "baseline.txt").is_file(), "needs the private roster (overlay.py apply)")
 class ReportTests(unittest.TestCase):
     def run_report(self, change=None, busy=False):
         rows = Path(q1.regression.BASE).read_text(encoding="utf-8").splitlines()

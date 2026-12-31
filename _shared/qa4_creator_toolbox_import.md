@@ -2,6 +2,8 @@
 
 This is the fresh-source half of QA4. It proves that a new user can take one legally owned source set, keep it local, and use the repository's documented tools to produce a reproducible FightingEngine project. It does not authorize redistribution of game files or extracted assets.
 
+For a plain-language no-AI or low-AI workflow, start with [`_shared/ai_assisted_import.md`](ai_assisted_import.md). It explains saved reference pages, human checkpoints, blocked routes, and the optional role of an assistant.
+
 ## Source boundary
 
 1. Choose one game with a repository extraction guide and a source the tester is authorized to inspect.
@@ -10,6 +12,40 @@ This is the fresh-source half of QA4. It proves that a new user can take one leg
 4. Begin with a new character folder or an existing documented sample only when the guide says so. Do not reuse a prior generated project.
 
 ## New-game onboarding
+
+Start with the [no-AI planner](by_hand.md#plan-an-import-without-ai). For a blocked
+Warpath-like example, use an empty temporary folder as a stand-in for a source.
+
+```powershell
+$demo = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
+python pipeline.py import warpath $demo.FullName
+$LASTEXITCODE
+```
+
+Expect unknown source, BLOCKED and exit 1. No extractor is selected. Record the
+release, platform, container and missing reader privately before contributing.
+
+### Contribute a route
+
+Register the game in [the blueprint index](game_blueprints.md) and copy
+`games/_template/route.json` into its folder. The folder supplies the game ID and
+the index's `extraction_route` names the human guide. Keep detailed settings,
+troubleshooting and evidence there. Use unique JSON keys and all template fields.
+
+- Set `platform` to the diagnosis name where known and `scope` to release and tested sample.
+  Use a lowercase file extension including the dot, `folder` or `unknown` for `input`.
+- Give `tools`, `outputs` and `stop` as short strings covering runtime, expected paths
+  and observable failure conditions. Keep private paths and access material out.
+- List `steps` in manual PowerShell order. A string starting with `@` selects exactly
+  one guide line by its literal prefix after the marker. Use this for existing commands.
+  Other strings print verbatim. Use `$source` for the prompted path.
+- Start `status` at `unknown`, use `partial` for isolated steps and reserve `verified`
+  for a documented successful fighter extraction within the stated scope.
+  A missing card is unknown. Route status covers extraction only.
+
+Check `python pipeline.py route <game>` against the guide, test the planner with
+synthetic inputs and run `python -B -m unittest discover -s 07_test/tools -p test_routes.py`.
+Keep fresh-source evidence private and complete the following gates separately.
 
 When the source game has not been scanned before, QA4 tests the game adapter before it tests the fighter. Complete these repository-side artifacts first:
 

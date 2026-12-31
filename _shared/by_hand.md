@@ -4,6 +4,35 @@ For a person who can copy commands into a window and use a spreadsheet, but does
 The result is a **reasonable first version**: your fighter's model and own moves, playable in the FightingEngine editor, with everything
 you don't have yet borrowed. Fine-tuning comes afterwards, by playing.
 
+## Plan an import without AI
+
+From the project root in PowerShell, list games, read a card and check your local source.
+Replace the example path with your own.
+
+```powershell
+python pipeline.py route
+python pipeline.py route fighter_maker
+python pipeline.py import fighter_maker "D:\My discs\Track 1.bin"
+```
+
+Both commands are read-only. The planner checks names and metadata, prints tool hints
+and shows manual steps. It never opens the image, extracts files or uploads anything.
+You can inspect, extract, decrypt and use your own authorized game files locally.
+Keep game files, keys, credentials and extracted proprietary assets out of Git and public submissions.
+
+- **0** means the catalogue printed or a verified sample route is available. Check the
+  release, track, fighter and required Python environment yourself. Names cannot prove
+  identity or tool readiness. Read the linked guide, replace example paths, then run
+  one line at a time. Paste the same path without quotes at the source prompt.
+  Check outputs and stop on errors or a failed card check.
+- **1** means blocked. A partial card can describe useful individual steps. Stop at its
+  stated limit. For missing routes follow [new-game onboarding](qa4_creator_toolbox_import.md#new-game-onboarding).
+- **2** means invalid usage or an inaccessible source.
+
+After extraction, follow [stage 1](../01_extract/CONTRACT.md) for the raw manifest
+where applicable. Review missing files and the game's normalization instructions
+before continuing with the character recipe below. Editor validation is a separate check.
+
 ## What you need
 | Program | For |
 |---|---|

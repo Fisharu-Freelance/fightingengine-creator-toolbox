@@ -2,6 +2,22 @@
 
 A Game Blueprint is the human- and agent-readable contract for implementing a game's mechanics in FightingEngine. It is not just extraction notes: it must let a new character author choose the right controls, states, mechanics settings, tests, and known limitations without rediscovering the game.
 
+Start with the [master index](../games/blueprints.json). It includes partial research and placeholders. Apply the review gate below before using a blueprint.
+
+## Index version 1
+
+Look up the folder name under `games`. Each field points to a file inside that folder or says `unknown` when there is no guide yet. Read the cited file for the release, evidence and gaps. A reference can cover only part of a topic. In particular, `tests` points to verification plans or results. Check the stated environment and outcome before claiming a pass.
+
+All entries share the repository-relative `output_stages` contracts in pipeline order and the `provenance_boundary` below. The contracts define expected outputs. For available commands and actual outputs, check the game's `adapter.json` and `steps.json` where present.
+
+When adding a game, copy an index entry, update its references and run `python -m unittest discover -s 07_test/tools -p test_blueprints.py` from the repository root. Keep facts in the linked guides. Bump the version when changing field meanings or structure.
+
+## Provenance boundary
+
+Record the release and evidence beside each claim. Distinguish local observations from published research and untested proposals. A local file listing alone establishes neither permission nor compatibility. Use only authorized sources. Keep game files, extracted assets, keys and credentials out of the public repository.
+
+## Blueprint files
+
 Each `games/<game>/` folder is a blueprint. At minimum it contains:
 
 - `game.md` — title, version, platform, notation, source files, formats, extraction tools, scale, frame-data conventions, licensing limits, and the path from source data to character files.

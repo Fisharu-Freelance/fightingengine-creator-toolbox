@@ -5,8 +5,10 @@
    "id": "export",
    "title": "Get the fighter out of the game",
    "how": [
+    "Plan only: python pipeline.py import {game} \"path to your source\" checks names and shows the manual route. Stop if blocked.",
     "Follow the extraction guide of the game: games/{game}/EXTRACT.md if there is one, otherwise the section on extraction in games/{game}/game.md.",
     "You need: the model with skeleton and weights, textures (PNG), animations (JSON, 60 frames a second), frame data.",
+    "Optional for extraction, normalization and spec commands: follow the checkpoint and manual retry guide in 01_extract/CONTRACT.md.",
     "Then write where the files are into {recipe}."
    ],
    "check": "idle, walk, one jab and one launcher are there. Bring only these four through all steps first."

@@ -1,12 +1,13 @@
 """Check Jessica's slot inventory and optional local sources.csv without media."""
+import argparse
 import csv
 from datetime import date
 import json
 from pathlib import Path
 import re
-import sys
 
 HERE = Path(__file__).resolve().parent
+PLACEHOLDERS = {"", "unknown", "null", "tbd", "n/a", "none", "pending", "todo", "-", "?"}
 FIELDS = ("target,status,source,author,original,source_sha256,license,evidence,"
           "reviewed_on,reviewer,rights,changes,target_sha256").split(",")
 SLOTS = {
@@ -23,7 +24,7 @@ def unique(pairs):
     return result
 
 
-def check(ledger):
+def check(ledger, require_reviewed=None):
     manifest = json.loads((HERE / "assets.json").read_text(encoding="utf-8"),
                           object_pairs_hook=unique)
     if not isinstance(manifest, dict) or manifest.keys() != SLOTS.keys():
@@ -39,6 +40,7 @@ def check(ledger):
             targets.add(f"{folder}/{name}")
 
     reviewed = 0
+    unresolved = {}
     with ledger.open(encoding="utf-8-sig", newline="") as stream:
         rows = csv.DictReader(stream, strict=True)
         if rows.fieldnames != FIELDS:
@@ -49,18 +51,38 @@ def check(ledger):
                 raise ValueError(f"malformed, duplicate or unexpected target at line {rows.line_num}")
             targets.remove(target)
             if row["status"] in ("pending", "rejected"):
+                unresolved[target] = row["status"]
                 continue
             if row["status"] != "reviewed" or row["license"] not in ("CC0-1.0", "public-domain"):
                 raise ValueError(f"bad status or license for {target}")
-            if any(v.strip().lower() in ("", "unknown", "null", "tbd") for v in row.values()):
-                raise ValueError(f"incomplete review for {target}")
+            missing = [key for key, value in row.items()
+                       if value.strip().lower() in PLACEHOLDERS]
+            if missing:
+                raise ValueError(f"incomplete review for {target}: {', '.join(missing)}")
             date.fromisoformat(row["reviewed_on"])
             for key in ("source_sha256", "target_sha256"):
                 if not re.fullmatch("[0-9a-f]{64}", row[key]):
                     raise ValueError(f"bad {key} for {target}")
             reviewed += 1
     print(f"Format OK. {reviewed} reviewed rows, {len(targets)} slots without records. No rights verified.")
+    if require_reviewed:
+        unresolved.update(dict.fromkeys(targets, "missing record"))
+        gaps = sorted(target for target in unresolved
+                      if require_reviewed == "all" or target.startswith(require_reviewed + "/"))
+        for target in gaps:
+            print(f"{target}: {unresolved[target]}")
+        return not gaps
+    return True
 
 
 if __name__ == "__main__":
-    check(Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "sources.csv")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("ledger", nargs="?", type=Path, default=HERE / "sources.csv")
+    parser.add_argument("--require-reviewed", choices=(*SLOTS, "all"),
+                        help="fail if any selected slot lacks a reviewed row")
+    args = parser.parse_args()
+    try:
+        if not check(args.ledger, args.require_reviewed):
+            raise SystemExit(1)
+    except (ValueError, csv.Error, OSError) as exc:
+        parser.error(str(exc))

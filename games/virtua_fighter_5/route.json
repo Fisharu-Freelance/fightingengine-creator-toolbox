@@ -1,0 +1,10 @@
+{
+  "platform": "unknown",
+  "status": "unknown",
+  "scope": "Release and source format unknown.",
+  "input": "unknown",
+  "tools": "No verified fighter extraction reader.",
+  "steps": [],
+  "outputs": "No verified fighter exports.",
+  "stop": "the release or source format is unidentified."
+}

@@ -67,6 +67,29 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 | Escape from command throws: the last direction of the throw's input plus a button (236G: 6) | [code] 6db60, [wiki] |
 | Most command throws can be ducked. Throws of Beast Drives can't be escaped | [wiki] |
 
+### Alice throw checks (unrun)
+
+For each original-game trial, start a fresh grab and count the grab as frame 1. Test a front 6G with neutral P on 10 (expect escape) and 11 (expect failure).
+Repeat against 236G with 6+P. Verify the counting origin against the grab before reporting a measured boundary.
+Against 236G, try neutral P on 1 then 6+P on 3. Expect failure under the first-press rule above. As a control, try only 6+P on 3 and expect escape.
+
+For the editor, [bre_system.py](tools/bre_system.py) selects the [shared break](../../_shared/throw_breaks.md) by action ID.
+The thrower's state starts with `a_throw_` for human or `b_throw_` for beast, followed by the ID.
+
+| Grab | ID | Editor expectation before damage inside the command window |
+|---|---|---|
+| Front 6G, standing | 384 human, 390 beast | D alone or F alone breaks, D+F fails |
+| Front 6G, crouching | 385 | Same as standing |
+| Front 236G, standing | 401 | Both D and F held breaks, either alone fails |
+| Rear grab | 386 | No break command |
+
+Against Paul, record the no-input damage frame for each row and form. For breakable grabs inspect the generated command from frame 1 through `min(20, hit - 1)`.
+Here `hit` comes from the victim clip and damage uses `min(hit, n - 1)` with attacker state length `n`. Effective cutoffs are unknown.
+Try each listed input on frame 1, the command end and the next frame in separate trials. Expect no escape past the end.
+Check that a successful break enters `a_throw_broken`, costs no health and releases both fighters.
+For 401 also press D first and add F while holding D inside the window. [BREAK[True]](../../05_generate/tools/throws.py) checks both held buttons.
+The generated command has no explicit wrong-first-press lockout. Record whether the delayed chord works.
+
 ## 4. Beast
 | Rule | Numbers | Source |
 |---|---|---|
@@ -122,7 +145,7 @@ For 100 health in FightingEngine: halve everything. Alice's jab (power 9) on a h
 | Attack and defence per form | `AttackMulSet`, `DefenceMulSet` while in a form's states | built |
 | Combo scaling by damage so far | a variable for the sum, and a multiplier from it on each move | built (`br_sum` in `bre_system.py`) |
 | Chip only as beast, never fatal | event as in `tekken_heat.py` | built |
-| Throw escape | the shared rule: `_shared/throw_breaks.md` | built |
+| Throw escape | [Alice throw checks](#alice-throw-checks-unrun) | built, editor boundaries unknown |
 | Push and launch | per move from `moves.csv` | built |
 | Dodge | state with `body_marks` invincible, entered by tapping G; attacks from frame 8 | built |
 | Beast change can't be hit | `body_marks` invincible | built |
@@ -186,5 +209,11 @@ The original wall strength and the original wear-per-hit number are still **unkn
 The missing values must be read from the original stage files under the local, gitignored extracted data (`01_extract/raw/bloody_roar_extreme/stages`, including `stage_04.glb` and `stage_07`) or verified against the original game. Until then, do not label the current wear formula as faithful to the original. The current implementation remains a provisional approximation: `wall_break.per_damage` and `wall_damage` in `bre_system.py`.
 
 ## 10. Open
+| Unknown native rule | Evidence needed |
+|---|---|
+| Throw range | Find the reach test or bracket the last successful and first missed distance per grab and form against a stationary target. |
+| Throw invulnerability | At a known valid distance, compare grabs during recovery and wake-up with an idle control. Record the first throwable frame and check state immunity flags. |
+| Equal-health timeout | Record the verdict, round counters and next round state at equal health, with an unequal-health timeout as a control. |
+
 The strength of the walls and the original wear-per-hit factor; the second value of the push pair (few moves use it). Read from the program but not seen in the running game: push, launch height, scaling,
 gauge amounts, turn rates, cancels.

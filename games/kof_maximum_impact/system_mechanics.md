@@ -108,8 +108,26 @@ python -c "from kofmi_moves import *; import sys; d=sys.argv[1]; f=Fighter(Archi
 | Out of reach | no miss animation: the distance is asked first, the buttons give the normal attack |
 | Does not work on | opponents who guard, are in stun, in the air or lying |
 | Protection | 5 frames after recovery or guard, 16 after certain moves |
-| Break | **press the same button as the thrower.** Window for Terry's: 16 frames (HP throw), 10 frames (HK throw). **In our build:** one rule for all, `_shared/throw_breaks.md` |
+| Native break | Terry's HP throw takes HP within 16 frames. His HK throw takes HK within 10 frames. The exact source locator for these windows is unknown. |
 | Command throws | checked at 140; some fighters' can be broken with other buttons, most have no break |
+
+### Terry throw checks (unrun)
+
+Start each trial with a fresh front grab against a standing, idle defender. Count the first held frame as 1 for these probes. Verify that origin in the original game before treating the boundaries as measured.
+
+| Throw | Original game prediction | Editor command |
+|---|---|---|
+| f/b+HP | HP breaks on 16, fails on 17. HK fails on 1. | `k_throw_76`, D alone or F alone on frames 1–20 |
+| f/b+HK | HK breaks on 10, fails on 11. HP fails on 1. | `k_throw_78`, D alone or F alone on frames 1–20 |
+
+Both entries in [Terry's recipe](../../characters/terry/recipe.json) set `sheet.kof.throws[].break` to 20.
+[kofmi_system.py](tools/kofmi_system.py) reads [BREAK[False]](../../05_generate/tools/throws.py) on the thrower's hold state.
+It sets damage separately at `min(int(r["start"]), n - 1)` using the attack row and hold length.
+The [shared rule](../../_shared/throw_breaks.md) requires a break before damage. The command end alone cannot establish the last damage-free frame.
+
+In the editor against Paul, try D and F separately on hold frames 1, 20 and 21 for each throw. Expect no break on 21 or with D+F, a kick or no input.
+Record the first damage frame in the no-input trial. If damage occurs by 20, also probe the preceding frame and the damage frame.
+Check for `k_throw_broken`, unchanged health and both players regaining control. Record any transition after damage separately as a discrepancy.
 
 ## 4. Meters
 - Power: 3 stocks of 100. Attacker gets the value in the move table (Terry: 10 per hit, 0 for the counterattack). The victim gets half of the damage. A special gives 5 when used.
@@ -203,7 +221,7 @@ Built = in `tools/kofmi_system.py` and played in the simulator with Terry.
 | Guard | FightMan's; the dummy and Terry hold back | built |
 | Guard gauge and break | gauge `guard`, own event with `goto` | built |
 | Guard cancels | own event, condition `guarding`, one stock | built |
-| Throws with same-button break | recipe, `throws` | built |
+| Normal throws with shared breaks | [Terry throw checks](#terry-throw-checks-unrun) | built, editor boundaries unknown |
 | Three stocks, power for damage taken, first hit of a round | gauge `power` 300, gauge `opening` | built |
 | Chains and cancels after contact | routes with `contact.` conditions; early buttons are remembered | built |
 | Waves, geysers | `[Projectile]` blocks from the recipe's `shots` | built |
@@ -225,7 +243,7 @@ Each unknown blocks only the decision in its row. See the [input notation](game.
 | Double-tap interval | Recognize runs and backsteps | Space the two taps frame by frame in each direction and record the last accepted and first rejected gaps. |
 | Simultaneous button tolerance | Recognize chords | Vary the gap between buttons in both orders and record where the chord becomes separate attacks. |
 | Early-input buffer duration | Retain queued chain inputs | Move the input earlier one frame at a time before a known chain window and record the acceptance boundary. |
-| Shared throw breaks in the build (sections 3 and 8) | Set the break button and window for each of Terry's HP and HK throws | For each throw, test matching and wrong buttons in the build. Record the last accepted and first rejected frames and compare with section 3. |
+| Effective throw windows | Determine the last damage-free break for each hold | Run the section 3 checks and record adjacent accepted and rejected frames alongside damage timing. |
 | Cancelling guard lowering | Decide when the defender can act after guard stun | Try actions on successive frames during guard lowering after standing and crouching blocks. Record the first actionable frame for each. |
 | Protection while lying | Decide which hits can connect before wake-up | Record contact and damage from overlapping attacks across prone and get-up frames, with a known connecting hit as a control. |
 | Juggle limit, if any | Decide whether to cap airborne follow-ups | Trace the hit eligibility checks during repeated launches and distinguish any cutoff from air reset or lost contact. |

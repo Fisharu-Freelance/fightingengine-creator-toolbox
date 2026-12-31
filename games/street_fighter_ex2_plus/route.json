@@ -1,0 +1,14 @@
+{
+  "platform": "PlayStation",
+  "status": "partial",
+  "scope": "USA PlayStation, 2352-byte sectors, Skullomania (06) data only",
+  "input": ".bin",
+  "tools": "PowerShell, Blender Python",
+  "steps": [
+    "@$py =",
+    "$image = $source",
+    "@& $py games\\street_fighter_ex2_plus\\tools\\ex2_extract"
+  ],
+  "outputs": "01_extract/raw/street_fighter_ex2_plus/skullomania/ with sounds/, skeleton.json, clips/, moves/moves.csv",
+  "stop": "counts differ from 199 motions and 83 attack windows. Stop before model import, no mesh route here"
+}

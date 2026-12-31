@@ -1,0 +1,19 @@
+{
+  "platform": "PlayStation 2",
+  "status": "verified",
+  "scope": "USA disc, Terry (te)",
+  "input": ".iso",
+  "tools": "PowerShell, FightingEngine Python with numpy and Pillow",
+  "steps": [
+    "@$py =",
+    "@$tools =",
+    "$iso = $source",
+    "@$out =",
+    "@$rules =",
+    "@Test-Path",
+    "@& $py \"$tools\\kofmi_disc",
+    "@& $py \"$tools\\kofmi_extract"
+  ],
+  "outputs": "$out/costume1_moving.glb, clips_moving/, moves/, voice_japanese/, preview/models.png",
+  "stop": "volume differs from KOFMAX (14 files), missing done or broken previews. Follow guide for clip rotation before use"
+}

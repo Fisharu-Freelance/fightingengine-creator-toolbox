@@ -1,0 +1,12 @@
+{
+  "platform": "Dreamcast",
+  "status": "verified",
+  "scope": "European Track 3, Zaki (22)",
+  "input": ".bin",
+  "tools": "Python 3 with numpy and Pillow",
+  "steps": [
+    "python games/project_justice/tools/pj_extract.py $source 22 01_extract/raw/project_justice/zaki"
+  ],
+  "outputs": "01_extract/raw/project_justice/zaki/ with six colour GLBs, skeleton, clips/, textures/, moves.json",
+  "stop": "missing colours or own_1001 standing clip. Other fighters need manual part mapping"
+}

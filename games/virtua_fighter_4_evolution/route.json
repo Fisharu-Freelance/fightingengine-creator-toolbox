@@ -1,0 +1,12 @@
+{
+  "platform": "PlayStation 2",
+  "status": "partial",
+  "scope": "USA SLUS-20616, disc inventory only",
+  "input": ".iso",
+  "tools": "Python 3",
+  "steps": [
+    "python games/virtua_fighter_4_evolution/tools/vf4_disc.py $source"
+  ],
+  "outputs": "Size and path listing (5749 files including nested entries). Check VF4FILES.CVM against format.md.",
+  "stop": "release, count or candidate paths differ. Stop at opaque .MRG_GZ and .MRG files even on a match. Packing and member layout are unknown."
+}

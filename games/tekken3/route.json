@@ -1,0 +1,10 @@
+{
+  "platform": "PlayStation (USA, SLUS-00402)",
+  "status": "unknown",
+  "scope": "Disc and model layout research only.",
+  "input": "unknown",
+  "tools": "No verified fighter extraction reader.",
+  "steps": [],
+  "outputs": "No verified fighter exports.",
+  "stop": "face decoding or texture identification remains unresolved."
+}

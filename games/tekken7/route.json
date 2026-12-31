@@ -1,0 +1,10 @@
+{
+  "platform": "unknown",
+  "status": "unknown",
+  "scope": "Steve, proposed sample only. Release and source format unknown.",
+  "input": "unknown",
+  "tools": "No verified reader. Tekken 8 compatibility is untested.",
+  "steps": [],
+  "outputs": "No verified exports. The proposed check covers one clip and one move.",
+  "stop": "the release or format is unidentified, or the clip and move cannot be matched to Steve on that build."
+}

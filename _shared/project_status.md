@@ -36,3 +36,49 @@ The public branch model is `dev` → `qa` → `main`. New work starts on `dev`, 
 ## Current work
 
 The detailed task tracker is [`TICKETS.md`](TICKETS.md). The highest-priority work remains closing the manual Creator Toolbox acceptance gaps without publishing private game data or claiming simulator-only results as editor confirmation.
+
+The `dev` branch now includes the read-only no-AI import planner, machine-readable route cards, offline tool doctor, local provenance manifest helper, and no-AI/low-AI user guide. These are automated/documentation gates; they do not replace a fresh-source extraction run or editor validation.
+
+The first parallel Virtua Fighter 4 Evolution character batch is now integrated: Wolf, Aoi, and Lei-Fei each have a character-local thin-slice package and explicit editor/source checklist. None is playable yet because the MRG decoder, weighted models, skeletons, animation clips, and verified move data remain unavailable. Shared VF4 extraction and mechanics work stays serialized.
+
+Game Blueprint coverage now also includes explicit unknown route cards for Street Fighter III: 3rd Strike and Street Fighter IV. Their missing rig/export and move-data evidence is recorded as a blocker rather than implied support.
+
+CT-001 now has a deterministic `pipeline prototype jessica check` command that validates saved picks against the active clip index. The remaining prototype gate is conversion into a recipe, move table, compatible motions, and skeleton, followed by editor validation.
+
+CT-003 and CT-004 now have deterministic drill/throw/kick checks and a documented 11-drill editor checklist. They remain open until the required hands-on editor validation is recorded.
+
+CT-012 now includes two deterministic Alice combo replay cases with exact editor checks, plus corrected Terry combo labels. The standard regression runner still stops on the missing Dojo stage file; the focused Alice simulator cases passed independently, and editor confirmation remains pending.
+
+CT-001/CT-008 prototype validation now rejects inconsistent source timing and invalid damage, reports missing motion/skeleton/geometry/input handoff data, and flags required retiming. Jessica recipe conversion remains blocked; no source facts or editor results were invented.
+
+QA4 now has a private evidence worksheet covering all 17 fresh-install runbook rows and the release-matrix entries, linked from the runbook. It distinguishes automated output from human observations and keeps manual, editor, clean-machine, fresh-source, rebuild, and legal gates at `NOT RUN` until evidence exists.
+
+CT-007 now has eight individually recordable Alice editor checks for normal and command throw breaks, including wrong-input and no-input baselines in both facing directions. The checklist is prepared; human editor observations remain pending.
+
+CT-006 now documents KOF Maximum Impact and Bloody Roar Extreme throw-break rules separately from engine settings, with boundary probes and editor checks. Effective windows, throw range, invulnerability, and timeout behavior remain runtime/editor questions.
+
+CT-009/CT-010 now have deterministic Jessica asset-ledger checks that distinguish missing, pending, rejected, duplicate, and reviewed records for movement and audio independently. The validator passes its structural cases, but all 9 movement and 12 audio records still require genuine source and rights evidence; no media or licensing claims were added.
+
+CT-011 now rejects non-finite logo coordinates and non-positive logo dimensions, with deterministic tests and a handoff checklist for asset provenance, build validation, and editor acceptance. No finished theme assets or licensing evidence are present, and editor verification remains pending.
+
+CT-017 now has a synthetic nested ISO/CVM inventory regression and an explicit MRG feasibility checklist. The repository still lacks a verified MRG member layout and MRG_GZ compression specification; no decoder assumptions or fighter-playability claims were added.
+
+CT-012 now records 15 repeatable two-play simulator cases across Paul, Donald, Zaki, and Powered Akira. Candidate routes that dropped hits were excluded. These are simulator results only; editor confirmation and full regression remain pending.
+
+CT-002/CT-013 now has a repository preflight validator for the blank public QA4 worksheet. It checks all 17 ordered rows, matrix mappings, required columns, stop conditions, empty result IDs, and `NOT RUN` defaults. The validator establishes worksheet integrity only; manual, editor, clean-machine, and legal gates remain not run.
+
+CT-001/CT-008 now has a read-only `python pipeline.py prototype jessica handoff` check. It fails closed when format 1 lacks motion files, a compatible skeleton, hit geometry/active windows, target inputs, or source fields. Jessica remains blocked for recipe generation and editor playability; no source data was invented.
+
+CT-006 now includes a blocked Tekken 7/Steve route card and regression coverage. The repository has no verified Tekken 7 platform/release/source format or reader, so the route has zero extraction steps and explicit stop conditions rather than invented commands.
+
+CT-003/CT-004 now validates all 11 Training Dummy editor checklist rows against the free drill manifest and rejects missing/duplicate/misnamed rows, wrong numbering, blank instructions, or missing result cells. The check is deterministic preparation only; editor verification remains outstanding. The full regression inventory still cannot load because `07_test/stages/Dojo/stage.json` is missing.
+
+CT-006 now also has explicit blocked route cards for Tekken 3 and Virtua Fighter 5. Both routes accept no source input and have no extraction steps because their reader/format evidence is missing; route coverage tests enforce that they remain visibly blocked.
+
+CT-012 now has an offline consistency test for all 15 recorded mirror entries across Paul, Donald, Zaki, and Powered Akira. It verifies each route reference, input string, positive minimum hit count, finite damage, and recorded hit minimum. It does not independently prove simulator replay or editor behavior.
+
+CT-007 now has an offline validator for HTML checklist row identities, required fields, saved evidence states, and explicit unverified output. Paul’s undisplayed `AA1` row was corrected by moving it into the rendered section. The duplicate `O9` remains unresolved because repository history provides no authoritative replacement identifier; the other five checklists pass structural validation. Editor testing remains `NOT RUN`.
+
+CT-006’s full indexed-route audit found no missing route cards: all 13 indexed games have route cards and guide references. A deterministic test now enforces that every unknown route has zero extraction steps, an explicit stop condition, and blocked CLI output. Five routes remain intentionally blocked.
+
+CT-009/CT-010 now reject placeholder provenance values such as `N/A`, `pending`, and `-`, with offline tests for missing records, unresolved statuses, and incomplete evidence. Jessica still has 9 motion slots and 12 audio slots without reviewed records; no rights or licenses were claimed.
