@@ -88,8 +88,8 @@ Simple project tracker. Keep one row per task.
 | DONE-017 | Zaki fan research | Checked and documented |
 | DONE-018 | Additional combo research | Checked and documented |
 | DONE-019 | QA4 automated release-candidate package | PR #5 merged; preflight, 10-test suite, strict ResourceWarning run, compilation, diff checks, and required GitHub checks passed |
-| DONE-020 | CT-014 No-AI import workflow | Route cards, `pipeline route`, and read-only `pipeline import` planner merged on `dev`; 4 route tests and 17 tool tests passed |
-| DONE-021 | CT-015 Offline import support helpers | Tool doctor and provenance manifest merged on `dev`; extraction suite passed 13 tests in normal and strict modes |
+| DONE-020 | CT-014 No-AI import workflow | Route cards, `pipeline route`, and read-only `pipeline import` planner merged before the branch model changed to `main` and `testers`; 4 route tests and 17 tool tests passed |
+| DONE-021 | CT-015 Offline import support helpers | Tool doctor and provenance manifest merged before the branch model changed to `main` and `testers`; extraction suite passed 13 tests in normal and strict modes |
 | DONE-022 | CT-016 Private no-AI/low-AI guidance | `_shared/ai_assisted_import.md` added and linked from QA4 import documentation; whitespace checks passed |
 | DONE-023 | Wolf character-local slice package | Wolf's intake, move table, recipe target height, plan, and editor checklist merged on `dev`; missing VF4E source data remains explicitly recorded |
 | DONE-024 | Aoi character-local slice package | Aoi's intake, inactive thin-slice moves, recipe height, controls, plan, and editor checklist merged on `dev`; reversal data remains explicitly unverified |
