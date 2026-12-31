@@ -69,7 +69,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import gen_fe as G             # noqa: E402
-import rebuild_paul as R       # noqa: E402
+import build_paths as R        # noqa: E402
 import rules_2d                 # noqa: E402
 import shots                    # noqa: E402
 import supers                   # noqa: E402

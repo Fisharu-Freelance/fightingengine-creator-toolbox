@@ -19,7 +19,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import assemble_project           # noqa: E402
 import gen_fe as G             # noqa: E402
-import rebuild_paul as R       # noqa: E402
+import build_paths as R        # noqa: E402
 import tekken_floor as F       # noqa: E402
 import training_drills         # noqa: E402
 

@@ -5,29 +5,17 @@ Runs in any Python 3.10+ (Blender's console, or the FightingEngine runtime pytho
 Close nothing: the editor can stay open. Afterwards reopen Projects\\Paul\\character.fedef in the editor
 (Ctrl+O, even if it is already open): the running emulator switches to the new build. It can't be stopped separately.
 """
-import json, os, sys, shutil, importlib.util, io, contextlib
+import json, os, sys, shutil, io, contextlib
 
-# Paths resolve on any machine; override with environment variables if your layout differs.
-#   PIPE    the pipeline folder = two levels above this script (05_generate/tools/ -> pipeline root)
-#   FE_DIR  FightingEngine install, default %LOCALAPPDATA%\Programs\FightingEngine\0.1.0 (the installer's location)
-#   PAUL_IMPORT_PROJECT  editor project made by File > New Character Sheet from the Blender export
-PIPE = os.environ.get("PIPE") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-FE = os.environ.get("FE_DIR") or os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser(r"~\AppData\Local")),
-                                              "Programs", "FightingEngine", "0.1.0")
-FIGHTMAN = os.path.join(FE, "Characters", "FightMan")      # base sheet (movement, reactions, rules)
-IMPORTED = os.path.join(FE, "Projects", os.environ.get("PAUL_IMPORT_PROJECT", "Character-02"))   # import of paul_retro_build_v2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_paths import _load, build_paths
+
+PIPE, FE, FIGHTMAN, IMPORTED = build_paths()
 OUT = os.path.join(FE, "Projects", "Paul")
 
 
 ADDED_CLIPS = ["move_1649_Pl_6rp_n.json", "move_1650_Pl_6rp_y.json", 
                "../anim_moves/move_1730_Pl_s_tlprp.json", "../anim_moves/move_1740_Pl_stlkrp.json"]
-
-
-def _load(name, path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
 
 
 def build():
