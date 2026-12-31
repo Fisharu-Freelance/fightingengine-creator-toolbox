@@ -6,6 +6,7 @@
     pipeline import <game> <source>   diagnose and plan only, without extracting
     pipeline new <name> <game>        starts a character: makes characters/<name>/ from the template
     pipeline status <name>            which steps are done, and what to do next
+    pipeline validate <file>          validate a supported JSON file against its schema
     pipeline show <name> <step>       what one step does, with its exact command
     pipeline run <name> <step>        runs one step (only steps marked "command")
     pipeline fairness                 damage factor of each game (settings: _shared/fairness/settings.json)
@@ -209,6 +210,10 @@ def main(a):
                 open(p, "w", encoding="utf-8", newline="\n").write(t)
         print("made characters/%s. Next: .\\pipeline status %s" % (name, name))
         return 0
+    if a[0] == "validate":
+        from _shared.tools.schema import main as validate_file
+
+        return validate_file(a[1:])
     if a[0] == "status" and len(a) == 2:
         steps, v = load(a[1])
         nxt = None
