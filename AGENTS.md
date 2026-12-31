@@ -4,6 +4,17 @@ This repository is **FightingEngine Creator Toolbox**. Public work goes to `test
 
 Goal: build a reliable Creator Toolbox so anyone with their own assets or game's files can implement ideas in FightingEngine easily, by hand or with AI. The roster is primarily a functional test suite and plug-and-play reference set for finding gaps and proving accurate, fast character imports. `README.md` maps the stage folders.
 
+## Context rules (every model, every subagent)
+1. **Load only what the map below names.** Search first (`git grep`, `rg`), then read the lines you need. Don't read a file over 600 lines from start to end.
+2. **Keep command output short.** Send long test, build and regression output to a log file and read its last lines. Report the counts and the failures, not the whole log.
+3. **Delegate only when told to.** Use a subagent when the user asks for one, or when your task prompt says which parts to hand out. Give it the exact files and the check to run.
+4. **Match effort to the task.** Routine edits and lookups need little reasoning. Missing context is fixed by finding the right file, not by thinking longer.
+5. **Keep state in files, not in the chat.** Progress and open items go where "Where to write" says. A new session starts from those files and `python pipeline.py status <name>`.
+6. **Verify before stopping.** After a change to a `.py` file run the check that covers it, and report the result. If you cannot run it, say why.
+7. **One item at a time**, by the simplest route that works.
+
+`07_test/tools/test_context_budget.py` keeps these files small. If it fails, move detail into a file that is loaded only when needed; don't raise the limit.
+
 ## What to load
 | Task | Load | Leave out |
 |---|---|---|
@@ -14,13 +25,13 @@ Goal: build a reliable Creator Toolbox so anyone with their own assets or game's
 | Jump-ins against fighters without an anti-air | `_shared/anti_air.md` | character files |
 | A fighting game term (frame trap, spacing trap, combo ...) | `_shared/terms.md`, then the glossary it links | |
 | Title screen, fonts, logos, menus, fight UI, portraits | `_shared/ui_customisation.md` | character files |
-| Which game or fighter to import next | `games/CANDIDATES.md`, `characters/donald/plan.md` | |
+| Which game or fighter to import next | `games/CANDIDATES.md` | |
 | Somebody wants to help with an open item | `CONTRIBUTE_WITH_CLAUDE.md`, then `python pipeline.py items <id>` | everything the item does not name |
 | Fighters of different games in one match, breakable walls | `_shared/cross_game_rules.md` | character files |
 | Throw breaks (one rule for all); keys and the original layouts | `_shared/throw_breaks.md`, `_shared/controls.md` | - |
 | What comes next, in order | `_shared/next_steps.md` | `_shared/open_items.json` |
 | Use a mechanic in another game or fighter | `_shared/mechanics_catalogue.md`, then only the tool it names | |
-| Fix or edit a character | `characters/<name>/edit_list.md`, `KNOWLEDGE.md`, `games/<game>/knowledge.md` | stages 0-4 |
+| Fix or edit a character | `characters/<name>/edit_list.md`, `games/<game>/knowledge.md`, `KNOWLEDGE.md` (an index: open only the file it names) | stages 0-4 |
 | Game rules (combo, meter, throws) | `games/<game>/system_mechanics.md`, `06_mechanics/CONTRACT.md` | asset and format parts |
 | Change a tool | `_shared/code_map.md`, the tool's own docstring | |
 
@@ -28,7 +39,7 @@ Goal: build a reliable Creator Toolbox so anyone with their own assets or game's
 Every step must stay possible by hand: a new step needs a command or written instructions, and a row in the steps file.
 
 ## Where to write
-- True for any game: `KNOWLEDGE.md`. True for one game: `games/<game>/`. One fighter's status and open requests: `characters/<name>/edit_list.md`;
+- True for any game: the file `KNOWLEDGE.md` names. True for one game: `games/<game>/`. One fighter's status and open requests: `characters/<name>/edit_list.md`;
   finished ones, word for word: `requests_history.md` there (history only, don't load it to work).
 - Never put a game's name, notation or format into a stage contract or `_shared/`, except as a named example.
 
