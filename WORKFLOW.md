@@ -26,6 +26,7 @@ Manual, editor, clean-machine and legal checks must be performed by a person whe
 Every result must say which class it belongs to:
 
 - **Static:** file inspection, policy checks, syntax checks, or documentation checks.
+- **Build:** generator logs, lint results and project inventories establish what was built. Editor validation remains separate.
 - **Simulator:** generated or simulated behavior; useful evidence, but not editor confirmation.
 - **Editor:** a person opened and exercised the generated project in FightingEngine.
 - **Clean-machine:** the documented path worked from a fresh checkout/user/snapshot without hidden local state.

@@ -20,6 +20,7 @@ This document is a test procedure, not a claim that any gate has passed.
 | Windows build and fresh-user/snapshot identifier | |
 | FightingEngine version and install path | |
 | Blender version and add-on version | |
+| Python version available as `python` on PATH | |
 | Git version and checkout path | |
 | Repository commit under test | |
 | Source game/release and legal ownership basis | |
@@ -29,6 +30,10 @@ This document is a test procedure, not a claim that any gate has passed.
 ## Run sheet
 
 Copy the [CT-002 / CT-013 evidence worksheet](../07_test/qa/CT-013.md) outside the checkout for each attempt. It maps these row numbers to the release matrix and separates command output from human observations.
+
+**Row 3 blocker.** `07_test/tools/check_system.py` requires `Projects\Paul\character.fedef` and saves timing settings after measurement. Record a missing project or settings change and stop under the worksheet rules. Never preload a prior project or substitute an unmeasured plan to pass this gate.
+
+Record QA4-16 (original fighter) and QA4-19 (owner decision) separately in the worksheet.
 
 Run from the repository root in PowerShell. Save terminal output under an external evidence folder, never under the repository.
 
@@ -50,7 +55,7 @@ Run from the repository root in PowerShell. Save terminal output under an extern
 | 14 | Editor import | Open the generated project in FightingEngine | Editor validation and move-link checks pass; idle, walk, jab, launcher, and one special can be played | screenshots/video and checklist |
 | 15 | Clean rebuild | Delete the generated project; rebuild from the repository plus the locally retained source/spec inputs | Rebuild is reproducible and does not depend on stale generated files | deletion log and second build log |
 | 16 | Test package | Run the relevant simulator/regression checks, then `.\pipeline checklist` | Automated output is labeled simulator-only; editor results are recorded separately | command output and saved checklist |
-| 17 | Submission safety | Run the repository submission check or `.\pipeline submit` without `--send` | Report contains no game files, engine files, credentials, or personal data | dry-run output |
+| 17 | Submission safety | Preview `.\pipeline submit changes "QA4 review"` without `--send` (fetches `main`). Compare the list with intended changes and inspect contents and redactions by hand | Report contains no game files, engine files, credentials, or personal data | dry-run output |
 
 ## Failure handling
 
