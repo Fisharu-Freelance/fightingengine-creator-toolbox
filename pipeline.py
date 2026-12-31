@@ -117,6 +117,7 @@ def names():
 
 
 def load(name):
+    name = name.lower()
     path = os.path.join(PIPE, "characters", name, "recipe.json")
     if not os.path.exists(path):
         raise SystemExit("characters/%s/recipe.json is missing. Known characters: %s. Start one with: pipeline new <name> <game>" % (name, ", ".join(names())))
@@ -151,6 +152,9 @@ def state(step, v, record=None):
         if record["result"] != "pass":
             return "to do"
         current = fingerprints(step.get("needs", []), v)
+        made = files(step.get("makes", []), v)
+        if any(f is None for _, f in made):
+            return "to do"
         if None in current.values() or current != record["inputs"]:
             return "old"
         return "done"
@@ -230,6 +234,11 @@ def run_step(step, v):
             if r.returncode:
                 print("\nThis step stopped with an error. The last lines above say why.")
                 return r.returncode
+        missing = [p for p, f in files(step.get("makes", []), v) if f is None]
+        if missing:
+            print("\nThis step reported success but did not make:")
+            print("  " + "\n  ".join(missing))
+            return 1
         if step["id"] == "build":  # keeps characters/<name>/remake.md up to date
             subprocess.run([sys.executable, os.path.join(PIPE, "_shared", "tools", "remake_table.py"), v["name"]], cwd=PIPE)
         print("\nFinished: %s." % step["id"], "Check: " + fill(step["check"], v) if step.get("check") else "", "\nNext: .\\pipeline status", v["name"])
