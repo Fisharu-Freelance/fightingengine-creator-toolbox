@@ -1,6 +1,6 @@
 # KOF Maximum Impact blueprint audit
 
-> Historical review. Use revision `485f283` for the cited source lines. See the [technical audit](docs_technical_audit.md) for later changes.
+> Historical review. Its source line numbers belong to revision `485f283`, which is not in this repository's history.
 
 **Review decision** — The reviewed material does not yet give a new author a reproducible build and test path. Scope covers `_shared/game_blueprints.md`, the two game pages cited below and tool module documentation only. References use repository-relative paths and one-based lines. Findings concern documentation only. No linked documents, game data or implementations were inspected. Simulator results are attributed to the documents. No tests were run.
 

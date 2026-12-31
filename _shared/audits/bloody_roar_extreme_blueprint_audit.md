@@ -1,6 +1,6 @@
 # Bloody Roar Extreme blueprint audit
 
-> Historical review. Use revision `485f283` for the cited source lines. See the [technical audit](docs_technical_audit.md) for later changes.
+> Historical review. Its source line numbers belong to revision `485f283`, which is not in this repository's history.
 
 Benchmark: `_shared/game_blueprints.md`, Completeness contract, Human and agent access and Review gate. Only the two game documents and tool documentation were assessed. Findings concern documentation coverage. No runtime checks were performed.
 
