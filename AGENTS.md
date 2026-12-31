@@ -29,7 +29,7 @@ Goal: build a reliable Creator Toolbox so anyone with their own assets or game's
 | Throw breaks (one rule for all); keys and the original layouts | `_shared/throw_breaks.md`, `_shared/controls.md` | - |
 | What comes next, in order | `_shared/next_steps.md` | `_shared/open_items.json` |
 | Use a mechanic in another game or fighter | `_shared/mechanics_catalogue.md`, then only the tool it names | |
-| Fix or edit a character | `characters/<name>/edit_list.md`, `KNOWLEDGE.md`, `games/<game>/knowledge.md` | stages 0-4 |
+| Fix or edit a character | `characters/<name>/edit_list.md`, `games/<game>/knowledge.md`, `KNOWLEDGE.md` (an index: open only the file it names) | stages 0-4 |
 | Game rules (combo, meter, throws) | `games/<game>/system_mechanics.md`, `06_mechanics/CONTRACT.md` | asset and format parts |
 | Change a tool | `_shared/code_map.md`, the tool's own docstring | |
 
@@ -37,7 +37,7 @@ Goal: build a reliable Creator Toolbox so anyone with their own assets or game's
 Every step must stay possible by hand: a new step needs a command or written instructions, and a row in the steps file.
 
 ## Where to write
-- True for any game: `KNOWLEDGE.md`. True for one game: `games/<game>/`. One fighter's status and open requests: `characters/<name>/edit_list.md`;
+- True for any game: the file `KNOWLEDGE.md` names. True for one game: `games/<game>/`. One fighter's status and open requests: `characters/<name>/edit_list.md`;
   finished ones, word for word: `requests_history.md` there (history only, don't load it to work).
 - Never put a game's name, notation or format into a stage contract or `_shared/`, except as a named example.
 

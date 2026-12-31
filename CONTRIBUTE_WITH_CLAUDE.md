@@ -33,7 +33,7 @@ Follow these steps for the person you work with. What they tell you comes first,
    - Anything that builds or changes a fighter: build it (0 errors) and play the tests of that fighter, before and after. Tests need the engine; the QA package holds built fighters to copy into the engine's `Projects` folder.
    - Research: a source for every number. Unknown stays "unknown".
    - What you could not check, say so in the pull request. "Works in the simulator" is not "confirmed": that needs a person who played it.
-5. Update the documents the change touches: the fighter's `edit_list.md`, a symptom row in `KNOWLEDGE.md` for a bug, the tool's own first lines. Leave `_shared/open_items.json` alone; the owner removes the item.
+5. Update the documents the change touches: the fighter's `edit_list.md`, a symptom row in `07_test/references/symptoms.md` for a bug, the tool's own first lines. Leave `_shared/open_items.json` alone; the owner removes the item.
 6. Run `python pipeline.py submit changes "[<id>] what you did"`. It shows what would be sent and refuses game files. Show the person that list and ask. After a clear yes, the same command with `--send`.
 7. Give them the address of the pull request. If the owner asks for changes, make them in the same clone and send again.
 
