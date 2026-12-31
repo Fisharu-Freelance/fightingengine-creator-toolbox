@@ -1,4 +1,5 @@
 """Check title settings without a screenpack or artwork."""
+from importlib.util import find_spec
 import sys
 import unittest
 from pathlib import Path
@@ -9,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "05_generate" / "to
 import ui_theme
 
 
+@unittest.skipUnless(find_spec("PIL"), "needs Pillow")
 class TitleSettingsTest(unittest.TestCase):
     def test_logo_settings(self):
         with TemporaryDirectory() as directory, patch.object(ui_theme, "PIPE", directory):

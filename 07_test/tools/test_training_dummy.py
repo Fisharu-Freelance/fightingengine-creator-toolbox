@@ -34,6 +34,8 @@ class EditorChecklistTest(unittest.TestCase):
                 # The result stays blank until someone plays the drill.
 
 
+@unittest.skipUnless((Path(simulate.FE) / "Runtime/bin/check_match_playback.exe").is_file(),
+                     "needs FightingEngine")
 class TrainingDummyTest(unittest.TestCase):
     def test_free_drill_manifest_has_no_silent_skips(self):
         report = training_drills.diagnose(os.path.join(simulate.FE, "Projects", "TrainingDummy"), free=True)

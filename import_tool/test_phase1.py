@@ -7,6 +7,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from importlib.util import find_spec
+
+if find_spec("PIL") is None:
+    raise unittest.SkipTest("needs Pillow")
+
 from PIL import Image
 
 from .check import FILES, fighter, read
