@@ -1,6 +1,6 @@
 # Map for agents
 
-This repository is **FightingEngine Creator Toolbox**. Public work follows `dev` → `qa` → `main`: start new work on `dev`, promote release candidates to `qa`, and merge only tested candidates into `main`. See `WORKFLOW.md` and `_shared/project_status.md` before changing project-wide process or release documentation.
+This repository is **FightingEngine Creator Toolbox**. Public work goes to `testers` by pull request from a fork; `main` takes changes only by pull request with the owner's approval. See `WORKFLOW.md` and `_shared/project_status.md` before changing project-wide process or release documentation.
 
 Goal: build a reliable Creator Toolbox so anyone with their own assets or game's files can implement ideas in FightingEngine easily, by hand or with AI. The roster is primarily a functional test suite and plug-and-play reference set for finding gaps and proving accurate, fast character imports. `README.md` has the stages and the layers.
 

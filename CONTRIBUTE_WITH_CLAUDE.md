@@ -46,4 +46,4 @@ Follow these steps for the person you work with. What they tell you comes first,
 
 ## The owner's side
 
-The owner reviews each pull request, runs the appropriate checks, records the evidence class, and promotes work through `dev` → `qa` → `main` only when the release conditions are met. See [`WORKFLOW.md`](WORKFLOW.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
+The owner reviews each pull request, runs the appropriate checks, records the evidence class, and promotes work from `testers` to `main` only when the release conditions are met. See [`WORKFLOW.md`](WORKFLOW.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md).

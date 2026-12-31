@@ -31,7 +31,7 @@ Until those records exist, report the project as **automated RC passed; manual Q
 
 ## Branch policy
 
-The public branch model is `dev` → `qa` → `main`. New work starts on `dev`, release candidates are tested on `qa`, and only tested candidates are merged into `main`. See [`WORKFLOW.md`](../WORKFLOW.md).
+The public branch model is `testers` → `main`. Public pull requests go to `testers`; `main` takes changes only by pull request with the owner's approval. See [`WORKFLOW.md`](../WORKFLOW.md).
 
 ## Current work
 

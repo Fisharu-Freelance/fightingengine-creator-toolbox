@@ -2,9 +2,9 @@ name: creator-toolbox-checks
 
 on:
   pull_request:
-    branches: [dev, qa, main]
+    branches: [main, testers]
   push:
-    branches: [dev, qa, main]
+    branches: [main, testers]
 
 permissions:
   contents: read
