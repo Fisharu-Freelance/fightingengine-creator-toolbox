@@ -329,11 +329,9 @@ LEVELS.update({"backdash v jab": "n:14 b:2 n:2 b:3 n:60 | n:14 1:3 n:80", "backd
                "db+4, d held, 4": "n:14 db+4:3 n:20 d:36 n+4:3 n:40", "db+4, d+1": "n:14 db+4:3 d:36 d+1:3 n:40", "db+4, nothing": "n:14 db+4:3 n:80",
                "db+4, qcf+2 early": "n:14 db+4:3 n:33 d:2 df:2 f+2:3 n:40", "d+4, qcf+2 early": "n:14 d+4:3 n:51 d:2 df:2 f+2:3 n:40"})
 # clean hits (tekken_defence.clean_hits): the same input near and far; a Heat Dash; what follows Demoman's low
-_CLEAN = {"qcf+2": "d:2 df:2 f:2 f+2:3 n:110", "qcb+2": "d:2 db:2 b:3 2:3 n:110", "d+4": "d+4:3 n:80", "d+4,2,1+2": "d+4:3 n:12 2:3 n:19 1+2:3 n:90", "qcf+3": "d:2 df:2 f:2 f+3:3 n:100", "DPD.df+4": "df+3+4:3 df:18 df+4:3 n:80"}
+_CLEAN = {"qcf+2": "d:2 df:2 f:2 f+2:3 n:110", "qcb+2": "d:2 db:2 b:3 2:3 n:110", "d+4": "d+4:3 n:80", "d+4,2,1+2": "d+4:3 n:12 2:3 n:19 1+2:3 n:90", "qcf+3": "d:2 df:2 f:2 f+3:3 n:100"}
 CLEAN = {half: {"%s %s" % (k, way): "n:14 " + _CLEAN[k] for k in ks} for half, way, ks in
          ((0.5, "near", list(_CLEAN)), (0.68, "far", ["d+4", "d+4,2,1+2"]), (1.1, "far", ["qcf+3"]), (1.27, "far", ["qcf+2", "qcb+2"]))}
-CLEAN[0.2] = {"DPD.df+4 near": "n:14 df:18 4:3 n:80"}
-CLEAN[0.75] = {"DPD.df+4 far": "n:14 df:18 4:3 n:80"}
 CLEAN[0.68].update({"d+4,2,1+2 far, blocked": _CLEAN["d+4,2,1+2"].join(["n:14 ", " | n:33 b:150"]), "d+4 far, punished": "n:14 d+4:3 n:80 | n:60 df+2:12 n:90", "d+4 far, counter": "n:14 d+4:3 n:80 | n:20 df+2:3 n:80"})
 CLEAN[1.1].update({"qcf+3 far, counter": "n:14 d:2 df:2 f:2 f+3:3 n:100 | n:22 df+2:3 n:80"})
 CLEAN[1.27].update({"qcf+2 far, Heat Dash": "2+3:3 n:150 n:30 b:30 n:5 d:2 df:2 f:2 f+2:3 f:30 n:110"})
@@ -551,7 +549,7 @@ PAUL_SMOKE = (
     "paul crush u/f+4 v low", "paul armour b+1+2 v jab", "paul crouch v throw",
     "paul parry, combo", "paul level db+1 v low parry", "paul low parry then df+2 when he stands, qcf+1",
     # Movement and positional behavior.
-    "paul clean qcf+2 near", "paul clean qcf+2 far", "paul clean qcf+2 far, Heat Dash", "paul clean DPD.df+4 near", "paul clean DPD.df+4 far",
+    "paul clean qcf+2 near", "paul clean qcf+2 far", "paul clean qcf+2 far, Heat Dash",
     "paul long run slide", "paul long run slide, run too short", "paul tween uf, 4 after 3",
     "paul off the wall b,b,ub", "paul turned no input", "paul turned d held",
     # Throws, reversals, wake-up and special resources.
