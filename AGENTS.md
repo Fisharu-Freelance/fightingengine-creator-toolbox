@@ -13,6 +13,8 @@ Goal: build a reliable Creator Toolbox so anyone with their own assets or game's
 6. **Verify before stopping.** After a change to a `.py` file run the check that covers it, and report the result. If you cannot run it, say why.
 7. **One item at a time**, by the simplest route that works.
 
+`07_test/tools/test_context_budget.py` keeps these files small. If it fails, move detail into a file that is loaded only when needed; don't raise the limit.
+
 ## What to load
 | Task | Load | Leave out |
 |---|---|---|
