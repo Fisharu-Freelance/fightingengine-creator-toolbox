@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FightingEngine game adapter",
+  "type": "object",
+  "required": ["codes", "commands", "inputs", "manual", "outputs", "python", "tested"],
+  "properties": {
+    "codes": { "type": "object" },
+    "commands": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } },
+    "inputs": { "type": "string" },
+    "manual": { "type": "string" },
+    "outputs": { "type": "array", "items": { "type": "string" } },
+    "python": { "type": "string" },
+    "tested": { "type": "array", "items": { "type": "string" } },
+    "extensions": { "type": "array", "items": { "type": "string" } },
+    "pieces": { "type": "object" }
+  },
+  "additionalProperties": true
+}
