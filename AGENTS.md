@@ -4,6 +4,15 @@ This repository is **FightingEngine Creator Toolbox**. Public work goes to `test
 
 Goal: build a reliable Creator Toolbox so anyone with their own assets or game's files can implement ideas in FightingEngine easily, by hand or with AI. The roster is primarily a functional test suite and plug-and-play reference set for finding gaps and proving accurate, fast character imports. `README.md` maps the stage folders.
 
+## Context rules (every model, every subagent)
+1. **Load only what the map below names.** Search first (`git grep`, `rg`), then read the lines you need. Don't read a file over 600 lines from start to end.
+2. **Keep command output short.** Send long test, build and regression output to a log file and read its last lines. Report the counts and the failures, not the whole log.
+3. **Delegate only when told to.** Use a subagent when the user asks for one, or when your task prompt says which parts to hand out. Give it the exact files and the check to run.
+4. **Match effort to the task.** Routine edits and lookups need little reasoning. Missing context is fixed by finding the right file, not by thinking longer.
+5. **Keep state in files, not in the chat.** Progress and open items go where "Where to write" says. A new session starts from those files and `python pipeline.py status <name>`.
+6. **Verify before stopping.** After a change to a `.py` file run the check that covers it, and report the result. If you cannot run it, say why.
+7. **One item at a time**, by the simplest route that works.
+
 ## What to load
 | Task | Load | Leave out |
 |---|---|---|
@@ -14,7 +23,7 @@ Goal: build a reliable Creator Toolbox so anyone with their own assets or game's
 | Jump-ins against fighters without an anti-air | `_shared/anti_air.md` | character files |
 | A fighting game term (frame trap, spacing trap, combo ...) | `_shared/terms.md`, then the glossary it links | |
 | Title screen, fonts, logos, menus, fight UI, portraits | `_shared/ui_customisation.md` | character files |
-| Which game or fighter to import next | `games/CANDIDATES.md`, `characters/donald/plan.md` | |
+| Which game or fighter to import next | `games/CANDIDATES.md` | |
 | Somebody wants to help with an open item | `CONTRIBUTE_WITH_CLAUDE.md`, then `python pipeline.py items <id>` | everything the item does not name |
 | Fighters of different games in one match, breakable walls | `_shared/cross_game_rules.md` | character files |
 | Throw breaks (one rule for all); keys and the original layouts | `_shared/throw_breaks.md`, `_shared/controls.md` | - |
