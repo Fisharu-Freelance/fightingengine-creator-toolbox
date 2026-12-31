@@ -40,8 +40,6 @@ import subprocess
 import sys
 import time
 
-from _shared.tools import ledger
-
 PIPE = os.path.dirname(os.path.abspath(__file__))
 FE = os.environ.get("FE_DIR") or os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "FightingEngine", "0.1.0")
 
@@ -210,6 +208,8 @@ def fingerprints(patterns, v):
 
 
 def run_step(step, v):
+    from _shared.tools import ledger
+
     started = time.monotonic()
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     inputs = fingerprints(step.get("needs", []), v)
