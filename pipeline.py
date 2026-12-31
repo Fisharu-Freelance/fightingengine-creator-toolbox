@@ -281,6 +281,8 @@ def main(a):
 
         return validate_file(a[1:])
     if a[0] == "status" and len(a) == 2:
+        from _shared.tools import ledger
+
         steps, v = load(a[1])
         latest = {r["step"]: r for r in ledger.read(v["name"], root=Path(PIPE))}
         nxt = None
@@ -304,6 +306,8 @@ def main(a):
         if not step:
             raise SystemExit("no step %r. Steps: %s" % (a[2], ", ".join(s["id"] for s in steps)))
         if a[0] == "show" or not step.get("run"):
+            from _shared.tools import ledger
+
             record = next((r for r in reversed(ledger.read(v["name"], root=Path(PIPE)))
                            if r["step"] == step["id"]), None)
             show(step, v, state(step, v, record))
