@@ -163,7 +163,7 @@ Extracted game files and your own models are not on GitHub. Keep a second copy o
 | legs swing when the upper body turns | the pelvis is the wrong bone: `rig.roles` in the recipe, then `rig`, `import`, `build` |
 | he slides or floats while walking | `root_scale` in the block `sheet` |
 | the PC stalls while tests run | `.\pipeline system`, then `.\pipeline system --engines 2` |
-| anything in the game itself | the table in `KNOWLEDGE.md`: what you see, why, what to change |
+| anything in the game itself | the table in `07_test/references/symptoms.md`: what you see, why, what to change |
 
 ## What this path does not do
 - Game systems (meters, guard rules, transformations): write them down in `games/<game>/system_mechanics.md`, then stage 6, `06_mechanics/CONTRACT.md`. This needs changes in Python scripts.
