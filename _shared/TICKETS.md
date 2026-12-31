@@ -12,7 +12,7 @@ Simple project tracker. Keep one row per task.
 | CT-002 | Clean-PC/no-AI acceptance run | BLOCKED | `_shared/qa4_fresh_install_runbook.md` rows 1–17 are recorded |
 | CT-003 | Training Dummy editor validation | BLOCKED | All drills pass in the editor |
 | CT-004 | Training Dummy own throws, launcher, and getting-up kicks | BLOCKED | All requested dummy behaviors are editor-tested |
-| CT-005 | Full regression (819 baseline rows) | BLOCKED | Full post-change run completes without memory blocking and has no unexplained baseline differences. The latest run completed with exit 1: the only differences were the two newly recorded Alice combo results; they remain simulator-only and were not accepted into the baseline. `07_test/baseline.txt` is historical evidence only. |
+| CT-005 | Full regression (819 baseline rows) | BLOCKED | On 31 Dec 2026, a single full run completed with a 3-engine concurrency limit (22 of 32 GB free) and no memory refusal. It exited 1: the only differences were two added Alice combo rows, `H1 K,P xx 214K` and `H2 6K,2K,2P xx 236P`. These are Simulator evidence only and were not accepted into the baseline. Close when the owner checks both combos in the editor and accepts the two rows into the baseline. |
 | CT-006 | Complete Game Blueprints | IN PROGRESS | Blueprint contract passes for all priority games; current route coverage is 4 verified, 4 partial and 5 unknown (see [audit](audits/ct006_route_coverage.md)) |
 | CT-007 | Editor checklist | BLOCKED | Checklist is completed and saved |
 | CT-008 | Jessica full no-assets fighter | IN PROGRESS | Full move set builds and passes fresh-copy testing |
