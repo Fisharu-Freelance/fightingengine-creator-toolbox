@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class MirrorComboTests(unittest.TestCase):
+    @unittest.skipUnless((ROOT / "characters" / "paul" / "fairness_combos.json").is_file(), "needs the private roster (overlay.py apply)")
     def test_recorded_routes(self):
         for fighter in ("paul", "donald", "zaki", "powered_akira"):
             with self.subTest(fighter=fighter):

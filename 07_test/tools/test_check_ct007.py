@@ -16,6 +16,7 @@ ROW = ["A1", 1, "input", "expected"]
 
 
 class ChecklistTests(unittest.TestCase):
+    @unittest.skipUnless((validator.ROOT / "paul" / "test_checklist.html").is_file(), "needs the private roster (overlay.py apply)")
     def test_repository_templates(self):
         for name, ids in validator.IDS.items():
             with self.subTest(name=name):
