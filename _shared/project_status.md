@@ -9,12 +9,17 @@ The Creator Toolbox QA4 automated release-candidate package is merged into `main
 The following results were recorded for the QA4 merge (8e80c6d). They apply to that candidate only.
 
 - QA4 repository preflight;
-- Python unit discovery: 10 tests;
 - strict `ResourceWarning` test run;
 - Python compilation;
 - whitespace checks;
 - GitHub `Creator Toolbox checks`;
 - GitHub `check-files`.
+
+Post-split baseline run, 31 Dec 2026 (Windows 11, FightingEngine 0.1.0):
+
+- **Static** — Python unit tests passed by folder: `07_test/tools` (37), `01_extract` (13), `07_test/unit` (3), `_shared/prototyper` (7), `characters/jessica` (4), and `import_tool` (6).
+- **Simulator** — Training Dummy and Paul smoke runs found no changes (51 and 55 results, respectively). The full regression completed with only the two unaccepted Alice additions described below. `q1.py` found no changes in the air throw, Paul throw rule, or Training Dummy drill traces.
+- **Editor** and **Clean-machine** — not run.
 
 ## Open acceptance boundary
 
@@ -53,7 +58,7 @@ CT-001 now has a deterministic `pipeline prototype jessica check` command that v
 
 CT-003 and CT-004 now have deterministic drill/throw/kick checks and a documented 11-drill editor checklist. They remain open until the required hands-on editor validation is recorded.
 
-CT-012 now includes two deterministic Alice combo replay cases with exact editor checks, plus corrected Terry combo labels. CT-005 remains blocked; the latest full regression completed after about 58 minutes with exit 1 because its output added exactly those two Alice combo rows against the historical baseline. The rows were not accepted into the baseline. Editor confirmation remains pending.
+CT-012 now includes two deterministic Alice combo replay cases with exact editor checks, plus corrected Terry combo labels. On 31 Dec 2026 the full regression completed in 52 minutes 25 seconds with a 3-engine concurrency limit and no memory refusal. It exited 1 because it added exactly those two Alice combo rows against the historical baseline. This is Simulator evidence only; the rows were not accepted, and CT-005 remains blocked until the owner checks both combos in the editor and accepts the rows.
 
 CT-001/CT-008 prototype validation now rejects inconsistent source timing and invalid damage, reports missing motion/skeleton/geometry/input handoff data, and flags required retiming. Jessica recipe conversion remains blocked; no source facts or editor results were invented.
 
