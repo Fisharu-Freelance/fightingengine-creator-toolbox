@@ -1,12 +1,12 @@
 # Project status
 
-_Last updated: 30 December 2026_
+_Last updated: 31 December 2026_
 
 ## Release status
 
 The Creator Toolbox QA4 automated release-candidate package is merged into `main` in PR #5. The merged package includes the new-game onboarding runbook, fresh-source import acceptance, QA4 release matrix, repository preflight, and simulator file-handle cleanup.
 
-The automated release-candidate boundary passed:
+The following results were recorded for the QA4 merge (8e80c6d). They apply to that candidate only.
 
 - QA4 repository preflight;
 - Python unit discovery: 10 tests;
@@ -35,9 +35,15 @@ The public branch model is `testers` → `main`. Public pull requests go to `tes
 
 ## Current work
 
-The detailed task tracker is [`TICKETS.md`](TICKETS.md). The highest-priority work remains closing the manual Creator Toolbox acceptance gaps without publishing private game data or claiming simulator-only results as editor confirmation.
+The detailed task tracker is [`TICKETS.md`](TICKETS.md). The overall release gate remains closing manual Creator Toolbox acceptance gaps without publishing private game data or claiming simulator-only results as editor confirmation. The next focused work session is the Tekken 8 mechanics audit below.
+
+The next focused work session should start fresh on the Tekken 8 system-mechanics audit, not continue Paul's unresolved implementation attempts. The current review snapshot is [`audits/tekken8_system_mechanics_handoff.md`](audits/tekken8_system_mechanics_handoff.md). `games/tekken8/system_mechanics.md` contains substantial mechanics notes but its overview, source inventory, coverage claims and some rows are stale or overstate verification; treat it as a lead list, not a complete audit. No Wavu pages have been archived through Chrome during the interrupted session. Begin by using Chrome's **Save page as → Single page** for the Mechanics-linked pages and relevant subpages, keeping those local references outside the public checkout unless their redistribution rights are confirmed. Then audit against those saved sources, current Tekken game data and FightingEngine's manual, and update the status ledger before implementing anything.
 
 The `dev` branch now includes the read-only no-AI import planner, machine-readable route cards, offline tool doctor, local provenance manifest helper, and no-AI/low-AI user guide. These are automated/documentation gates; they do not replace a fresh-source extraction run or editor validation.
+
+## Engine version baseline (checked 31 December 2026)
+
+The documented and locally installed development baseline is FightingEngine 0.1.0. The official download page still advertises 0.1.0, released 25 December 2026, and the official manual identifies itself as the 0.1.0 manual. No newer official release or mandatory upgrade requirement was found in the official sources checked on 31 December 2026. Continue development on 0.1.0; re-evaluate compatibility and regression evidence when an official newer release is published. This is a checked-current-source finding, not a promise of future compatibility. Sources: [official download/release history](https://fightingengine.com/download.html), [official manual](https://fightingengine.com/docs/index.html), [install/update instructions](https://fightingengine.com/docs/install.html).
 
 The first parallel Virtua Fighter 4 Evolution character batch is now integrated: Wolf, Aoi, and Lei-Fei each have a character-local thin-slice package and explicit editor/source checklist. None is playable yet because the MRG decoder, weighted models, skeletons, animation clips, and verified move data remain unavailable. Shared VF4 extraction and mechanics work stays serialized.
 
@@ -47,7 +53,7 @@ CT-001 now has a deterministic `pipeline prototype jessica check` command that v
 
 CT-003 and CT-004 now have deterministic drill/throw/kick checks and a documented 11-drill editor checklist. They remain open until the required hands-on editor validation is recorded.
 
-CT-012 now includes two deterministic Alice combo replay cases with exact editor checks, plus corrected Terry combo labels. The standard regression runner still stops on the missing Dojo stage file; the focused Alice simulator cases passed independently, and editor confirmation remains pending.
+CT-012 now includes two deterministic Alice combo replay cases with exact editor checks, plus corrected Terry combo labels. CT-005 remains blocked; the latest full regression completed after about 58 minutes with exit 1 because its output added exactly those two Alice combo rows against the historical baseline. The rows were not accepted into the baseline. Editor confirmation remains pending.
 
 CT-001/CT-008 prototype validation now rejects inconsistent source timing and invalid damage, reports missing motion/skeleton/geometry/input handoff data, and flags required retiming. Jessica recipe conversion remains blocked; no source facts or editor results were invented.
 
@@ -71,7 +77,7 @@ CT-001/CT-008 now has a read-only `python pipeline.py prototype jessica handoff`
 
 CT-006 now includes a blocked Tekken 7/Steve route card and regression coverage. The repository has no verified Tekken 7 platform/release/source format or reader, so the route has zero extraction steps and explicit stop conditions rather than invented commands.
 
-CT-003/CT-004 now validates all 11 Training Dummy editor checklist rows against the free drill manifest and rejects missing/duplicate/misnamed rows, wrong numbering, blank instructions, or missing result cells. The check is deterministic preparation only; editor verification remains outstanding. The full regression inventory still cannot load because `07_test/stages/Dojo/stage.json` is missing.
+CT-003/CT-004 now validates all 11 Training Dummy editor checklist rows against the free drill manifest and rejects missing/duplicate/misnamed rows, wrong numbering, blank instructions, or missing result cells. The check is deterministic preparation only; editor verification remains outstanding. The first-party `TestCage` test fixture is now tracked at `07_test/stages/TestCage/` for the default simulator stage path; its bundle validator passes, but editor verification remains outstanding and it does not establish a complete regression inventory.
 
 CT-006 now also has explicit blocked route cards for Tekken 3 and Virtua Fighter 5. Both routes accept no source input and have no extraction steps because their reader/format evidence is missing; route coverage tests enforce that they remain visibly blocked.
 
@@ -79,6 +85,6 @@ CT-012 now has an offline consistency test for all 15 recorded mirror entries ac
 
 CT-007 now has an offline validator for HTML checklist row identities, required fields, saved evidence states, and explicit unverified output. Paul’s undisplayed `AA1` row was corrected by moving it into the rendered section. The duplicate `O9` remains unresolved because repository history provides no authoritative replacement identifier; the other five checklists pass structural validation. Editor testing remains `NOT RUN`.
 
-CT-006’s full indexed-route audit found no missing route cards: all 13 indexed games have route cards and guide references. A deterministic test now enforces that every unknown route has zero extraction steps, an explicit stop condition, and blocked CLI output. Five routes remain intentionally blocked.
+CT-006’s full indexed-route audit found no missing route cards: all 13 indexed games have route cards and guide references. A deterministic test now enforces that every unknown route has zero extraction steps, an explicit stop condition, and blocked CLI output. The cards classify five routes as `unknown`, four as `partial` and four as `verified`. See the [route coverage audit](audits/ct006_route_coverage.md).
 
-CT-009/CT-010 now reject placeholder provenance values such as `N/A`, `pending`, and `-`, with offline tests for missing records, unresolved statuses, and incomplete evidence. Jessica still has 9 motion slots and 12 audio slots without reviewed records; no rights or licenses were claimed.
+CT-009/CT-010 now reject placeholder provenance values such as `N/A`, `pending`, and `-`, with offline tests for missing records, unresolved statuses, and incomplete evidence. Jessica still has 9 motion slots and 12 audio slots without reviewed records; no rights or licenses were claimed. CT-010 now links to an audio review handoff and candidate table, but every audio slot still requires first-party source and rights review.

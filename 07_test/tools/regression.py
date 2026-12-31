@@ -16,6 +16,7 @@ import difflib
 import json
 import os
 import re
+import runpy
 import sys
 import time
 import tempfile
@@ -256,13 +257,42 @@ BREAK = {
 }
 
 
-def hard_dojo():
-    """The dojo with a wall that takes two hits, as a temporary stage file. Only rules are read from it, no pictures."""
-    j = json.load(open(M.DOJO, encoding="utf-8"))
-    j["arena"]["wall_durability"][0] = 200
-    p = os.path.join(tempfile.mkdtemp(prefix="fe_hard_dojo_"), "stage.json")
-    json.dump(j, open(p, "w", encoding="utf-8"))
-    return p
+class _SuiteList(list):
+    """Suites plus temporary stage JSON kept alive until the caller finishes using them."""
+    def __init__(self):
+        super().__init__()
+        self._temp = tempfile.TemporaryDirectory(prefix="fe_dojo_")
+        self.fallback = not os.path.isfile(M.DOJO)
+
+    def stage_paths(self):
+        if self.fallback:
+            builder = os.path.join(PIPE, "04_blender", "tools", "build_dojo.py")
+            j = {"arena": {}}
+            runpy.run_path(builder)["rules"](j)
+            normal = os.path.join(self._temp.name, "dojo.json")
+            with open(normal, "w", encoding="utf-8") as target:
+                json.dump(j, target)
+        else:
+            normal = M.DOJO
+            with open(M.DOJO, encoding="utf-8") as source:
+                j = json.load(source)
+            required = ["arena", "hazards", "motions"]
+            if not all(key in j for key in required):
+                raise ValueError("Dojo stage lacks simulator-required rules: " + ", ".join(k for k in required if k not in j))
+        hard = json.loads(json.dumps(j))
+        hard["arena"]["wall_durability"][0] = 200
+        hard_path = os.path.join(self._temp.name, "hard.json")
+        with open(hard_path, "w", encoding="utf-8") as target:
+            json.dump(hard, target)
+        return normal, hard_path
+
+    def close(self):
+        if self._temp is not None:
+            self._temp.cleanup()
+            self._temp = None
+
+    def __del__(self):
+        self.close()
 
 
 # Paul against Paul: what he blocks in each stance (high and mid when idle or walking back, low when crouching, nothing else)
@@ -402,10 +432,11 @@ CARRY = {
 def combos():
     """The combos of a guide that find_combo.py got to connect."""
     p = os.path.join(PIPE, "characters", "paul", "combos_found.json")
-    if not os.path.exists(p):
-        return {}
-    p2 = json.load(open(os.path.join(PIPE, "characters", "paul", "combos.json"), encoding="utf-8")).get("p2", {})        # what the opponent does, for counter hits
-    return {"paul combo " + k: v["inputs"] + (" | %s n:600" % p2[k] if k in p2 else "") for k, v in json.load(open(p, encoding="utf-8")).items() if v["ok"]}
+    with open(os.path.join(PIPE, "characters", "paul", "combos.json"), encoding="utf-8") as source:
+        p2 = json.load(source).get("p2", {})        # what the opponent does, for counter hits
+    with open(p, encoding="utf-8") as source:
+        found = json.load(source)
+    return {"paul combo " + k: v["inputs"] + (" | %s n:600" % p2[k] if k in p2 else "") for k, v in found.items() if v["ok"]}
 
 
 # anti-airs against a real 2D jumper (anti_air.py): he jumps in with HP; answered in time, too late, an empty jump, a jump over to the other side
@@ -416,7 +447,7 @@ def anti_air(move):
 
 
 def suites():
-    """(tests, half distance, opponent[, in the cage: shift towards the wall]). Launch = df+2; the launched fighter lands 84 frames after the first input."""
+    """(tests, half distance, opponent[, in the cage: shift towards the wall]). Launch = df+2; stage simulation covers JSON rules, not plugins."""
     launch = "df+2:3 n:250"
     paul, dummy, guard = {}, {}, {}
     for k, v in FLOOR.items():
@@ -434,15 +465,22 @@ def suites():
     for k, v in {"3": "3:3", "4": "4:3", "d+4": "d+4:3"}.items():
         guard["paul floor %s vs stand guard" % k] = "f:15 n:81 %s n:150 | df+2:3 n:%d b:60" % (v, 90 if k == "d+4" else 99)
         guard["paul floor %s vs crouch guard" % k] = "f:15 n:81 %s n:150 | df+2:3 n:55 db:200" % v
-    wavu = json.load(open(os.path.join(PIPE, "03_spec", "wavu_paul_notes.json"), encoding="utf-8"))["moves"]
+    with open(os.path.join(PIPE, "03_spec", "wavu_paul_notes.json"), encoding="utf-8") as source:
+        wavu = json.load(source)["moves"]
     moves = {k: from_wavu(k) for k in wavu if wavu[k].get("hit")}
     special = {"paul special " + k: v for k, v in SPECIAL.items()}
     grounded = {"paul grounded " + k: "df+2:3 n:84 %s n:90" % v for k, v in GROUNDED.items()}
     grounded.update({"paul bound " + k: v for k, v in BOUND.items()})
     grounded.update({"paul tailspin " + k: v for k, v in TAILSPIN.items()})
-    return [({"paul " + k: v for k, v in moves.items() if v}, 0.6, "fightman"), (special, 0.6, "fightman"),
+    result = _SuiteList()
+    try:
+        dojo, hard = result.stage_paths()
+    except Exception:
+        result.close()
+        raise
+    result.extend([({"paul " + k: v for k, v in moves.items() if v}, 0.6, "fightman"), (special, 0.6, "fightman"),
             ({"paul tech list " + k: v for k, v in TECH_LIST.items()}, 0.4, "dummy"), ({"paul resplat " + k: v for k, v in RESPLAT.items()}, 0.4, "dummy", 2.7),
-            ({"paul wall " + k: v for k, v in WALL.items()}, 0.5, "dummy", 2.7), *[({"paul break " + k: v for k, (v, y) in BREAK.items() if y == x}, 0.6, "dummy", 5.9 if x == "hard" else x, hard_dojo() if x == "hard" else M.DOJO)
+            ({"paul wall " + k: v for k, v in WALL.items()}, 0.5, "dummy", 2.7), *[({"paul break " + k: v for k, (v, y) in BREAK.items() if y == x}, 0.6, "dummy", 5.9 if x == "hard" else x, hard if x == "hard" else dojo)
               for x in (5.9, "hard", 8.7)], ({"paul carry " + k: v for k, v in CARRY.items()}, 0.5, "dummy", 1.1),
             (grounded, 0.4, "dummy"), (combos(), 0.4, "dummy"), ({"paul guard " + k: v for k, v in GUARD.items()}, 0.5, PAUL),
             ({"paul " + k: v for k, v in STEPS.items()}, 0.6, "dummy"),
@@ -466,7 +504,14 @@ def suites():
             (dict(paul, **dict(dummy, **guard)), 0.5, "dummy"),
             *([({"terry " + k: v for k, v in KOF.items()}, 0.5, (TERRY, "dummy"))] if os.path.exists(TERRY) else []),
             *([({"paul anti-air " + k: v for k, v in anti_air("df+2").items()}, 1.35, TERRY)] if os.path.exists(TERRY) else []),
-            *([({"alice anti-air " + k: v for k, v in anti_air("f+1").items()}, 1.35, (ALICE, TERRY))] if os.path.exists(TERRY) and os.path.exists(ALICE) else [])]
+            *([({"alice anti-air " + k: v for k, v in anti_air("f+1").items()}, 1.35, (ALICE, TERRY))] if os.path.exists(TERRY) and os.path.exists(ALICE) else [])])
+    return result
+
+
+def close_suites(items):
+    """Release temporary Dojo JSON associated with an unconsumed suite list."""
+    if isinstance(items, _SuiteList):
+        items.close()
 
 
 def own_lists():
@@ -555,13 +600,24 @@ def smoke_suites(character):
     """Return the smoke cases with the original opponent and stage metadata."""
     manifest = smoke_cases(character)
     catalog = {}
-    for tests, half, who, *cage in suites():
-        for name, inputs in tests.items():
-            catalog[name] = ({name: inputs}, half, who, *cage)
-    missing = [name for name in manifest if name not in catalog]
-    if missing:
-        raise KeyError(character.title() + " smoke cases missing from suites: " + ", ".join(missing))
-    return [catalog[name] for name in manifest]
+    all_suites = suites()
+    try:
+        for tests, half, who, *cage in all_suites:
+            for name, inputs in tests.items():
+                catalog[name] = ({name: inputs}, half, who, *cage)
+        missing = [name for name in manifest if name not in catalog]
+        if missing:
+            raise KeyError(character.title() + " smoke cases missing from suites: " + ", ".join(missing))
+        selected = [catalog[name] for name in manifest]
+        if isinstance(all_suites, _SuiteList):
+            all_suites.clear()
+            all_suites.extend(selected)
+            return all_suites
+        return selected
+    except Exception:
+        if isinstance(all_suites, _SuiteList):
+            all_suites.close()
+        raise
 
 
 def paul_smoke_suites():
@@ -575,10 +631,15 @@ def dummy_smoke_suites():
 def character_case_counts():
     """Count generated cases by character name for smoke-suite enforcement."""
     counts = {}
-    for tests, *_ in suites():
-        for name in tests:
-            character = name.split(" ", 1)[0]
-            counts[character] = counts.get(character, 0) + 1
+    all_suites = suites()
+    try:
+        for tests, *_ in all_suites:
+            for name in tests:
+                character = name.split(" ", 1)[0]
+                counts[character] = counts.get(character, 0) + 1
+    finally:
+        if isinstance(all_suites, _SuiteList):
+            all_suites.close()
     return counts
 
 
@@ -595,11 +656,22 @@ def smoke_manifest_gaps():
 
 def report(only="", smoke=""):
     lines = []
-    source = smoke_suites(smoke) if smoke else [*suites(), *own_lists()]
-    todo = [({k: v for k, v in t.items() if only in k}, half, who, *cage) for t, half, who, *cage in source]
-    todo = [x for x in todo if x[0]]
-    with ThreadPoolExecutor(3) as ex:                               # three suites at once; simulate.py limits the engine processes to what fits in memory
-        done = list(ex.map(lambda x: M.run(x[0], x[1], p2=M.opponent(x[2][1] if isinstance(x[2], tuple) else x[2]), **({"p1": x[2][0]} if isinstance(x[2], tuple) else {}), **({"stage": x[4] if x[4:] else M.CAGE, "shift": x[3]} if x[3:] else {})), todo))
+    owned = None
+    source = smoke_suites(smoke) if smoke else suites()
+    if isinstance(source, _SuiteList):
+        owned = source
+    if owned and owned.fallback and (not only or any(term in only.lower() for term in ("wall", "break", "carry"))):
+        print("WARNING: Dojo regression uses simulator-only arena/hazard/motion JSON; plugin wall visibility and sound are not tested.", flush=True)
+    try:
+        if not smoke:
+            source = [*source, *own_lists()]
+        todo = [({k: v for k, v in t.items() if only in k}, half, who, *cage) for t, half, who, *cage in source]
+        todo = [x for x in todo if x[0]]
+        with ThreadPoolExecutor(3) as ex:                               # three suites at once; simulate.py limits the engine processes to what fits in memory
+            done = list(ex.map(lambda x: M.run(x[0], x[1], p2=M.opponent(x[2][1] if isinstance(x[2], tuple) else x[2]), **({"p1": x[2][0]} if isinstance(x[2], tuple) else {}), **({"stage": x[4] if x[4:] else M.CAGE, "shift": x[3]} if x[3:] else {})), todo))
+    finally:
+        if owned:
+            owned.close()
     for cases in done:
         for name, c in cases.items():
             f = c["trace"][-1]["fighters"]

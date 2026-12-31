@@ -1,5 +1,6 @@
 """Offline regression tests for Jessica's private ledger format and coverage."""
 import csv
+import json
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
@@ -7,6 +8,18 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from test_assets import FIELDS, HERE, SLOTS, check
+
+
+class AudioHandoffTests(unittest.TestCase):
+    def test_ct010_points_to_audio_review_files(self):
+        root = HERE.parents[1]
+        catalogue = json.loads((root / "_shared/open_items.json").read_text(encoding="utf-8"))
+        ticket, = (item for group in catalogue["groups"] for item in group["items"]
+                   if item["id"] == "CT-010")
+        for name in ("sounds.md", "sound_table.md", "sources.csv", "test_assets.py"):
+            path = HERE / name
+            self.assertIn(path.relative_to(root).as_posix(), ticket["read"])
+            self.assertTrue(path.is_file(), path)
 
 
 class ProvenanceTests(unittest.TestCase):

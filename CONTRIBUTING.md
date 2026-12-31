@@ -7,6 +7,7 @@ This repository is public so people can test the Creator Toolbox, report gaps, i
 - **Manual QA result:** use the `Manual QA result` issue form. Include the commit or QA package, environment, exact test scope, and pass/fail/blocked result.
 - **Bug:** use the `Bug report` issue form. Include exact reproduction steps and evidence.
 - **Game Blueprint gap:** open an issue describing the game, rule, source, and missing implementation mapping before adding a guess.
+- **Game Blueprint contribution:** start with the [Game Blueprint Shortlist](games/BLUEPRINT_SHORTLIST.md) to choose a candidate, then follow the [Game Blueprint contract and review gate](_shared/game_blueprints.md). The shortlist is a candidate/status aid; it is not itself a finished Blueprint or a substitute for source and test evidence.
 - **Documentation or tool change:** make a small pull request for one subject.
 
 Do not upload game files, extracted assets, engine files, generated projects, credentials, or personal data. Public pull requests remain visible after they close.
@@ -23,6 +24,7 @@ Do not upload game files, extracted assets, engine files, generated projects, cr
 ```text
 # fork the repository on GitHub first, then clone your fork
 git clone https://github.com/<your-account>/fightingengine-creator-toolbox.git
+cd fightingengine-creator-toolbox
 git checkout testers
 git checkout -b docs/short-description
 # edit one subject

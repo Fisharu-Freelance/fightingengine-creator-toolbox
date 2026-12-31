@@ -36,7 +36,7 @@ before continuing with the character recipe below. Editor validation is a separa
 ## What you need
 | Program | For |
 |---|---|
-| FightingEngine 0.1.0 | the engine, its editor and the Python that runs the scripts (nothing to install for Python) |
+| FightingEngine 0.1.0 | the engine, its editor and the Python that runs the scripts (the wrapper uses bundled Python. For bare `python` commands you need Python on PATH) |
 | Blender 4.4 or newer, with FightingEngine's add-on "Rig & Reactions" | the model |
 | Your own copy of the game, and the tools named in `games/<game>/` | the files of the fighter |
 | Only Unreal games such as Tekken 8: the Blender add-on UEFormat | reading `.uemodel` files |
@@ -52,15 +52,17 @@ It checks your programs and lists the characters. The rest:
 
 | Command | Does |
 |---|---|
-| `.\pipeline new alice bloody_roar_extreme` | starts a character: makes `characters/alice/` from the template |
-| `.\pipeline status alice` | shows which steps are done and explains the next one |
-| `.\pipeline show alice rig` | explains one step |
-| `.\pipeline run alice build` | runs one step that is a command |
+| `.\pipeline new example_fighter bloody_roar_extreme` | starts a character: makes `characters/example_fighter/` from the template. Alice already exists |
+| `.\pipeline status example_fighter` | shows which steps are done and explains the next one |
+| `.\pipeline show example_fighter rig` | explains one step |
+| `.\pipeline run example_fighter build` | runs one step that is a command |
 | `.\pipeline system` | looks at your PC and says how to test on it |
 
 `status` is always the way back in. `x` is done, `~` means one of the inputs is newer than the result, `?` is a step only you can judge. For the project-wide work queue and completed-task history, see [`TICKETS.md`](TICKETS.md).
 
 ## The path for any game
+
+These are the default steps in `_shared/steps.json`. A recipe can select another list. Use `status` to check yours.
 | Step | Who | What |
 |---|---|---|
 | `export` | you | get model, textures, animations and frame data out of the game: `games/<game>/EXTRACT.md` or `game.md` |
@@ -71,11 +73,12 @@ It checks your programs and lists the characters. The rest:
 | `build` | command | the playable project |
 | `looks` | command, optional | pictures of the borrowed motions (hits, falls, crouch) on your fighter |
 | `dummy` | command, optional | a training dummy with this game's rules |
-| `prototype` | command, optional | local move-picker; saves `prototype.json` under the selected data folder |
-| `play`, `hand` | you | try it in the editor, write down what is wrong. Tests that repeat by themselves: `characters/<name>/tests.txt` (`new_character.md`) |
+| `prototype` | separate command, optional | local move-picker; saves `prototype.json` under the selected data folder |
+| `play` | command, optional | run a simulator check against the dummy |
+| `hand` | you | try it in the editor, write down what is wrong. Tests that repeat by themselves: `characters/<name>/tests.txt` (`new_character.md`) |
 
 **Begin small:** idle, walk, one jab, one launcher. Take these through all steps. Problems with size, bone direction and colors show here.
-Then add rows to the table and run `build` again; it takes about 20 seconds.
+Then add rows to the table and run `build` again; build time depends on the PC.
 
 ### The recipe
 `characters/<name>/recipe.json` says where your files are. Open it in Notepad. Write paths with `/`, not `\`. Three blocks:
@@ -119,7 +122,7 @@ Then run its `dummy` step. The dummy is a copy, so later changes to the fighter 
 Run `python pipeline.py prototype <name>`. The local picker uses the real indexed clips when `01_extract/raw/prototyper/clips.json` exists; otherwise it uses the tracked sample clips. Save the picks from the page, then keep the resulting `prototype.json` with the source data. This step chooses moves only; it does not claim that clips have been retargeted or that the fighter has passed editor testing.
 
 ## Testing on your PC
-Do this once, before the first test, and again after you changed the PC:
+Run `.\pipeline system` for an initial plan. Once `Projects\Paul\character.fedef` exists and tests are idle, measure on first use and after hardware changes.
 
 ```powershell
 .\pipeline system --measure
@@ -130,7 +133,7 @@ It reads the processor, memory and drives, starts the engine twice to time it, a
 - one of three plans: FULL (all tests after each batch), AREA FIRST (only what you touched, all of it before you share), SMALL STEPS (one engine; all of it over night),
 - how long each area takes here, and what would help, such as a test copy on an SSD (`.\pipeline system --apply` sets that up).
 
-It changes nothing on the PC unless you add `--apply` or `--engines 2`. If the PC is slow while tests run, use `--engines` with a smaller number.
+Measurement saves timings in `07_test/system.json`. `--engines 2` saves a concurrency limit. If the PC is slow while tests run, use `--engines` with a smaller number.
 What it cannot judge is how the fighter feels: that is played by hand in the editor, with no tests running.
 
 ## Paul from Tekken 8
@@ -143,7 +146,7 @@ Another Tekken 8 fighter: use the path for any game. Take the clips with `02_nor
 Extracted game files and your own models are not on GitHub. Keep a second copy on another drive:
 1. Once: `.\pipeline backup --to "D:\my backup"` (a new or empty folder; it takes as much room as the project).
 2. After that, `.\pipeline backup` copies only what changed. `--check` compares every file.
-3. With git: `.\pipeline backup --hook <your clone>` once, then every push does step 2 by itself.
+3. With git: `.\pipeline backup --hook <your clone>` once, then check the pre-push backup output each time. A failed backup still allows the push.
 
 `current` is the project as it is now. Files that were changed or deleted later are in `older/<date>`; delete old dates there by hand if they take too much room. To restore, copy files back.
 

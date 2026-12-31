@@ -55,15 +55,15 @@ patterns but cannot identify arbitrary secrets. Review all fields yourself.
 This record grants no redistribution rights. The human authorization review and
 per-asset license checks in _shared/qa4_creator_toolbox_import.md still apply.
 
-**Process**
-1. The user exports the files with the tools named in `game.md`, into `raw/<game>/<name>/`. Keep the folder structure of the export.
-2. `python build_manifest.py raw/<game>/<name>` lists and sorts them (mesh, anim, texture, material, audio, data, ui).
+**Process** (from the repository root)
+1. The user exports the files with the tools named in `game.md`, into `01_extract/raw/<game>/<name>/`. Keep the folder structure of the export.
+2. `python 01_extract/build_manifest.py 01_extract/raw/<game>/<name>` lists and sorts them (mesh, anim, texture, material, audio, data, ui).
    It knows the file types of Unreal exports best; add another game's types to `EXT_TYPES`.
 3. Read `missing.md`.
 
 Never write into the game's folder. Extraction may use user-supplied access or decryption material locally; do not store or commit that material.
 
-**Outputs:** `raw/<game>/<name>/` with `manifest.json` and `missing.md` (local only).
+**Outputs:** `01_extract/raw/<game>/<name>/` with `manifest.json` and `missing.md` (local only).
 
 **Check:** body mesh, skeleton, animations, textures and sound are present, or `game.md` says where else they come from.
 ## Practice without game files
@@ -82,7 +82,7 @@ From the repository root, after the local export, run this example twice.
 The second run verifies both reports and skips the command if everything matches.
 
 ```powershell
-python 01_extract/checkpoint.py extract --input raw/demo/fighter --input 01_extract/build_manifest.py --output raw/demo/fighter/manifest.json --output raw/demo/fighter/missing.md -- python 01_extract/build_manifest.py raw/demo/fighter
+python 01_extract/checkpoint.py extract --input 01_extract/raw/demo/fighter --input 01_extract/build_manifest.py --output 01_extract/raw/demo/fighter/manifest.json --output 01_extract/raw/demo/fighter/missing.md -- python 01_extract/build_manifest.py 01_extract/raw/demo/fighter
 ```
 
 Use only files you have permission to process and trusted local commands.
