@@ -145,7 +145,14 @@ def files(patterns, v):
     return out
 
 
-def state(step, v):
+def state(step, v, record=None):
+    if record is not None:
+        if record["result"] != "pass":
+            return "to do"
+        current = fingerprints(step.get("needs", []), v)
+        if None in current.values() or current != record["inputs"]:
+            return "old"
+        return "done"
     made = files(step.get("makes", []), v)
     if not made:
         return "by eye"
@@ -274,17 +281,20 @@ def main(a):
 
         return validate_file(a[1:])
     if a[0] == "status" and len(a) == 2:
+        from _shared.tools import ledger
+
         steps, v = load(a[1])
+        latest = {r["step"]: r for r in ledger.read(v["name"], root=Path(PIPE))}
         nxt = None
         print("%s\n" % v["Name"])
         for n, s in enumerate(steps, 1):
-            st = state(s, v)
+            st = state(s, v, latest.get(s["id"]))
             waits = [p for p, f in files(s.get("needs", []), v) if f is None]
             if st in ("to do", "old") and not s.get("optional") and nxt is None:
                 nxt = (s, st)
             print("  %2d. [%s] %-10s %s%s" % (n, {"done": "x", "to do": " ", "old": "~", "by eye": "?"}[st], s["id"], fill(s["title"], v),
                   (" (optional)" if s.get("optional") else "") + (" - waits for " + waits[0] if st == "to do" and waits else "")))
-        print("\n  x done   ~ made before one of its inputs changed: do it again if that change matters   ? only you can tell")
+        print("\n  x done   ~ inputs changed or could not be verified   ? only you can tell")
         if nxt:
             show(nxt[0], v, nxt[1])
         else:
@@ -296,7 +306,11 @@ def main(a):
         if not step:
             raise SystemExit("no step %r. Steps: %s" % (a[2], ", ".join(s["id"] for s in steps)))
         if a[0] == "show" or not step.get("run"):
-            show(step, v, state(step, v))
+            from _shared.tools import ledger
+
+            record = next((r for r in reversed(ledger.read(v["name"], root=Path(PIPE)))
+                           if r["step"] == step["id"]), None)
+            show(step, v, state(step, v, record))
             return 0
         return run_step(step, v)
     if a[0] == "fairness" and (len(a) == 1 or a[1] == "check"):
