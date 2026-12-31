@@ -10,7 +10,9 @@ Create a local folder named `<Game Name>/References/` outside the checkout. For 
 
 ## Find the route
 
-Open PowerShell in the toolbox folder and run `.\pipeline` to check your setup. If the command list includes `route`, run `.\pipeline route` to list games and `.\pipeline route <game>` for one game's instructions. Replace angle brackets and their contents with the listed game ID. Read `games/<game>/game.md` and its extraction guide, usually `EXTRACT.md`.
+Open PowerShell in the toolbox folder and run `.\pipeline` to check your setup. Run `.\pipeline route` to list games and `.\pipeline route <game>` for one game's instructions. Replace angle brackets and their contents with the listed game ID. Read `games/<game>/game.md` and its extraction guide, usually `EXTRACT.md`.
+
+Use `.\pipeline import <game> "<source>"` to plan with a local path. This checks source metadata. The [planner guide](by_hand.md#plan-an-import-without-ai) explains exit codes and how to run extraction separately.
 
 **BLOCKED** means the toolbox cannot verify the next step with the current inputs. Read the reason before continuing.
 

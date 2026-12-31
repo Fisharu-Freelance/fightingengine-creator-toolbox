@@ -1,5 +1,7 @@
 # Game Blueprint verification: KOF Maximum Impact and Bloody Roar Extreme
 
+> Historical review. Use revision `485f283` for the cited source lines. See the [technical audit](docs_technical_audit.md) for later changes.
+
 Reviewed the KOF Maximum Impact and Bloody Roar Extreme files under `_shared/audits/`, including all 19 ranked findings and both sets of suggested edits. The sfIII and Street Fighter IV audits were added separately and are not covered by this report. For each section, file paths are relative to the named game directory unless they start with `_shared/` or `characters/`. M means `system_mechanics.md`. C means `_shared/game_blueprints.md`. Numbers after filenames are one-based lines.
 
 C5-11 defines the whole folder as the blueprint. Both audits limited their evidence to two pages and tool documentation. This review also checks companion pages, referenced shared rules and selected implementation paths. Code establishes configuration, not observed behavior. No game data, simulator or editor runs were used. Neither blueprint clears C50-59 on the evidence reviewed.

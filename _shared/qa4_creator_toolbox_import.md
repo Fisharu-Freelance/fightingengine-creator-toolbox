@@ -1,6 +1,6 @@
 # QA4 fresh-asset Creator Toolbox acceptance
 
-This is the fresh-source half of QA4. It proves that a new user can take one legally owned source set, keep it local, and use the repository's documented tools to produce a reproducible FightingEngine project. It does not authorize redistribution of game files or extracted assets.
+This is the fresh-source half of QA4. It tests whether a new user can take one legally owned source set, keep it local, and use the repository's documented tools to produce a reproducible FightingEngine project. It does not authorize redistribution of game files or extracted assets.
 
 For a plain-language no-AI or low-AI workflow, start with [`_shared/ai_assisted_import.md`](ai_assisted_import.md). It explains saved reference pages, human checkpoints, blocked routes, and the optional role of an assistant.
 
@@ -27,7 +27,7 @@ release, platform, container and missing reader privately before contributing.
 
 ### Contribute a route
 
-Register the game in [the blueprint index](game_blueprints.md) and copy
+Register the game under `games` in [the blueprint index](../games/blueprints.json) using the [coverage guide](game_blueprints.md) and copy
 `games/_template/route.json` into its folder. The folder supplies the game ID and
 the index's `extraction_route` names the human guide. Keep detailed settings,
 troubleshooting and evidence there. Use unique JSON keys and all template fields.
@@ -59,17 +59,19 @@ The new-game gate passes only when a clean user can follow the game guide withou
 
 ## Acceptance flow
 
+The manifest helper reports missing categories. Compare its inventory with the game guide and record each missing file separately. The manifest includes a local path, so keep it private.
+
 | Gate | Repository reference | Action | Pass condition | Evidence class |
 |---|---|---|---|---|
 | Source intake | `games/<game>/game.md` or `EXTRACT.md` | Follow the named tools and output location using the fresh source | The guide is sufficient without opening another game's files; unsupported formats fail clearly | manual + local log |
-| Raw manifest | `01_extract/CONTRACT.md` | Run `python 01_extract/build_manifest.py <raw-folder>` when the game guide names that command | Manifest and missing report identify the raw contents; source folder is unchanged | command + local manifest |
+| Raw manifest | `01_extract/CONTRACT.md` | Run `python 01_extract/build_manifest.py <raw-folder>` when the game guide names that command | `manifest.json` and `missing.md` in the separate raw export folder identify the raw contents; source folder is unchanged | command + local manifest |
 | Normalization | `02_normalize/CONTRACT.md` | Run the game's normalizer from its guide | Model, skeleton, textures, audio, and first four clips are inspectable in local outputs | manual inspection |
 | Spec | `03_spec/CONTRACT.md` | Run the game's spec builder and required post-processors | Every move has a source; unknown values are null/noted rather than invented; links resolve | static review |
-| Build | `05_generate/CONTRACT.md` | Run the documented character steps through `build` | Build reports zero lint errors and writes only to the configured FightingEngine project location | build log |
+| Build | `05_generate/CONTRACT.md` | Run the documented character steps through `build` | Build reports zero lint errors and writes the generated project outside the checkout at the configured location. Review local reports such as `borrowed.md` separately | build log |
 | Editor | `07_test/CONTRACT.md` | Open the project; run validation and move-link checks; play the minimum move slice | Project loads and the minimum playable slice works by hand | editor/manual |
 | Rebuild | Stage 5 output rule | Delete the generated project and rebuild from source/spec inputs | Second build is reproducible without stale generated files | two logs + inventory |
 | Provenance | local source index and character `sources.md` | Complete the source/license record for every borrowed motion, sound, model, and image | Every included asset has an acceptable source or is marked local-only and excluded from sharing | legal/manual |
-| Safety | repository submission check | Run the dry-run submission check; do not use `--send` | No prohibited file, credential, engine file, or private path is included | automated + review |
+| Safety | repository submission check | Follow [runbook row 17](qa4_fresh_install_runbook.md#run-sheet) for the dry run and manual review. Never use `--send` | No prohibited file, credential, engine file, or private path is included | automated + review |
 
 ## Evidence labels
 

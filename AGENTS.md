@@ -2,7 +2,7 @@
 
 This repository is **FightingEngine Creator Toolbox**. Public work goes to `testers` by pull request from a fork; `main` takes changes only by pull request with the owner's approval. See `WORKFLOW.md` and `_shared/project_status.md` before changing project-wide process or release documentation.
 
-Goal: build a reliable Creator Toolbox so anyone with their own assets or game's files can implement ideas in FightingEngine easily, by hand or with AI. The roster is primarily a functional test suite and plug-and-play reference set for finding gaps and proving accurate, fast character imports. `README.md` has the stages and the layers.
+Goal: build a reliable Creator Toolbox so anyone with their own assets or game's files can implement ideas in FightingEngine easily, by hand or with AI. The roster is primarily a functional test suite and plug-and-play reference set for finding gaps and proving accurate, fast character imports. `README.md` maps the stage folders.
 
 ## What to load
 | Task | Load | Leave out |
@@ -48,6 +48,6 @@ How the engine does each: `_shared/new_character.md`, "Controls, forms and costu
 - The user tests by hand in the **editor**, not the main game. A result from the simulator is "works in the simulator", never "confirmed".
 - Generated projects (`Projects\Paul`, `Projects\TekkenDummy`) are deleted on every rebuild: change the sources, not the project.
 - After a change: rebuild (0 lint errors), `07_test/tools/regression.py`, review every changed line, `--accept`, then the symptom row and the edit list.
-- First session on a PC: `python pipeline.py system --measure`, then test by the plan it prints. Don't rebuild and don't run other simulations while the regression runs.
-- User-supplied game files may be inspected, extracted, or decrypted locally when the user has the required access. Never commit game assets, engine files, decryption keys, credentials, or `.blend` files to the public repository (`.gitignore`). The working folder is not a git clone: copy changed files to one to push.
-- The game files exist only here and in the backup. After every push `.\pipeline backup`; a clone with the hook (`pipeline backup --hook <clone>`) does it by itself, so set the hook in a new clone.
+- First session on a PC with Paul built and tests idle: `python pipeline.py system --measure`, then test by the plan it prints. Don't rebuild and don't run other simulations while the regression runs.
+- User-supplied game files may be inspected, extracted, or decrypted locally when the user has the required access. Never commit game assets, engine files, decryption keys, credentials, or `.blend` files to the public repository (`.gitignore`). If working outside a Git clone, copy only reviewed public changes into a clone to push.
+- The game files exist only here and in the backup. After every push `.\pipeline backup`; set `.\pipeline backup --hook <clone>` in a new clone. It attempts backup before pushing. Check the result because failure does not stop the push.

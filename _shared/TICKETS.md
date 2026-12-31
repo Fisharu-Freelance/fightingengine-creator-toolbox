@@ -9,19 +9,20 @@ Simple project tracker. Keep one row per task.
 | ID | Task | Status | Done when |
 |---|---|---|---|
 | CT-001 | Prototype picker to playable fighter build | IN PROGRESS | `prototype.json` builds an editor-openable fighter |
-| CT-002 | Clean-PC/no-AI acceptance run | IN PROGRESS | `_shared/qa4_fresh_install_runbook.md` rows 1–17 are recorded |
-| CT-003 | Training Dummy editor validation | TODO | All drills pass in the editor |
-| CT-004 | Training Dummy own throws, launcher, and getting-up kicks | TODO | All requested dummy behaviors are editor-tested |
-| CT-005 | Full 819-result regression | BLOCKED | Full post-change run completes without memory blocking |
-| CT-006 | Complete Game Blueprints | IN PROGRESS | Blueprint contract passes for all priority games |
-| CT-007 | Editor checklist | TODO | Checklist is completed and saved |
+| CT-002 | Clean-PC/no-AI acceptance run | BLOCKED | `_shared/qa4_fresh_install_runbook.md` rows 1–17 are recorded |
+| CT-003 | Training Dummy editor validation | BLOCKED | All drills pass in the editor |
+| CT-004 | Training Dummy own throws, launcher, and getting-up kicks | BLOCKED | All requested dummy behaviors are editor-tested |
+| CT-005 | Full regression (819 baseline rows) | BLOCKED | Full post-change run completes without memory blocking and has no unexplained baseline differences. The latest run completed with exit 1: the only differences were the two newly recorded Alice combo results; they remain simulator-only and were not accepted into the baseline. `07_test/baseline.txt` is historical evidence only. |
+| CT-006 | Complete Game Blueprints | IN PROGRESS | Blueprint contract passes for all priority games; current route coverage is 4 verified, 4 partial and 5 unknown (see [audit](audits/ct006_route_coverage.md)) |
+| CT-007 | Editor checklist | BLOCKED | Checklist is completed and saved |
 | CT-008 | Jessica full no-assets fighter | IN PROGRESS | Full move set builds and passes fresh-copy testing |
-| CT-009 | Jessica legal movement clips | TODO | Every clip has an accepted source/license |
-| CT-010 | Jessica legal voice and sound assets | TODO | Every sound has an accepted source/license |
+| CT-009 | Jessica legal movement clips | BLOCKED | Every clip has an accepted source/license |
+| CT-010 | Jessica legal voice and sound assets | BLOCKED | Every sound needs accepted source/license evidence. All 12 audio slots still require first-party evidence and rights review. See [audio handoff](../characters/jessica/sounds.md#ct-010-handoff) and [candidates](../characters/jessica/sound_table.md). |
 | CT-011 | Finished UI theme | TODO | Menus, title screen, fonts, logo, and fight bars are editor-verified |
 | CT-012 | More combos for the six fighters | TODO | Required combo list is tested and recorded |
-| CT-013 | QA4 fresh-install release candidate | IN PROGRESS | Automated RC is merged; fresh-install, new-game onboarding, fresh-owned-asset, rebuild, safety, and editor evidence still need a human record in the QA4 matrix |
-| CT-017 | Parallel Virtua Fighter 4 character lanes | IN PROGRESS | Wolf's character-local four-motion slice is prepared; Aoi and Lei-Fei lanes remain in progress, while shared VF4 extraction/mechanics and editor validation remain blocked |
+| CT-013 | QA4 fresh-install release candidate | BLOCKED | Automated RC is merged; fresh-install, new-game onboarding, fresh-owned-asset, rebuild, safety, and editor evidence still need a human record in the QA4 matrix |
+| CT-017 | Parallel Virtua Fighter 4 character lanes | BLOCKED | Wolf, Aoi and Lei-Fei packages are prepared (DONE-023 through DONE-025). Shared extraction, mechanics and editor validation remain blocked |
+| CT-018 | Audit Tekken 8 system mechanics for character imports | IN PROGRESS | Inventory Wavu's Mechanics-linked rules and relevant subpages; save source pages via Chrome Single page; reconcile each rule with Tekken data, system documentation, implementation, and regression evidence; document gaps and verification class before making fixes. Start fresh from [`handoff`](audits/tekken8_system_mechanics_handoff.md). |
 
 ## Characters
 
@@ -87,9 +88,9 @@ Simple project tracker. Keep one row per task.
 | DONE-017 | Zaki fan research | Checked and documented |
 | DONE-018 | Additional combo research | Checked and documented |
 | DONE-019 | QA4 automated release-candidate package | PR #5 merged; preflight, 10-test suite, strict ResourceWarning run, compilation, diff checks, and required GitHub checks passed |
-| DONE-020 | No-AI import workflow | Route cards, `pipeline route`, and read-only `pipeline import` planner merged on `dev`; 4 route tests and 17 tool tests passed |
-| DONE-021 | Offline import support helpers | Tool doctor and provenance manifest merged on `dev`; extraction suite passed 13 tests in normal and strict modes |
-| DONE-022 | Private no-AI/low-AI guidance | `_shared/ai_assisted_import.md` added and linked from QA4 import documentation; whitespace checks passed |
+| DONE-020 | CT-014 No-AI import workflow | Route cards, `pipeline route`, and read-only `pipeline import` planner merged before the branch model changed to `main` and `testers`; 4 route tests and 17 tool tests passed |
+| DONE-021 | CT-015 Offline import support helpers | Tool doctor and provenance manifest merged before the branch model changed to `main` and `testers`; extraction suite passed 13 tests in normal and strict modes |
+| DONE-022 | CT-016 Private no-AI/low-AI guidance | `_shared/ai_assisted_import.md` added and linked from QA4 import documentation; whitespace checks passed |
 | DONE-023 | Wolf character-local slice package | Wolf's intake, move table, recipe target height, plan, and editor checklist merged on `dev`; missing VF4E source data remains explicitly recorded |
 | DONE-024 | Aoi character-local slice package | Aoi's intake, inactive thin-slice moves, recipe height, controls, plan, and editor checklist merged on `dev`; reversal data remains explicitly unverified |
 | DONE-025 | Lei-Fei character-local slice package | Lei-Fei's stance table, disabled move candidates, provisional aliases, plan, and editor checklist merged on `dev`; stance transitions remain explicitly unverified |
@@ -102,7 +103,7 @@ Simple project tracker. Keep one row per task.
 | DONE-032 | Alice throw-break editor checklist | Added eight individually recordable CT-007 checks for normal and command throws, correct/incorrect break inputs, no-input baselines, and both facing directions; human observations remain pending |
 | DONE-033 | KOF/Bloody Roar throw-break documentation | Distinguished native throw-break rules from engine settings and added repository-backed boundary/editor checks for Terry and Alice; runtime boundaries remain unverified |
 | DONE-034 | Jessica asset provenance validator | Added separate reviewed-coverage checks for movement and audio ledgers, with documented exit codes and limits; all 21 records remain missing pending genuine source and rights evidence |
-| DONE-035 | UI theme validation and acceptance handoff | Added finite logo geometry validation, six deterministic tests, and an asset provenance/build/editor acceptance checklist; finished theme assets and editor evidence remain pending |
+| DONE-035 | UI theme validation and acceptance handoff | Added finite logo geometry validation, one deterministic test with six subcases, and an asset provenance/build/editor acceptance checklist; finished theme assets and editor evidence remain pending |
 | DONE-036 | VF4 MRG extraction boundary | Added a synthetic nested disc/CVM inventory test and clarified the MRG evidence/stopping checklist; MRG layout and compression remain unverified, so fighter import stays blocked |
 | DONE-037 | Repeatable combo simulator coverage | Recorded 15 matching two-play simulator cases for Paul, Donald, Zaki, and Powered Akira, including new Paul and Donald routes; editor confirmation and full regression remain pending |
 | DONE-038 | QA4 worksheet preflight validation | Added fail-closed validation for the blank 17-row worksheet, matrix mappings, required columns, stop conditions, empty IDs, and `NOT RUN` defaults; human acceptance remains pending |

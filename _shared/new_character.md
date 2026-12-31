@@ -1,13 +1,13 @@
 # Bring in a new character
 
-For a person with their own copy of a game, or an agent helping them. Work through it in order. Paul from Tekken 8 is the finished example.
+For a person with their own copy of a game, or an agent helping them. Work through it in order. Paul from Tekken 8 is a worked example with outstanding checks in `characters/paul/edit_list.md`.
 
 The same path as commands and clicks: `by_hand.md`. The result of `build_character.py` is the first version; what follows here makes it complete.
 
 ## Which case is it?
 | Case | What is new | Work |
 |---|---|---|
-| Another fighter from a game already in `games/` | `characters/<name>/` | Data and tuning; the readers exist |
+| Another fighter from a game already in `games/` | `characters/<name>/` | Check [route coverage](by_hand.md#plan-an-import-without-ai) before relying on existing readers |
 | A fighter from a new game | also `games/<game>/` and readers for its formats | Stages 1-3 need new code |
 
 Tekken 8's readers have only been used on Paul. Expect Paul-only values in them (see `code_map.md`).
@@ -38,7 +38,7 @@ stand in for the new game's**: borrowed moves are fine, borrowed rules are not.
 Take **one idle, one walk, one jab and one launcher** through every stage until they play in the editor. Problems with scale, bone direction,
 hand poses and materials show up here, with four clips instead of two hundred.
 
-All steps up to a playable fighter are commands (`by_hand.md`); Alice's slice went through them that way.
+Follow [the manual guide](by_hand.md) for export, move entry, command steps and editor checks.
 Build the slice with `05_generate/tools/build_character.py` and a move table of two rows. It fills the rest.
 
 ### Fill the gaps
@@ -79,7 +79,7 @@ Tried in the engine on copies of FightMan (2026-12-27). `build_character.py` doe
 |---|---|---|
 | 1 Extract | the export steps in `game.md` | nothing missing in the list |
 | 2 Normalize | readers for its model, clips, textures, sound | the slice plays in Blender, right size and direction |
-| 3 Spec | a builder that writes `_shared/spec_format.md` | every move has clip, start-up and level, each with a source |
+| 3 Spec | a builder that writes a spec following `_shared/spec_format.md` | every move has clip, start-up and level, each with a source |
 | 4 Blender | weight clean-up for its helper bones, if any | the add-on's model check is clean |
 | 5 Generate | names and defaults only (`code_map.md` lists what is still fixed) | 0 lint errors; the slice plays in the editor |
 | 6 Mechanics | the game's own rules, from `games/<game>/system_mechanics.md` | one test per rule |

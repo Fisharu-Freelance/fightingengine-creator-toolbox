@@ -1,5 +1,7 @@
 # Street Fighter IV blueprint audit
 
+> Historical review. Use revision `485f283` for the cited source lines. See the [technical audit](docs_technical_audit.md) for later changes.
+
 **Readiness** — The reviewed pages support initial source research. A new author still lacks the rules, build destinations and tests required by the review gate in `_shared/game_blueprints.md` (lines 50–59).
 
 Evidence references use these repository paths and one-based line numbers.
@@ -47,7 +49,7 @@ P0 blocks the named implementation decision. P1 affects verification or navigati
 
 ## Three documentation-only quick wins
 
-1. **Accessibility** — Add `[System mechanics](system_mechanics.md)` near G7 and turn the prompts in M into searchable headings.
+1. **Accessibility** — Add `[System mechanics](../../games/street_fighter_4/system_mechanics.md)` near G7 and turn the prompts in M into searchable headings.
 2. **Sources** — Label G25–26 as output conventions and place the native timing and patch unknowns beside them.
 3. **Unknowns** — Populate M14 from G’s existing caveats using columns for unknown, affected decision and verification evidence.
 

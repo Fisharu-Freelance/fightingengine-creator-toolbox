@@ -1,21 +1,20 @@
-# Tekken 8: the game's rules, and what is built
+# Tekken 8: historical system-mechanics notes (audit required)
 
-Rules and numbers with their sources, and how far each is built for Paul. "Built" = works in the simulator; what the user confirmed by hand is in `characters/paul/edit_list.md`.
+This document is a historical, Paul-oriented working inventory of Tekken 8 rules and engine mappings. Its source inventory and verification labels have not been comprehensively re-audited. “Built” describes a prior simulator/code claim only; user-confirmed hands-on results are tracked in `characters/paul/edit_list.md`. Use the [fresh audit handoff](../../_shared/audits/tekken8_system_mechanics_handoff.md) to restart the rules-to-sources-to-tests crosswalk.
 
 **Sources:** **[wiki]** wavu.wiki, page named (check a number on the page before relying on it); **[sim]** played in the simulator; **[field]** the name is in `combat-fields.json`, not tried;
 **[manual]** the engine manual; **[binary]** only in the engine's error messages. **Unconfirmed** = no good source, or not tested.
 
 ## 1. What is missing
-Compared with the list "Mechanics" on Wavu's main page (28 December 2026); every page of it has a row in section 2. The order of work is in `characters/paul/edit_list.md`, "Before the next hands-on round".
+Historical, incomplete audit snapshot. Its claim of a complete Wavu Mechanics inventory is not verified: the source-page archive and a page-by-page/subpage crosswalk do not exist yet, and several entries mix game rules, Paul implementation, and simulator/editor evidence. Do not use this document alone to claim complete mechanics coverage or import readiness. Start a fresh audit from [`../../_shared/audits/tekken8_system_mechanics_handoff.md`](../../_shared/audits/tekken8_system_mechanics_handoff.md); Paul-specific implementation follow-up remains in `characters/paul/edit_list.md`.
 
 Everything the sources give a rule for is built for Paul, except:
-1. **Back turned:** u/f+2 as its own move, leaving the crouching turn with f or b.
-2. **Takedown (crouching 1+2):** the just-frame reversal and the arm lock out of the third punch. Tekken 8 has no running tackle: every way into `tac02xk` is the crouching 1+2.
-3. **Clean hits:** DPD.df+4 is left out (20 damage beyond range 1, 17 inside).
-4. **f+1+3, f+2+4:** [wiki Throw] calls them homing, longer and 3 frames slower. Paul's file has seven throw moves and no command for these, so they give the normal throw here.
-5. **Heat:** some knockdowns push further or last longer in Heat (reactions `_EX_heat`, `_EX_short`); ours keep the normal one.
-6. **Walls:** floor breaks. Wall crush, blast and bounce: no rule on [wiki Wall]. Lower damage after a break is not possible (2.6.1).
-7. **Clash, trip and punish counter:** no rule found.
+1. **Back turned:** leaving the crouching turn with f or b. The generic back-turned u/f+2 is separately specified by Wavu (18 damage, i44~46), but its falling-punch clip/route is not present in the current Paul spec; ordinary standing u/f+2 is a different move and is already built.
+2. **Clean hits:** Eigetsu (`FC.df+4` from full crouch, or `DPD.df+4` from Deep Dive), spec state `p_pl_hadoh_3rk`, is configured with Wavu's values: 17 damage inside 1 m, 20 outside ([Paul movelist, oldid 63887](https://wavu.wiki/w/index.php?title=Paul_movelist&oldid=63887)). The focused simulator cases used the Deep Dive route but did not establish the expected damage; investigate the test input/route before treating it as verified. Editor confirmation remains pending.
+3. **Takedown (crouching 1+2):** the just-frame reversal and arm-lock route out of the third punch. The sourced route uses 1+2 after the third hit; the current implementation only has the basic follow-up/escape branches. Verify support for the timed input sequence before implementing. Tekken 8 has no running tackle: every way into `tac02xk` is the crouching 1+2.
+4. **Heat:** some knockdowns push further or last longer in Heat (reactions `_EX_heat`, `_EX_short`); raw Tekken 8 reaction data is unavailable in this clone, so these variants remain source-blocked.
+5. **Walls and floors:** floor-break rules are documented by [wiki Stage break], and Paul's SWA.1 has a Floor Break tag in the Paul movelist. Stage-trigger implementation is not established by that source and remains unverified. Wall crush remains source-blocked; wall blast/bound and post-break scaling are documented on [wiki Stage break] but not yet proven in the engine.
+6. **Clash, trip and punish counter:** no source read that settles the Tekken 8 rules; implementation remains blocked pending evidence.
 
 Left out on purpose: Special Style (automatic combos), Ranked, Training mode.
 
@@ -23,7 +22,7 @@ Left out on purpose: Special Style (automatic combos), Ranked, Training mode.
 
 ## 2. Status of every mechanic
 
-Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may not support it). "Done" and "Built" mean the same.
+Historical row labels: **Done**, **Partial**, **Missing**, **No setting found**. Their evidence is not consistently current or independently rechecked; do not interpret "Done" / "Built" as verified game-rule equivalence. The new audit must distinguish source coverage, implementation presence, focused simulator result, and editor/manual confirmation.
 
 ### 2.1 Movement
 
@@ -39,7 +38,7 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Instant while rising | Same, as fast as possible | Unconfirmed | Not in the baseline as its own test |
 | Crouch dash | Character specific | Done | `extra_commands` (qcf), `add_motion_attacks()` |
 | Jumps | Airborne from frame 9 [wiki Jump]. Jump tween: a move started during the first 8 frames comes out as if from the ground | Built | Jump attacks in all directions, low crush from frame 9; tween and wall jump attack in `tekken_run.py` [sim] |
-| Back-turned | No guard until turned, about 6-7 frames [wiki Back turned] | Built | 11 generic attacks, 1+3 / 2+4, turns with f, b, d/f, d/b, crouch with d: `tekken_back_turned.py`; `regression.py --only "paul turned"` |
+| Back-turned | No guard until turned, about 6-7 frames [wiki Back turned] | Partial | 11 generic attacks, 1+3 / 2+4, turns with f, b, d/f, d/b, crouch with d: `tekken_back_turned.py`. Missing from the generic clip routes: back-turned u/f+2, specified as 18 damage and i44~46 [Wavu Back turned, oldid 64283]. |
 | Tracking | Each move follows a step to one side, or not | Built, not per side | `turn.phases` (rate, cone, budget, `lose_evading`). A step was hit by f+3 and by f+2 [sim] |
 | Homing | Catches both sides | Built | Trail only, `homing_effects()`. FightMan's `high_kick` shows a full setting: cone 360, `lose_evading` false |
 
@@ -51,7 +50,7 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Neutral guard | Blocks standing with no input [wiki Guard] | Built | `guards_by = state` with `holds_guard`; the engine's `neutral_guard` field does nothing [sim] |
 | Moves that end crouching | Transition 0x8002 in the game's data: while rising moves come out right after them | Built | `recover_crouching` in the mechanics file |
 | Special low (sl, 41f) | Blocked standing and crouching; can be low parried, jumped over and absorbed by a power crush. db+1, d+2. d+1 is a normal mid [data] | Built | `special_lows()` in `tekken_defence.py`: a mid with a low twin |
-| Clean hit | A rule for every character: some moves are better when they connect close up. Range, damage, advantage, launch and restrictions differ per move, so every character needs a list of his own: search "Clean Hit" on his Wavu movelist (range = up to where it is clean) [wiki movelists]. Paul: qcf+2 (also in Heat), qcb+2, d+4, qcf+3, DPD.df+4 (left out) | Built | `clean_hits` in the mechanics file; `measure_clean_hits.py` finds the distances |
+| Clean hit | A rule for every character: some moves are better when they connect close up. Range, damage, advantage, launch and restrictions differ per move, so every character needs a list of his own: search "Clean Hit" on his Wavu movelist (range = up to where it is clean) [wiki movelists]. Paul: qcf+2 (also in Heat), qcb+2, d+4, qcf+3, DPD.df+4 | Partial | `clean_hits` in the mechanics file; `measure_clean_hits.py` finds the distances; DPD.df+4 needs a fresh build and simulator/editor check |
 | High crush | High attacks miss a crouching state; the hit test is left out, not just evaded [wiki State] | Built | Frames from the game's status (`vuln`, property 0x81FC): `add_crush.py`; engine: `body_marks` with `crouching`. Checked against Wavu's `cs` tags |
 | Low crush | Low attacks miss a jumping state; any other hit floats [wiki State, Float] | Built | Airborne frames from the game, end of the low crush from Wavu's `js`/`fs` tags; engine: `airborne` mark and `NotHitBy` low; also on jumps |
 | Chip damage | 20% on block, in Heat only [wiki Damage] | Done | `tekken_heat.py`, `opponent_health_add` |
@@ -73,7 +72,7 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Power crush | Absorbs high and mid; loses to lows and throws; armor by about frame 7 [wiki Power crush] | Built | `hit_rules`; b+1+2, db+1+2, Rage Art, Heat Burst (frames 7 to 62) |
 | Throws | Fast highs, side and back versions | Done | `merge_throws()` |
 | Throw breaks | 1, 2 or 1+2; 20 frames, 14 on counter; back throws unbreakable [wiki Throw] | Built | `partner_reaction` on the thrower's state; 14 frames on counter hit, ours: 1 or 2 for normal throws, 1+2 for command throws (`_shared/throw_breaks.md`), armoured opponents can't break (`counter_frames`, `lock_out`). A parrying opponent can't break either (gauge `armour` during the parry) [wiki Parry] |
-| Clash | Two attacks cancel | Unconfirmed | Rule not covered in the sources. Engine has `clash` (`priority`, `reaction`) and `on_clash` |
+| Clash | Two attacks cancel | Unconfirmed | Tekken 8-specific rule and implementation are not established in the sources reviewed. Engine has `clash` (`priority`, `reaction`) and `on_clash` |
 | Perfect-input moves | Stronger version on exact timing | Built | `PERFECT`, `EXACT` in `build_spec.py`; a missed window gives the ordinary version |
 
 ### 2.4 Heat and Rage
@@ -115,9 +114,9 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 |---|---|---|---|
 | Wall splat | High, normal and low versions | Built, one version | `wall_impact`, `wall_hold`, `wall_damage`; engine wall reactions in `32-surface_reactions.ferules` |
 | Wall limit | Limited per combo | Built | Two splats, the second only with moves under `resplat` (`wall_splats` in the Fairness System) |
-| Wall crush, blast, bounce | No rule on [wiki Wall] | Left out | - |
+| Wall crush, blast, bounce | Wall blast/bound are stage-specific; blast causes pushback and bound, wall bound bounds to the opposite side without pushback [wiki Stage break] | Unverified | Wavu documents wall blast/bound and post-break scaling; engine support has not been demonstrated. Wall crush still has no source in the pages reviewed |
 | Wall break, balcony | 15 recoverable damage [wiki Stage break] | Built | See 2.6.1. Extra damage comes from the stage, 4 of 100 |
-| Floor break | Spike on a breakable floor | No setting found | - |
+| Floor break | Spike on airborne opponent, slam, or move with floor-break property; trigger costs 15 recoverable damage [wiki Stage break] | Unverified | Wavu documents the game rule; engine setting/support not found, and Paul SWA.1's Floor Break tag is not yet demonstrated in a stage |
 | Test stage with walls | - | Built | `build_cage.py` (solid walls), `build_dojo.py` (breakable walls and a ledge) |
 
 #### 2.6.1 Wall breaks: the rules, for every Tekken 8 character
@@ -141,7 +140,7 @@ Status: **Done**, **Partial**, **Missing**, **No setting found** (the engine may
 | Techs | Window about 10 frames; safe for 19 [wiki Tech recovery] | Done | `add_techs()`: 8 frames, safe for 18 |
 | Wakeup kicks, rolls, toe and spring kick | Shared by everyone | Done | `add_wakeups()` |
 | Kip-up (hold forward while falling) | A kick, i28-31, 4 damage, 45 frames; a tap gives the normal tech [wiki Wake-up] | Built | `add_kip_up()` in `tekken_floor.py` |
-| Takedown | Crouching 1+2: punches 5, 5, 5, 15 or arm lock 25; 1+2 within 9 frames escapes, later 1 or 2 against the punch, 1+2 against the arm lock | Built | `tekken_tackle.py`, `takedown` in the mechanics file |
+| Takedown | Crouching 1+2: punches 5, 5, 5, 15 or arm lock 25; 1+2 within 9 frames escapes, later 1 or 2 against the punch, 1+2 against the arm lock; the arm-lock route can be entered after punch 3 with 1+2 [Wavu Paul movelist, oldid 63887] | Partial | Basic takedown and listed escapes are in `tekken_tackle.py`; reversal and third-punch arm-lock input sequence are explicitly left out pending implementation and tests |
 | Hits on grounded opponents | Set per move (L, M on the wiki) | Built | `ground` in the spec, `hits_down`, `floor_reach()`; spins and flips: `floor_hits` |
 | Stagger, crumple | Special stuns | Partial | Only the reactions `pick_reaction()` maps to |
 | Trip | Falls from being hit while running or stepping | Unconfirmed | No source read |
