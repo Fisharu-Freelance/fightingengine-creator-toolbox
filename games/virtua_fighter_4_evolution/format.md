@@ -21,9 +21,9 @@ The following checks separate inventory evidence from decoder evidence.
 
    | Intake | Body candidate | Motion candidate |
    |---|---|---|
-   | [Wolf](../../characters/wolf/intake.md) | `CH_WOL/CH_*.MRG_GZ` | `MOTMRG_WLF.MRG` |
-   | [Aoi](../../characters/aoi/intake.md) | `CH_AOI/CH_*.MRG_GZ` | `MOTMRG_AOI.MRG` |
-   | [Lei-Fei](../../characters/lei_fei/intake.md) | `CH_BOZ/CH_*.MRG_GZ` | `MOTMRG_LEI.MRG` |
+   | Wolf | `CH_WOL/CH_*.MRG_GZ` | `MOTMRG_WLF.MRG` |
+   | Aoi | `CH_AOI/CH_*.MRG_GZ` | `MOTMRG_AOI.MRG` |
+   | Lei-Fei | `CH_BOZ/CH_*.MRG_GZ` | `MOTMRG_LEI.MRG` |
 
    Check for `MOTHEAD_CMN.BIN` separately. TEXT filters by case-insensitive
    substring, so use e.g. `CH_BOZ/` without a wildcard. Stop on a mismatch.

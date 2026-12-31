@@ -28,7 +28,7 @@ Names in `code font` are the functions or tables: `kofmi_read.py GAME.iso NAME` 
 
 **No Terry move qualifies from its stored data.** On the US PS2 disc, part 0 of `03teatk0.pak` has 180 records of 16 bytes each.
 Every byte at offset 9 is 1. This covers all 71 scripted hit spans (68 distinct attack indices) and all seven
-[shot and explosion entries](../../characters/terry/shots.csv) (indices 78, 79, 124, 129–131 and 137).
+shot and explosion entries in `characters/terry/shots.csv` (private roster) (indices 78, 79, 124, 129–131 and 137).
 Leave extra slowdown off for these hits, including counters and supers. Keep the separate four-frame hit stop.
 This is a static result. A runtime replacement or edit of the record could change it. To check a reported exception,
 break at `0x37ad98` on contact and log the move, hit number, byte at `a1+9` and `gKOTaskEnable`.
@@ -120,7 +120,7 @@ Start each trial with a fresh front grab against a standing, idle defender. Coun
 | f/b+HP | HP breaks on 16, fails on 17. HK fails on 1. | `k_throw_76`, D alone or F alone on frames 1–20 |
 | f/b+HK | HK breaks on 10, fails on 11. HP fails on 1. | `k_throw_78`, D alone or F alone on frames 1–20 |
 
-Both entries in [Terry's recipe](../../characters/terry/recipe.json) set `sheet.kof.throws[].break` to 20.
+Both entries in Terry's recipe (private roster) set `sheet.kof.throws[].break` to 20.
 [kofmi_system.py](tools/kofmi_system.py) reads [BREAK[False]](../../05_generate/tools/throws.py) on the thrower's hold state.
 It sets damage separately at `min(int(r["start"]), n - 1)` using the attack row and hold length.
 The [shared rule](../../_shared/throw_breaks.md) requires a break before damage. The command end alone cannot establish the last damage-free frame.

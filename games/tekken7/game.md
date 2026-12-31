@@ -3,9 +3,9 @@
 ## Extraction status
 
 **Blocked.** [Candidates](../CANDIDATES.md) puts Steve first. His
-[plan](../../characters/steve/plan.md) proposes trying the Tekken 8 readers
+plan (`characters/steve/plan.md`, private roster) proposes trying the Tekken 8 readers
 on one clip and one move. Compatibility is unknown. His
-[intake](../../characters/steve/intake.md) records no fighter code or source
+intake (`characters/steve/intake.md`, private roster) records no fighter code or source
 files yet. The [route card](route.json) therefore accepts no input and
 provides no extraction steps.
 
