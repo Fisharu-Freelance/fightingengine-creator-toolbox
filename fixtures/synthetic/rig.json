@@ -1,0 +1,11 @@
+{
+  "asset": {"version": "2.0"},
+  "scene": 0,
+  "scenes": [{"nodes": [0]}],
+  "nodes": [
+    {"name": "base", "children": [1]},
+    {"name": "stem", "children": [2], "translation": [0, 0.75, 0]},
+    {"name": "spark", "translation": [0, 0.4, 0]}
+  ],
+  "skins": [{"joints": [0, 1, 2]}]
+}
