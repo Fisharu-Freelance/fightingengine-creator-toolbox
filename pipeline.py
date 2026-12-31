@@ -282,6 +282,8 @@ def main(a):
 
         return validate_file(a[1:])
     if a[0] == "log" and len(a) == 2:
+        from _shared.tools import ledger
+
         records = ledger.read(a[1].lower(), root=Path(PIPE))
         if not records:
             print("No run history for", a[1])
