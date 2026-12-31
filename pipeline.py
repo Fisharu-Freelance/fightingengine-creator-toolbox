@@ -6,6 +6,7 @@
     pipeline import <game> <source>   diagnose and plan only, without extracting
     pipeline new <name> <game>        starts a character: makes characters/<name>/ from the template
     pipeline status <name>            which steps are done, and what to do next
+    pipeline log <name>               recent step attempts, newest first
     pipeline validate <file>          validate a supported JSON or CSV file against its schema
     pipeline show <name> <step>       what one step does, with its exact command
     pipeline run <name> <step>        runs one step (only steps marked "command")
@@ -28,13 +29,17 @@
 On Windows type  .\\pipeline  in PowerShell in this folder; it finds the right Python by itself. Guide: _shared/by_hand.md
 Steps come from the .json file named under "steps" in characters/<name>/recipe.json.
 """
+from datetime import datetime, timezone
 import glob
+from importlib import import_module
 import json
 import os
+from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
+import time
 
 PIPE = os.path.dirname(os.path.abspath(__file__))
 FE = os.environ.get("FE_DIR") or os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "FightingEngine", "0.1.0")
@@ -141,7 +146,14 @@ def files(patterns, v):
     return out
 
 
-def state(step, v):
+def state(step, v, record=None):
+    if record is not None:
+        if record["result"] != "pass":
+            return "to do"
+        current = fingerprints(step.get("needs", []), v)
+        if None in current.values() or current != record["inputs"]:
+            return "old"
+        return "done"
     made = files(step.get("makes", []), v)
     if not made:
         return "by eye"
@@ -183,6 +195,61 @@ def command(step, v):
     return out
 
 
+def fingerprints(patterns, v):
+    checkpoint = import_module("01_extract.checkpoint")
+    out = {}
+    for pattern in patterns:
+        path = os.path.abspath(os.path.join(PIPE, fill(pattern, v)))
+        for hit in glob.glob(path) or [path]:
+            try:
+                out[hit] = checkpoint.snapshot([Path(hit)])["sha256"]
+            except (OSError, checkpoint.StageError):
+                out[hit] = None
+    return out
+
+
+def run_step(step, v):
+    from _shared.tools import ledger
+
+    started = time.monotonic()
+    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    inputs = fingerprints(step.get("needs", []), v)
+    commands = []
+    result = "fail"
+    try:
+        commands = command(step, v)
+        gone = [p for p, f in files(step.get("needs", []), v) if f is None]
+        if gone:
+            raise SystemExit("this step needs files that are not there yet:\n  " + "\n  ".join(gone))
+        for c in commands:
+            left = [x for x in c if re.search(r"\{\w+\}", x) or x == ""]
+            if left:
+                raise SystemExit("not set in the recipe or not installed: %s" % (left if left != [""] else "a program path; run .\\pipeline to check"))
+            print(">", subprocess.list2cmdline(c), flush=True)
+            r = subprocess.run(c, cwd=PIPE)
+            if r.returncode:
+                print("\nThis step stopped with an error. The last lines above say why.")
+                return r.returncode
+        if step["id"] == "build":  # keeps characters/<name>/remake.md up to date
+            subprocess.run([sys.executable, os.path.join(PIPE, "_shared", "tools", "remake_table.py"), v["name"]], cwd=PIPE)
+        print("\nFinished: %s." % step["id"], "Check: " + fill(step["check"], v) if step.get("check") else "", "\nNext: .\\pipeline status", v["name"])
+        result = "pass"
+        return 0
+    finally:
+        try:
+            version = subprocess.run(["git", "rev-parse", "HEAD"], cwd=PIPE,
+                                     capture_output=True, text=True, check=True).stdout.strip()
+        except (OSError, subprocess.CalledProcessError):
+            version = None  # ZIP distributions have no Git checkout.
+        stages = (m.group(1) for c in commands for arg in c
+                  if (m := re.search(r"(?:^|[/\\])(0[1-7]_[a-z]+)[/\\]", arg)))
+        ledger.append(v["name"], {"time": stamp, "stage": next(stages, None),
+                      "step": step["id"], "command": commands, "inputs": inputs,
+                      "outputs": fingerprints(step.get("makes", []), v),
+                      "version": version, "result": result,
+                      "duration": round(time.monotonic() - started, 3)}, root=Path(PIPE))
+
+
 def main(a):
     if not a or a[0] in ("-h", "--help", "help"):
         print(__doc__)
@@ -214,18 +281,34 @@ def main(a):
         from _shared.tools.schema import main as validate_file
 
         return validate_file(a[1:])
+    if a[0] == "log" and len(a) == 2:
+        from _shared.tools import ledger
+
+        records = ledger.read(a[1].lower(), root=Path(PIPE))
+        if not records:
+            print("No run history for", a[1])
+            return 0
+        row = "{:<26}  {:<14}  {:<14}  {:<6}  {:>8}  {}"
+        print(row.format("TIME (UTC)", "STAGE", "STEP", "RESULT", "SECONDS", "TOOLBOX"))
+        for r in reversed(records):
+            print(row.format(r["time"], r["stage"] or "-", r["step"], r["result"],
+                             "%.3f" % r["duration"], (r["version"] or "unknown")[:12]))
+        return 0
     if a[0] == "status" and len(a) == 2:
+        from _shared.tools import ledger
+
         steps, v = load(a[1])
+        latest = {r["step"]: r for r in ledger.read(v["name"], root=Path(PIPE))}
         nxt = None
         print("%s\n" % v["Name"])
         for n, s in enumerate(steps, 1):
-            st = state(s, v)
+            st = state(s, v, latest.get(s["id"]))
             waits = [p for p, f in files(s.get("needs", []), v) if f is None]
             if st in ("to do", "old") and not s.get("optional") and nxt is None:
                 nxt = (s, st)
             print("  %2d. [%s] %-10s %s%s" % (n, {"done": "x", "to do": " ", "old": "~", "by eye": "?"}[st], s["id"], fill(s["title"], v),
                   (" (optional)" if s.get("optional") else "") + (" - waits for " + waits[0] if st == "to do" and waits else "")))
-        print("\n  x done   ~ made before one of its inputs changed: do it again if that change matters   ? only you can tell")
+        print("\n  x done   ~ inputs changed or could not be verified   ? only you can tell")
         if nxt:
             show(nxt[0], v, nxt[1])
         else:
@@ -237,24 +320,13 @@ def main(a):
         if not step:
             raise SystemExit("no step %r. Steps: %s" % (a[2], ", ".join(s["id"] for s in steps)))
         if a[0] == "show" or not step.get("run"):
-            show(step, v, state(step, v))
+            from _shared.tools import ledger
+
+            record = next((r for r in reversed(ledger.read(v["name"], root=Path(PIPE)))
+                           if r["step"] == step["id"]), None)
+            show(step, v, state(step, v, record))
             return 0
-        gone = [p for p, f in files(step.get("needs", []), v) if f is None]
-        if gone:
-            raise SystemExit("this step needs files that are not there yet:\n  " + "\n  ".join(gone))
-        for c in command(step, v):
-            left = [x for x in c if re.search(r"\{\w+\}", x) or x == ""]
-            if left:
-                raise SystemExit("not set in the recipe or not installed: %s" % (left if left != [""] else "a program path; run .\\pipeline to check"))
-            print(">", subprocess.list2cmdline(c), flush=True)
-            r = subprocess.run(c, cwd=PIPE)
-            if r.returncode:
-                print("\nThis step stopped with an error. The last lines above say why.")
-                return r.returncode
-        if step["id"] == "build":                               # keeps characters/<name>/remake.md up to date
-            subprocess.run([sys.executable, os.path.join(PIPE, "_shared", "tools", "remake_table.py"), a[1]], cwd=PIPE)
-        print("\nFinished: %s." % step["id"], "Check: " + fill(step["check"], v) if step.get("check") else "", "\nNext: .\\pipeline status", v["name"])
-        return 0
+        return run_step(step, v)
     if a[0] == "fairness" and (len(a) == 1 or a[1] == "check"):
         tool = [os.path.join(PIPE, "_shared", "fairness", "fairness.py")] if len(a) == 1 else [os.path.join(PIPE, "_shared", "fairness", "fairness_check.py")] + a[2:]
         return subprocess.run([sys.executable] + tool).returncode

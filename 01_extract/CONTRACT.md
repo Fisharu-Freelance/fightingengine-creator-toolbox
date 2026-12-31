@@ -23,6 +23,26 @@ Names are clues only. An ISO alone cannot identify the console, and several form
 use the PAK extension. Verify the game version and runtime in the game's guide.
 Exit 0 means the scan finished, even with missing tools. Invalid inputs exit 2.
 
+## Game adapter interface
+
+A game can implement an adapter in `games/<game>/adapter/`. The loader
+selects it by game and can bind a fighter when extraction needs one. A
+declarative adapter uses the game's existing `adapter.json` and route card.
+
+| Call | Contract |
+| --- | --- |
+| `probe(source)` | Read-only diagnosis of source compatibility and prerequisites; a format hint is not release verification. |
+| `inventory(source)` | Read-only summary of available files or fighters, when supported. |
+| `extract(source, out)` | Run the trusted local extraction steps for the bound fighter, without writing into the source. |
+| `normalize(out)` | Write the validated manifest and missing-items report for the exported folder. |
+
+Each call returns a small JSON-serializable dictionary: `status` (`ok`,
+`unsupported`, `blocked`, or `error`), `data` (a summary), `outputs` (paths),
+`manual` (route guidance), and `problems` (structured diagnostics). For an
+unsupported operation, give the route's reason in `manual`. Adapters do not
+print game data, file contents, or captured tool output. The import planner
+only diagnoses and plans; it never calls `extract` or `normalize`.
+
 ## Optional private evidence for the export step
 
 Use only files you are authorized to inspect. Before writing anything, confirm that
