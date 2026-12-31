@@ -1,4 +1,5 @@
 """Small standard-library JSON Schema validator for the toolbox schemas."""
+import csv
 import json
 import math
 from pathlib import Path
@@ -84,6 +85,10 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def schema_kind(path):
     """Identify the schema from the path relative to the toolbox root."""
+    if path.name == "manifest.json":
+        return "manifest"
+    if path.name == "moves.csv":
+        return "moves"
     try:
         folder, directory, name = path.absolute().relative_to(ROOT).parts
     except ValueError:
@@ -105,6 +110,45 @@ def read_json(path):
         return json.load(stream, parse_constant=reject_constant)
 
 
+def read_moves(path, spec):
+    """Read CSV cells unchanged and reject malformed or unrecognized headers."""
+    known = spec["items"]["properties"]
+    required = set(spec["items"]["required"])
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        first = stream.readline()
+        stream.seek(0)
+        reader = csv.DictReader(stream, delimiter=";" if first.count(";") > first.count(",") else ",",
+                                strict=True)
+        header = reader.fieldnames or []
+        errors = []
+        if not header:
+            return [], ["$: missing header"]
+        if any(not name or name.strip() != name for name in header):
+            errors.append("$: blank or whitespace-padded header")
+        if len(set(header)) != len(header):
+            errors.append("$: duplicate header")
+        for name in header:
+            if name not in known:
+                errors.append("$.%s: unknown column" % name)
+        for name in sorted(required - set(header)):
+            errors.append("$.%s: required column" % name)
+        rows = []
+        for index, raw in enumerate(reader, 2):
+            if None in raw:
+                errors.append("$[%d]: extra cells" % index)
+                continue
+            if None in raw.values():
+                # The move reader ignores spreadsheet comments, which may be one cell wide.
+                if (raw.get("input") or "").lstrip().startswith("#"):
+                    continue
+                errors.append("$[%d]: missing cells" % index)
+                continue
+            if all(value == "" for value in raw.values()):
+                continue
+            rows.append(raw)
+        return rows, errors
+
+
 def main(args):
     if len(args) != 1:
         print("usage: pipeline validate <file>")
@@ -115,19 +159,22 @@ def main(args):
         print("%s: unsupported location" % args[0])
         return 2
     try:
-        data = read_json(path)
-    except OSError as error:
-        print("%s: cannot read file (%s)" % (args[0], error.strerror))
-        return 2
-    except ValueError as error:
-        print("%s: invalid JSON (%s)" % (args[0], error))
-        return 1
-    try:
         schema = read_json(ROOT / "schemas" / (kind + ".schema.json"))
     except (OSError, ValueError) as error:
         print("%s: schema unavailable (%s)" % (kind, error))
         return 2
-    errors = validate(data, schema)
+    try:
+        if kind == "moves":
+            data, header_errors = read_moves(path, schema)
+        else:
+            data, header_errors = read_json(path), []
+    except OSError as error:
+        print("%s: cannot read file (%s)" % (args[0], error.strerror))
+        return 2
+    except (ValueError, csv.Error) as error:
+        print("%s: invalid %s (%s)" % (args[0], "CSV" if kind == "moves" else "JSON", error))
+        return 1
+    errors = header_errors + validate(data, schema)
     print("%s: %s" % (args[0], "invalid" if errors else "valid"))
     for error in errors:
         print("  " + error)
