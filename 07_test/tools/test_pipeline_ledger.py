@@ -80,3 +80,13 @@ class PipelineLedgerTests(unittest.TestCase):
         self.assertIn("[ ] fake", self.status())
         (self.root / "output.txt").write_text("old build", encoding="utf-8")
         self.assertIn("[x] fake", self.status())
+
+    def test_log_shows_newest_attempt_first(self):
+        self.assertEqual(self.attempt(), 0)
+        self.step["run"] = [sys.executable, "-c", "raise SystemExit(7)"]
+        self.assertEqual(self.attempt(), 7)
+        self.stdout.seek(0)
+        self.stdout.truncate()
+        self.assertEqual(pipeline.main(["log", "demo"]), 0)
+        self.assertEqual([line.split()[3] for line in self.stdout.getvalue().splitlines()[1:]],
+                         ["fail", "pass"])

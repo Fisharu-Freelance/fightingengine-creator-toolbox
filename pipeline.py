@@ -6,6 +6,7 @@
     pipeline import <game> <source>   diagnose and plan only, without extracting
     pipeline new <name> <game>        starts a character: makes characters/<name>/ from the template
     pipeline status <name>            which steps are done, and what to do next
+    pipeline log <name>               recent step attempts, newest first
     pipeline validate <file>          validate a supported JSON or CSV file against its schema
     pipeline show <name> <step>       what one step does, with its exact command
     pipeline run <name> <step>        runs one step (only steps marked "command")
@@ -280,6 +281,19 @@ def main(a):
         from _shared.tools.schema import main as validate_file
 
         return validate_file(a[1:])
+    if a[0] == "log" and len(a) == 2:
+        from _shared.tools import ledger
+
+        records = ledger.read(a[1].lower(), root=Path(PIPE))
+        if not records:
+            print("No run history for", a[1])
+            return 0
+        row = "{:<26}  {:<14}  {:<14}  {:<6}  {:>8}  {}"
+        print(row.format("TIME (UTC)", "STAGE", "STEP", "RESULT", "SECONDS", "TOOLBOX"))
+        for r in reversed(records):
+            print(row.format(r["time"], r["stage"] or "-", r["step"], r["result"],
+                             "%.3f" % r["duration"], (r["version"] or "unknown")[:12]))
+        return 0
     if a[0] == "status" and len(a) == 2:
         from _shared.tools import ledger
 

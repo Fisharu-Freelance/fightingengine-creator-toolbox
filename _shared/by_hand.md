@@ -54,6 +54,7 @@ It checks your programs and lists the characters. The rest:
 |---|---|
 | `.\pipeline new example_fighter bloody_roar_extreme` | starts a character: makes `characters/example_fighter/` from the template. Alice already exists |
 | `.\pipeline status example_fighter` | shows which steps are done and explains the next one |
+| `.\pipeline log example_fighter` | shows previous command attempts, newest first |
 | `.\pipeline show example_fighter rig` | explains one step |
 | `.\pipeline run example_fighter build` | runs one step that is a command |
 | `.\pipeline system` | looks at your PC and says how to test on it |
