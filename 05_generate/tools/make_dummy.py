@@ -16,7 +16,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_fe as G             # noqa: E402
-import rebuild_paul as R       # noqa: E402
+import build_paths as R        # noqa: E402
 
 MARK = "built-by-make_dummy.txt"
 

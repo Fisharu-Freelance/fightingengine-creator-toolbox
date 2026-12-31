@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / p) for p in ("05_generate/tools", "games/kof_maximum_impact/tools")]
 import gen_fe as G
 import kofmi_system as K
-import rebuild_paul as R
+import build_paths as R
 from tekken_floor import edit_commands
 
 PROJECT = Path(R.FE) / "Projects" / "Jessica"
