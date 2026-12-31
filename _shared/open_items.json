@@ -287,13 +287,17 @@
     {
      "id": "CT-010",
      "title": "Voice and sounds that may be passed on",
-     "needs": "nothing",
+     "needs": "nothing for candidate research. Rights review is blocked pending first-party evidence",
      "size": "small",
      "read": [
-      "characters/jessica/plan.md"
+      "characters/jessica/plan.md",
+      "characters/jessica/sounds.md",
+      "characters/jessica/sound_table.md",
+      "characters/jessica/sources.csv",
+      "characters/jessica/test_assets.py"
      ],
      "task": "Find shouts of an adult woman, hits and swings under CC0. For each: link, author, licence, and what it fits (light, heavy, hurt, KO, win).",
-     "done": "A table in characters/jessica/, at least 12 sounds, every licence seen on the source's own page.",
+     "done": "Document at least 12 CC0 sounds in characters/jessica/sound_table.md and verify every licence on the source's own page. Candidates alone do not count as reviewed audio. Follow characters/jessica/sounds.md for the 12 private review records. Keep the repository sources.csv header-only.",
      "mac": "yes"
     }
    ]
