@@ -93,4 +93,4 @@ split in advance.
 5. **Movement:** hold back or neutral to guard, sidesteps, d/f parry and Tekken's dashes are built in. A game with a guard button, no sidestep or chain jumps needs other rules.
 6. **`state_text()` in `gen_fe.py` adds Tekken combo rules by default** (bound, wall routes). `"combo_rules": false` on a state leaves them out, as the dummy does.
 
-The order for splitting the code without changing Paul is in `games/tekken8/system_mechanics.md`, section 4.4.
+The order for splitting the code without changing Paul is in [FightingEngine mapping, section 4.4](../games/tekken8/fightingengine_mapping.md#44-migration-without-changing-paul).
