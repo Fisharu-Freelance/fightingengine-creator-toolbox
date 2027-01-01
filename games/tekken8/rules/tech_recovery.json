@@ -1,0 +1,101 @@
+{
+ "page": "Tech recovery",
+ "revision": 64343,
+ "edited": "2026-12-10",
+ "rules": [
+  {
+   "id": "TECH_RECOVERY-01",
+   "section": "(top)",
+   "rule": "A move that can be teched shows a second frame advantage in brackets. It counts to the moment the tech can begin, not to its end.",
+   "applies": "any knockdown that can be teched",
+   "exceptions": "none stated",
+   "edition": "Tekken 8",
+   "game_data": "not checked"
+  },
+  {
+   "id": "TECH_RECOVERY-02",
+   "section": "Tech roll",
+   "rule": "Pressing an attack button on landing starts a tech roll: a punch rolls into the background, a kick into the foreground.",
+   "applies": "almost every knockdown",
+   "exceptions": "none stated",
+   "edition": "Tekken 8",
+   "game_data": "not checked"
+  },
+  {
+   "id": "TECH_RECOVERY-03",
+   "section": "Tech roll",
+   "rule": "The roll lasts 32 frames.",
+   "applies": "face up (FU), or face down with feet toward the opponent (FDFT)",
+   "exceptions": "none stated",
+   "edition": "Tekken 8",
+   "game_data": "not checked"
+  },
+  {
+   "id": "TECH_RECOVERY-04",
+   "section": "Tech roll",
+   "rule": "The roll lasts 40 frames.",
+   "applies": "face down, feet away (FDFA)",
+   "exceptions": "none stated",
+   "edition": "Tekken 8",
+   "game_data": "not checked"
+  },
+  {
+   "id": "TECH_RECOVERY-05",
+   "section": "Tech roll",
+   "rule": "The first 19 frames cannot be hit. From then on the fighter can guard, so no frame is both open and unguarded.",
+   "applies": "every tech roll",
+   "exceptions": "A test note hidden in the page source measured 20.",
+   "edition": "Tekken 8",
+   "game_data": "not checked"
+  },
+  {
+   "id": "TECH_RECOVERY-06",
+   "section": "Tech roll",
+   "rule": "The roll ends in full crouch. Crouching and while-standing moves can be buffered during it.",
+   "applies": "every tech roll",
+   "exceptions": "A low parry has to wait for the end of the roll, and then lasts 10 frames.",
+   "edition": "Tekken 8",
+   "game_data": "not checked"
+  },
+  {
+   "id": "TECH_RECOVERY-07",
+   "section": "Tech roll",
+   "rule": "The input window is 10 frames, one more than the normal buffer. Pressing earlier or later in it changes neither the start of the intangible part nor the frame advantage.",
+   "applies": "every tech roll",
+   "exceptions": "After a regular wall splat the roll can be delayed by up to 20 frames; after most wall combos it cannot.",
+   "edition": "Tekken 8",
+   "game_data": "not checked"
+  },
+  {
+   "id": "TECH_RECOVERY-08",
+   "section": "Right is faster?",
+   "rule": "Left and right rolls take equally long.",
+   "applies": "every tech roll",
+   "exceptions": "none stated",
+   "edition": "Tekken 8",
+   "game_data": "not checked"
+  },
+  {
+   "id": "TECH_RECOVERY-09",
+   "section": "Influences landing animation",
+   "rule": "The chosen roll direction already moves the body slightly before the roll begins, so a few attacks miss one direction only.",
+   "applies": "rare follow-ups after a knockdown",
+   "exceptions": "none stated",
+   "edition": "Tekken 8",
+   "game_data": "not checked"
+  },
+  {
+   "id": "TECH_RECOVERY-10",
+   "section": "Quick Back Slide",
+   "rule": "The slide ends standing and can guard low and high during its guarding part. A low parry buffered in it lasts the full 20 frames. It is 1 frame faster than getting up backwards from the ground.",
+   "applies": "knockdowns that allow this tech",
+   "exceptions": "none stated",
+   "edition": "Tekken 8",
+   "game_data": "not checked"
+  }
+ ],
+ "no_rule": {
+  "Quick Recovery": "only shows a move row; see generic_movelist.md",
+  "Notes": "only holds the page's references"
+ }
+}
