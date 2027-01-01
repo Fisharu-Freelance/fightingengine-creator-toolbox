@@ -79,13 +79,13 @@ Test combos: d+3, d+1, Riptide (all three); d+3, d+1, Harbor Rush; hop 2, 2, f+2
 |---|---|---|
 | Concept pictures | made for this project, front, side, back, face; the user picks one of three | no resemblance to an existing character |
 | Body, clothes, textures | Meshy from the chosen picture, or a modeller | the terms of the user's Meshy plan: who owns the result, may it be passed on? Free plans often differ |
-| Animations | own poses for every attack, CC0 clips for the rest; see 4b | the license file goes next to each clip |
+| Animations | own poses for every attack, clips from CC0 or public-domain sources only for the rest; see 4b | the license file goes next to each clip |
 | Movement, hits, falls, getting up | FightingEngine's sample fighter on the player's own PC, copied in by the build | its files are not put in our repository |
 | Voice and sounds | CC0 recordings or a person who agrees in writing | keep source and license of every sound |
 | Effects | own code, as Terry's flames | Terry's own effect pictures stay out |
 | Not used | any clip, model, texture, sound or table taken out of KOF, Tekken, DIO or another game | the submission check plus `sources.csv`, one line per file: source, author, license |
 
-License proposal: code MIT, her assets **CC0** (anybody, for everything). The user decides that before the first upload.
+Licence: code MIT. Her body model is **CC BY 4.0** (Meshy; credit required; see `ASSET_LICENSES.md`). Every other asset keeps the licence of its source, and only CC0 or public-domain sources are accepted (see `sources.csv`).
 
 ## 4b. Animations
 Inputs (d, df, f + punch and so on) are free to use; this is about the animation clips. Licenses looked up on 29 December 2026.
@@ -117,8 +117,7 @@ Inputs (d, df, f + punch and so on) are free to use; this is about the animation
 | 9 | Test by hand, then upload with `pipeline jessica` as the ready example | user, Claude | builds in a fresh copy without any game |
 
 **Start with step 2:** it costs no Meshy credits and shows whether the KOF rules work without the game. Concept pictures can be made at the same time.
-**Risks:** the motions are the biggest job, about 65 clips; key poses in 2D timing keep it possible. The tail of hair and strong arms can go through each other in the uppercut. AI-made models can't be protected by copyright everywhere, which doesn't matter for CC0.
+**Risks:** the motions are the biggest job, about 65 clips; key poses in 2D timing keep it possible. The tail of hair and strong arms can go through each other in the uppercut. AI-made models may not be protected by copyright everywhere, so the CC BY 4.0 notice in `ASSET_LICENSES.md` must travel with the body.
 
 ## 6. Open questions for the user
-1. Is CC0 right, or should people have to name you (CC BY)?
-2. When: after the QA 3.2 faults (proposal), or before Skullomania?
+1. When: after the QA 3.2 faults (proposal), or before Skullomania?
