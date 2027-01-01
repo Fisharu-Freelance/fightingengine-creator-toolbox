@@ -13,6 +13,7 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "games", "tekken8", "adapter"))
 from tk8motbin import BASE, Motbin, _i16, _u16, _u32, _u64  # noqa: E402
 
 NONE = 0xFFFFFFFFFFFFFFFF

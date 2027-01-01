@@ -25,7 +25,7 @@ Filled in from the work on Paul. Nothing here has been tried on another fighter 
 - `.anmbin` = 6 animation pools (Fullbody, Hand, Facial, Swing, Camera, Extra); each animation is a FlatBuffers "PANM" record:
   per-bone scale / quaternion / position (cm), stored as frame-by-frame, static, or bit-packed keyframes.
   Move i's fullbody animation = moveList[0][i] hash → pool entry.
-- Readers: `tk8anim.py` (port of the editor's PanmParser) and `export_*.py` in `02_normalize/tools`; `04_blender/tools/tk8_anim_import.py` puts the clips in Blender.
+- Readers: `games/tekken8/adapter/tk8anim.py` (port of the editor's PanmParser) and `export_*.py` in `02_normalize/tools`; `games/tekken8/adapter/tk8_anim_import.py` puts the clips in Blender.
   Known gap: root-motion bones with indicator 0x34/0x38 are skipped by the editor's parser too.
 - `.motbin` = moves, cancels, hit reactions, requirements → source for `character_spec.json` (stage 3).
 

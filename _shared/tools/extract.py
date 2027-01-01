@@ -168,9 +168,27 @@ def main(argv=None):
         return exc.code
     result = dict(commands=[], problems=[], manual="")
     try:
-        result = plan(args.game, args.fighter, args.source, args.out)
-        if args.run:
-            run(result)
+        adapter = None
+        adapter_file = ROOT / "games" / args.game / "adapter.json"
+        if adapter_file.is_file():
+            tools = str(ROOT / "01_extract" / "tools")
+            if tools not in sys.path:
+                sys.path.insert(0, tools)
+            try:
+                from adapter import load_adapter
+                adapter = load_adapter(args.game, args.fighter, root=ROOT)
+            except ImportError:
+                # A copied standalone CLI still supports the legacy planner.
+                adapter = None
+        if adapter is None:
+            result = plan(args.game, args.fighter, args.source, args.out)
+            if args.run:
+                run(result)
+        else:
+            result = adapter.plan(args.source, args.out)
+            if args.run:
+                executed = adapter.extract(args.source, args.out)
+                result = executed.get("data") or result
     except (OSError, ValueError) as exc:
         result["problems"].append(problem("EXTRACT", args.game, str(exc), "Cannot finish extraction.",
                                           "Check paths, permissions and adapter settings."))

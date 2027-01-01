@@ -1,6 +1,7 @@
 """Build Paul's full move list (game moves + anims + frames) from a hand-checked spec."""
 import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "games", "tekken8", "adapter"))
 import tk8movelist_map as T
 from stance_follow import follow
 

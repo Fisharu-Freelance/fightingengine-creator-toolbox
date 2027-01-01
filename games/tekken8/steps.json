@@ -1,5 +1,5 @@
 {
- "about": "Paul's way: a full spec from Tekken 8's move data. Another Tekken fighter: use _shared/steps.json with a move table.",
+ "about": "Paul's way: a full spec from Tekken 8's move data. Tekken readers live in games/tekken8/adapter; the stage tools load them there. Another Tekken fighter: use _shared/steps.json with a move table.",
  "steps": [
   {
    "id": "export",

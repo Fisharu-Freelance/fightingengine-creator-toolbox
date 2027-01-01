@@ -13,9 +13,10 @@ split in advance.
 | `games/bloody_roar_extreme/tools/` | Bloody Roar Extreme (Xbox) | Extraction from the disc image; guide `EXTRACT.md` |
 | `01_extract/build_manifest.py` | any | Sorts by file type; knows Unreal/FModel types best |
 | `02_normalize/tools/uemodel.py` | Unreal games | Skeleton from FModel's `.uemodel` |
-| `02_normalize/tools/` `tk8*`, `export_*`, `stance_follow`, `bake_textures`, `wavu_compare`, `build_movelist` | Tekken 8 | Formats, materials and wiki of that game |
-| `03_spec/tools/` (all) | Tekken 8 | `tk8*` are the same files as in stage 2 (identical copies; `stance_follow` differs). After `build_spec.py` always `add_cancel_timing.py`, `add_crush.py` (crouch and jump frames) and `add_push.py` (pushback) |
-| `04_blender/tools/tk8_anim_import.py`, `tk8_weights.py` | Tekken 8 | Bone names, helper bones |
+| `02_normalize/tools/` `export_*`, `stance_follow`, `bake_textures`, `build_movelist` | Tekken 8 | Stage-2 exporters and normalization helpers; Tekken readers are in `games/tekken8/adapter/` |
+| `games/tekken8/adapter/` | Tekken 8 | Canonical `tk8*` and `wavu_compare` readers; stage 2 and 3 callers load them from here. |
+| `03_spec/tools/` (all) | Tekken 8 | `stance_follow` differs from stage 2. After `build_spec.py` always `add_cancel_timing.py`, `add_crush.py` (crouch and jump frames) and `add_push.py` (pushback) |
+| `games/tekken8/adapter/tk8_anim_import.py`, `tk8_weights.py` | Tekken 8 | Bone names, helper bones |
 | `04_blender/tools/build_model.py` | any | Parts -> one Blender file. `"weights": "tk8"` adds Tekken's helper bone rules |
 | `04_blender/tools/make_pack.py`, `import_pack.py` | any | The add-on's FE tab and the editor's New Character Sheet as commands |
 | `04_blender/tools/preview_motions.py` | any | Pictures of borrowed motions on the model, with the engine's own solver |

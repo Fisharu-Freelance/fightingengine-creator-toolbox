@@ -69,6 +69,23 @@ class PipelineLedgerTests(unittest.TestCase):
         os.utime(source, ns=(old.st_atime_ns, old.st_mtime_ns))
         self.assertIn("[~] fake", self.status())
 
+    def test_status_requires_every_declared_output_after_a_pass(self):
+        self.assertEqual(self.attempt(), 0)
+        (self.root / "output.txt").unlink()
+        self.assertIn("[ ] fake", self.status())
+
+    def test_zero_exit_with_missing_output_is_recorded_as_failure(self):
+        self.step["run"] = [sys.executable, "-c", "pass"]
+        self.assertEqual(self.attempt(), 1)
+        record = ledger.read("demo", root=self.root)[0]
+        self.assertEqual(record["result"], "fail")
+        self.assertIn("output.txt", self.stdout.getvalue())
+
+    def test_status_accepts_case_insensitive_character_names(self):
+        self.assertEqual(self.attempt(), 0)
+        self.assertEqual(pipeline.main(["status", "Alice"]), 0)
+        self.assertIn("[x] fake", self.stdout.getvalue())
+
     def test_failed_run_is_not_done_even_when_outputs_exist(self):
         self.assertEqual(self.attempt(), 0)
         self.step["run"] = [sys.executable, "-c", "raise SystemExit(7)"]
