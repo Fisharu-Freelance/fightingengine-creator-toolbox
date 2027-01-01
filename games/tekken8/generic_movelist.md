@@ -23,3 +23,5 @@ A generic move normally has the same properties across fighters who have it, apa
 ## Page and Cargo coverage
 
 Revision 64277 contains **56 move templates**. The live `Move` query with `id LIKE 'Generic-%'` returned **49 rows**, with **48 distinct IDs**. Eight page IDs do not start with that prefix: the grounded cross chop `FUFT.f,1+2`, plus the seven `BT` moves above. Their absence from the filtered query does not imply absence from Cargo as a whole. Cargo has one extra `Generic-2+3` occurrence with different total duration and notes. Keep both occurrences distinct in the local snapshot; their relationship to the page version is still to be checked. The frame-data table and API replies stay in the ignored local cache.
+
+Also check crush-field differences for `FUFT.3+4`, `uf,n,4` and the four wall jumps. The numeric parts agree between the page templates and filtered Cargo results, but that is not enough to treat the fields as equivalent. Notes also differ; no differing record was promoted to a canonical stat line.
