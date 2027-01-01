@@ -14,6 +14,8 @@ Claude outputs/
 QA packages/
 # themes made with pipeline ui
 ui/
+# generated/private workspace for new fighters and stage outputs
+workspace/
 # binary/media types
 *.png
 # our own drawings

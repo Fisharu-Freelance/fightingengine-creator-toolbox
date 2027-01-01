@@ -97,6 +97,13 @@ def main(argv=None, games=GAMES):
         index = read_json(games / "blueprints.json")["games"]
         if not isinstance(index, dict):
             raise ValueError("expected a game index")
+        if args.action == "import" and (games / args.game / "adapter.json").is_file():
+            import sys
+            tools = str(games.parent / "01_extract" / "tools")
+            if tools not in sys.path:
+                sys.path.insert(0, tools)
+            from adapter import load_adapter
+            load_adapter(args.game, root=games.parent)
         for game in [args.game] if args.game else sorted(index):
             entry = index.get(game)
             card = load_card(games, game, entry) if entry and re.fullmatch("[a-z0-9_]+", game) else None

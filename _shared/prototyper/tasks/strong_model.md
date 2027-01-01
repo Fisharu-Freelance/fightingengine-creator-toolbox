@@ -12,7 +12,7 @@ The limits in `warn` are first guesses: compare them with the built fighters.
 ## 7. Pictures
 A loop per clip, `01_extract/raw/prototyper/pictures/<id>.webp`, about 256 px, from the side, all on the same body, at 60 frames a second or an even share of it. The body is the
 owner's open question in the concept; the trial can use Paul's own model.
-Start: `04_blender/tools/tk8_anim_import.py` (Tekken's clips on a skeleton), `preview_motions.py` (camera). First only the clips suggested for the six slots.
+Start: `games/tekken8/adapter/tk8_anim_import.py` (Tekken's clips on a skeleton), `preview_motions.py` (camera). First only the clips suggested for the six slots.
 Look at every one: facing right, feet on the floor, the hit on the frame the index says. `reach` and travel can be measured in the same run.
 
 ## 8. Command and guide

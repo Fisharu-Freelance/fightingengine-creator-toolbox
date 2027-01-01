@@ -2,6 +2,7 @@
 python wavu_compare.py <TK8 folder> <kamui.json> <wavu rows> <out.json>"""
 import sys, os, re, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "02_normalize", "tools"))
 import tk8movelist_map as T
 from stance_follow import follow
 

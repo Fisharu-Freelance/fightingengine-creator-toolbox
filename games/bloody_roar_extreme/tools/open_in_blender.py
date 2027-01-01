@@ -16,7 +16,7 @@ sys.dont_write_bytecode = True
 import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-IMPORTER = os.path.join(HERE, "..", "..", "..", "04_blender", "tools", "tk8_anim_import.py")     # the pipeline's clip importer
+IMPORTER = os.path.join(HERE, "..", "..", "tekken8", "adapter", "tk8_anim_import.py")     # the pipeline's clip importer
 
 
 def stop(text):

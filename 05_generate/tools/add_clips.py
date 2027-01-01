@@ -6,7 +6,7 @@ clip.json  = output of 02_normalize/tools (export_throws.py / export_moves.py)
 skeleton   = 02_normalize/anim_test/skeleton_grf_red_dogi.json (Paul's own bind pose)
 A .fepose file is: "FEPOSE01", u32 frames, u32 bones, u32 fps, the bone names (u32 length + text), then one
 4x4 world matrix (float32, translation in the last row) per bone per frame. Each bone's game-to-model rotation
-offset comes from the two bind poses, exactly as 04_blender/tools/tk8_anim_import.py does it in Blender.
+offset comes from the two bind poses, exactly as games/tekken8/adapter/tk8_anim_import.py does it in Blender.
 """
 import json
 import os
