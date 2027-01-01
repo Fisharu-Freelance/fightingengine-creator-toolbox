@@ -6,7 +6,7 @@ The root code licence (LICENSE) does not cover the assets listed here. Each asse
 
 | File | Licence | Source | Notes |
 |---|---|---|---|
-| `characters/jessica/jessica_game.glb` | CC BY 4.0 | Meshy, task ID 07d3d8a6-8be2-5fc6-9224-72d7fdfc9c3d | Body, ponytail, vest; shared 2K atlas. Row in `characters/jessica/sources.csv`. |
+| `characters/jessica/jessica_game.glb` | CC BY 4.0 | Meshy, task ID 07d3d8a6-8be2-5fc6-9224-72d7fdfc9c3d | Body, ponytail, vest; shared 2K atlas. Kept here, not in `characters/jessica/sources.csv`, which tracks motion and audio only. |
 
 Notice (CC BY 4.0):
 

@@ -13,6 +13,7 @@ import sys
 
 TEXT = {".md", ".py", ".json", ".csv", ".html", ".txt", ".cmd"}
 ALSO = {".gitignore", "LICENSE"}
+GLB_ALLOWED = {"characters/jessica/jessica_game.glb": 10_000_000}   # the one approved binary (Meshy, CC BY 4.0; see ASSET_LICENSES.md)
 LARGEST = 300_000                                                    # bytes
 LARGER = {"03_spec/character_spec.json": 1_500_000}                  # our own large files
 PRIVATE = ("01_extract/raw/", "02_normalize/anim", "04_blender/paul_retro_build", "04_blender/renders/", "05_generate/audio/", "07_test/stages/", "reference material/",
@@ -35,6 +36,16 @@ def problems(name, data, owner=False):
         out.append("is in a private folder")
     if low.startswith("05_generate/art/") and low.endswith(".png") and data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) <= LARGEST:
         return out + ([] if owner else ["is a picture: only the owner adds those"])
+    if low in GLB_ALLOWED:
+        # one approved binary: the GLB header, a size cap, and the JSON part scanned like text
+        if data[:4] != b"glTF" or len(data) > GLB_ALLOWED[low]:
+            return out + ["is not the approved GLB, or is too large"]
+        json_len = int.from_bytes(data[12:16], "little")
+        json_part = data[20:20 + json_len].decode("utf-8", "replace")
+        for rule, what in CONTENT:
+            if rule.search(json_part):
+                out.append("holds %s in its JSON part" % what)
+        return out
     if os.path.splitext(low)[1] not in TEXT and base not in ALSO and not (owner and low.startswith(".github/") and (low.endswith(".yml") or low == ".github/codeowners")):
         return out + ["is not a type of file we take (%s)" % ", ".join(sorted(TEXT))]
     if len(data) > LARGER.get(name, LARGEST):
