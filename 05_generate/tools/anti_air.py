@@ -13,7 +13,7 @@ Two halves, both only settings of a fighter:
     launch         [up, away, gravity]: the flight of the jumper that is hit
     reaction       how the jumper that is hit falls; left out = the reaction this move causes on an airborne opponent. It has to last until the floor.
     follow_ups     percent of the hits after it; leave it out if the fighter's own juggle scaling is what you want. Every move can have its own list
-    gauges, vars   gauges and variables set by the hit, for example {"bound": 600}: a tornado or bound is already used
+    gauges, vars   gauges and variables set by the hit, for example {"tornado": 600}: the combo's tornado is already used
 
 The normal move is not changed. On the frame before it hits it goes on as `<move>_aa`, but only if the opponent is in a 2D jump.
 By hand: copy the attack file, set `targets = ["airborne"]`, make its shape bigger, and add a command to the normal move that goes there on the frame

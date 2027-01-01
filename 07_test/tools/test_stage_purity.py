@@ -15,7 +15,7 @@ SHARED = "shared Tekken rules, until they become mechanics"
 ALLOWED = {
     "05_generate/tools/rebuild_paul.py": "the only Tekken 8 build script, needed for version 1",
     "05_generate/tools/tekken_back_turned.py": SHARED,
-    "05_generate/tools/tekken_bound.py": SHARED,
+    "05_generate/tools/tekken_tornado.py": SHARED,
     "05_generate/tools/tekken_damage.py": SHARED,
     "05_generate/tools/tekken_defence.py": SHARED,
     "05_generate/tools/tekken_floor.py": SHARED,

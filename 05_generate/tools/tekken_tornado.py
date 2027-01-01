@@ -2,11 +2,11 @@
 
 tornado   Tekken 8: the hit spins an airborne opponent head down (dw_AIR_twist); they land on the shoulders, bounce and can be picked
           up with a dash. The game throws them 2 m away; ours goes TRAVEL of that, so that a combo doesn't carry to the ring edge.
-bound     a slam onto the shoulders, legs up, on the spot (aDw_tatakiB, held longer than in the game). Not used by Paul.
+bound     the older games' extender: a slam onto the shoulders, legs up, on the spot (aDw_tatakiB, held longer than in the game). Not used by Paul.
 
 Either way one per combo. This replaces FightMan's nj_bound state under the same name, so routes and gauge rules in gen_fe.py apply
-("bound" in the code means this extender, whichever style is on).
-Hits after the bound pop lower and drift less (AFTER_BOUND in gen_fe.py): that keeps a combo from carrying to the ring edge.
+(gauge and rules are called `tornado`, whichever style is on; nj_bound is the engine's own name).
+Hits after the tornado pop lower and drift less (AFTER_TORNADO in gen_fe.py): that keeps a combo from carrying to the ring edge.
 The clip comes from the user's own export: 02_normalize/tools/export_named.py ... 02_normalize/anim_floor ... dw_AIR_twist aDw_tatakiB.
 """
 import json
@@ -19,7 +19,7 @@ STYLES = {"tornado": ("dw_AIR_twist", [(0, 0), (98, 98)], 78, (40, 78), "Tornado
 STYLE = "tornado"
 TRAVEL = 0.15                                      # share of the way the tornado clip covers (2 m)
 SOURCE = STYLES[STYLE][0]
-NAME = "tk_bound"                                  # clip name; the state stays nj_bound
+NAME = "tk_tornado"                                  # clip name; the state stays nj_bound
 # timing: (frame of the state, frame of the game's clip). The old bound's shoulder stand is held longer than in the game
 # HITTABLE: last frame a normal hit picks the opponent up
 

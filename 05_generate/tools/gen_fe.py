@@ -155,7 +155,7 @@ def state_text(st):
                   "guard_effect.scale = 1", "no_attack_voice = true"]
         # auto = knockbacks, launches and hits in the air splat on a wall, ordinary standing hits don't
         if st.get("combo_rules", True):
-            L += ["wall_impact = auto", "wall_damage = %d" % st.get("wall_wear", 0), "reaction_routes = " + jdump(([dict(AIR_ROUTE, **st["air_route"])] if st.get("air_route") else []) + (SPLAT_FIRST if st.get("reaction") == "nj_bound" else []) + (BREAK_ROUTE if st.get("wall_wear", 0) >= 100 and st.get("reaction") != "knockdown" else []) + (BOUND_ON_WALL + SPLAT_AIR + BOUND_ROUTE if st.get("tornado") else []) + (RESPLAT_ROUTE if st.get("resplat") else []) + WALL_ROUTES + ((TAILSPIN_LOW if st.get("reach_down") else TAILSPIN_ROUTE) if st.get("tailspin") else []) + (STRING_ROUTE + (TRIP_ROUTE if st.get("reaction") == "knockdown" else []) if st.get("string_lift") else []) + AFTER_BOUND + (RELAUNCH_ROUTE if st.get("relaunch") else []) + LATE_ROUTE)]
+            L += ["wall_impact = auto", "wall_damage = %d" % st.get("wall_wear", 0), "reaction_routes = " + jdump(([dict(AIR_ROUTE, **st["air_route"])] if st.get("air_route") else []) + (SPLAT_FIRST if st.get("reaction") == "nj_bound" else []) + (BREAK_ROUTE if st.get("wall_wear", 0) >= 100 and st.get("reaction") != "knockdown" else []) + (TORNADO_ON_WALL + SPLAT_AIR + TORNADO_ROUTE if st.get("tornado") else []) + (RESPLAT_ROUTE if st.get("resplat") else []) + WALL_ROUTES + ((TAILSPIN_LOW if st.get("reach_down") else TAILSPIN_ROUTE) if st.get("tailspin") else []) + (STRING_ROUTE + (TRIP_ROUTE if st.get("reaction") == "knockdown" else []) if st.get("string_lift") else []) + AFTER_TORNADO + (RELAUNCH_ROUTE if st.get("relaunch") else []) + LATE_ROUTE)]
         if st.get("wavu"):
             w = st["wavu"]
             L.append("; Wavu %s: i%s %s %s dmg, block %s, hit %s" % (w["input"], w["startup"].strip("i"), w["level"], w["damage"], w["block"], w["hit"]))
@@ -204,18 +204,18 @@ def state_text(st):
                 L += ["frame = %d" % c.get("frame", 0), "clock = state", "goto = %s" % c["value"]]
         else:
             raise ValueError("unsupported controller type %s in %s" % (typ, st["state"]))
-    if st.get("hits") and st.get("level") != "throw" and st.get("combo_rules", True):      # one bound per combo: see BOUND_ROUTE
+    if st.get("hits") and st.get("level") != "throw" and st.get("combo_rules", True):      # one tornado per combo: see TORNADO_ROUTE
         frames = "frames = %d, %d" % (min(h["active"][0] for h in st["hits"]) - 1, st["frames"] - 1)
-        rules = [("New combo: bound available again", {"landed": True, "test": "combo.hits == 1"}, 0),
-                 # on every move: at contact combo.hits still has the count before this hit, so after an opener that bounds
+        rules = [("New combo: tornado available again", {"landed": True, "test": "combo.hits == 1"}, 0),
+                 # on every move: at contact combo.hits still has the count before this hit, so after a tornado opener
                  # (d+1+2) the second hit would clear the gauge
-                 ("Bound used", {"landed": True, "opponent": {"from": BOUND_STATES}}, BOUND_FRAMES)]
+                 ("Tornado used", {"landed": True, "opponent": {"from": TORNADO_STATES}}, TORNADO_FRAMES)]
         if st.get("tailspin"):                     # an event runs once per move, so this counts moves
             rules.append(("Tailspin used", {"landed": True, "opponent": {"from": TAILSPIN_STATES}}, None))
         for label, when, value in rules:
             n_ev += 1
             L += ["", "[Event %d]" % n_ev, "; " + label, frames, "clock = state", "phase = after_contact", "when = " + jdump(when),
-                  "gauge_add.tailspin = 1" if value is None else "gauge_set.bound = %d" % value]
+                  "gauge_add.tailspin = 1" if value is None else "gauge_set.tornado = %d" % value]
             if value == 0:
                 L += ["gauge_set.tailspin = 0", "gauge_set.splat = 0", "gauge_set.resplat = 0"]
         if st.get("resplat"):
@@ -224,7 +224,7 @@ def state_text(st):
                   "when = " + jdump({"landed": True, "test": "combo.hits > 1", "opponent": {"from": ["borrowed:0::fm_air_hit", "borrowed:1::fm_air_hit", "fm_air_hit"]}, "gauge": {"splat": {"min": 1}}}), "gauge_set.resplat = 1"]
         n_ev += 1
         L += ["", "[Event %d]" % n_ev, "; Wall splat used", "frame = 0", "clock = state", "when = " + jdump({"opponent": {"from": WALL_STATES}}),
-              "gauge_set.splat = %d" % BOUND_FRAMES]
+              "gauge_set.splat = %d" % TORNADO_FRAMES]
     if st.get("perfect") and st.get("hits"):       # twinkle on contact (once per event)
         for how in ("landed", "guarded"):
             n_ev += 1
@@ -285,24 +285,24 @@ def perfect_effect(folder):
     json.dump(d, open(p, "w"), indent=2)
 
 
-# Tornado moves (Tekken 8) spin an airborne opponent up for one more string, once per combo. "bound" in the code is that tornado:
-# the attacker's "bound" gauge is set when the opponent really enters the bound (a tornado move that hits a standing
+# Tornado moves (Tekken 8) spin an airborne opponent up for one more string, once per combo. FightMan's own state for it is called nj_bound:
+# the attacker's "tornado" gauge is set when the opponent really enters it (a tornado move that hits a standing
 # opponent leaves it alone) and cleared by the first hit of the next combo. It also runs down, as a safety net only.
-BOUND_FRAMES = 600
-BOUND_STATES = ["borrowed:0::nj_bound", "borrowed:1::nj_bound", "nj_bound"]     # the opponent plays the attacker's copy
-BOUND_ROUTE = [{"slot": "bound", "posture": "air", "guarded": False, "reaction": "nj_bound", "override_air": True, "vertical": 0, "horizontal": 0,
-                "when": {"gauge": {"bound": {"max": 0}}}}]
-# Every air hit after the bound: a lower pop and less drift than a normal juggle hit (4.9 m/s up at most, 2.5 m/s away)
+TORNADO_FRAMES = 600
+TORNADO_STATES = ["borrowed:0::nj_bound", "borrowed:1::nj_bound", "nj_bound"]     # the opponent plays the attacker's copy
+TORNADO_ROUTE = [{"slot": "tornado", "posture": "air", "guarded": False, "reaction": "nj_bound", "override_air": True, "vertical": 0, "horizontal": 0,
+                "when": {"gauge": {"tornado": {"max": 0}}}}]
+# Every air hit after the tornado: a lower pop and less drift than a normal juggle hit (4.9 m/s up at most, 2.5 m/s away)
 # A body in free flight loses its speed when it breaks a wall and drops in front of the gap; the knockdown flies on through it.
 # So moves that break a wall in one hit use it on a standing opponent within 0.65 m of a wall (the engine's `near_wall`).
 BREAK_ROUTE = [{"slot": "wall_break", "posture": "stand", "guarded": False, "reaction": "knockdown", "near_wall": True}]
-# A bounding move next to a wall: the wall splat goes first and the combo keeps its bound (user, 2026-12-27). Standing: thrown at the wall.
-# In the air only while the combo has no splat yet; afterwards the move bounds as usual.
+# A tornado move next to a wall: the wall splat goes first and the combo keeps its tornado (user, 2026-12-27). Standing: thrown at the wall.
+# In the air only while the combo has no splat yet; afterwards it is a tornado as usual.
 SPLAT_FIRST = [{"slot": "splat_first", "posture": "stand", "guarded": False, "reaction": "knockdown", "near_wall": True}]
 SPLAT_AIR = [{"slot": "splat_air", "posture": "air", "guarded": False, "reaction": "air_hit", "override_air": True, "vertical": 2.0, "horizontal": 4.5,
               "near_wall": True, "when": {"gauge": {"splat": {"max": 0}}}}]
-AFTER_BOUND = [{"slot": "after_bound", "posture": "air", "guarded": False, "reaction": "air_hit", "vertical": 3.0, "horizontal": 1.2,
-                "when": {"gauge": {"bound": {"min": 1}}}}]
+AFTER_TORNADO = [{"slot": "after_tornado", "posture": "air", "guarded": False, "reaction": "air_hit", "vertical": 3.0, "horizontal": 1.2,
+                "when": {"gauge": {"tornado": {"min": 1}}}}]
 # Moves that launch an airborne opponent again (`relaunch` in the mechanics file: Tekken gives them the reaction aDw_UP_30R in the air).
 # Up to 2 m, about 60 frames until the floor, made for Paul's real recovery (d/f+4 right after qcf+1); two per combo, then they are normal air hits
 RELAUNCH_LIMIT = 2
@@ -319,7 +319,7 @@ TRIP = "tk_trip"
 TRIP_ROUTE = [{"slot": "trip_" + x, "posture": x, "guarded": False, "reaction": TRIP} for x in ("stand", "crouch")]
 # From the third air hit on, a hit adds no drift of its own: the longer launches would carry to the ring edge otherwise
 LATE_ROUTE = [{"slot": "late", "posture": "air", "guarded": False, "reaction": "air_hit", "juggles": [2, None], "horizontal": 0}]
-# Strong Aerial Tailspin (tekken_tailspin.py): spins an airborne opponent up, separate from the bound. The attacker's "tailspin"
+# Strong Aerial Tailspin (tekken_tailspin.py): spins an airborne opponent up, separate from the tornado. The attacker's "tailspin"
 # gauge counts them; past the limit the hit pushes far away instead. 5.9 m/s is close to the engine's cap (0.1 m per frame)
 TAILSPIN_LIMIT = 2
 TAILSPIN_STATES = ["borrowed:0::tk_tailspin", "borrowed:1::tk_tailspin", "tk_tailspin"]
@@ -327,12 +327,12 @@ TAILSPIN_ROUTE = [{"slot": "tailspin", "posture": "air", "guarded": False, "reac
                    "when": {"gauge": {"tailspin": {"max": TAILSPIN_LIMIT - 1}}}},
                   {"slot": "tailspin_out", "posture": "air", "guarded": False, "reaction": "air_hit", "vertical": 2.5, "horizontal": 5.9,
                    "when": {"gauge": {"tailspin": {"min": TAILSPIN_LIMIT}}}}]
-# Deep Dive 1's version for a bounded opponent: late in the bound the body is so low that it no longer counts as "air", still a tailspin
+# Deep Dive 1's version for an opponent in the tornado: late in it the body is so low that it no longer counts as "air", still a tailspin
 TAILSPIN_LOW = [{k: v for k, v in r.items() if k != "posture"} for r in TAILSPIN_ROUTE]
 # Hits on an opponent already splatted on a wall (states in tekken_wall.py): two more stay on the wall, the third drops them.
-# On a splatted body the bound comes first: a tornado move still bounds it, if the combo has one left.
+# On a splatted body the tornado comes first: it still happens, if the combo has one left.
 WALL_STATES = [p + s for s in ("tk_wall_splat", "tk_wall_hit", "tk_wall_hit2", "tk_wall_drop") for p in ("borrowed:0::", "borrowed:1::", "")]
-BOUND_ON_WALL = [dict(BOUND_ROUTE[0], slot="bound_wall", when=dict(BOUND_ROUTE[0].get("when", {}), opponent={"from": WALL_STATES}))]
+TORNADO_ON_WALL = [dict(TORNADO_ROUTE[0], slot="tornado_wall", when=dict(TORNADO_ROUTE[0].get("when", {}), opponent={"from": WALL_STATES}))]
 
 
 # A second splat in one combo (Fisharu Fairness System, `wall_splats`): the moves under `resplat` in the mechanics file throw an opponent who
@@ -397,7 +397,7 @@ FLOOR_REACH = 1.1         # metres a move that hits grounded reaches below the f
 
 def floor_reach(st, hit):
     """Upright cylinder under the striking hand or foot, for moves that also hit an opponent on the floor, and for
-    bound_version() moves."""
+    tornado_version() moves."""
     s = hit["segments"][-1]
     up = st.get("reach_up")                       # metres above the hand, for a move that catches juggled opponents (their clip floats up to 2.4 m high)
     if up:
@@ -989,7 +989,7 @@ def merge_mechanics(spec, mech):
         tekken_launch.assign(by_state.values())
     for name in mech.get("tailspin", []):          # last: the second version copies everything set above
         by_state[name]["tailspin"] = True
-        bound_version(spec, by_state[name])
+        tornado_version(spec, by_state[name])
     return spec
 
 
@@ -1021,14 +1021,14 @@ def heat_version(spec, st, c):
                           if cmd["target"] == st["state"] else []) + [cmd]]
 
 
-def bound_version(spec, st):
-    """A second version of a high move that also reaches down, chosen only while the opponent is in the bound: Deep Dive 1 passed
+def tornado_version(spec, st):
+    """A second version of a high move that also reaches down, chosen only while the opponent is in the tornado: Deep Dive 1 passed
     over that low body. The normal version stays a plain high. (The engine's `collider_patch` can only change boxes.)"""
-    new = dict(st, state=st["state"] + "_b", label=st["label"] + " (on a bounded opponent)", reach_down=True)
+    new = dict(st, state=st["state"] + "_b", label=st["label"] + " (on an opponent in the tornado)", reach_down=True)
     spec["states"][new["state"]] = new
     for s in spec["states"].values():
         s["commands"] = [x for c in s["commands"] for x in
-                         ([dict(c, target=new["state"], when=dict(c.get("when", {}), opponent={"from": BOUND_STATES}), hidden=True)]
+                         ([dict(c, target=new["state"], when=dict(c.get("when", {}), opponent={"from": TORNADO_STATES}), hidden=True)]
                           if c["target"] == st["state"] else []) + [c]]
 
 

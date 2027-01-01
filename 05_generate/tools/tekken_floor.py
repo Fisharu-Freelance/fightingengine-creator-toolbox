@@ -365,7 +365,7 @@ def add_wakeups(folder, frames, library=None):
     """frames: {clip: length}. library: motion library holding the clips, None = the fighter's own. Returns {state: label}."""
     labels, hits = {}, []
     for name in list(FLOOR) + list(ROLLS):
-        text, h = floor_state(name, frames, combo_rules=library is None)      # the dummy has no bound gauge or wall states
+        text, h = floor_state(name, frames, combo_rules=library is None)      # the dummy has no tornado gauge or wall states
         put_state(folder, "attacks" if h else "states", name, text)
         put_clip(folder, name, ("motion_library = %s\n" % library if library else "") +
                  'clip = "%s"\nblend_frames = 4' % (FLOOR.get(name) or ROLLS.get(name))[1])

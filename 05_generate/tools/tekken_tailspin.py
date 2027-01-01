@@ -1,6 +1,6 @@
 """Strong Aerial Tailspin: a hit spins an airborne opponent up again, for a follow-up that would not reach otherwise.
 
-Tekken 8's second combo extender next to Tornado (our bound, tekken_bound.py), with its own count: two per combo, the third hit
+Tekken 8's second combo extender next to Tornado (tekken_tornado.py), with its own count: two per combo, the third hit
 pushes the opponent far away and ends the juggle. Which moves have it: `tailspin` in the mechanics file. Routes and the count
 are in gen_fe.py (TAILSPIN_ROUTE). On a standing opponent these moves keep their normal hit.
 The game's data names the reaction: hit condition 723 (airborne) with value 20 gives aDw_drill_L.
@@ -9,7 +9,7 @@ The clip comes from the user's own export: 02_normalize/tools/export_named.py ..
 import math
 
 import gen_fe as G
-import tekken_bound as B
+import tekken_tornado as B
 import tekken_floor as F
 
 SOURCE = "aDw_drill_L"
