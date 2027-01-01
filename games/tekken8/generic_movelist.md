@@ -14,7 +14,7 @@ A generic move normally has the same properties across fighters who have it, apa
 | Held full crouch | `hFC.1`, `hFC.2`: crouching punches; `hFC.3`, `hFC.4`: crouching kicks. |
 | Rising | `ws4`: rising kick. |
 | Techable knockdown | `(Techable recovery).F`: quick forward recovery. |
-| Lying face up, feet toward | `FUFT.3`, `FUFT.4`: wake-up kicks; `FUFT.3+4`: spring kick; `FUFT.d+3`: toe kick; `FUFT.f,1+2`: cross chop. |
+| Lying face up, feet toward | `FUFT.3`, `FUFT.4`: wake-up kicks; `FUFT.3+4`: spring kick; `FUFT.d+3`, also `FUFT.d+4`: toe kick; `FUFT.f,1+2`: cross chop. |
 | Other grounded orientations | `FUFA.3`, `FUFA.4`, `FDFT.3`, `FDFT.4`, `FDFA.3`, `FDFA.4`: wake-up kicks by orientation. |
 | Back turned | `BT.1`, `BT.3`, `BT.d+1`, `BT.d+3`, `BT.uf+1`, `BT.uf+2`, `BT.u+3`: standing, crouching and jumping attacks from back turn. |
 | Other system actions | `R.df+1+2`: Rage Art; `1+2+3+4`: Ki Charge; `(back to wall).b,b,UB`: four character-dependent wall jumps (punch, sidekick, backflip and divekick). |
