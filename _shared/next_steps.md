@@ -6,7 +6,7 @@ This document is the short public roadmap. Detailed task state belongs in [`TICK
 
 Version 1 is one fighter, Paul from Tekken 8: someone with their own copy of the game can clone this repository, follow one documented command sequence and get him working in FightingEngine, confirmed by the test pipeline.
 
-1. Finish one clean path for Tekken 8: the adapter behind `01_extract/CONTRACT.md`, its readers in `games/tekken8/`, and stage outputs in a separate workspace folder.
+1. Finish one clean path for Tekken 8: the adapter behind `01_extract/CONTRACT.md` and its readers in `games/tekken8/adapter/` are in place; what is left is running every step from a fresh clone. A separate workspace folder for stage outputs comes after version 1.
 2. Audit the Tekken 8 rules (CT-018): game data first, then the Wavu Wiki, then Applay's Tekken 8 Library for combos and setups. Keep the rules for every character apart from Paul's own. Record the gaps before changing any mechanic.
 3. Make Paul buildable without private files, then build him twice from a fresh clone with the same result.
 4. Continue the manual QA4 acceptance boundary: clean Windows setup, new-game onboarding from a fresh legally owned source set, editor evidence, clean rebuild, and provenance.
