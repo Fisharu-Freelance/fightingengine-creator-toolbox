@@ -99,6 +99,26 @@ Inputs (d, df, f + punch and so on) are free to use; this is about the animation
 | Mixamo | no | using them inside a game is allowed; passing on the files is refused according to Adobe's forum |
 | Terry, Tekken, DIO or other games | no | no |
 
+Candidate clips in the free Standard GLBs. Names are from this [third-party inventory](https://github.com/Sunghwan0112/spritecast/blob/main/skills/spritecast/motions/README.md); Quaternius's pack pages describe both libraries as CC0. No clip files were downloaded or added.
+
+| Clip | Library | License | Use |
+|---|---|---|---|
+| Idle_Loop | Universal Animation Library 1 | CC0 1.0 | Main neutral idle reference |
+| Walk_Loop | Universal Animation Library 1 | CC0 1.0 | Main walk reference |
+| Walk_Formal_Loop | Universal Animation Library 1 | CC0 1.0 | Alternate upright walk reference |
+| Jog_Fwd_Loop | Universal Animation Library 1 | CC0 1.0 | Jog/run reference |
+| Sprint_Loop | Universal Animation Library 1 | CC0 1.0 | Fast run reference |
+| Jump_Start | Universal Animation Library 1 | CC0 1.0 | Jump takeoff |
+| Jump_Loop | Universal Animation Library 1 | CC0 1.0 | Airborne loop |
+| Jump_Land | Universal Animation Library 1 | CC0 1.0 | Landing |
+| Roll | Universal Animation Library 1 | CC0 1.0 | Evasive roll reference |
+| Idle_FoldArms_Loop | Universal Animation Library 2 | CC0 1.0 | Optional folded-arm idle pose; not neutral |
+| NinjaJump_Start | Universal Animation Library 2 | CC0 1.0 | Optional stylized/parkour jump takeoff, not the basic hop |
+| NinjaJump_Idle_Loop | Universal Animation Library 2 | CC0 1.0 | Optional stylized airborne loop, not the basic hop |
+| NinjaJump_Land | Universal Animation Library 2 | CC0 1.0 | Optional stylized/parkour landing |
+
+The listed free UAL2 clips have no plain walk, run, or roll: `Walk_Carry_Loop` is prop-specific and `Zombie_Walk_Fwd_Loop` is stylized, so neither is selected. The converter reads a local GLB and emits source-armature-local tracks; it does not retarget them to Jessica's future rig. The clips are pose references until a retarget or pose pass is done.
+
 **An own attack:** 3 to 6 key poses (wind-up, strike, hold, back), held as long as the move table says, short blends between them: Donald's way, which suits 2D gameplay. The strike pose comes first and is judged by its silhouette from the side.
 **Decided (user, 29 December 2026):** Claude poses the attacks; no filming.
 **Trial first:** light punch, heavy kick and Uppercurrent. The user looks at these three before the others are made.
