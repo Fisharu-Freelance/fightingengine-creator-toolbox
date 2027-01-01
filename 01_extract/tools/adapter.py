@@ -102,7 +102,7 @@ class DeclarativeAdapter(Adapter):
         if proc.returncode:
             return _result("error", manual="Run the manifest builder on the exported folder.",
                            problems=[proc.stderr.strip() or proc.stdout.strip()])
-        outputs = [folder / "manifest.json", folder / "missing.md"]
+        outputs = [str(folder / "manifest.json"), str(folder / "missing.md")]
         return _result("ok", data={"summary": proc.stdout.strip()}, outputs=outputs)
 
 
