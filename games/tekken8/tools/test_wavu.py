@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from urllib.parse import parse_qs, urlsplit
 
-READER = Path(__file__).resolve().parents[2] / "games/tekken8/tools/wavu.py"
+READER = Path(__file__).resolve().with_name("wavu.py")
 
 
 class WavuReaderTests(unittest.TestCase):

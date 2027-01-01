@@ -38,7 +38,7 @@ jobs:
 
       - name: Discover and run unit tests
         run: |
-          for folder in 07_test/tools 01_extract 07_test/unit _shared/prototyper characters/jessica; do
+          for folder in 07_test/tools 01_extract 07_test/unit _shared/prototyper characters/jessica games/tekken8/tools; do
             python3 -m unittest discover -v -s "$folder" -p 'test_*.py'
           done
           python3 -m unittest discover -v -s import_tool -t . -p 'test_*.py'
@@ -49,6 +49,6 @@ jobs:
 
       - name: State coverage boundary
         run: |
-          echo "This job discovers tests in all six public test folders. Tests with missing prerequisites report skips."
+          echo "This job discovers tests in all seven public test folders. Tests with missing prerequisites report skips."
           echo "The Paul/Dummy smoke manifest needs local stage data that is intentionally not in the public repository."
           echo "It does not replace smoke execution with the local engine files, Blender, FightingEngine editor, GPU, or manual QA testing."
