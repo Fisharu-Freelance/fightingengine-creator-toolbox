@@ -36,7 +36,6 @@ __pycache__/
 *.pyc
 *_pre_routes.py
 # extracted files of other games
-*.glb
 *.dat
 *.mot
 *.seq
