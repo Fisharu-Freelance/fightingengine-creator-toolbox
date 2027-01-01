@@ -24,7 +24,7 @@ Simple project tracker. Keep one row per task.
 | CT-017 | Parallel Virtua Fighter 4 character lanes | BLOCKED | Wolf, Aoi and Lei-Fei packages are prepared (DONE-023 through DONE-025). Shared extraction, mechanics and editor validation remain blocked |
 | CT-018 | Audit Tekken 8 system mechanics for character imports | IN PROGRESS | Inventory Wavu's Mechanics-linked rules and relevant subpages; read pages through the wiki's API into a local folder that is not committed; reconcile each rule with Tekken data, system documentation, implementation, and regression evidence; document gaps and verification class before making fixes. |
 
-CT-018 W1 progress (static evidence, pending review): the API reader ([#38](https://github.com/Fisharu-Freelance/fightingengine-creator-toolbox/pull/38)), the [direct source inventory](https://github.com/Fisharu-Freelance/fightingengine-creator-toolbox/pull/40), and the [generic input and Cargo comparison](https://github.com/Fisharu-Freelance/fightingengine-creator-toolbox/pull/41) are in separate pull requests. The private roster's `w1/paul-audit` branch holds provisional comparison and test ideas. The dependency inventory, game-only rules rewrite, retail Paul move attribution, and legacy source-copy handling are still open.
+CT-018 progress (static evidence): done are the wiki reader (`games/tekken8/tools/wavu.py`), the list of source pages and the generic move inputs, both in `games/tekken8/`. Still open: the rules of each page, one file per page under `games/tekken8/rules/`; which generic moves Paul uses, read from game data; and the fixes that follow.
 
 ## Characters
 
