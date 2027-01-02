@@ -1,6 +1,6 @@
 # Contributing to FightingEngine Creator Toolbox
 
-This repository is public so people can test the Creator Toolbox, report gaps, improve Game Blueprints, and contribute safe changes. The roster is a functional test suite and plug-and-play reference set; the main product is the workflow and tools. Read [`WORKFLOW.md`](WORKFLOW.md) for the `testers` → `main` promotion path.
+This repository is public so people can test the Creator Toolbox, report gaps, improve Game Blueprints, and contribute safe changes. The roster is a functional test suite and plug-and-play reference set; the main product is the workflow and tools. Read [`WORKFLOW.md`](WORKFLOW.md) for the `dev` → `testers` → `main` promotion path. Contributors open pull requests into `testers`.
 
 ## Choose the right contribution
 

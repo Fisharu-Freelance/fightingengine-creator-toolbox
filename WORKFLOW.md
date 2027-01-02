@@ -1,23 +1,31 @@
 # Development and release workflow
 
-This repository has two long-lived branches.
+This repository has three long-lived branches, promoted in one direction: `dev` → `testers` → `main`.
 
 ## Branches
 
 | Branch | Purpose | Rule |
 |---|---|---|
-| `testers` | Pull requests from public testers and contributors | Changes arrive by pull request. The automated checks must pass. No approval is required. |
-| `main` | Public, releasable state | Changes arrive by pull request. The owner's approval and the automated checks are required. No force-push, no deletion. |
+| `dev` | Owner's integration branch. Owner work lands here first. | Changes arrive by merge from a focused branch, with `--no-ff`. Not a public target. |
+| `testers` | Pull requests from public testers and contributors; the owner's promotion from `dev` | Changes arrive by pull request. The automated checks must pass. No approval is required. |
+| `main` | Public, releasable state | Changes arrive by pull request from `testers` only. The owner's approval and the automated checks are required. No force-push, no deletion. |
 
-Short-lived branches are deleted after their pull request is merged.
+Short-lived branches are deleted after their pull request is merged or their merge is complete.
 
-## Standard path
+## Standard path (contributors)
 
 1. Fork the repository. Organization membership is not needed.
 2. Create a branch from `testers` for one focused change.
 3. Run the relevant local checks and open a pull request into `testers`.
 4. When the checks pass, the pull request is merged into `testers`.
 5. The owner opens a pull request from `testers` into `main`, records the evidence class of each result, and approves it.
+
+## Owner path
+
+1. Create a short-lived branch from `dev` for one focused change.
+2. Run the checks, then merge into `dev` with `--no-ff`.
+3. When `dev` holds a tested set of changes, promote it to `testers` by pull request (or `--no-ff` merge when the checks are run locally).
+4. Promote `testers` to `main` only with the owner's approval, as in step 5 above.
 
 Manual, editor, clean-machine and legal checks must be performed by a person where the QA matrix requires them.
 
