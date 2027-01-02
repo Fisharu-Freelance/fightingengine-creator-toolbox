@@ -65,7 +65,7 @@ def areas():
         for tests, *_ in all_suites:
             for name in tests:
                 w = name.split()
-                key = " ".join(w[:2]) if len(w) > 2 and w[1] in ("floor", "tech", "wall", "break", "carry", "grounded", "bound", "tailspin", "combo", "guard", "parry", "heat", "buffer", "special") \
+                key = " ".join(w[:2]) if len(w) > 2 and w[1] in ("floor", "tech", "wall", "break", "carry", "grounded", "tornado", "tailspin", "combo", "guard", "parry", "heat", "buffer", "special") \
                     else ("dummy" if w[0] == "dummy" else "paul (single moves)")
                 out[key] = out.get(key, 0) + 1
         starts = {k: min(4, n) for k, n in out.items()}
