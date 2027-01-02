@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character Select Studio · FightingEngine</title>
+<style>
+/* Design Bible V1 · Chaotix 32X palette, adapted for the Studio editor. */
+:root {
+  color-scheme:dark;
+  --pitch:#0b051d; --void:#160b2e; --lavender:#f7f2ff;
+  --magenta:#ff1e6e; --cyan:#00e5ff; --gold:#ffd600;
+  --ink:var(--lavender); --muted:#c8b9df;
+  --base:var(--pitch); --paper:var(--void); --line:#8067a6; --accent:var(--cyan);
+  --canvas:var(--pitch); --tile:#241442; --grid-line:#00e5ff28;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--base); color:var(--ink); font:1rem/1.5 'Segoe UI',sans-serif; }
+header, main, footer { max-width:77rem; margin:auto; padding:1.25rem clamp(1rem,4vw,3.5rem); }
+header { display:flex; align-items:end; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--magenta); }
+h1,h2,p { margin:0; }
+h1 { font:normal clamp(1.8rem,4vw,3rem)/1.1 Georgia,serif; }
+small,.muted { color:var(--muted); }
+.kicker, legend { font: .75rem/1.4 Consolas,monospace; text-transform:uppercase; letter-spacing:.12em; }
+.kicker { color:var(--magenta); margin-bottom:.35rem; }
+main { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:clamp(1rem,3vw,2rem); }
+.stage { background:var(--paper); border:1px solid var(--line); padding:clamp(.75rem,2vw,1.5rem); align-self:start; }
+.stage h2 { font:normal clamp(1.5rem,4vw,2.35rem)/1.15 Georgia,serif; }
+canvas { display:block; width:100%; height:auto; background:repeating-conic-gradient(var(--tile) 0% 25%,var(--paper) 0% 50%) 50% / 20px 20px; }
+figure { margin:1rem 0 0; }
+figcaption { color:var(--muted); font-size:.85rem; margin-top:.35rem; }
+.feature { border:1px solid var(--line); }
+.roster { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.35rem; margin-top:1rem; }
+.roster canvas { outline:2px solid var(--accent); outline-offset:-2px; }
+.roster span { border:1px solid var(--line); background:var(--base); }
+fieldset { display:grid; gap:.55rem; min-width:0; margin:0 0 1rem; border:1px solid var(--line); background:var(--paper); padding:.8rem; }
+legend { color:var(--accent); padding:0 .35rem; }
+input,button { font:inherit; }
+input[type=file], input[type=range] { width:100%; accent-color:var(--accent); }
+input[type=file]::file-selector-button { cursor:pointer; }
+.crop { display:grid; grid-template-columns:4.7rem 1fr; align-items:center; }
+.actions { display:flex; flex-wrap:wrap; gap:.4rem; }
+button,.download { border:1px solid var(--line); background:var(--paper); color:var(--ink); padding:.4rem .6rem; min-height:44px; font-size:.85rem; }
+.download { display:inline-flex; align-items:center; text-decoration:none; }
+.download[href] { border-color:var(--accent); color:var(--accent); }
+button:not(:disabled),.download[href] { cursor:pointer; }
+button:disabled,.download[aria-disabled=true] { opacity:.5; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.status { min-height:1.5em; overflow-wrap:anywhere; }
+footer { border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
+@media (max-width: 720px) { header { align-items:start; flex-direction:column; } main { grid-template-columns:1fr; } }
+[hidden] { display:none !important; }
+nav { display:flex; gap:.35rem; flex-wrap:wrap; }
+nav [aria-pressed=true] { border-color:var(--accent); color:var(--accent); }
+#add-icon { border-color:var(--magenta); background:var(--magenta); color:var(--pitch); font-weight:700; }
+#add-icon:hover { background:var(--lavender); }
+#layout { grid-template-columns:minmax(0,1fr) minmax(15rem, .36fr); align-items:start; }
+.tools { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-bottom:.75rem; }
+select,input[type=number],input[type=text] { background:var(--base); color:var(--ink); border:1px solid var(--line); padding:.35rem; min-width:0; }
+select { font:inherit; }
+#select-preview { position:relative; aspect-ratio:16/9; overflow:hidden; background:var(--canvas); container-type:inline-size; }
+#select-preview.show-grid { background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px); background-size:1.25% 2.22222%; }
+.piece { position:absolute; display:flex; align-items:center; justify-content:center; padding:0; min-height:0; overflow:hidden; touch-action:none; user-select:none; background:var(--tile); border-color:var(--line); font:600 2.1cqw/1 'Segoe UI',sans-serif; cursor:move !important; }
+.piece[aria-pressed=true] { outline:2px solid var(--accent); outline-offset:-2px; }
+.piece img,.piece video { width:100%; height:100%; object-fit:contain; pointer-events:none; }
+.piece[data-kind=text],.piece[data-kind=stage-name] { background:var(--paper); }
+.piece[data-kind=timer] { font:700 5cqw/1 Consolas,monospace; color:var(--gold); }
+.piece[data-kind=timer] img { width:40%; }
+.piece[data-kind=cursor] { color:var(--gold); background:transparent; border:2px solid var(--gold); }
+.piece.has-art { background:transparent; border:none; }
+.piece.is-locked { pointer-events:none; }
+#select-preview.clean .piece { outline:none; }
+.slots { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); width:100%; height:100%; gap: .47cqw; }
+.slots span { min-width:0; border:1px solid var(--line); background:var(--canvas); }
+.numbers { display:grid; grid-template-columns:1fr 1fr; gap:.35rem; }
+.numbers label, #item-inspector label:not(.inline) { display:grid; gap:.2rem; min-width:0; }
+.digits label { grid-template-columns:1rem minmax(0,1fr); align-items:center; }
+.digits input { font-size:.75rem; }
+@media (max-width: 760px) { #layout { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div><p class="kicker">FightingEngine Creator Toolbox</p><h1>Character Select Studio</h1></div>
+  <nav aria-label="Studio views">
+    <button id="character-tab" type="button" aria-pressed="true">Character Select</button>
+    <button id="stage-tab" type="button" aria-pressed="false">Stage Select</button>
+    <button id="portraits-tab" type="button" aria-pressed="false">Portraits</button>
+    <a class="download" href="#screenpack-export">Export screenpack</a>
+  </nav>
+</header>
+<main id="layout">
+  <section class="stage" aria-labelledby="layout-title">
+    <p class="kicker">Layout editor · 1280 × 720</p>
+    <h2 id="layout-title">Character Select</h2>
+    <div class="tools">
+      <label>Element <select id="add-kind"></select></label>
+      <button id="add-icon" type="button">+ Add icon</button>
+      <label><input id="show-grid" type="checkbox" checked> Grid</label>
+      <label><input id="snap-grid" type="checkbox" checked> Snap 16 px</label>
+      <label><input id="clean-preview" type="checkbox"> Clean preview</label>
+    </div>
+    <div id="select-preview" class="show-grid" aria-label="Select screen preview"></div>
+    <p class="muted">Drag elements to arrange them. Use arrow keys to nudge or enter exact coordinates in Properties.</p>
+  </section>
+  <section aria-label="Layout properties">
+    <fieldset>
+      <legend>Layers</legend>
+      <label>Element <select id="layer-list"></select></label>
+      <div class="actions">
+        <button id="layer-up" type="button">Move up</button><button id="layer-down" type="button">Move down</button>
+        <button id="layer-back" type="button">Send to back</button><button id="layer-front" type="button">Bring to front</button>
+      </div>
+      <div class="actions">
+        <label><input id="layer-visible" type="checkbox"> Visible</label>
+        <label><input id="layer-locked" type="checkbox"> Lock placement</label>
+      </div>
+    </fieldset>
+    <fieldset id="item-inspector" disabled>
+      <legend id="item-title">Properties</legend>
+      <small id="item-support"></small>
+      <div class="numbers">
+        <label>X <input id="item-x" type="number" step="1"></label>
+        <label>Y <input id="item-y" type="number" step="1"></label>
+        <label>Width <input id="item-w" type="number" min="16" step="1"></label>
+        <label>Height <input id="item-h" type="number" min="16" step="1"></label>
+      </div>
+      <label id="label-control" hidden>Preview text <input id="item-label" type="text" maxlength="120"></label>
+      <label id="side-control" hidden>Player <select id="item-side"><option value="0">Player 1</option><option value="1">Player 2</option></select></label>
+      <label id="art-control" hidden>Upload image <input id="item-art" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+      <div id="timer-controls" hidden>
+        <label>Seconds <input id="timer-seconds" type="number" min="1" max="99"></label>
+        <label>Font <select id="timer-font"><option value="mono">Monospace</option><option value="sans">Sans serif</option><option value="serif">Serif</option><option value="custom" disabled>Uploaded font</option></select></label>
+        <label>Upload a font <input id="timer-upload" type="file" accept=".ttf,.otf,.woff,.woff2"></label>
+        <div class="numbers"><label>Size (%) <input id="timer-size" type="number" min="25" max="180"></label><label>Color <input id="timer-color" type="color"></label></div>
+        <details><summary>Digit images (0–9)</summary><div class="digits" id="digit-inputs"></div><button id="clear-digits" type="button">Clear digit images</button></details>
+        <button id="timer-play" type="button">Play countdown</button>
+      </div>
+      <div id="fighter-controls" hidden>
+        <p class="muted">Assign a still or short MP4/WebM clip for each event.</p>
+        <label>On highlight <input id="fighter-highlight" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"></label>
+        <label>On confirm <input id="fighter-confirm" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"></label>
+        <div class="actions"><button id="test-highlight" type="button">Test highlight</button><button id="test-confirm" type="button">Test confirm</button><button id="clear-actions" type="button">Clear actions</button></div>
+      </div>
+      <small id="item-status" role="status"></small>
+      <button id="remove-icon" type="button">Remove element</button>
+    </fieldset>
+  </section>
+</main>
+<main id="portrait-panel" hidden>
+  <section class="stage" aria-labelledby="stage-title">
+    <p class="kicker">Select screen · framing preview</p>
+    <h2 id="stage-title">Highlighted fighter</h2>
+    <figure><canvas id="feature-canvas" class="feature" width="253" height="144" aria-label="Featured portrait crop"></canvas>
+      <figcaption>Featured portrait · 253 × 144</figcaption></figure>
+    <figure><div class="roster"><canvas id="grid-canvas" width="253" height="253" aria-label="Selected roster tile crop"></canvas><span></span><span></span><span></span><span></span></div>
+      <figcaption>Roster tile · 253 × 253</figcaption></figure>
+  </section>
+  <section aria-label="Portrait editing controls">
+    <fieldset>
+      <legend>01 / Roster tile</legend>
+      <label for="grid-file">Source image (PNG, JPEG, WebP or GIF)</label>
+      <input id="grid-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+      <small id="grid-status" class="status" role="status">Choose an image to get started.</small>
+      <label class="crop">Zoom <input id="grid-zoom" type="range" min="1" max="4" step="0.01" value="1" disabled></label>
+      <label class="crop">Left/right <input id="grid-x" type="range" min="-100" max="100" value="0" disabled></label>
+      <label class="crop">Up/down <input id="grid-y" type="range" min="-100" max="100" value="0" disabled></label>
+      <div class="actions"><button id="grid-reset" type="button" disabled>Reset framing</button>
+        <a id="save-grid" class="download" aria-disabled="true" download="portrait.png">Download portrait.png</a></div>
+    </fieldset>
+    <fieldset>
+      <legend>02 / Featured portrait</legend>
+      <label for="feature-file">Separate source image (optional)</label>
+      <input id="feature-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+      <small id="feature-status" class="status" role="status">Uses the roster image unless you choose another.</small>
+      <label class="crop">Zoom <input id="feature-zoom" type="range" min="1" max="4" step="0.01" value="1" disabled></label>
+      <label class="crop">Left/right <input id="feature-x" type="range" min="-100" max="100" value="0" disabled></label>
+      <label class="crop">Up/down <input id="feature-y" type="range" min="-100" max="100" value="0" disabled></label>
+      <div class="actions"><button id="feature-reset" type="button" disabled>Reset framing</button>
+        <button id="feature-reuse" type="button" disabled>Reuse roster image</button>
+        <a id="save-feature" class="download" aria-disabled="true" download="portrait_large.png">Download portrait_large.png</a></div>
+    </fieldset>
+  </section>
+</main>
+<footer>
+  <fieldset id="screenpack-export">
+    <legend>Export to FightingEngine 0.1.0</legend>
+    <p>Choose a base screenpack folder (start with <strong>Screenpacks/Default</strong> from FightingEngine). Studio replaces its two select screens in a new ZIP and leaves the original alone.</p>
+    <label>Base screenpack folder <input id="screenpack-base" type="file" webkitdirectory></label>
+    <label>Screenpack name <input id="screenpack-name" type="text" value="My Select Screens" maxlength="80"></label>
+    <div class="actions"><button id="export-screenpack" type="button">Build screenpack ZIP</button><a id="screenpack-download" class="download" hidden>Download screenpack ZIP</a></div>
+    <p id="screenpack-status" class="status" role="status"></p>
+    <p>Extract the ZIP to a new folder. In FightingEngine choose <strong>File → Export Match Pack… → Screenpack → Change…</strong>, then select the extracted <code>screenpack.json</code>.</p>
+  </fieldset>
+  <p>Download before closing: editable layouts and uploads stay in this tab. GIFs animate in Studio; portable artwork and portrait exports are still PNGs.</p>
+</footer>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const reuse = get('feature-reuse');
+const portraits = Object.fromEntries(['grid', 'feature'].map(id => [id, {
+  id, canvas: get(`${id}-canvas`), file: get(`${id}-file`), status: get(`${id}-status`),
+  zoom: get(`${id}-zoom`), x: get(`${id}-x`), y: get(`${id}-y`), reset: get(`${id}-reset`),
+  save: get(`save-${id}`), image: null, revision: 0,
+}]));
+
+function render(portrait) {
+  const { canvas, zoom, x, y, reset, save } = portrait;
+  const image = portrait.image || (portrait.id === 'feature' ? portraits.grid.image : null);
+  const { width, height } = canvas;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, width, height);
+  const scale = image && Math.max(width / image.naturalWidth, height / image.naturalHeight) * Number(zoom.value);
+  const wide = image ? image.naturalWidth * scale : 0;
+  const tall = image ? image.naturalHeight * scale : 0;
+  reset.disabled = zoom.disabled = !image;
+  x.disabled = !image || wide - width < .01;
+  y.disabled = !image || tall - height < .01;
+  save.setAttribute('aria-disabled', String(!image));
+  if (!image) {
+    save.removeAttribute('href');
+    document.dispatchEvent(new Event('portrait-change'));
+    return;
+  }
+  ctx.imageSmoothingQuality = 'high';
+  const left = (width - wide) * (Number(x.value) + 100) / 200;
+  const top = (height - tall) * (Number(y.value) + 100) / 200;
+  ctx.drawImage(image, left, top, wide, tall);
+  save.href = canvas.toDataURL('image/png');
+  document.dispatchEvent(new Event('portrait-change'));
+}
+
+function resetFraming(portrait) {
+  portrait.zoom.value = 1;
+  portrait.x.value = portrait.y.value = 0;
+  render(portrait);
+}
+
+async function openPicture(portrait) {
+  const file = portrait.file.files[0];
+  if (!file) return;
+  portrait.file.value = '';
+  const revision = ++portrait.revision;
+  const url = URL.createObjectURL(file);
+  const picture = new Image();
+  portrait.status.textContent = `Opening ${file.name}…`;
+  if (portrait.id === 'feature') reuse.disabled = false;
+  try {
+    picture.src = url;
+    await picture.decode();
+    if (revision !== portrait.revision) return;
+    portrait.image = picture;
+    portrait.status.textContent = file.name;
+    resetFraming(portrait);
+    if (portrait.id === 'grid' && !portraits.feature.image) resetFraming(portraits.feature);
+  } catch {
+    if (revision === portrait.revision) {
+      portrait.status.textContent = `Could not open ${file.name}. The previous image was kept, if any.`;
+    }
+  } finally {
+    if (portrait.id === 'feature' && revision === portrait.revision) reuse.disabled = !portrait.image;
+    URL.revokeObjectURL(url);
+  }
+}
+
+for (const portrait of Object.values(portraits)) {
+  portrait.file.addEventListener('change', () => openPicture(portrait));
+  for (const slider of [portrait.zoom, portrait.x, portrait.y]) slider.addEventListener('input', () => render(portrait));
+  portrait.reset.addEventListener('click', () => resetFraming(portrait));
+}
+reuse.addEventListener('click', () => {
+  const feature = portraits.feature;
+  feature.revision++;
+  feature.image = null;
+  feature.status.textContent = 'Uses the roster image unless you choose another.';
+  reuse.disabled = true;
+  resetFraming(feature);
+});
+</script>
+<script>
+'use strict';
+{
+const kinds = {
+  grid: ['Roster grid', 'Character Select grid', 429, 168],
+  cursor: ['Player cursor', 'Artwork follows the roster grid in FightingEngine; drag here for preview only.', 81, 81],
+  fighter: ['Highlighted fighter', 'Native portrait slot; actions are Studio-only', 352, 300],
+  image: ['Image / decoration / backdrop', 'Decorative image with no game input binding', 224, 144],
+  text: ['Text / player name', 'Screenpack text element', 224, 48],
+  rect: ['Rectangle', 'Stage Select rectangle element', 224, 144],
+  'stage-name': ['Stage name', 'Stage Select text binding', 288, 56],
+  'stage-preview': ['Stage preview', 'Uses the selected stage’s preview unless you upload fixed artwork.', 672, 372],
+  timer: ['Select timer', 'Studio-only countdown; no verified native binding', 144, 96],
+};
+const timerGold = getComputedStyle(document.documentElement).getPropertyValue('--gold').trim();
+const make = (kind, x = 64, y = 64, label = kinds[kind][0], side = 0) => ({
+  kind, x, y, w:kinds[kind][2], h:kinds[kind][3], label, side, visible:true, locked:false,
+  assets:{}, revisions:{}, seconds:99, count:99, font:'mono', size:100, color:timerGold,
+});
+const screens = {
+  character: [make('fighter', 56, 120, 'P1 · Highlighted fighter'), make('fighter', 872, 120, 'P2 · Highlighted fighter', 1),
+    make('text', 56, 454, '{p1_name}'), make('text', 1000, 454, '{p2_name}'), make('grid', 416, 520), make('cursor', 416, 520, 'P1')],
+  stage: [make('text', 528, 42, 'STAGE SELECT'), make('stage-preview', 304, 122), make('stage-name', 496, 524, 'Training Hall'),
+    make('text', 528, 612, '‹  CHANGE STAGE  ›')],
+};
+const palette = {
+  character:['grid','cursor','fighter','image','text','timer'],
+  stage:['image','text','rect','stage-name','stage-preview','timer'],
+};
+const preview = get('select-preview');
+const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+let screen = 'character', selected = null, drag = null;
+const fontFamilies = { mono:'Consolas, monospace', sans:'Segoe UI, sans-serif', serif:'Georgia, serif' };
+let fontId = 0;
+
+function position(item) {
+  for (const [key, css, dim] of [['x','left',1280],['y','top',720],['w','width',1280],['h','height',720]]) {
+    item.el.style[css] = `${item[key] / dim * 100}%`;
+  }
+}
+function draw(item) {
+  const { el, kind, assets, label } = item;
+  el.classList.toggle('has-art', Boolean(assets.art));
+  el.replaceChildren();
+  el.setAttribute('aria-label', label || kinds[kind][0]);
+  const image = (src, alt = '', parent = el) => {
+    const img = document.createElement('img');
+    img.src = src; img.alt = alt; parent.append(img);
+  };
+  if (kind === 'timer') {
+    el.style.fontFamily = item.font === 'custom' ? item.customFont.family : fontFamilies[item.font];
+    el.style.fontSize = `${5 * item.size / 100}cqw`;
+    el.style.color = item.color;
+    for (const digit of String(item.count).padStart(2, '0')) {
+      if (assets[digit]) image(assets[digit].url, digit);
+      else el.append(digit);
+    }
+  } else if (kind === 'grid') {
+    const slots = document.createElement('span');
+    slots.className = 'slots';
+    for (let i = 0; i < 10; i++) slots.append(document.createElement('span'));
+    const portrait = get('save-grid').getAttribute('href');
+    if (portrait) image(portrait, '', slots.firstChild);
+    el.append(slots);
+  } else if (kind === 'fighter') {
+    const action = assets[item.action];
+    const portrait = get('save-feature').getAttribute('href');
+    if (action?.video) {
+      const video = document.createElement('video');
+      video.muted = true; video.playsInline = true; video.autoplay = true; video.loop = item.action === 'highlight';
+      video.src = action.url; el.append(video);
+    } else if (action || portrait) image(action?.url || portrait, label);
+    else el.textContent = label;
+  } else if (assets.art) image(assets.art.url, label);
+  else el.textContent = kind === 'rect' ? '' : label.replaceAll('{p1_name}', 'PLAYER 1').replaceAll('{p2_name}', 'PLAYER 2');
+}
+function move(item, x, y, snap = false) {
+  const round = n => snap ? Math.round(n / 16) * 16 : Math.round(n);
+  item.x = clamp(round(x), 0, 1280 - item.w);
+  item.y = clamp(round(y), 0, 720 - item.h);
+  position(item);
+  get('item-x').value = item.x;
+  get('item-y').value = item.y;
+}
+function selectItem(item) {
+  selected = item;
+  for (const other of screens[screen]) other.el?.setAttribute('aria-pressed', String(other === item));
+  refreshLayers();
+  get('item-inspector').disabled = !item;
+  get('item-title').textContent = item ? kinds[item.kind][0] : 'Properties';
+  get('item-support').textContent = item ? kinds[item.kind][1] : 'Select an element to edit it.';
+  get('item-status').textContent = item?.status || '';
+  get('timer-controls').hidden = item?.kind !== 'timer';
+  get('fighter-controls').hidden = item?.kind !== 'fighter';
+  get('label-control').hidden = !item || ['timer','grid','rect'].includes(item.kind);
+  get('side-control').hidden = !['fighter','cursor'].includes(item?.kind);
+  get('item-side').value = item?.side ?? 0;
+  get('art-control').hidden = !['image','stage-preview','cursor'].includes(item?.kind);
+  for (const key of ['x','y','w','h','label']) {
+    get(`item-${key}`).value = item?.[key] ?? '';
+    if (key !== 'label') get(`item-${key}`).disabled = Boolean(item?.locked);
+  }
+  for (const id of ['item-art','fighter-highlight','fighter-confirm','timer-upload', ...Array.from({length:10}, (_, i) => `digit-${i}`)]) get(id).value = '';
+  if (item?.kind === 'timer') {
+    get('timer-font').querySelector('[value=custom]').disabled = !item.customFont;
+    for (const key of ['seconds','font','size','color']) get(`timer-${key}`).value = item[key];
+  }
+}
+function refreshLayers() {
+  const layers = screens[screen], index = layers.indexOf(selected);
+  const options = layers.map((item, i) => new Option(
+    `${i + 1}. ${item.label || kinds[item.kind][0]}${item.visible ? '' : ' (hidden)'}${item.locked ? ' (locked)' : ''}`, String(i)));
+  get('layer-list').replaceChildren(new Option('Select an element…', ''), ...options.reverse());
+  get('layer-list').value = index < 0 ? '' : String(index);
+  get('layer-back').disabled = get('layer-down').disabled = index <= 0;
+  get('layer-front').disabled = get('layer-up').disabled = index < 0 || index === layers.length - 1;
+  for (const key of ['locked','visible']) {
+    get(`layer-${key}`).disabled = !selected;
+    get(`layer-${key}`).checked = Boolean(selected?.[key]);
+  }
+}
+get('layer-list').onchange = e => selectItem(screens[screen][e.target.value] || null);
+for (const side of ['back','front','up','down']) get(`layer-${side}`).onclick = () => {
+  if (!selected) return;
+  const layers = screens[screen];
+  const index = layers.indexOf(selected);
+  const target = {back:0, front:layers.length - 1, up:index + 1, down:index - 1}[side];
+  if (target < 0 || target >= layers.length || target === index) return;
+  layers.splice(index, 1);
+  layers.splice(target, 0, selected);
+  preview.insertBefore(selected.el, layers[target + 1]?.el ?? null);
+  refreshLayers();
+};
+function applyLayerState(item) {
+  item.el.hidden = !item.visible;
+  item.el.classList.toggle('is-locked', item.locked);
+  item.el.tabIndex = item.locked ? -1 : 0;
+}
+for (const key of ['locked','visible']) get(`layer-${key}`).onchange = e => {
+  if (!selected) return;
+  selected[key] = e.target.checked;
+  applyLayerState(selected);
+  selectItem(selected);
+};
+function mount(item) {
+  const el = item.el = document.createElement('button');
+  el.type = 'button'; el.className = 'piece'; el.dataset.kind = item.kind;
+  el.addEventListener('click', () => selectItem(item));
+  el.addEventListener('pointerdown', e => {
+    if (item.locked || e.button !== 0 || !e.isPrimary) return;
+    selectItem(item);
+    const { width, height } = preview.getBoundingClientRect();
+    drag = { id:e.pointerId, item, x:item.x, y:item.y, px:e.clientX, py:e.clientY, width, height };
+    if (e.isTrusted) el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener('keydown', e => {
+    const shift = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] }[e.key];
+    if (!shift || item.locked) return;
+    e.preventDefault();
+    selectItem(item);
+    const step = e.shiftKey ? 16 : 1;
+    move(item, item.x + shift[0] * step, item.y + shift[1] * step);
+  });
+  applyLayerState(item); position(item); draw(item); preview.append(el);
+}
+preview.addEventListener('pointermove', e => {
+  if (!drag || drag.id !== e.pointerId) return;
+  const d = drag;
+  move(d.item, d.x + (e.clientX - d.px) / d.width * 1280,
+    d.y + (e.clientY - d.py) / d.height * 720, get('snap-grid').checked);
+});
+for (const type of ['pointerup','pointercancel','lostpointercapture']) preview.addEventListener(type, e => {
+  if (drag?.id === e.pointerId) drag = null;
+});
+function switchView(view) {
+  for (const key of ['character','stage','portraits']) get(`${key}-tab`).setAttribute('aria-pressed', String(key === view));
+  get('portrait-panel').hidden = view !== 'portraits';
+  get('layout').hidden = view === 'portraits';
+  if (view === 'portraits') return;
+  drag = null; screen = view;
+  get('layout-title').textContent = view === 'stage' ? 'Stage Select' : 'Character Select';
+  preview.replaceChildren();
+  for (const item of screens[screen]) mount(item);
+  get('add-kind').replaceChildren(...palette[screen].map(kind => new Option(kinds[kind][0], kind)));
+  selectItem(null);
+}
+for (const key of ['character','stage','portraits']) get(`${key}-tab`).onclick = () => switchView(key);
+function updatePreviewMode() {
+  const clean = get('clean-preview').checked;
+  preview.classList.toggle('clean', clean);
+  preview.classList.toggle('show-grid', !clean && get('show-grid').checked);
+  preview.inert = clean;
+  drag = null;
+}
+get('show-grid').onchange = get('clean-preview').onchange = updatePreviewMode;
+get('add-icon').onclick = () => {
+  const item = make(get('add-kind').value);
+  screens[screen].push(item); mount(item); selectItem(item);
+};
+get('remove-icon').onclick = () => {
+  if (!selected) return;
+  const item = selected;
+  for (const key of Object.keys(item.revisions)) item.revisions[key]++;
+  for (const asset of Object.values(item.assets)) URL.revokeObjectURL(asset.url);
+  if (item.customFont) document.fonts.delete(item.customFont);
+  clearInterval(item.interval);
+  item.el.remove(); screens[screen].splice(screens[screen].indexOf(item), 1); selectItem(null);
+};
+for (const key of ['x','y','w','h']) get(`item-${key}`).onchange = e => {
+  if (!selected || selected.locked) return;
+  const input = e.target;
+  let value = Number.isFinite(input.valueAsNumber) ? Math.round(input.valueAsNumber) : selected[key];
+  if (key === 'w' || key === 'h') selected[key] = clamp(value, 16, key === 'w' ? 1280 : 720);
+  move(selected, key === 'x' ? value : selected.x, key === 'y' ? value : selected.y);
+  input.value = selected[key];
+};
+get('item-label').oninput = e => { selected.label = e.target.value; draw(selected); refreshLayers(); };
+get('item-side').onchange = e => { selected.side = Number(e.target.value); };
+
+function status(item, message) {
+  item.status = message;
+  if (selected === item) get('item-status').textContent = message;
+}
+function clearAsset(item, key) {
+  item.revisions[key] = (item.revisions[key] || 0) + 1;
+  if (item.assets[key]) URL.revokeObjectURL(item.assets[key].url);
+  delete item.assets[key];
+}
+async function loadAsset(key, input, allowVideo = false) {
+  const item = selected, file = input.files[0];
+  if (!file || !item) return;
+  input.value = '';
+  const revision = item.revisions[key] = (item.revisions[key] || 0) + 1;
+  const url = URL.createObjectURL(file);
+  const video = allowVideo && ['video/mp4','video/webm'].includes(file.type);
+  try {
+    if (video) {
+      const probe = document.createElement('video');
+      try {
+        await new Promise((resolve, reject) => {
+          probe.onloadedmetadata = resolve; probe.onerror = reject; probe.preload = 'metadata'; probe.src = url;
+        });
+      } finally { probe.removeAttribute('src'); probe.load(); }
+    } else {
+      if (!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)) throw new Error('Unsupported image');
+      const img = new Image(); img.src = url; await img.decode();
+    }
+    if (item.revisions[key] !== revision) return;
+    clearAsset(item, key); item.assets[key] = {url, video, file};
+    status(item, file.name); draw(item);
+  } catch { if (item.revisions[key] === revision) status(item, `Could not open ${file.name}.`); }
+  finally { if (item.assets[key]?.url !== url) URL.revokeObjectURL(url); }
+}
+get('item-art').onchange = e => loadAsset('art', e.target);
+
+// Stored ZIP entries keep export dependency-free and usable from a local HTML file.
+function zipFiles(files) {
+  const encoder = new TextEncoder();
+  const makeHeader = (size, signature) => {
+    const view = new DataView(new ArrayBuffer(size));
+    view.setUint32(0, signature, true);
+    return view;
+  };
+  const table = Uint32Array.from({length:256}, (_, value) => {
+    for (let i = 0; i < 8; i++) value = (value >>> 1) ^ ((value & 1) ? 0xedb88320 : 0);
+    return value;
+  });
+  const entries = [], directory = [];
+  let offset = 0, directorySize = 0;
+  for (const [path, data] of files) {
+    const name = encoder.encode(path);
+    let crc = 0xffffffff;
+    for (const byte of data) crc = (crc >>> 8) ^ table[(crc ^ byte) & 255];
+    const local = makeHeader(30, 0x04034b50), central = makeHeader(46, 0x02014b50);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true); // UTF-8 filename
+    local.setUint16(12, 33, true); // DOS date: 1980-01-01
+    local.setUint32(14, ~crc, true);
+    local.setUint32(18, data.length, true);
+    local.setUint32(22, data.length, true);
+    local.setUint16(26, name.length, true);
+    central.setUint16(4, 20, true);
+    new Uint8Array(central.buffer).set(new Uint8Array(local.buffer, 4, 26), 6);
+    central.setUint32(42, offset, true);
+    entries.push(local.buffer, name, data);
+    directory.push(central.buffer, name);
+    offset += 30 + name.length + data.length;
+    directorySize += 46 + name.length;
+  }
+  const end = makeHeader(22, 0x06054b50);
+  end.setUint16(8, files.size, true);
+  end.setUint16(10, files.size, true);
+  end.setUint32(12, directorySize, true);
+  end.setUint32(16, offset, true);
+  return new Blob([...entries, ...directory, end.buffer], {type:'application/zip'});
+}
+
+async function readScreenpack(folder) {
+  if (!folder.length) throw new Error('Choose the base screenpack folder first.');
+  const files = new Map(), paths = new Set();
+  let total = 0;
+  if (folder.length > 4096) throw new Error('Choose only the screenpack folder, not the engine or game folder.');
+  for (const file of folder) {
+    const path = file.webkitRelativePath.split('/').slice(1).join('/');
+    const unsafePart = part => !part || /^\.+$/.test(part) || /[<>:"\\|?*\u0000-\u001f]|[ .]$/.test(part) || /^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(part);
+    if (path.length > 240 || path.split('/').some(unsafePart) || paths.has(path.toLowerCase())) {
+      throw new Error(`Unsafe or duplicate screenpack filename: ${path || file.name}.`);
+    }
+    if (!/\.(json|png|jpe?g|webp|gif|bmp|ttf|otf|wav|ogg|mp3|txt|md|ofl|ini|license)$/i.test(path)) {
+      throw new Error(`Unexpected file in the base screenpack: ${path}. Choose a clean screenpack folder.`);
+    }
+    paths.add(path.toLowerCase()); files.set(path, file);
+    total += file.size;
+  }
+  if (total > 128 * 1024 * 1024) throw new Error('Base screenpack must be under 128 MB.');
+  const manifest = files.get('screenpack.json'), settings = files.get('system.json');
+  if (!manifest || !settings) throw new Error('Choose the folder containing screenpack.json and system.json.');
+  const pack = JSON.parse(await manifest.text()), system = JSON.parse(await settings.text());
+  if (pack.format !== 'fightingengine.screenpack' || pack.version !== 1 || pack.extends || system.extends || system.schema !== 1) {
+    throw new Error('Choose a complete FightingEngine version 1 screenpack without inheritance.');
+  }
+  if (String(system.info?.localcoord) !== '1280,720' || !system.screens?.select?.grid || !Array.isArray(system.screens.select.elements) ||
+      (system.screens.stage_select != null && !Array.isArray(system.screens.stage_select.elements))) {
+    throw new Error('This exporter needs a 1280 × 720 base with inline select screens, such as FightingEngine’s Default.');
+  }
+  return {files, pack, system};
+}
+
+async function exportScreenpack(folder, name, layout) {
+  if (!name) throw new Error('Give the screenpack a name.');
+  const {files, pack, system} = await readScreenpack(folder);
+  const notes = new Set();
+  const sourceGrid = system.screens.select.grid;
+  const grids = layout.character.filter(item => item.visible && item.kind === 'grid');
+  if (grids.length !== 1) throw new Error('Show exactly one Roster grid on Character Select before exporting.');
+  const box = grids[0];
+  const grid = {...sourceGrid, x:box.x, y:box.y};
+  for (const [extent, cells, dimension] of [[box.w, grid.columns, 'cell_width'], [box.h, grid.visible_rows ?? grid.rows, 'cell_height']]) {
+    if (!Number.isInteger(cells) || cells < 1 || !Number.isFinite(grid[dimension])) throw new Error('The base roster grid is missing cell geometry.');
+    grid[dimension] = Math.floor((extent - (cells - 1) * (grid.cell_spacing ?? 0)) / cells);
+    if (grid[dimension] < 8) throw new Error('The roster grid is too small. Enlarge it before exporting.');
+  }
+  if (Array.isArray(grid.portrait) && grid.portrait.length === 4) {
+    grid.portrait = grid.portrait.map((value, i) => Math.round(value * (i % 2 ? grid.cell_height / sourceGrid.cell_height : grid.cell_width / sourceGrid.cell_width)));
+  }
+  if (grid.columns !== 5 || (grid.visible_rows ?? grid.rows) !== 2) notes.add('Roster uses the base pack’s row and column counts, which differ from the Studio preview.');
+  const baseRoots = new Set([...files.keys()].map(path => path.split('/')[0].toLowerCase()));
+  let folderId = 1;
+  while (baseRoots.has(`studio-select-${folderId}`)) folderId++;
+  const artFolder = `studio-select-${folderId}`;
+  let imageId = 0;
+  async function storePNG(canvas) {
+    const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!png) throw new Error('Could not convert artwork to PNG.');
+    const path = `${artFolder}/art-${++imageId}.png`;
+    files.set(path, png);
+    return path;
+  }
+  async function addImage(asset, width, height, letterbox = true) {
+    const input = await createImageBitmap(asset.file);
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      const scale = Math.min(width / input.width, height / input.height);
+      const w = letterbox ? input.width * scale : width, h = letterbox ? input.height * scale : height;
+      canvas.getContext('2d').drawImage(input, (width - w) / 2, (height - h) / 2, w, h);
+      if (asset.file.type === 'image/gif') notes.add('GIF artwork exports as a still PNG.');
+      return await storePNG(canvas);
+    } finally { input.close(); }
+  }
+  async function rosterFrames() {
+    if (!grid.cell_image) return null;
+    const file = files.get(grid.cell_image.replaceAll('\\','/').replace(/^\.\//, ''));
+    if (!file) throw new Error(`Missing roster frame asset: ${grid.cell_image}.`);
+    const frame = await createImageBitmap(file);
+    try {
+      // Match select_frames.py's single-sheet workaround for the 0.1.0 draw budget.
+      const canvas = document.createElement('canvas');
+      const {columns, cell_width:w, cell_height:h, cell_spacing:gap = 0} = grid;
+      const rows = grid.visible_rows ?? grid.rows;
+      canvas.width = columns * w + (columns - 1) * gap;
+      canvas.height = rows * h + (rows - 1) * gap;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < columns; col++) ctx.drawImage(frame, col * (w + gap), row * (h + gap), w, h);
+      }
+      const image = await storePNG(canvas);
+      delete grid.cell_image;
+      return {type:'image', image, x:grid.x, y:grid.y, width:canvas.width, height:canvas.height, smooth:false};
+    } finally { frame.close(); }
+  }
+  for (const [view, key] of [['character','select'], ['stage','stage_select']]) {
+    const elements = [];
+    const cursors = new Set();
+    for (const item of layout[view]) {
+      if (!item.visible) continue;
+      const {kind, x, y, w:width, h:height, label, assets, side} = item;
+      const bounds = {x, y, width, height};
+      if (kind === 'grid') {
+        const frames = await rosterFrames();
+        if (frames) elements.push(frames);
+      } else if (kind === 'image' || (kind === 'stage-preview' && assets.art)) {
+        if (assets.art) elements.push({type:'image', ...bounds, image:await addImage(assets.art, width, height), smooth:true});
+        else notes.add('Empty image layers are omitted.');
+      } else if (kind === 'text' || kind === 'stage-name') {
+        const text = kind === 'stage-name' ? '{stage}' : label;
+        elements.push({type:'text', x:Math.round(x + width / 2), y:Math.round(y + height / 2), text, font:'text', colour:'text', align:'center'});
+      } else if (kind === 'rect') {
+        elements.push({type:'rect', ...bounds, colour:[36 / 255, 20 / 255, 66 / 255, 1]});
+      } else if (kind === 'stage-preview') {
+        elements.push({type:'image', ...bounds, binding:'stage_preview', window:[x,y,x+width,y+height], restart_on:'stage_preview'});
+      } else if (kind === 'fighter') {
+        if (assets.highlight || assets.confirm) notes.add('Fighter action clips and artwork are preview-only; the engine uses fighter portraits.');
+        elements.push({type:'portrait', ...bounds, side, flip:side === 1, restart_on:`p${side + 1}_name`});
+      } else if (kind === 'cursor') {
+        if (!assets.art) continue;
+        if (cursors.has(side)) { notes.add(`Only the first cursor image for P${side + 1} exports.`); continue; }
+        if (!grid.cursors?.[side]) { notes.add(`The base pack has no P${side + 1} cursor to replace.`); continue; }
+        grid.cursors[side] = {...grid.cursors[side], image:await addImage(assets.art, grid.cell_width, grid.cell_height, false)};
+        cursors.add(side);
+        notes.add('Cursor artwork follows the roster grid in FightingEngine; its canvas position does not export.');
+      } else if (kind === 'timer') notes.add('The select timer is Studio-only and is not exported.');
+    }
+    system.screens[key] = {background:'black', fade:false, clean_scene:true, ...system.screens[key], elements};
+  }
+  system.screens.select.grid = grid;
+  pack.name = system.info.name = name;
+  const encode = data => new TextEncoder().encode(JSON.stringify(data, null, 2) + '\n');
+  const output = new Map();
+  let size = 0;
+  for (const [path, file] of files) {
+    size += file.size;
+    if (size > 256 * 1024 * 1024) throw new Error('Screenpack artwork exceeds the 256 MB export limit.');
+    output.set(path, new Uint8Array(await file.arrayBuffer()));
+  }
+  output.set('system.json', encode(system));
+  output.set('screenpack.json', encode(pack));
+  return {zip:zipFiles(output), notes:[...notes]};
+}
+
+get('export-screenpack').onclick = async () => {
+  const button = get('export-screenpack'), link = get('screenpack-download'), status = get('screenpack-status');
+  if (link.hasAttribute('href')) URL.revokeObjectURL(link.href);
+  link.removeAttribute('href'); link.hidden = true;
+  const name = get('screenpack-name').value.trim();
+  const layout = Object.fromEntries(Object.entries(screens).map(([view, items]) =>
+    [view, items.map(item => ({...item, assets:{...item.assets}}))]));
+  button.disabled = true;
+  status.textContent = 'Building screenpack…';
+  try {
+    const {zip, notes} = await exportScreenpack(get('screenpack-base').files, name, layout);
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'screenpack';
+    link.download = `${slug}.zip`;
+    link.href = URL.createObjectURL(zip);
+    link.hidden = false;
+    status.textContent = ['Screenpack ready to download.', ...notes].join(' ');
+  } catch (error) { status.textContent = `Could not export: ${error.message}`; }
+  finally { button.disabled = false; }
+};
+
+for (const key of ['highlight','confirm']) {
+  get(`fighter-${key}`).onchange = e => loadAsset(key, e.target, true);
+  get(`test-${key}`).onclick = () => {
+    selected.action = key; draw(selected);
+    status(selected, selected.assets[key] ? `Previewing ${key}.` : `No ${key} action assigned; showing portrait.`);
+  };
+}
+get('clear-actions').onclick = () => {
+  for (const key of ['highlight','confirm']) clearAsset(selected, key);
+  selected.action = null; draw(selected); status(selected, 'Actions cleared.');
+};
+for (let i = 0; i < 10; i++) {
+  const label = document.createElement('label');
+  const input = document.createElement('input');
+  input.id = `digit-${i}`; input.type = 'file'; input.accept = 'image/png,image/jpeg,image/webp,image/gif';
+  input.onchange = () => loadAsset(String(i), input);
+  label.append(String(i), input); get('digit-inputs').append(label);
+}
+get('clear-digits').onclick = () => {
+  for (let i = 0; i < 10; i++) clearAsset(selected, String(i));
+  draw(selected); status(selected, 'Digit images cleared.');
+};
+for (const key of ['seconds','font','size','color']) get(`timer-${key}`).onchange = e => {
+  const input = e.target;
+  selected[key] = input.type === 'number'
+    ? clamp(Math.round(input.valueAsNumber || selected[key]), Number(input.min), Number(input.max)) : input.value;
+  input.value = selected[key];
+  if (key === 'seconds') { clearInterval(selected.interval); selected.count = selected.seconds; }
+  draw(selected);
+};
+get('timer-play').onclick = () => {
+  const item = selected, end = performance.now() + item.seconds * 1000;
+  clearInterval(item.interval); item.count = item.seconds; draw(item);
+  item.interval = setInterval(() => {
+    const next = Math.max(0, Math.ceil((end - performance.now()) / 1000));
+    if (next !== item.count) { item.count = next; draw(item); }
+    if (!next) clearInterval(item.interval);
+  }, 50);
+};
+get('timer-upload').onchange = async e => {
+  const input = e.target, item = selected, file = input.files[0];
+  if (!file) return;
+  input.value = '';
+  const revision = item.revisions.font = (item.revisions.font || 0) + 1;
+  try {
+    const face = await new FontFace(`StudioDigit${++fontId}`, await file.arrayBuffer()).load();
+    if (item.revisions.font !== revision) return;
+    if (item.customFont) document.fonts.delete(item.customFont);
+    document.fonts.add(face); item.customFont = face; item.font = 'custom';
+    if (selected === item) selectItem(item);
+    status(item, file.name); draw(item);
+  } catch { if (item.revisions.font === revision) status(item, `Could not open ${file.name}.`); }
+};
+document.addEventListener('portrait-change', () => {
+  for (const item of screens.character) {
+    if (item.el && (item.kind === 'grid' || (item.kind === 'fighter' && !item.assets[item.action]))) draw(item);
+  }
+});
+switchView('character');
+}
+</script>
+</body>
+</html>
