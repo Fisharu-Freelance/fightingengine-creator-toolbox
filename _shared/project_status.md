@@ -36,7 +36,7 @@ Until those records exist, report the project as **automated RC passed; manual Q
 
 ## Branch policy
 
-The public branch model is `testers` → `main`. Public pull requests go to `testers`; `main` takes changes only by pull request with the owner's approval. See [`WORKFLOW.md`](../WORKFLOW.md).
+The branch model is `dev` → `testers` → `main`. Owner work starts on `dev`. Public pull requests go to `testers`; `main` takes changes only from `testers`, by pull request with the owner's approval. See [`WORKFLOW.md`](../WORKFLOW.md).
 
 ## Current work
 
