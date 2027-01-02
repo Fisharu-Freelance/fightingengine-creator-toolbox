@@ -12,7 +12,7 @@ import re
 import gen_fe as G
 import tekken_floor as F
 
-PARRY_FRAMES = 30                                  # recovery after a low parry; the bound can be hit until frame 84
+PARRY_FRAMES = 30                                  # recovery after a low parry; the tornado can be hit until frame 84
 STANDING = {"stance": ["standing"]}
 
 
@@ -37,8 +37,8 @@ def value(text, key):
     return re.sub(r"\s;.*", "", m.group(1)).strip() if m else None       # FightMan's files have comments behind values
 
 
-def low_parry(folder, frames, bound=True, armour=True):
-    """d/f catches a low in its first `frames` frames and puts the attacker in the bound, which spends the combo's bound.
+def low_parry(folder, frames, tornado=True, armour=True):
+    """d/f catches a low in its first `frames` frames and puts the attacker in the tornado, which spends the combo's tornado.
 
     d/f gets its own two crouch states, so plain d still blocks lows; they don't block, because a block would come before the parry.
     """
@@ -56,7 +56,7 @@ def low_parry(folder, frames, bound=True, armour=True):
         F.put_clip(folder, name, F.clip_block(folder, src))
         F.edit_commands(folder, name, first=[re.sub(r"(?m)^end = (\d+)", lambda m: "end = %d" % min(int(m[1]), n), b)
                                              for b in G.existing_command_blocks(rd("commands/%s.fecmd" % src))])
-    gauge = "gauge_set.bound = %d\n" % G.BOUND_FRAMES if bound else ""
+    gauge = "gauge_set.tornado = %d\n" % G.TORNADO_FRAMES if tornado else ""
     F.put_state(folder, "states", "tk_low_parry", G.HEADER_STATE + "; Low parry\n[State tk_low_parry]\nframes = %d\nnext = idle\nfree = false\n" % PARRY_FRAMES
                 + "push = true\nfloor_support = true\nmovement_fallback = stay\n\n[Event 1]\nframe = 1\nclock = state\n%sset.parried = \"match.frame\"\nset.air_hits = \"0\"\nsound = reel:guard_1\n" % gauge)
     F.put_clip(folder, "tk_low_parry", F.clip_block(folder, "guard_crouch_hit"))       # stand-in: no parry clip in the exports
@@ -118,20 +118,20 @@ NO_BREAK = {"clock": "state", "repeat": "true", "gauge_set.armour": 2}
 
 
 def parry_combos(folder):
-    """A combo that starts with a low parry has spent the bound, but nothing else: its hits lift the opponent like normal juggle hits, not
-    like hits after a bound (AFTER_BOUND in gen_fe.py). `parried` is the frame of the parry; the first hit of any other combo clears it."""
-    old, new = '"when":{"gauge":{"bound":{"min":1}}}', '"when":{"gauge":{"bound":{"min":1}},"test":"parried < 0"}'
+    """A combo that starts with a low parry has spent the tornado, but nothing else: its hits lift the opponent like normal juggle hits, not
+    like hits after a tornado (AFTER_TORNADO in gen_fe.py). `parried` is the frame of the parry; the first hit of any other combo clears it."""
+    old, new = '"when":{"gauge":{"tornado":{"min":1}}}', '"when":{"gauge":{"tornado":{"min":1}},"test":"parried < 0"}'
     done = 0
     for p in glob.glob(os.path.join(folder, "attacks", "*.festate")):
         t = open(p, encoding="utf-8").read()
-        m = re.search(r"; New combo: bound available again\nframes = (.*)", t)
+        m = re.search(r"; New combo: tornado available again\nframes = (.*)", t)
         if m and old in t:
             G.write(p, events(t.replace(old, new), [("New combo without a low parry", {
                 "frames": m[1], "clock": "state", "phase": "after_contact", "when": {"landed": True, "test": "combo.hits == 1 && match.frame - parried >= 100"},
                 "set.parried": '"-999"'})]))
             done += 1
     if not done:
-        raise SystemExit("parry_combos: no attack with the rule after_bound")
+        raise SystemExit("parry_combos: no attack with the rule after_tornado")
 
 
 def break_buttons(folder, one=F.LP, two=F.RP):

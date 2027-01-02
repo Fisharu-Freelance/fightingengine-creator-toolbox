@@ -55,7 +55,7 @@ split in advance.
 | `05_generate/tools/shots.py` | every game | Column `shot` (thrown things, several per move), settings `bombs` and `air_jump`; see [2d_style_moves.md](2d_style_moves.md) |
 | `05_generate/tools/anti_air.py` | every game | Settings `anti_air` and `jumps_2d`; see [anti_air.md](anti_air.md) |
 | `05_generate/tools/tekken_damage.py`, `tekken_defence.py` | 3D fighters | Method is general, numbers come from the mechanics file. The parry assumes d/f |
-| `05_generate/tools/tekken_wall.py`, `tekken_bound.py`, `tekken_tailspin.py`, `tekken_launch.py`, `tekken_floor.py`, `tekken_recovery.py` | Tekken 8 | Clips, inputs and timing; the engine technique can be reused |
+| `05_generate/tools/tekken_wall.py`, `tekken_tornado.py`, `tekken_tailspin.py`, `tekken_launch.py`, `tekken_floor.py`, `tekken_recovery.py` | Tekken 8 | Clips, inputs and timing; the engine technique can be reused |
 | `05_generate/tools/derived_clips.py`, `extra_audio.py`, `rebuild_paul.py` | Paul | |
 | `05_generate/tools/tekken_heat.py`, `tekken_input.py` | Tekken 8 | Heat rules, recoverable health; early input after block and hit |
 | `05_generate/tools/build_character.py` | any | First version from a move table; borrows the rest |
@@ -91,6 +91,6 @@ split in advance.
 3. **`DAMAGE_SCALE = 100/190`** in `gen_fe.py` is only the dummy's; Paul and table-built fighters get theirs from the Fairness System.
 4. **Four attack buttons** named LP, RP, LK, RK. A six-button game needs its own table in the spec, `gen_fe.py` and `simulate.py`.
 5. **Movement:** hold back or neutral to guard, sidesteps, d/f parry and Tekken's dashes are built in. A game with a guard button, no sidestep or chain jumps needs other rules.
-6. **`state_text()` in `gen_fe.py` adds Tekken combo rules by default** (bound, wall routes). `"combo_rules": false` on a state leaves them out, as the dummy does.
+6. **`state_text()` in `gen_fe.py` adds Tekken combo rules by default** (tornado, wall routes). `"combo_rules": false` on a state leaves them out, as the dummy does.
 
 The order for splitting the code without changing Paul is in [FightingEngine mapping, section 4.4](../games/tekken8/fightingengine_mapping.md#44-migration-without-changing-paul).

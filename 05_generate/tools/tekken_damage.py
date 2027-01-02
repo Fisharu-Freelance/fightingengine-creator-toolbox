@@ -10,7 +10,7 @@ Paul's low parry combos (Paul_combos) come out exactly this way. `parried` is th
 Grounded strings are not scaled. Replaces FightMan's 80/70/60/50 for grounded combos and 80/50 for air hits.
 
 `air_hits` counts the hits on an airborne opponent in this combo. The engine's own counts don't fit: hit.juggles starts again after a
-bound, combo.hits also counts grounded hits before the launcher. Both still have the count before the current hit at contact.
+tornado, combo.hits also counts grounded hits before the launcher. Both still have the count before the current hit at contact.
 """
 import json
 import os

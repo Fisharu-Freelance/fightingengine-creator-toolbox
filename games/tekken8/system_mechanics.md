@@ -105,7 +105,7 @@ Historical row labels: **Done**, **Partial**, **Missing**, **No setting found**.
 | Scaling after a low parry | The parry counts as the launcher: the first hit does 70%, then 50, 40, 30. No page says so; calculated: 6 of Paul's listed low parry combos [wiki Paul combos] come out to the exact point | Built | `parried` in `tekken_damage.py`; tests `combo LP ...`, `low parry ...` |
 | Wall scaling | Further 80% [wiki Combo] | Built | `combo.damage.after_wall = 80`; works in the simulator |
 | Grounded hit scaling | 80% [wiki Combo] | Built | Opponent stance `lying` |
-| Tornado | One extender per combo; does not break walls [wiki Juggle, Stage break] | Built | `tekken_bound.py`, style `tornado` (the user, 27 December 2026); travels 15% of the game's way; the old bound is the other style |
+| Tornado | One extender per combo; does not break walls [wiki Juggle, Stage break] | Built | `tekken_tornado.py`, style `tornado` (the user, 27 December 2026); travels 15% of the game's way; the older games' bound is the other style |
 | Combo end | Not needed in Tekken | - | `combo.end` exists [binary] if a safety limit is wanted |
 
 ### 2.6 Walls and stages
@@ -123,7 +123,7 @@ Historical row labels: **Done**, **Partial**, **Missing**, **No setting found**.
 | Rule [wiki Stage break, Combo] | Here |
 |---|---|
 | Only moves with the Balcony Break tag break walls (also balconies) | `wall_break.moves` in the character's mechanics file: 100 each. Take the list from the character's Wavu page |
-| Tornado moves don't break walls | left out of the list, also when they carry the tag; next to a wall they splat, and the bound stays available |
+| Tornado moves don't break walls | left out of the list, also when they carry the tag; next to a wall they splat, and the tornado stays available |
 | "CH only" tags | left out: the engine has one value per move, for every kind of hit |
 | Hard wall: the first splat damages it, the next breaks it; both players' hits count | strength 200 instead of 100 |
 | A hit on an opponent already on the wall doesn't break it | the engine does the same |
