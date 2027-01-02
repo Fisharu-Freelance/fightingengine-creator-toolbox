@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Character Select Studio browser checks</title>
+<pre id="result">PENDING</pre>
+<iframe id="studio" title="Studio under test" width="1200" height="900"></iframe>
+<script>
+const result = document.getElementById('result');
+const studio = document.getElementById('studio');
+let checks = 0;
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+  checks++;
+}
+function upload(page, input, source) {
+  const transfer = new DataTransfer();
+  transfer.items.add(source);
+  input.files = transfer.files;
+  input.dispatchEvent(new page.Event('change', { bubbles: true }));
+}
+function until(test) {
+  return new Promise((resolve, reject) => {
+    let attempts = 0;
+    const timer = setInterval(() => {
+      if (test()) { clearInterval(timer); resolve(); }
+      else if (++attempts >= 60) {
+        clearInterval(timer);
+        const statuses = [...studio.contentDocument.querySelectorAll('[role=status]')].map(el => el.textContent);
+        reject(new Error(`Timed out waiting for image status: ${statuses.join(' / ')}`));
+      }
+    }, 50);
+  });
+}
+async function run() {
+  const page = studio.contentWindow;
+  const doc = studio.contentDocument;
+  const get = id => doc.getElementById(id);
+  const small = get('grid-canvas');
+  const large = get('feature-canvas');
+  check(small && large, 'Missing portrait canvases');
+  check(!get('save-grid').hasAttribute('href') && !get('save-feature').hasAttribute('href'), 'Empty portraits cannot download');
+  check(small.width === 253 && small.height === 253, 'Grid output size');
+  check(large.width === 253 && large.height === 144, 'Feature output size');
+  const source = document.createElement('canvas');
+  source.width = 600;
+  source.height = 300;
+  const ctx = source.getContext('2d');
+  ctx.fillStyle = 'red';
+  ctx.fillRect(0, 0, 300, 300);
+  ctx.fillStyle = 'blue';
+  ctx.fillRect(300, 0, 300, 300);
+  const combined = new File([await new Promise(resolve => source.toBlob(resolve))], 'two-colours.png', { type: 'image/png' });
+  const pixel = (canvas, x = 80, y = 100) => Array.from(canvas.getContext('2d').getImageData(x, y, 1, 1).data).join(',');
+  upload(page, get('grid-file'), combined);
+  await until(() => get('save-grid').hasAttribute('href') && get('save-feature').hasAttribute('href'));
+  check(pixel(small) === '255,0,0,255' && pixel(small, 180) === '0,0,255,255', 'Grid crop is centered');
+  const right = get('grid-x');
+  right.value = 100;
+  right.dispatchEvent(new page.Event('input'));
+  check(pixel(small) === '0,0,255,255' && pixel(large) === '255,0,0,255', 'Grid framing does not move feature art');
+  get('grid-reset').click();
+  check(pixel(small) === '255,0,0,255', 'Reset restores center');
+  for (const [id, filename, width, height] of [['grid','portrait.png',253,253], ['feature','portrait_large.png',253,144]]) {
+    const link = get(`save-${id}`);
+    const saved = new page.Image();
+    saved.src = link.href;
+    await saved.decode();
+    check(saved.naturalWidth === width && saved.naturalHeight === height, `Download dimensions for ${filename}`);
+    check(link.download === filename, `Download name for ${filename}`);
+  }
+  ctx.clearRect(0, 0, 600, 300);
+  ctx.fillStyle = 'lime';
+  ctx.fillRect(120, 10, 360, 280);
+  const alternate = new File([await new Promise(resolve => source.toBlob(resolve))], 'alternate.png', { type: 'image/png' });
+  upload(page, get('feature-file'), alternate);
+  await until(() => pixel(large) === '0,255,0,255');
+  check(pixel(small) === '255,0,0,255' && pixel(large, 0, 60) === '0,0,0,0', 'Feature override preserves transparency and grid');
+  upload(page, get('feature-file'), new File(['not an image'], 'broken.png', { type: 'image/png' }));
+  await until(() => get('feature-status').textContent.includes('Could not open'));
+  check(pixel(large) === '0,255,0,255', 'Invalid replacement keeps prior art');
+  get('feature-reuse').click();
+  check(pixel(large) === '255,0,0,255', 'Feature can reuse the grid source');
+  get('character-tab').click();
+  const preview = get('select-preview');
+  const style = el => page.getComputedStyle(el);
+  check(style(get('add-icon')).backgroundColor === 'rgb(255, 30, 110)' && style(get('add-icon')).color === 'rgb(11, 5, 29)', 'Primary action uses magenta with Pitch Ink text');
+  check(style(get('character-tab')).color === 'rgb(0, 229, 255)' && style(preview).backgroundColor === 'rgb(11, 5, 29)', 'Active tab uses cyan against the dark canvas');
+  check(!preview.closest('[hidden]') && preview.querySelector('[data-kind="fighter"]').querySelector('img'), 'Character layout uses the edited featured portrait');
+  function add(kind) {
+    const palette = get('add-kind');
+    palette.value = kind;
+    get('add-icon').click();
+    return preview.querySelector('[aria-pressed="true"]');
+  }
+  const timer = add('timer');
+  check(get('timer-color').value === '#ffd600' && style(timer).color === 'rgb(255, 214, 0)', 'New timers use Combi-Ring Gold by default');
+  check(timer?.dataset.kind === 'timer', 'Add icon inserts a timer');
+  get('layer-back').click();
+  check(preview.firstElementChild === timer, 'Send to back changes the preview layer order');
+  get('layer-front').click();
+  check(preview.lastElementChild === timer, 'Bring to front restores the layer order');
+  const pos = get('item-x');
+  pos.value = '321';
+  pos.dispatchEvent(new page.Event('change'));
+  check(pos.value === '321' && Math.abs(parseFloat(timer.style.left) * 12.8 - 321) < 0.01, 'Inspector moves the element in screen coordinates');
+  const scale = preview.getBoundingClientRect().width / 1280;
+  const r = timer.getBoundingClientRect();
+  const pointer = (target, type, dx, dy) => target.dispatchEvent(new page.PointerEvent(type, {
+    pointerId: 1, isPrimary: true, bubbles: true, clientX: r.left + 2 + dx * scale, clientY: r.top + 2 + dy * scale,
+  }));
+  pointer(timer, 'pointerdown', 0, 0);
+  pointer(preview, 'pointermove', 65, 32);
+  pointer(preview, 'pointerup', 65, 32);
+  check(pos.value === '384' && Number(get('item-y').value) % 16 === 0, 'Drag snaps to the 16 px grid on both axes');
+  timer.dispatchEvent(new page.KeyboardEvent('keydown', { key:'ArrowLeft' }));
+  check(pos.value === '383', 'Keyboard movement can nudge one pixel off the grid');
+  upload(page, get('digit-9'), alternate);
+  await until(() => timer.querySelectorAll('img').length === 2);
+  check(timer.querySelector('img').alt === '9', 'Uploaded digit art replaces both 9s');
+  const seconds = get('timer-seconds');
+  seconds.value = '1';
+  seconds.dispatchEvent(new page.Event('change'));
+  get('timer-play').click();
+  await until(() => timer.textContent === '00');
+  check(timer.textContent === '00', 'Countdown reaches zero using fallback glyphs');
+  get('stage-tab').click();
+  check(!preview.querySelector('[data-kind="fighter"]') && preview.querySelector('[data-kind="stage-name"]'), 'Stage Select has its own layout');
+  check(add('rect')?.dataset.kind === 'rect', 'Stage palette can add rectangles');
+  get('character-tab').click();
+  check(preview.querySelector('[data-kind="timer"]') && !preview.querySelector('[data-kind="rect"]'), 'Tabs keep separate edits');
+  preview.querySelector('[data-kind="fighter"]').click();
+  upload(page, get('fighter-confirm'), alternate);
+  await until(() => get('item-status').textContent === 'alternate.png');
+  get('test-confirm').click();
+  check(preview.querySelector('[data-kind="fighter"] img').src !== get('save-feature').href, 'Confirm previews the assigned pose image');
+  const backdrop = add('image');
+  upload(page, get('item-art'), alternate);
+  await until(() => backdrop.querySelector('img')?.naturalWidth === 600);
+  const art = backdrop.querySelector('img');
+  ctx.clearRect(0, 0, 600, 300);
+  ctx.drawImage(art, 0, 0);
+  check(pixel(source, 0, 0) === '0,0,0,0' && page.getComputedStyle(backdrop).backgroundColor === 'rgba(0, 0, 0, 0)', 'PNG layer leaves transparent areas clear');
+  const icon = add('image');
+  get('layer-down').click();
+  check(icon.nextElementSibling === backdrop, 'Move down changes one stack position');
+  get('layer-up').click();
+  check(backdrop.nextElementSibling === icon, 'Move up changes one stack position');
+  get('layer-visible').click();
+  check(icon.hidden && get('layer-list').selectedOptions[0].text.includes('(hidden)'), 'Hidden layers stay selectable');
+  get('layer-visible').click();
+  get('layer-locked').click();
+  check(!icon.hidden && pos.disabled && page.getComputedStyle(icon).pointerEvents === 'none', 'Lock prevents placement and lets underlying layers receive input');
+  get('layer-locked').click();
+  get('clean-preview').click();
+  check(preview.inert && !preview.classList.contains('show-grid') && page.getComputedStyle(icon).outlineStyle === 'none', 'Clean preview disables canvas input and hides editing guides');
+  get('clean-preview').click();
+
+  // Two-frame red/blue GIF, authored for this check.
+  const gif = new File([Uint8Array.from(atob('R0lGODlhAgACAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQADwAAACwAAAAAAgACAAAIBgABCAQQEAAh+QQBDwABACwAAAAAAgACAIEAAP8AAAAAAAAAAAAIBgABCAQQEAA7'), c => c.charCodeAt(0))], 'animated.gif', { type:'image/gif' });
+  upload(page, get('item-art'), gif);
+  await until(() => icon.querySelector('img')?.naturalWidth === 2);
+  const response = await fetch(icon.querySelector('img').src);
+  check(response.headers.get('content-type') === 'image/gif' && (await response.blob()).size === gif.size, 'Layout renders the original GIF rather than flattening it');
+  for (const id of ['item-art','grid-file','feature-file','fighter-highlight','fighter-confirm', ...Array.from({length:10}, (_, i) => `digit-${i}`)]) {
+    check(get(id).accept.includes('image/gif'), `${id} advertises GIF support`);
+  }
+  get('portraits-tab').click();
+  upload(page, get('grid-file'), gif);
+  await until(() => get('grid-status').textContent === 'animated.gif');
+  const still = new page.Image();
+  still.src = get('save-grid').href;
+  await still.decode();
+  check(still.src.startsWith('data:image/png;') && still.naturalWidth === 253, 'GIF portrait exports as a still PNG');
+  get('character-tab').click();
+  preview.querySelector('[data-kind="timer"]').click();
+  get('timer-seconds').value = 99;
+  get('timer-seconds').dispatchEvent(new page.Event('change'));
+  upload(page, get('digit-9'), gif);
+  await until(() => preview.querySelector('[data-kind="timer"] img')?.naturalWidth === 2);
+  check(preview.querySelectorAll('[data-kind="timer"] img').length === 2, 'GIF works as timer digit art');
+  preview.querySelector('[data-kind="fighter"]').click();
+  upload(page, get('fighter-highlight'), gif);
+  await until(() => get('item-status').textContent === 'animated.gif');
+  get('test-highlight').click();
+  await until(() => preview.querySelector('[data-kind="fighter"] img')?.naturalWidth === 2);
+  check(preview.querySelector('[data-kind="fighter"] img').src.startsWith('blob:'), 'Fighter highlight accepts the GIF as animation artwork');
+
+  check(get('export-screenpack'), 'Missing Export Screenpack controls');
+  get('export-screenpack').click();
+  await until(() => get('screenpack-status').textContent.startsWith('Could not export'));
+  check(get('screenpack-download').hidden, 'No ZIP is offered without a base screenpack');
+  const base = await (await fetch('/export-base')).json();
+  const files = new DataTransfer();
+  for (const [path, data] of Object.entries(base)) {
+    const file = new page.File([Uint8Array.from(atob(data), c => c.charCodeAt(0))], path.split('/').pop());
+    Object.defineProperty(file, 'webkitRelativePath', {value:`Base/${path}`});
+    files.items.add(file);
+  }
+  get('screenpack-base').files = files.files;
+  get('screenpack-name').value = 'Studio export check';
+  preview.querySelector('[data-kind="grid"]').click();
+  get('layer-visible').click();
+  get('export-screenpack').click();
+  await until(() => get('screenpack-status').textContent.includes('exactly one Roster grid'));
+  check(get('screenpack-download').hidden, 'An invalid roster layout cannot export');
+  get('layer-visible').click();
+  preview.querySelector('[data-kind="fighter"]').click();
+  get('layer-front').click();
+  get('export-screenpack').click();
+  await until(() => get('screenpack-download').hasAttribute('href'));
+  check(get('screenpack-download').download === 'studio-export-check.zip', 'Export ZIP has a usable name');
+  const status = get('screenpack-status').textContent;
+  check(status.includes('timer') && status.includes('still PNG') && status.includes('action'), 'Export warns about preview-only effects and GIF fallback');
+  const zip = await (await fetch(get('screenpack-download').href)).blob();
+  check((await fetch('/export-zip', {method:'POST', body:zip})).ok, 'Produced ZIP is available for native validation');
+}
+function report(message) {
+  result.textContent = message;
+  return fetch('/result', { method: 'POST', body: message });
+}
+studio.onload = () => run().then(() => report(`PASS: ${checks} checks`), error => report(`FAIL: ${error.message}`));
+studio.src = '../../05_generate/character_select/studio.html';
+</script>
+</html>
