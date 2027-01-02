@@ -1,6 +1,6 @@
 # Map for agents
 
-This repository is **FightingEngine Creator Toolbox** (public). Public work goes to `testers` by pull request from a fork; `main` takes changes only by pull request with the owner's approval. See `WORKFLOW.md` and `_shared/project_status.md` before changing project-wide process or release documentation.
+This repository is **FightingEngine Creator Toolbox** (public). The branch flow is `dev` → `testers` → `main`. Owner work starts on `dev`. Public work goes to `testers` by pull request from a fork; `main` takes changes only from `testers`, by pull request with the owner's approval. See `WORKFLOW.md` and `_shared/project_status.md` before changing project-wide process or release documentation.
 
 Shared rules for every model are in `_shared/agent_rules.md`. Read it first.
 
