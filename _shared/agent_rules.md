@@ -14,7 +14,7 @@ These rules apply to every model and every subagent: Claude, GPT, a local model,
 
 ## Git and changes
 
-- Start each change on the branch that `WORKFLOW.md` names for that repository. In the Toolbox: branch from `testers`, merge to `testers` by pull request, and promote `testers` to `main` by pull request with the owner's approval (owner decision, 2027-01-01). Never commit directly to a trunk branch.
+- Start each change on the branch that `WORKFLOW.md` names for that repository. In the Toolbox the flow is `dev` → `testers` → `main` (owner decision, 2027-01-01): owner work branches from `dev` and merges back with `--no-ff`; `testers` takes public pull requests and promotion from `dev`; `main` takes changes only from `testers`, with the owner's approval. Never commit directly to a trunk branch.
 - Commit only when the task asks. Push only with the owner's approval.
 - Use the GitHub noreply address as the commit author. Do not use a private address.
 - **Agent trailer:** none. Commits carry no agent trailer (owner decision, 2027-01-01).
