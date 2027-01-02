@@ -86,7 +86,7 @@ How it works:
 - The jumper has a gauge `jumper` that is up only while he is in a jump of his own. Hit out of the air, he is in a reaction and the gauge is down, so juggled opponents don't count. 3D hopkicks don't have it.
 - From `protect_from` on, his attacks pass through the defender (`NotHitBy` high and mid, renewed every frame), if he is in front.
 - On the frame before the hit the move goes on as `<move>_aa`: bigger shape, only airborne targets, own launch. The normal move is untouched.
-- Paul's reward uses the low parry's rules (bound spent, 70 / 50 / 40 / 30%). Others get the row `follow_ups`.
+- Paul's reward uses the low parry's rules (tornado spent, 70 / 50 / 40 / 30%). Others get the row `follow_ups`.
 
 ## Results
 Simulator, 28 December 2026, against Terry's forward jump + HP from 2.7 m (jump: 4 frames on the ground, about 34 in the air). "Frame" = when the button is pressed, counted from the start of the jump.

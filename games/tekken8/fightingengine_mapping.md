@@ -14,8 +14,8 @@ The user wants templates for system rules and required moves, so that rules are 
 
 | Now | Shared | Per character |
 |---|---|---|
-| `gen_fe.py` | `DAMAGE_SCALE`, `ACTIVE_EXTRA`, `BOUND_FRAMES`, `BOUND_ROUTE`, `MULTI_LENIENCY`, `STRING_DELAY`, `THROW_REACH`, `THROW_MIN_RANGE`, homing look, `DASHES`, `JUMP`, `CROUCH`, `DASH_FROM` | `MOVEMENT_EXTRA`, `CROUCH_EXTRA`, `MOVE_LIST_FROM`, `STANCE_FALLTHROUGH`, `STANCE_SIDESTEP`, `MOTION_ATTACKS` |
-| `mechanics_paul.json` | Gauge setup (heat, rage, bound), Heat and Rage limits, side and back throw rules | Move lists, `throw_pairs`, `hit_throws`, `hits_override`, `reactions`, `round_states` |
+| `gen_fe.py` | `DAMAGE_SCALE`, `ACTIVE_EXTRA`, `TORNADO_FRAMES`, `TORNADO_ROUTE`, `MULTI_LENIENCY`, `STRING_DELAY`, `THROW_REACH`, `THROW_MIN_RANGE`, homing look, `DASHES`, `JUMP`, `CROUCH`, `DASH_FROM` | `MOVEMENT_EXTRA`, `CROUCH_EXTRA`, `MOVE_LIST_FROM`, `STANCE_FALLTHROUGH`, `STANCE_SIDESTEP`, `MOTION_ATTACKS` |
+| `mechanics_paul.json` | Gauge setup (heat, rage, tornado), Heat and Rage limits, side and back throw rules | Move lists, `throw_pairs`, `hit_throws`, `hits_override`, `reactions`, `round_states` |
 | `tekken_defence.py` | How throw breaks, low parry, power crush, special lows, clean hits and crouching recovery work | Which moves: `throw_breaks`, `power_crush`, `special_lows`, `clean_hits` (range, damage, advantage, restrictions per move), `recover_crouching` in `mechanics_<name>.json` |
 | `tekken_floor.py` | `TECH_WINDOW`, `INVINCIBLE`, all inputs and timings, `WALL_DOWN` | Clip names only |
 | `build_dummy.py` | Low parry, guard and tech rules | The opponent's standing moves |

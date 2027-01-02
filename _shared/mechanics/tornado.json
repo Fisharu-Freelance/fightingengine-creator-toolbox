@@ -8,7 +8,7 @@
   "needs": [],
   "conflicts": [],
   "source": {
-    "tool": "tekken_bound.py",
+    "tool": "tekken_tornado.py",
     "example": "paul"
   },
   "state": "needs code",

@@ -5,7 +5,7 @@
 **Proposed editor check (unrun).** Start with an undamaged wall. Record the stage, segment, move and hit that breaks the wall in the original game. Reset and repeat in the editor. A matching break count for one move cannot establish both wall strength and wear per hit.
 
 Goal (user): copy the original game's rules as closely as FightingEngine allows. None of it is Tekken's:
-don't reuse Paul's Heat, bound, neutral guard or damage scaling.
+don't reuse Paul's Heat, tornado, neutral guard or damage scaling.
 
 **Where a rule comes from**
 - **[code]** read in the program on the European Xbox disc (`default.xbe`; address given) or in a fighter's script. The numbers are the game's. My reading of

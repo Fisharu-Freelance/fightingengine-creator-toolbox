@@ -107,7 +107,7 @@ def add_basics(folder, more_clips=(), own=lambda cmd_file: []):
         s["label"] = s["label"].replace("Thrown by Paul", "Thrown")
         s.pop("homing", None)
         s.pop("tornado", None)
-        s["combo_rules"] = False            # bound gauge and wall splat states are only in Paul's project
+        s["combo_rules"] = False            # tornado gauge and wall splat states are only in Paul's project
     clips = [{"clip": s["clip"]} for s in mini["states"].values()] + [{"clip": c} for c in F.wakeup_clips() + list(more_clips)]
     frames = library(clips, folder)
 
@@ -212,7 +212,7 @@ def add_free_basics(folder):
     # Tekken dummy.  The generated low-parry states use FightMan's crouch
     # guard pose as the documented stand-in, so this remains asset-free.
     import tekken_defence
-    labels.update(tekken_defence.low_parry(folder, 20, bound=False, armour=False))
+    labels.update(tekken_defence.low_parry(folder, 20, tornado=False, armour=False))
     labels.update(tech_back="Tech in place", tech_prone_back="Tech in place (face down)")
     F.set_labels(folder, labels)
 

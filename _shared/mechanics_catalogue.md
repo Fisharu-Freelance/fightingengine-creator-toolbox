@@ -22,7 +22,7 @@ Settings are sections of the character's mechanics file (`06_mechanics/mechanics
 | Guard button, just-timed guard | - | fields in `KNOWLEDGE.md` and `games/bloody_roar_extreme/system_mechanics.md` | tried only [sim] |
 | Wall splat, hits on the wall | - | `tekken_wall.py` | adapt: clip and heights at the top |
 | Knocked off a ledge, walking off one | - | `add_ledges()` in `tekken_floor.py` | ready |
-| Tornado, one per combo | `tornado` on the move | `tekken_bound.py` | adapt: clip |
+| Tornado, one per combo | `tornado` on the move | `tekken_tornado.py` | adapt: clip |
 | Air time per launcher, relaunches | `launch_air_time`, `relaunch` | `tekken_launch.py`, `RELAUNCH_ROUTE` in `gen_fe.py` | ready where the advantage on hit is known |
 | Recovery and stun per move, stance blending in | `recovery` | `tekken_recovery.py`, `03_spec/wavu_paul_recovery.json` | ready where recovery and advantage are known |
 | Turned, flipped or rolled by hits on the floor | `floor_hits` | `add_floor_hits()` in `tekken_floor.py` | adapt: clips |

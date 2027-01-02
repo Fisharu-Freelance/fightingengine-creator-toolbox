@@ -172,8 +172,8 @@ GROUNDED = {
     "df+1 misses": "df+1:3",
 }
 
-# one bound per combo: a second one is refused, an opener that doesn't bound leaves it, a new combo has it again
-BOUND = {
+# one tornado per combo: a second one is refused, an opener without one leaves it, a new combo has it again
+TORNADO = {
     "db+2 opener": "db+2:3 n:80",
     "launch, db+2": "df+2:3 n:40 db+2:3 n:90",
     "d+1+2, db+2 (refused)": "d+1+2:3 n:56 db+2:3 n:90",
@@ -185,13 +185,13 @@ BOUND = {
     "d+1+2, dash, d+4,2,1+2": "f:12 d+1+2:3 n:46 f:2 n:2 f:8 n:1 d+4:3 n:12 2:3 n:19 1+2:3 n:100",
 }
 
-# Strong Aerial Tailspin (DPD.1): own count next to the bound, two per combo, the third pushes far away. Still a high: misses crouchers
+# Strong Aerial Tailspin (DPD.1): own count next to the tornado, two per combo, the third pushes far away. Still a high: misses crouchers
 _DPD1 = "df+3+4:3 df:2 df+1:3 "
 _TB = "f:12 df+2:3 n:40 db+2:3 n:72 " + _DPD1
 TAILSPIN = {
-    "bound, DPD.1, wr2": _TB + "n:54 f:2 n:2 f:2 n:2 f+2:3 n:80",
+    "tornado, DPD.1, wr2": _TB + "n:54 f:2 n:2 f:2 n:2 f+2:3 n:80",
     "b+1,2, DPD.1": "f:12 df+2:3 n:32 b+1:3 n:12 2:3 n:62 " + _DPD1 + "n:80",
-    "bound, DPD.1 x3": _TB + "n:54 " + _DPD1 + "n:54 " + _DPD1 + "n:100",
+    "tornado, DPD.1 x3": _TB + "n:54 " + _DPD1 + "n:54 " + _DPD1 + "n:100",
     "new combo has it again": _TB + "n:54 " + _DPD1 + "n:54 " + _DPD1 + "n:180 f:40 n:3 df+2:3 n:40 db+2:3 n:72 " + _DPD1 + "n:80 | n:400 u:40 n:400",
     "advanced combo (user)": "n:14 df+2:3 n:32 d:2 df:2 f:2 f+1:3 n:44 df+4:3 n:42 3:3 n:13 2:3 b:34 1+2:3 n:56 " + _DPD1 + "n:50 f:2 n:2 f:2 n:2 f+2:3 n:90",
     "relaunch x3": "n:14 df+2:3 n:32 " + "d:2 df:2 f:2 f+1:3 n:44 " * 3 + "n:60",
@@ -207,7 +207,7 @@ WALL = {
     "1,2 (no splat)": "n:14 1:3 n:8 2:3 n:120",
     "df+2, db+2, DPD.1": "n:14 df+2:3 n:40 db+2:3 n:72 df+3+4:3 df:2 df+1:3 n:120",
     "d+1+2 splats": "n:14 d+1+2:3 n:150",
-    "d+1+2 splats, the bound is still there": "n:14 d+1+2:3 n:46 db+2:3 n:120",
+    "d+1+2 splats, the tornado is still there": "n:14 d+1+2:3 n:46 db+2:3 n:120",
     "qcf+2 blocked": "d:2 df:2 f:2 f+2:3 n:150 | b:220",
 }
 # Paul's tech (characters/paul/tech.md, from wavu.wiki/t/Paul_tech)
@@ -470,7 +470,7 @@ def suites():
     moves = {k: from_wavu(k) for k in wavu if wavu[k].get("hit")}
     special = {"paul special " + k: v for k, v in SPECIAL.items()}
     grounded = {"paul grounded " + k: "df+2:3 n:84 %s n:90" % v for k, v in GROUNDED.items()}
-    grounded.update({"paul bound " + k: v for k, v in BOUND.items()})
+    grounded.update({"paul tornado " + k: v for k, v in TORNADO.items()})
     grounded.update({"paul tailspin " + k: v for k, v in TAILSPIN.items()})
     result = _SuiteList()
     try:
@@ -536,9 +536,9 @@ PAUL_SMOKE = (
     "paul special heat smash", "paul special jump uf hold", "paul special FCdf2,2",
     "paul tech list T1 df+1~b~u, Deathfist", "paul tech list T3 2, wr2 buffered",
     "paul buffer after a jab, df+2 7 early", "paul buffer block, 1+3 12 early",
-    # Launch, grounded follow-ups, bound and tailspin.
-    "paul grounded DPD.4", "paul grounded 2 misses", "paul bound launch, db+2",
-    "paul bound d+1+2, db+2 (refused)", "paul tailspin bound, DPD.1, wr2",
+    # Launch, grounded follow-ups, tornado and tailspin.
+    "paul grounded DPD.4", "paul grounded 2 misses", "paul tornado launch, db+2",
+    "paul tornado d+1+2, db+2 (refused)", "paul tailspin tornado, DPD.1, wr2",
     "paul tailspin DPD.1 v crouch", "paul carry df+2, db+2",
     # Walls and stage transitions.
     "paul wall qcf+2", "paul wall qcf+2 blocked", "paul wall d+1+2 splats",

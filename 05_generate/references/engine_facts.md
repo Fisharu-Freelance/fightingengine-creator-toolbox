@@ -36,7 +36,7 @@ How the engine behaves, for any source game. Search it for a field or a word bef
 - **Opponent slow motion:** `[Event N]` `opponent_freeze = 3` every 4 frames = quarter speed, attacker in real time.
   `opponent_update_pause` is one freeze per move only (`[first,last]`, or updates x period frames).
 - `reaction_routes` rows (first match wins) choose a reaction by posture, state, gauge ...; the check runs before this hit's own
-  gauge changes, so an attacker gauge set on contact works as "once per combo" (gauge `bound`).
+  gauge changes, so an attacker gauge set on contact works as "once per combo" (gauge `tornado`).
 - **Wall splat**: `surface_reactions.wall_medium` names the state (ours: `tk_wall_splat` in `tekken_wall.py`).
   `combo.limits.wall` = splats per combo (from `wall_splats` in the Fairness System), `after_wall = 80` scales the damage after one. The check for wall states follows every
   later branch, so no wakeup attack can be reached from one: the opponent gets up by itself.
@@ -61,7 +61,7 @@ How the engine behaves, for any source game. Search it for a field or a word bef
 - **Damage and combo rules** (`internal/rules/13-functions`): rows of `damage_dealt` are tried in order and the first match decides. They can test `hit.counter`,
   `hit.in_air`, `combo.hits`, `attack.traits.<name>`, own `health` and `gauge.<name>`, and `"opponent":{"stance":["lying"]}`. A variable declared under
   `vars` is read by its plain name (`air_hits`, not `var.air_hits`). `on_hit` runs after the damage and still sees the counts before this hit.
-- **Counts within a combo:** `combo.hits` runs on through a bound or splat but includes grounded hits; `hit.juggles` starts again after a bound.
+- **Counts within a combo:** `combo.hits` runs on through a tornado or splat but includes grounded hits; `hit.juggles` starts again after a tornado.
 - **Tracking:** `turn.phases` with mode `track`. `lose_evading = true` is what lets a sidestep beat a move; `rate`, `budget` and `cone` matter less. There is no setting per side.
 - **Breakable walls:** `wall_durability` in the stage against `wall_damage` on the move (`wall_break` in the mechanics file); they are back every round. Details in `_shared/cross_game_rules.md`.
 - **Damage zones, ledges and the ring** (`hazards`, `motions`, `ring` in stage.json) are separate from `arena`: a test scene must pass them too, as `simulate.py` now does.

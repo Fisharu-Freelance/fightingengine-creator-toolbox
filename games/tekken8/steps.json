@@ -111,7 +111,7 @@
   },
   {
    "id": "floor",
-   "title": "Export getting up, walls, bound and Heat",
+   "title": "Export getting up, walls, tornado and Heat",
    "how": [
     "Takes single animations by name out of the move data. The names are in the recipe under vars."
    ],
